@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.DS_Store
+# Full HTML snapshots of the benchmark corpus (third-party content; never commit)
+.cache/

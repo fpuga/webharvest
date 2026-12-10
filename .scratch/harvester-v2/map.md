@@ -1,0 +1,42 @@
+# Map: webharvest v2
+
+Label: `wayfinder:map`
+
+## Destination
+
+`webharvest` implemented in its own repo (`~/development/try/llm-wiki/webharvest`) as a src-layout Python package + CLI that turns URLs / doc trees into **faithful Markdown with explicit diagnostics** (HTTP/DNS errors, WAF/challenge blocks, JS-rendered content, detected extraction loss), with its extraction strategy chosen by a **reproducible benchmark**. Consumers migrated (`database-diff-tools` and the global `deep-research` skill drop their `harvest_web.py` copies), and upstream-worthy extractor failures drafted as issues/PRs and published with per-item human approval.
+
+## Notes
+
+- **Execution is in scope** (overrides wayfinder's "plan, don't do"): the map ends with v2 implemented and consumers migrated.
+- Origin of the pain: `database-diff-tools/meta/friction-log.md` (~10 harvesting entries, 2026-11-21 → 2026-12-09). Today's `harvest_web.py` only falls back to `markitdown` when `trafilatura` returns *empty* output, so **partial silent loss** (lists, SVG/CSS/img checkmark tables, trailing sections, JSON-LD `dateModified`, inline images) is never caught, and `curl -f` masks HTTP 403/404/DNS as `[SKIP] No extractable content`.
+- Repo content in **English**. Follow the user's CLI conventions (see ticket 01).
+- **Corpus is hybrid**: (1) committed manifest of real problematic URLs + must-contain / must-not-contain assertions; (2) full HTML snapshots in gitignored `.cache/` with capture date (+ Wayback URL when available); (3) committed **minimal hand-reduced HTML fixtures** per failure pattern — offline regression tests *and* upstream reproductions. Never commit full third-party pages.
+- **Extractor families**: local HTML→MD (any language, called via subprocess) by default; headless browser (local Chrome) as automatic escalation for JS-rendered content; **remote services (Jina Reader, Firecrawl…) only as a benchmark ceiling, never in the CLI**.
+- Orchestrator stays in Python; non-Python extractors are invoked as binaries if the benchmark justifies them.
+- **Images**: always keep `![alt](absolute-src)` placeholders in place; optional `--download-images`; flag likely image-borne evidence in diagnostics. No OCR/vision.
+- **Discovery**: generic mechanisms (sitemap.xml / robots.txt sitemaps, `<iframe>`/`<frame src>`, links from rendered DOM after headless escalation). Platform adapters (Confluence REST/CQL first) **only** if a benchmark discovery case still fails generically.
+- **Access**: normal browser User-Agent; precise diagnostics for 403/429/challenge/WAF/DNS; **no challenge/captcha evasion**; respect `robots.txt` + per-host rate limit; Wayback Machine as explicit opt-in fallback with polite throttling.
+- **Upstream**: triage into clear bug / broadly useful improvement / niche (don't PR niche). Draft locally; publishing each issue/PR is a HITL task needing explicit per-item approval. Local workarounds never depend on upstream merges.
+- Skills to consult: `/grilling`, `/domain-modeling` for grilling tickets; `/research` or `/deep-research` for research; `/tdd` for implementation slices; `/codebase-design` for package seams.
+
+## Decisions so far
+
+<!-- one line per resolved ticket: [title](issues/NN-slug.md) — gist -->
+
+## Not yet specified
+
+- **Implementation slices** — package skeleton per CLI conventions; fetch layer with precise HTTP/DNS/WAF diagnostics; discovery (sitemap/iframe/rendered DOM); headless escalation trigger; extraction-loss detector (raw-HTML structural counts vs. Markdown?); metadata (JSON-LD author/datePublished/dateModified); image placeholders; Wayback opt-in. Sharpen once output contract (04) and extraction strategy (06) are decided.
+- **Headless runtime choice** — Playwright for Python vs. Node, or Chrome `--dump-dom` directly; depends on benchmark (05) results for the headless family.
+- **Upstream drafts & publication** — one draft + one HITL publish task per item surviving triage (07).
+- **Consumer migration** — `database-diff-tools`: delete `scripts/harvest_web.py`, update `AGENTS.md` structure/ownership, `wiki-ingest` `references/tool.md` & `references/article.md`, close harvesting entries in `meta/friction-log.md` (`harness:` plane commit). `~/.claude/skills/deep-research`: delete `scripts/harvest_web.py` copy, rewrite `SKILL.md` harvesting section.
+- **Distribution** — `uv tool install` from local editable path vs. git URL; versioning.
+
+## Out of scope
+
+- src-layout refactor of `database-diff-tools`' own scripts (`build_wiki.py`, `fetch_repo_meta.py`, …) — separate future effort; parked in that repo's `meta/inbox.md`.
+- PDF harvesting — PDFs are reported as "PDF, not processed" in diagnostics, nothing more (for now).
+- OCR / vision on images — the consuming agent is multimodal and reads images directly.
+- Remote extraction services in the CLI — benchmark ceiling only.
+- Challenge/captcha evasion (solvers, stealth plugins).
+- Waiting for upstream merges — the map closes once approved issues/PRs are filed.
