@@ -13,7 +13,7 @@ Label: `wayfinder:map`
 - Repo content in **English**. Follow the user's CLI conventions (see ticket 01).
 - **Corpus is hybrid**: (1) committed manifest of real problematic URLs + must-contain / must-not-contain assertions; (2) full HTML snapshots in a gitignored snapshot dir (not plain `.cache/`, which `clean.sh --all` wipes) with capture date (+ Wayback URL when available); (3) committed **minimal hand-reduced HTML fixtures** per failure pattern — offline regression tests *and* upstream reproductions. Never commit full third-party pages.
 - **Extractor families**: local HTML→MD (any language, called via subprocess) by default; headless browser (local Chrome) as automatic escalation for JS-rendered content; **remote services (Jina Reader, Firecrawl…) only as a benchmark ceiling, never in the CLI**.
-- **DOM pre-pass is part of v2** (from the extractor landscape): icons/SVG/aria-labels → text, unwrap `<details>`, strip permalink anchors, normalise `\xa0`, before any extractor runs. Main-content boundary detection and HTML→Markdown conversion are treated as separate, swappable stages.
+- **DOM pre-pass is part of v2** (from the extractor landscape): icons/SVG/aria-labels → text, unwrap `<details>`, unhide `[hidden]` tab panels, strip permalink anchors, normalise `\xa0`, before any extractor runs. Main-content boundary detection and HTML→Markdown conversion are treated as separate, swappable stages.
 - Orchestrator stays in Python; non-Python extractors are invoked as binaries if the benchmark justifies them.
 - **Images**: always keep `![alt](absolute-src)` placeholders in place; optional `--download-images`; flag likely image-borne evidence in diagnostics. No OCR/vision.
 - **Discovery**: generic mechanisms (sitemap.xml / robots.txt sitemaps, `<iframe>`/`<frame src>`, links from rendered DOM after headless escalation). Platform adapters (Confluence REST/CQL first) **only** if a benchmark discovery case still fails generically.
@@ -27,10 +27,12 @@ Label: `wayfinder:map`
 
 - [CLI conventions from the user's existing CLIs](issues/01-cli-conventions.md) — follow the redmine-cli/sigd-controlplane lineage (src-layout, uv_build, pytest tiers, ruff ALL, prek, scripts/*.sh, thin CLI + Protocols); 20 divergences split into the output-contract and scaffolding grilling tickets.
 - [Landscape of HTML→Markdown extractors to benchmark](issues/02-extractor-landscape.md) — 10-config shortlist (trafilatura 2.4.0 baseline, defuddle, Readability+turndown, readability-lxml→xberg, selector→htmd, mdream, markitdown, headless dump-dom; Jina/Firecrawl ceilings); no extractor handles text-less checkmarks → v2 needs its own DOM pre-pass; boundary detection and conversion are separate choices; docling and crawl4ai excluded from the CLI.
+- [Relevance of Simon Willison's tooling](issues/09-simonw-tooling-relevance.md) — none adopted as a component; borrowed: HAR record/replay for JS-rendered corpus cases, own headless error→diagnostic mapping, showboat-style regenerable results doc + `bench verify`; pre-pass must unhide `[hidden]` panels.
 
 ## Not yet specified
 
 - **Implementation slices** — package skeleton per CLI conventions; fetch layer with precise HTTP/DNS/WAF diagnostics; discovery (sitemap/iframe/rendered DOM); headless escalation trigger; extraction-loss detector (raw-HTML structural counts vs. Markdown?); metadata (JSON-LD author/datePublished/dateModified); image placeholders; Wayback opt-in. Sharpen once output contract (04) and extraction strategy (06) are decided.
+- **Readability.js injection under strict CSP** — if a JS-side boundary extractor runs inside the headless page, how to inject a pinned local copy on strict-CSP pages; test once a strict-CSP corpus case exists.
 - **Headless runtime choice** — Playwright for Python vs. Node, or Chrome `--dump-dom` directly; depends on benchmark (05) results for the headless family.
 - **Upstream drafts & publication** — one draft + one HITL publish task per item surviving triage (07).
 - **Consumer migration** — `database-diff-tools`: delete `scripts/harvest_web.py`, update `AGENTS.md` structure/ownership, `wiki-ingest` `references/tool.md` & `references/article.md`, close harvesting entries in `meta/friction-log.md` (`harness:` plane commit). `~/.claude/skills/deep-research`: delete `scripts/harvest_web.py` copy, rewrite `SKILL.md` harvesting section.
