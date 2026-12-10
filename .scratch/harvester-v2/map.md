@@ -11,8 +11,9 @@ Label: `wayfinder:map`
 - **Execution is in scope** (overrides wayfinder's "plan, don't do"): the map ends with v2 implemented and consumers migrated.
 - Origin of the pain: `database-diff-tools/meta/friction-log.md` (~10 harvesting entries, 2026-11-21 → 2026-12-09). Today's `harvest_web.py` only falls back to `markitdown` when `trafilatura` returns *empty* output, so **partial silent loss** (lists, SVG/CSS/img checkmark tables, trailing sections, JSON-LD `dateModified`, inline images) is never caught, and `curl -f` masks HTTP 403/404/DNS as `[SKIP] No extractable content`.
 - Repo content in **English**. Follow the user's CLI conventions (see ticket 01).
-- **Corpus is hybrid**: (1) committed manifest of real problematic URLs + must-contain / must-not-contain assertions; (2) full HTML snapshots in gitignored `.cache/` with capture date (+ Wayback URL when available); (3) committed **minimal hand-reduced HTML fixtures** per failure pattern — offline regression tests *and* upstream reproductions. Never commit full third-party pages.
+- **Corpus is hybrid**: (1) committed manifest of real problematic URLs + must-contain / must-not-contain assertions; (2) full HTML snapshots in a gitignored snapshot dir (not plain `.cache/`, which `clean.sh --all` wipes) with capture date (+ Wayback URL when available); (3) committed **minimal hand-reduced HTML fixtures** per failure pattern — offline regression tests *and* upstream reproductions. Never commit full third-party pages.
 - **Extractor families**: local HTML→MD (any language, called via subprocess) by default; headless browser (local Chrome) as automatic escalation for JS-rendered content; **remote services (Jina Reader, Firecrawl…) only as a benchmark ceiling, never in the CLI**.
+- **DOM pre-pass is part of v2** (from the extractor landscape): icons/SVG/aria-labels → text, unwrap `<details>`, strip permalink anchors, normalise `\xa0`, before any extractor runs. Main-content boundary detection and HTML→Markdown conversion are treated as separate, swappable stages.
 - Orchestrator stays in Python; non-Python extractors are invoked as binaries if the benchmark justifies them.
 - **Images**: always keep `![alt](absolute-src)` placeholders in place; optional `--download-images`; flag likely image-borne evidence in diagnostics. No OCR/vision.
 - **Discovery**: generic mechanisms (sitemap.xml / robots.txt sitemaps, `<iframe>`/`<frame src>`, links from rendered DOM after headless escalation). Platform adapters (Confluence REST/CQL first) **only** if a benchmark discovery case still fails generically.
@@ -23,6 +24,9 @@ Label: `wayfinder:map`
 ## Decisions so far
 
 <!-- one line per resolved ticket: [title](issues/NN-slug.md) — gist -->
+
+- [CLI conventions from the user's existing CLIs](issues/01-cli-conventions.md) — follow the redmine-cli/sigd-controlplane lineage (src-layout, uv_build, pytest tiers, ruff ALL, prek, scripts/*.sh, thin CLI + Protocols); 20 divergences split into the output-contract and scaffolding grilling tickets.
+- [Landscape of HTML→Markdown extractors to benchmark](issues/02-extractor-landscape.md) — 10-config shortlist (trafilatura 2.4.0 baseline, defuddle, Readability+turndown, readability-lxml→xberg, selector→htmd, mdream, markitdown, headless dump-dom; Jina/Firecrawl ceilings); no extractor handles text-less checkmarks → v2 needs its own DOM pre-pass; boundary detection and conversion are separate choices; docling and crawl4ai excluded from the CLI.
 
 ## Not yet specified
 

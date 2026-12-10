@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Widget Tool Guide | Example Docs</title>
+<meta property="og:title" content="Widget Tool Guide">
+<meta property="article:published_time" content="2025-01-10T09:00:00Z">
+<meta property="article:modified_time" content="2026-11-02T09:00:00Z">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Widget Tool Guide","datePublished":"2025-01-10","dateModified":"2026-11-02","author":{"@type":"Person","name":"Ada Lovelace"}}</script>
+</head><body>
+<header><nav><ul><li><a href="/">Home</a></li><li><a href="/docs">Docs</a></li><li><a href="/blog">Blog</a></li></ul></nav></header>
+<main><article>
+<h1 id="guide">Widget Tool Guide <a class="headerlink" href="#guide">¶</a></h1>
+<p class="byline">By <span class="author">Grace Hopper</span></p>
+<p>Widget compares two database schemas and produces a migration plan. This paragraph is long enough to look like main content for heuristic extractors that count characters and punctuation, like this, and that.</p>
+<h2 id="features">Features <a href="#features">#</a></h2>
+<p>Key features include:</p>
+<ul>
+<li>FEATLIST-ALPHA schema diffing
+ <ul><li>FEATSUB-ONE nested tables</li><li>FEATSUB-TWO nested views</li></ul></li>
+<li>FEATLIST-BETA drift detection</li>
+<li>FEATLIST-GAMMA declarative migrations</li>
+</ul>
+<h2 id="support">Support matrix</h2>
+<table>
+<thead><tr><th>Engine</th><th>Diff</th><th>Apply</th><th>Lint</th><th>Drift</th></tr></thead>
+<tbody>
+<tr><td>PostgreSQL</td><td><svg class="icon" aria-label="Yes" viewBox="0 0 10 10"><path d="M1 5l3 3 5-7"/></svg></td><td><img src="/img/check.svg" alt="Yes"></td><td><span class="icon--tick"></span></td><td class="checked"></td></tr>
+<tr><td>MySQL</td><td>✓</td><td><img src="/img/cross.svg" alt="No"></td><td><span class="icon--cross"></span></td><td class="unchecked"></td></tr>
+</tbody></table>
+<h2 id="arch">Architecture</h2>
+<p>The pipeline is shown below.</p>
+<p><img src="/img/arch.png" alt="DIAGRAM-ALT parser to differ to planner"></p>
+<pre><code class="language-python">def plan(a, b):
+&nbsp;&nbsp;&nbsp;&nbsp;return diff(a, b)  # CODE-MARKER
+</code></pre>
+<p>See <a href="#features">the features section</a> for details.</p>
+<details><summary>Advanced options</summary><p>HIDDEN-MARKER the advanced options let you tune the planner thresholds.</p></details>
+<div style="display:none"><p>CSSHIDDEN-MARKER this content is hidden by CSS.</p></div>
+<h2 id="whats-new">What's new</h2>
+<ul><li>CHANGELOG-ONE 2.0 adds drift</li><li>CHANGELOG-TWO 1.9 adds lint</li></ul>
+</article></main>
+<footer><p>Copyright Example Inc. FOOTER-MARKER</p></footer>
+</body></html>
