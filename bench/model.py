@@ -1,0 +1,59 @@
+"""Plain data shared by the benchmark: what an extractor reads and what it returns."""
+
+from dataclasses import dataclass
+from typing import Protocol
+
+
+@dataclass(frozen=True)
+class Page:
+    """One input to an extractor."""
+
+    case_id: str
+    url: str
+    """The final URL of the capture: the base for relative links."""
+    html: str
+
+
+@dataclass(frozen=True)
+class Extraction:
+    """What a subject produced for one page.
+
+    ``None`` in ``metadata``, ``diagnostics``, ``pages`` or ``url_diagnostics``
+    means the subject cannot produce that output at all, so assertions on it are
+    scored ``n/a`` instead of ``fail``.
+    """
+
+    markdown: str
+    """The body only, without frontmatter."""
+    metadata: dict[str, str] | None = None
+    """``author``, ``date_published`` and ``date_modified``, when reported."""
+    diagnostics: tuple[str, ...] | None = None
+    pages: tuple[str, ...] | None = None
+    """URLs of the HTML pages a crawl harvested."""
+    url_diagnostics: dict[str, tuple[str, ...]] | None = None
+    """Diagnostics reported per URL during a crawl."""
+
+
+class ExtractorError(Exception):
+    """An extractor crashed, timed out or printed something unreadable."""
+
+
+class Extractor(Protocol):
+    """An HTML-to-Markdown extractor under benchmark."""
+
+    @property
+    def name(self) -> str: ...
+
+    @property
+    def family(self) -> str:
+        """``main-content``, ``full-page``, ``boundary+converter`` or ``ceiling``."""
+        ...
+
+    @property
+    def command(self) -> str:
+        """How the tool is called, for the results document."""
+        ...
+
+    def version(self) -> str: ...
+
+    def extract(self, page: Page) -> Extraction: ...

@@ -1,0 +1,42 @@
+# Benchmark
+
+Scores HTML-to-Markdown extractors against the [benchmark corpus](../corpus/README.md), so the extraction strategy is chosen by measurement. Built in [ticket 05](../.scratch/harvester-v2/issues/05-run-benchmark.md); the results are in [`RESULTS.md`](RESULTS.md).
+
+`bench/` is a dev tool outside the wheel, like `corpus/`. It is not part of the test suite; only its scorer has unit tests (`tests/test_bench_scoring.py`).
+
+## Setup
+
+```sh
+uv sync                     # Python extractors: the `bench` dependency group
+bench/install.sh            # Node extractors (bench/node/) and htmd-cli (.cache/bench-tools/)
+uv run corpus/capture.py    # snapshots, if corpus/snapshots/ is empty (see corpus/README.md)
+```
+
+Versions are pinned where each toolchain keeps them: `pyproject.toml`/`uv.lock` for Python, `bench/node/package-lock.json` for Node, `HTMD_CLI_VERSION` in `bench/install.sh` for htmd. `trafilatura==2.3.1` (`harvest_web.py`'s version) runs in an isolated uv environment so it does not clash with the newer one in the `bench` group.
+
+## Commands
+
+```sh
+uv run python -m bench run                    # every offline config × every case; writes results and RESULTS.md
+uv run python -m bench run --case ID --config ID   # a subset; prints failures, writes nothing
+uv run python -m bench report                 # regenerate RESULTS.md from bench/results/*.json
+uv run python -m bench verify                 # re-run offline and diff results.json; exit 1 on any change
+```
+
+## How it works
+
+- A **config** is an extractor, with or without the DOM pre-pass, on one input: `static` (`page.html`) or `rendered` (`rendered.html`). Its id reads `extractor[+pp]@input`. The configs are listed in `bench/configs.py`.
+- Each extractor gets the snapshot HTML and the capture's final URL, the base for relative links.
+- `bench/scoring.py` implements the `expect` keys and matching rules of [`corpus/README.md`](../corpus/README.md) and scores one assertion per expected item: `pass`, `fail` or `n/a`. `n/a` is for outputs the subject cannot produce: `diagnostic`, `diagnostics`, `diagnostics_for` and `discovery` for any plain extractor, and `metadata` for converters that report none. These keys become scorable once `webharvest` itself is a bench subject. `no_content_from` is scored for every extractor.
+- A crash or timeout is recorded as `error` and scored as empty output. A case with nothing to extract (DNS failure, or the conditional `connect_timeout` case when the drop did not recur) is `skipped`.
+
+## Files
+
+| Path                            | Committed           | What                                                                    |
+| ------------------------------- | ------------------- | ----------------------------------------------------------------------- |
+| `results/results.json`          | yes                 | configs, corpus hashes and per-assertion outcomes: what `verify` checks |
+| `results/timings.json`          | yes                 | wall time per page; not verified                                        |
+| `RESULTS.md`                    | yes                 | generated from the JSON files                                           |
+| `.cache/bench/output/<config>/` | **no** (gitignored) | extracted Markdown, one file per case                                   |
+
+Extracted Markdown is third-party content and stays in `.cache/`. The results quote only manifest values and short structural facts (a code-block language, a reported date), never page text.

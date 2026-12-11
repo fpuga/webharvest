@@ -1,0 +1,5427 @@
+{
+ "configs": {
+  "harvest_web@static": {
+   "command": "trafilatura --markdown --with-metadata --formatting --links (extract(url=final_url))",
+   "extractor": "harvest_web",
+   "family": "main-content",
+   "input": "static",
+   "prepass": false,
+   "version": "2.3.1"
+  },
+  "trafilatura-2.3.1@static": {
+   "command": "trafilatura --markdown --with-metadata --formatting --images --links (extract(url=final_url))",
+   "extractor": "trafilatura-2.3.1",
+   "family": "main-content",
+   "input": "static",
+   "prepass": false,
+   "version": "2.3.1"
+  },
+  "trafilatura-recall@static": {
+   "command": "trafilatura --markdown --with-metadata --formatting --images --links --recall (extract(url=final_url))",
+   "extractor": "trafilatura-recall",
+   "family": "main-content",
+   "input": "static",
+   "prepass": false,
+   "version": "2.4.0"
+  },
+  "trafilatura@static": {
+   "command": "trafilatura --markdown --with-metadata --formatting --images --links (extract(url=final_url))",
+   "extractor": "trafilatura",
+   "family": "main-content",
+   "input": "static",
+   "prepass": false,
+   "version": "2.4.0"
+  }
+ },
+ "corpus": {
+  "manifest_sha256": "039fe9eb484f4ac34bf09f144d3e1bc72f1598ec95bffb4845e2b15308865336",
+  "snapshots": {
+   "altova-databasespy-editions": {
+    "static": "db50604956e24c81043901fa491632b3dc47a4eb75f5e7bd6d2fcf8044bebf61"
+   },
+   "altova-databasespy-whatsnew": {
+    "static": "a889fe74f48e48876a01530ec527e82982af135dfad60718b8da0704e0ca065e"
+   },
+   "apexsql-diff-product-wayback": {
+    "static": "907fb672f95a30e3f8919b3deadc22e16977f54b22a427136fe3643ec537c0a7"
+   },
+   "apexsql-kb-cli-switches-wayback": {
+    "static": "e54d6bd6b08032e90795c72dd7cf07cf6176c2a0883b09e20b4e45f1b335c03b"
+   },
+   "apgdiff-links-list": {
+    "static": "e0eb4074f63ed3033e196cb243957c032390b1d7579fd59ad3927c2ea8c8dd8f"
+   },
+   "apgdiff-site-discovery": {
+    "static": "6d57ff3651bfd417f742b0c18146ecfe55243a23e571000624a7b95a85d07794"
+   },
+   "bytebase-state-vs-migration-blog": {
+    "static": "84e05c6cb019d14bf5625f83aa22b3fd30646bfabb267664b6c1a2c28c439722"
+   },
+   "control-postgresql-pg-dump": {
+    "static": "4a4f87befa30198014c5e993cb764490f06abbc0e880104970fae711c24af692"
+   },
+   "control-thebuild-retail-ddl": {
+    "static": "1f6024c0e6da3d9fca16ea9cfba8bd136c2b545202fb50a32a139fafd78a66c6"
+   },
+   "depesz-short-alter-table-comments": {
+    "static": "538640638691397fd84baa159df511e63cc31b5ffd80ebd7314d4adba1c6129a"
+   },
+   "devart-docs-discovery": {
+    "static": "0aef0d156127ed3d08639425ac10f4bba17bc6f6e486ba84d6476eab63a797f6"
+   },
+   "devart-docs-setting-data-sources": {
+    "static": "e0ac0c753c966fdce61554096f662e8cbc821216d92c5b40b5900e7e3cef3db4"
+   },
+   "devart-sql-schemacompare-editions": {
+    "static": "8384599db3871c9e1c7e1e09bf2a1c492e73a040287d32f395c495e418a7b101"
+   },
+   "devart-sql-schemacompare-ordering": {
+    "static": "b701a74a63f02b945244fbbcfa3c1ac2e3bc24fd52401881880a8c7855890f62"
+   },
+   "enterprisecraftsmanship-state-vs-migration": {
+    "static": "32ae98ab224f712e549b257a28b82d5213f47af8021c7258baa6c0db6e2e8bb8"
+   },
+   "idera-sqlcomparison-404": {
+    "static": "9382aac94bce47a94dcdcdf8fca4d608a34c70a50382949552b9c71831abf2c2"
+   },
+   "idera-wiki-turnstile": {
+    "static": "c965763daae12da728fc64cd5727d28aa31fffd5d8d0e2b249f61df55fa29910"
+   },
+   "percona-diffing-postgresql-schema": {
+    "static": "ace6e2d0a7077a5f3d7f3470c49def5bf0ca9174ef834a33b96f48bba310c0df"
+   },
+   "pgdiff-ghpages-trailing": {
+    "static": "226ce4a578ae4efb5f6cecd00cb629c087ff504b5716fe286503df844e38dc6e"
+   },
+   "pgmig-configuration": {
+    "static": "9d11a80f680633bce0e635f8e000ea4513851cb5ed3a8037ae32211f01b031d4"
+   },
+   "pgmig-discovery": {
+    "static": "66b585e4012c7cdeb97b78cf79f405a00e3ee8e140a5e27b20e3ab82833ac306"
+   },
+   "pgmig-faq": {
+    "static": "27dbca8ce3b71d3285e796e34a3d2178d97a9b8caef8ccb2b9b1f0d2b53f4e8c"
+   },
+   "pgmig-reference-api": {
+    "static": "34b6c3e2b9561ad80edbb01e42d28597059f1a2fba36e7fbcab7872f5f55742c"
+   },
+   "planetscale-schemadiff-blog": {
+    "static": "350f3db780d09561c564dd1e70c5f0509645d776fe31fb455029e5d038901ec4"
+   },
+   "postgresai-lock-timeout": {
+    "static": "ca6dd194fd17341677d95d258adaa330ffab83de4dc37b2fce2ba0cd2f82f30a"
+   },
+   "pyrseas-apgdiff-comments": {
+    "static": "7d154bee6ac60211b43bcf18ccdf0a48939cc221a1b7f8d88686c1837659b84f"
+   },
+   "quest-support-apexsql-waf": {
+    "static": "794fb940ad54d9fc7042cfa3bc65ece04491d32a056d74ba3694e6c6aefff2ea"
+   },
+   "quest-toad-product-waf": {
+    "static": "0b744aa2355ed4063ab729071852e8e769d4768c518855360cb36285ae07858c"
+   },
+   "redgate-pgcompare-pricing": {
+    "static": "d6a0796aff9e82988d2ee4b6745701ce57a436473939b4687545caf806095d9b"
+   },
+   "redgate-pgcompare-product": {
+    "static": "0fb3905cdb40cacf09aaf105fcab79195b5cedc30b6768029b7b13ee7ebe2a59"
+   },
+   "redgate-sco-command-line-switches": {
+    "static": "ab03ca1870c1b4b1066df149670d80b49c143c1874d8ba57aba96ce3172dd075"
+   },
+   "redgate-sdc-data-types-png": {
+    "static": "eac49607c3bf6d777bbe51100a3747e58051f102b06562dc3f8e9fbadfccec0a"
+   },
+   "redgate-sdc-docs-discovery": {
+    "static": "a51223c4d8a9f4b3f5b28faa6bfc907f5055a8c01bf0297020d1e66abbb26770"
+   },
+   "redgate-sql-compare-product": {
+    "static": "2314074c89bc767003b920842649bc3010082347164b0bf1e93a964a7b3b51e3"
+   },
+   "thebuild-gucs-lock-timeout": {
+    "static": "3f79c0a65a8c5680e6b50094f005e0ca9cfd6d5e39379afffd2ee09136951add"
+   },
+   "toadforsqlserver-waf": {
+    "static": "7585d4261eec6739799a78dc3e023afa53c3afc52c8c9b3ecbed53b57c9280bb"
+   },
+   "xsql-helpstudio-iframe": {
+    "static": "de1473d1ef1ca00b2937e0c587769a17f9d8d446cd297b5573023a6ef4f35448"
+   }
+  }
+ },
+ "results": [
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Full list of features"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Backup files (both native SQL Server & Redgate SQL Backup Pro)"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Folders of SQL scripts (for source control)"
+    },
+    {
+     "detail": "Standard: got no, want yes; Pro: got no, want yes",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Snapshots of the schema"
+    },
+    {
+     "detail": "Pro: got no, want yes",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Backup files (both native SQL Server"
+    },
+    {
+     "detail": "Pro: got no, want yes",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Folders of SQL scripts (for source control)"
+    }
+   ],
+   "case": "redgate-sql-compare-product",
+   "config": "harvest_web@static",
+   "output_chars": 8786,
+   "output_sha256": "05396d3f76fc6affd8fd6dcf6d45377b2f97567def2b7e9a2ed9000181a4d120",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Full list of features"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Backup files (both native SQL Server & Redgate SQL Backup Pro)"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Folders of SQL scripts (for source control)"
+    },
+    {
+     "detail": "Standard: got no, want yes; Pro: got no, want yes",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Snapshots of the schema"
+    },
+    {
+     "detail": "Pro: got no, want yes",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Backup files (both native SQL Server"
+    },
+    {
+     "detail": "Pro: got no, want yes",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Folders of SQL scripts (for source control)"
+    }
+   ],
+   "case": "redgate-sql-compare-product",
+   "config": "trafilatura-2.3.1@static",
+   "output_chars": 10147,
+   "output_sha256": "7a6108b2af4314c2e099f7b98dfd6cac4e7889c91f78323203a87452c271140f",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Full list of features"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Backup files (both native SQL Server & Redgate SQL Backup Pro)"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Folders of SQL scripts (for source control)"
+    },
+    {
+     "detail": "Standard: got no, want yes; Pro: got no, want yes",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Snapshots of the schema"
+    },
+    {
+     "detail": "Pro: got no, want yes",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Backup files (both native SQL Server"
+    },
+    {
+     "detail": "Pro: got no, want yes",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Folders of SQL scripts (for source control)"
+    }
+   ],
+   "case": "redgate-sql-compare-product",
+   "config": "trafilatura@static",
+   "output_chars": 10149,
+   "output_sha256": "5a1f8d10bb906209460d7451266eac724c75ae0b3febef0a89a4d21526d07865",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Full list of features"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Backup files (both native SQL Server & Redgate SQL Backup Pro)"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Folders of SQL scripts (for source control)"
+    },
+    {
+     "detail": "Standard: got no, want yes; Pro: got no, want yes",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Snapshots of the schema"
+    },
+    {
+     "detail": "Pro: got no, want yes",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Backup files (both native SQL Server"
+    },
+    {
+     "detail": "Pro: got no, want yes",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Folders of SQL scripts (for source control)"
+    }
+   ],
+   "case": "redgate-sql-compare-product",
+   "config": "trafilatura-recall@static",
+   "output_chars": 10149,
+   "output_sha256": "5a1f8d10bb906209460d7451266eac724c75ae0b3febef0a89a4d21526d07865",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "PostgreSQL schema comparison for faster, safer deployments"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Auto-generates SQL scripts that handle object dependencies"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Supports PostgreSQL version 9 -latest"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "fail",
+     "target": "Ensure data security and compliance with monitoring and change traceability"
+    }
+   ],
+   "case": "redgate-pgcompare-product",
+   "config": "harvest_web@static",
+   "output_chars": 3386,
+   "output_sha256": "d84c11ddb9827a63972fd4531fa8cb5398a6f4caacf74152a546fd0c48cde201",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "PostgreSQL schema comparison for faster, safer deployments"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Auto-generates SQL scripts that handle object dependencies"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Supports PostgreSQL version 9 -latest"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "fail",
+     "target": "Ensure data security and compliance with monitoring and change traceability"
+    }
+   ],
+   "case": "redgate-pgcompare-product",
+   "config": "trafilatura-2.3.1@static",
+   "output_chars": 3829,
+   "output_sha256": "c8e1d40023d77efddcb2e63ebdbb7ab1cc4c2cc384bebc167075206145990300",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "PostgreSQL schema comparison for faster, safer deployments"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Auto-generates SQL scripts that handle object dependencies"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Supports PostgreSQL version 9 -latest"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "fail",
+     "target": "Ensure data security and compliance with monitoring and change traceability"
+    }
+   ],
+   "case": "redgate-pgcompare-product",
+   "config": "trafilatura@static",
+   "output_chars": 3829,
+   "output_sha256": "c8e1d40023d77efddcb2e63ebdbb7ab1cc4c2cc384bebc167075206145990300",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "PostgreSQL schema comparison for faster, safer deployments"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Auto-generates SQL scripts that handle object dependencies"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Supports PostgreSQL version 9 -latest"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "fail",
+     "target": "Ensure data security and compliance with monitoring and change traceability"
+    }
+   ],
+   "case": "redgate-pgcompare-product",
+   "config": "trafilatura-recall@static",
+   "output_chars": 3829,
+   "output_sha256": "c8e1d40023d77efddcb2e63ebdbb7ab1cc4c2cc384bebc167075206145990300",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Subscription options"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "No. of user licenses"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "fail",
+     "target": "Loading price"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "fail",
+     "target": "\\d+/user/year"
+    }
+   ],
+   "case": "redgate-pgcompare-pricing",
+   "config": "harvest_web@static",
+   "output_chars": 754,
+   "output_sha256": "c034a1d456d9bf8a44a0a569b2cc96188cfcd613b1656f6661168d8d0b0eb6ab",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Subscription options"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "No. of user licenses"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "fail",
+     "target": "Loading price"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "fail",
+     "target": "\\d+/user/year"
+    }
+   ],
+   "case": "redgate-pgcompare-pricing",
+   "config": "trafilatura-2.3.1@static",
+   "output_chars": 1007,
+   "output_sha256": "5ab17de0cd4563a9079f4f9e71f3d273d6f2d6f576c48cc3b102b3fbbbd132ff",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Subscription options"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "No. of user licenses"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "fail",
+     "target": "Loading price"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "fail",
+     "target": "\\d+/user/year"
+    }
+   ],
+   "case": "redgate-pgcompare-pricing",
+   "config": "trafilatura@static",
+   "output_chars": 1007,
+   "output_sha256": "5ab17de0cd4563a9079f4f9e71f3d273d6f2d6f576c48cc3b102b3fbbbd132ff",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Subscription options"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "No. of user licenses"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "fail",
+     "target": "Loading price"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "fail",
+     "target": "\\d+/user/year"
+    }
+   ],
+   "case": "redgate-pgcompare-pricing",
+   "config": "trafilatura-recall@static",
+   "output_chars": 1007,
+   "output_sha256": "5ab17de0cd4563a9079f4f9e71f3d273d6f2d6f576c48cc3b102b3fbbbd132ff",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "The table below shows which data types can be compared:"
+    },
+    {
+     "detail": "no image with that src",
+     "key": "images",
+     "outcome": "fail",
+     "target": "https://documentation.red-gate.com/sdc/files/322737766/322737767/1/1765363299130/DataCompareAllowedDataConversions.png"
+    },
+    {
+     "detail": "",
+     "key": "diagnostics",
+     "outcome": "n/a",
+     "target": "image_evidence"
+    }
+   ],
+   "case": "redgate-sdc-data-types-png",
+   "config": "harvest_web@static",
+   "output_chars": 378,
+   "output_sha256": "3ba9e4d762c5abe17a8623bd99eaf99558523ca3d2a1ca42b83c8b9a0fb0af8e",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "The table below shows which data types can be compared:"
+    },
+    {
+     "detail": "no image with that src",
+     "key": "images",
+     "outcome": "fail",
+     "target": "https://documentation.red-gate.com/sdc/files/322737766/322737767/1/1765363299130/DataCompareAllowedDataConversions.png"
+    },
+    {
+     "detail": "",
+     "key": "diagnostics",
+     "outcome": "n/a",
+     "target": "image_evidence"
+    }
+   ],
+   "case": "redgate-sdc-data-types-png",
+   "config": "trafilatura-2.3.1@static",
+   "output_chars": 378,
+   "output_sha256": "3ba9e4d762c5abe17a8623bd99eaf99558523ca3d2a1ca42b83c8b9a0fb0af8e",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "The table below shows which data types can be compared:"
+    },
+    {
+     "detail": "no image with that src",
+     "key": "images",
+     "outcome": "fail",
+     "target": "https://documentation.red-gate.com/sdc/files/322737766/322737767/1/1765363299130/DataCompareAllowedDataConversions.png"
+    },
+    {
+     "detail": "",
+     "key": "diagnostics",
+     "outcome": "n/a",
+     "target": "image_evidence"
+    }
+   ],
+   "case": "redgate-sdc-data-types-png",
+   "config": "trafilatura@static",
+   "output_chars": 378,
+   "output_sha256": "3ba9e4d762c5abe17a8623bd99eaf99558523ca3d2a1ca42b83c8b9a0fb0af8e",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "The table below shows which data types can be compared:"
+    },
+    {
+     "detail": "no image with that src",
+     "key": "images",
+     "outcome": "fail",
+     "target": "https://documentation.red-gate.com/sdc/files/322737766/322737767/1/1765363299130/DataCompareAllowedDataConversions.png"
+    },
+    {
+     "detail": "",
+     "key": "diagnostics",
+     "outcome": "n/a",
+     "target": "image_evidence"
+    }
+   ],
+   "case": "redgate-sdc-data-types-png",
+   "config": "trafilatura-recall@static",
+   "output_chars": 378,
+   "output_sha256": "3ba9e4d762c5abe17a8623bd99eaf99558523ca3d2a1ca42b83c8b9a0fb0af8e",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Aborts the deployment if there are any deployment warnings at or above the warning level specified."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "sco /activateSerial:123-456-789012-ABCD"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "/abortonwarnings:<warning level>"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "/verbose"
+    }
+   ],
+   "case": "redgate-sco-command-line-switches",
+   "config": "harvest_web@static",
+   "output_chars": 14250,
+   "output_sha256": "55414ccae182f2abec23a77ddfbb2e19b2f151544d7cd4db2333c4420d5a1b16",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Aborts the deployment if there are any deployment warnings at or above the warning level specified."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "sco /activateSerial:123-456-789012-ABCD"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "/abortonwarnings:<warning level>"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "/verbose"
+    }
+   ],
+   "case": "redgate-sco-command-line-switches",
+   "config": "trafilatura-2.3.1@static",
+   "output_chars": 14250,
+   "output_sha256": "55414ccae182f2abec23a77ddfbb2e19b2f151544d7cd4db2333c4420d5a1b16",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Aborts the deployment if there are any deployment warnings at or above the warning level specified."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "sco /activateSerial:123-456-789012-ABCD"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "/abortonwarnings:<warning level>"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "/verbose"
+    }
+   ],
+   "case": "redgate-sco-command-line-switches",
+   "config": "trafilatura@static",
+   "output_chars": 14250,
+   "output_sha256": "55414ccae182f2abec23a77ddfbb2e19b2f151544d7cd4db2333c4420d5a1b16",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Aborts the deployment if there are any deployment warnings at or above the warning level specified."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "sco /activateSerial:123-456-789012-ABCD"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "/abortonwarnings:<warning level>"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "/verbose"
+    }
+   ],
+   "case": "redgate-sco-command-line-switches",
+   "config": "trafilatura-recall@static",
+   "output_chars": 14250,
+   "output_sha256": "55414ccae182f2abec23a77ddfbb2e19b2f151544d7cd4db2333c4420d5a1b16",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Connectivity to Servers and Clouds"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Data-tier application packages (DACPAC)"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Schedule tasks with the command-line interface (CLI)"
+    },
+    {
+     "detail": "row not found",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "SQL Server 2025"
+    },
+    {
+     "detail": "row not found",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Data-tier application packages (DACPAC)"
+    },
+    {
+     "detail": "row not found",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Schedule tasks with the command-line interface (CLI)"
+    }
+   ],
+   "case": "devart-sql-schemacompare-editions",
+   "config": "harvest_web@static",
+   "output_chars": 787,
+   "output_sha256": "7ee5d18f514bff6e1b062eac8c00599e40615d65468837207e645ed0dfd5abd3",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Connectivity to Servers and Clouds"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Data-tier application packages (DACPAC)"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Schedule tasks with the command-line interface (CLI)"
+    },
+    {
+     "detail": "row not found",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "SQL Server 2025"
+    },
+    {
+     "detail": "row not found",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Data-tier application packages (DACPAC)"
+    },
+    {
+     "detail": "row not found",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Schedule tasks with the command-line interface (CLI)"
+    }
+   ],
+   "case": "devart-sql-schemacompare-editions",
+   "config": "trafilatura-2.3.1@static",
+   "output_chars": 787,
+   "output_sha256": "7ee5d18f514bff6e1b062eac8c00599e40615d65468837207e645ed0dfd5abd3",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Connectivity to Servers and Clouds"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Data-tier application packages (DACPAC)"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Schedule tasks with the command-line interface (CLI)"
+    },
+    {
+     "detail": "row not found",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "SQL Server 2025"
+    },
+    {
+     "detail": "row not found",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Data-tier application packages (DACPAC)"
+    },
+    {
+     "detail": "row not found",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Schedule tasks with the command-line interface (CLI)"
+    }
+   ],
+   "case": "devart-sql-schemacompare-editions",
+   "config": "trafilatura@static",
+   "output_chars": 787,
+   "output_sha256": "7ee5d18f514bff6e1b062eac8c00599e40615d65468837207e645ed0dfd5abd3",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Connectivity to Servers and Clouds"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Data-tier application packages (DACPAC)"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Schedule tasks with the command-line interface (CLI)"
+    },
+    {
+     "detail": "row not found",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "SQL Server 2025"
+    },
+    {
+     "detail": "row not found",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Data-tier application packages (DACPAC)"
+    },
+    {
+     "detail": "row not found",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Schedule tasks with the command-line interface (CLI)"
+    }
+   ],
+   "case": "devart-sql-schemacompare-editions",
+   "config": "trafilatura-recall@static",
+   "output_chars": 787,
+   "output_sha256": "7ee5d18f514bff6e1b062eac8c00599e40615d65468837207e645ed0dfd5abd3",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Basic features edition"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Full-featured edition"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Price does not include taxes"
+    }
+   ],
+   "case": "devart-sql-schemacompare-ordering",
+   "config": "harvest_web@static",
+   "output_chars": 1025,
+   "output_sha256": "3c58f1d932f27bc27c87eabbbe3cf69668e04a2f0038180f06f75a4f19105eb9",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Basic features edition"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Full-featured edition"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Price does not include taxes"
+    }
+   ],
+   "case": "devart-sql-schemacompare-ordering",
+   "config": "trafilatura-2.3.1@static",
+   "output_chars": 1025,
+   "output_sha256": "3c58f1d932f27bc27c87eabbbe3cf69668e04a2f0038180f06f75a4f19105eb9",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Basic features edition"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Full-featured edition"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Price does not include taxes"
+    }
+   ],
+   "case": "devart-sql-schemacompare-ordering",
+   "config": "trafilatura@static",
+   "output_chars": 1025,
+   "output_sha256": "3c58f1d932f27bc27c87eabbbe3cf69668e04a2f0038180f06f75a4f19105eb9",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Basic features edition"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Full-featured edition"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Price does not include taxes"
+    }
+   ],
+   "case": "devart-sql-schemacompare-ordering",
+   "config": "trafilatura-recall@static",
+   "output_chars": 1025,
+   "output_sha256": "3c58f1d932f27bc27c87eabbbe3cf69668e04a2f0038180f06f75a4f19105eb9",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "has no configuration file"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Exit codes"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Show help for any command."
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "fail",
+     "target": "\\]\\(https://pgmig\\.readthedocs\\.io/?#"
+    }
+   ],
+   "case": "pgmig-configuration",
+   "config": "harvest_web@static",
+   "output_chars": 5103,
+   "output_sha256": "ff7fe22dc93ff1a94c3b435818c38dbfa52ddfab6ee1fe61ee250a78d73c3a02",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "has no configuration file"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Exit codes"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Show help for any command."
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "fail",
+     "target": "\\]\\(https://pgmig\\.readthedocs\\.io/?#"
+    }
+   ],
+   "case": "pgmig-configuration",
+   "config": "trafilatura-2.3.1@static",
+   "output_chars": 5103,
+   "output_sha256": "ff7fe22dc93ff1a94c3b435818c38dbfa52ddfab6ee1fe61ee250a78d73c3a02",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "has no configuration file"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Exit codes"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Show help for any command."
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "pass",
+     "target": "\\]\\(https://pgmig\\.readthedocs\\.io/?#"
+    }
+   ],
+   "case": "pgmig-configuration",
+   "config": "trafilatura@static",
+   "output_chars": 4959,
+   "output_sha256": "72b841a44a4cdba7046c5880d0912a7beabf716dea88580e54bc42532886522d",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "has no configuration file"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Exit codes"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Show help for any command."
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "pass",
+     "target": "\\]\\(https://pgmig\\.readthedocs\\.io/?#"
+    }
+   ],
+   "case": "pgmig-configuration",
+   "config": "trafilatura-recall@static",
+   "output_chars": 4959,
+   "output_sha256": "72b841a44a4cdba7046c5880d0912a7beabf716dea88580e54bc42532886522d",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Synchronous equivalent of"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "PgmigDbIdleTimeoutError"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "PgmigUnsupportedError"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "The database is in a state that pgmig does not yet support."
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "fail",
+     "target": "\\]\\(https://pgmig\\.readthedocs\\.io/?#"
+    }
+   ],
+   "case": "pgmig-reference-api",
+   "config": "harvest_web@static",
+   "output_chars": 4706,
+   "output_sha256": "d838f635f547b6e89e6210e0397f37d4b4ba6f04510fb4bd28e4ed6c7ff85a5b",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Synchronous equivalent of"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "PgmigDbIdleTimeoutError"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "PgmigUnsupportedError"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "The database is in a state that pgmig does not yet support."
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "fail",
+     "target": "\\]\\(https://pgmig\\.readthedocs\\.io/?#"
+    }
+   ],
+   "case": "pgmig-reference-api",
+   "config": "trafilatura-2.3.1@static",
+   "output_chars": 4706,
+   "output_sha256": "d838f635f547b6e89e6210e0397f37d4b4ba6f04510fb4bd28e4ed6c7ff85a5b",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Synchronous equivalent of"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "PgmigDbIdleTimeoutError"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "PgmigUnsupportedError"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "The database is in a state that pgmig does not yet support."
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "pass",
+     "target": "\\]\\(https://pgmig\\.readthedocs\\.io/?#"
+    }
+   ],
+   "case": "pgmig-reference-api",
+   "config": "trafilatura@static",
+   "output_chars": 4372,
+   "output_sha256": "d39354a27d540cc67372c701f94276820a7e42180b71a7c8aa78488edb889038",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Synchronous equivalent of"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "PgmigDbIdleTimeoutError"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "PgmigUnsupportedError"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "The database is in a state that pgmig does not yet support."
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "pass",
+     "target": "\\]\\(https://pgmig\\.readthedocs\\.io/?#"
+    }
+   ],
+   "case": "pgmig-reference-api",
+   "config": "trafilatura-recall@static",
+   "output_chars": 4372,
+   "output_sha256": "d39354a27d540cc67372c701f94276820a7e42180b71a7c8aa78488edb889038",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Which build should I install?"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Do I need libpq installed?"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Internal benchmarks showed it about 10% faster than asyncpg."
+    }
+   ],
+   "case": "pgmig-faq",
+   "config": "harvest_web@static",
+   "output_chars": 2107,
+   "output_sha256": "6cbab45f537818daf0b264704835e2fef2a481e56d809bbc9ae41deab0886f48",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Which build should I install?"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Do I need libpq installed?"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Internal benchmarks showed it about 10% faster than asyncpg."
+    }
+   ],
+   "case": "pgmig-faq",
+   "config": "trafilatura-2.3.1@static",
+   "output_chars": 2107,
+   "output_sha256": "6cbab45f537818daf0b264704835e2fef2a481e56d809bbc9ae41deab0886f48",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Which build should I install?"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Do I need libpq installed?"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Internal benchmarks showed it about 10% faster than asyncpg."
+    }
+   ],
+   "case": "pgmig-faq",
+   "config": "trafilatura@static",
+   "output_chars": 1822,
+   "output_sha256": "36f2a134b8833d6852216430be41be791988d68e27576ffa37705f39261775f2",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Which build should I install?"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Do I need libpq installed?"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Internal benchmarks showed it about 10% faster than asyncpg."
+    }
+   ],
+   "case": "pgmig-faq",
+   "config": "trafilatura-recall@static",
+   "output_chars": 1822,
+   "output_sha256": "36f2a134b8833d6852216430be41be791988d68e27576ffa37705f39261775f2",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Problems or missing feature?"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Added support for GENERATED COLUMN"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Fixed issue on DATA COMPARE when key fields name contains uppercase letters"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Added support for COMMENT ON statement for all objects"
+    }
+   ],
+   "case": "pgdiff-ghpages-trailing",
+   "config": "harvest_web@static",
+   "output_chars": 14619,
+   "output_sha256": "42fa4dc52184cb17c506280412cbbf52c7442c461c7f3a0ea89ebacfc29f1f34",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Problems or missing feature?"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Added support for GENERATED COLUMN"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Fixed issue on DATA COMPARE when key fields name contains uppercase letters"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Added support for COMMENT ON statement for all objects"
+    }
+   ],
+   "case": "pgdiff-ghpages-trailing",
+   "config": "trafilatura-2.3.1@static",
+   "output_chars": 14895,
+   "output_sha256": "b46b68352b4fb48ad66ae3bb72112b88eb6d242aa386ea9302e31bd52eb9da19",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Problems or missing feature?"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Added support for GENERATED COLUMN"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Fixed issue on DATA COMPARE when key fields name contains uppercase letters"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Added support for COMMENT ON statement for all objects"
+    }
+   ],
+   "case": "pgdiff-ghpages-trailing",
+   "config": "trafilatura@static",
+   "output_chars": 16675,
+   "output_sha256": "7a06102dd34a8446c5d60d97149319e7c3c84a63aef602753983189d1fe4cee4",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Problems or missing feature?"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Added support for GENERATED COLUMN"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Fixed issue on DATA COMPARE when key fields name contains uppercase letters"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Added support for COMMENT ON statement for all objects"
+    }
+   ],
+   "case": "pgdiff-ghpages-trailing",
+   "config": "trafilatura-recall@static",
+   "output_chars": 18474,
+   "output_sha256": "43378317053ae7f1eae8911a8838632a9893d3c44e0e05fd96e70eb6916a4e9a",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "32-bit version"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Line charts"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Candlestick charts"
+    },
+    {
+     "detail": "Enterprise: got no, want yes; Professional: got no, want yes",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "64-bit version"
+    },
+    {
+     "detail": "Enterprise: got no, want yes",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Line charts"
+    },
+    {
+     "detail": "Enterprise: got no, want yes",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Support for SQL queries that contain parameters (SQL Templates)"
+    }
+   ],
+   "case": "altova-databasespy-editions",
+   "config": "harvest_web@static",
+   "output_chars": 3999,
+   "output_sha256": "2f1614ee9a1c0f96339be4b2f0aef7b34c62cf60f9efc5c01a93be9b5d6aaace",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "32-bit version"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Line charts"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Candlestick charts"
+    },
+    {
+     "detail": "",
+     "key": "rows",
+     "outcome": "pass",
+     "target": "64-bit version"
+    },
+    {
+     "detail": "",
+     "key": "rows",
+     "outcome": "pass",
+     "target": "Line charts"
+    },
+    {
+     "detail": "",
+     "key": "rows",
+     "outcome": "pass",
+     "target": "Support for SQL queries that contain parameters (SQL Templates)"
+    }
+   ],
+   "case": "altova-databasespy-editions",
+   "config": "trafilatura-2.3.1@static",
+   "output_chars": 13767,
+   "output_sha256": "9cabd68fb022728d3527d5a508c73cc65866c15c9e3665df6bf29f6997849c15",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "32-bit version"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Line charts"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Candlestick charts"
+    },
+    {
+     "detail": "",
+     "key": "rows",
+     "outcome": "pass",
+     "target": "64-bit version"
+    },
+    {
+     "detail": "",
+     "key": "rows",
+     "outcome": "pass",
+     "target": "Line charts"
+    },
+    {
+     "detail": "",
+     "key": "rows",
+     "outcome": "pass",
+     "target": "Support for SQL queries that contain parameters (SQL Templates)"
+    }
+   ],
+   "case": "altova-databasespy-editions",
+   "config": "trafilatura@static",
+   "output_chars": 13767,
+   "output_sha256": "9cabd68fb022728d3527d5a508c73cc65866c15c9e3665df6bf29f6997849c15",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "32-bit version"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Line charts"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Candlestick charts"
+    },
+    {
+     "detail": "",
+     "key": "rows",
+     "outcome": "pass",
+     "target": "64-bit version"
+    },
+    {
+     "detail": "",
+     "key": "rows",
+     "outcome": "pass",
+     "target": "Line charts"
+    },
+    {
+     "detail": "",
+     "key": "rows",
+     "outcome": "pass",
+     "target": "Support for SQL queries that contain parameters (SQL Templates)"
+    }
+   ],
+   "case": "altova-databasespy-editions",
+   "config": "trafilatura-recall@static",
+   "output_chars": 13767,
+   "output_sha256": "9cabd68fb022728d3527d5a508c73cc65866c15c9e3665df6bf29f6997849c15",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Version 2027 of Altova DatabaseSpy was announced on October 29, 2026."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "2026r2 (May 27, 2026)"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "2025r2 (March 25, 2025)"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Support for PostgreSQL 17"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Undo support for projects"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Support for Teradata 16"
+    }
+   ],
+   "case": "altova-databasespy-whatsnew",
+   "config": "harvest_web@static",
+   "output_chars": 7355,
+   "output_sha256": "0024b05b8a050cfae146d90254631e1e4142d9fa2e6b3fdceb8d4ed6cc004376",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Version 2027 of Altova DatabaseSpy was announced on October 29, 2026."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "2026r2 (May 27, 2026)"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "2025r2 (March 25, 2025)"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Support for PostgreSQL 17"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Undo support for projects"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Support for Teradata 16"
+    }
+   ],
+   "case": "altova-databasespy-whatsnew",
+   "config": "trafilatura-2.3.1@static",
+   "output_chars": 39618,
+   "output_sha256": "5a2000c5ee5f6a0144a1297527c17a04a30ab548da304c81885351ace0f6e794",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Version 2027 of Altova DatabaseSpy was announced on October 29, 2026."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "2026r2 (May 27, 2026)"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "2025r2 (March 25, 2025)"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Support for PostgreSQL 17"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Undo support for projects"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Support for Teradata 16"
+    }
+   ],
+   "case": "altova-databasespy-whatsnew",
+   "config": "trafilatura@static",
+   "output_chars": 39618,
+   "output_sha256": "5a2000c5ee5f6a0144a1297527c17a04a30ab548da304c81885351ace0f6e794",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Version 2027 of Altova DatabaseSpy was announced on October 29, 2026."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "2026r2 (May 27, 2026)"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "2025r2 (March 25, 2025)"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Support for PostgreSQL 17"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Undo support for projects"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Support for Teradata 16"
+    }
+   ],
+   "case": "altova-databasespy-whatsnew",
+   "config": "trafilatura-recall@static",
+   "output_chars": 40043,
+   "output_sha256": "2e60aaff7c8935b9017c98e46c1fb3dbf4543ab189d09040298318b339eeafaf",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Native or natively compressed database backup"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Create rollback script"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Differential snapshot"
+    },
+    {
+     "detail": "row not found",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Native or natively compressed database backup"
+    },
+    {
+     "detail": "row not found",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Create rollback script"
+    },
+    {
+     "detail": "row not found",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Comparison and synchronization of edge constraints"
+    }
+   ],
+   "case": "apexsql-diff-product-wayback",
+   "config": "harvest_web@static",
+   "output_chars": 5104,
+   "output_sha256": "c89c6001b9cea07b6b3c33c1608d9a44d23efa2b2c504bf911a4059b22ddde7b",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Native or natively compressed database backup"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Create rollback script"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Differential snapshot"
+    },
+    {
+     "detail": "row not found",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Native or natively compressed database backup"
+    },
+    {
+     "detail": "row not found",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Create rollback script"
+    },
+    {
+     "detail": "row not found",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Comparison and synchronization of edge constraints"
+    }
+   ],
+   "case": "apexsql-diff-product-wayback",
+   "config": "trafilatura-2.3.1@static",
+   "output_chars": 5104,
+   "output_sha256": "c89c6001b9cea07b6b3c33c1608d9a44d23efa2b2c504bf911a4059b22ddde7b",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Native or natively compressed database backup"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Create rollback script"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Differential snapshot"
+    },
+    {
+     "detail": "row not found",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Native or natively compressed database backup"
+    },
+    {
+     "detail": "row not found",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Create rollback script"
+    },
+    {
+     "detail": "row not found",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Comparison and synchronization of edge constraints"
+    }
+   ],
+   "case": "apexsql-diff-product-wayback",
+   "config": "trafilatura@static",
+   "output_chars": 5133,
+   "output_sha256": "0b485cf4d72e5c93f247f1af000faa04fe9a216d6f00ed372c55a99a2f407c84",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Native or natively compressed database backup"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Create rollback script"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Differential snapshot"
+    },
+    {
+     "detail": "row not found",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Native or natively compressed database backup"
+    },
+    {
+     "detail": "row not found",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Create rollback script"
+    },
+    {
+     "detail": "row not found",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Comparison and synchronization of edge constraints"
+    }
+   ],
+   "case": "apexsql-diff-product-wayback",
+   "config": "trafilatura-recall@static",
+   "output_chars": 4425,
+   "output_sha256": "35f62d932b5ce2e7cd75c295df46b136403a1678bc9698a99d3c2839304e1a7a",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "IgnoreWithNoCheck [iwnc]"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "UseDropAndCreateTables [udct]"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "/ignore_table_attributes:ico ifd ifc"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "/struct_sync_options:iddo ith sud"
+    }
+   ],
+   "case": "apexsql-kb-cli-switches-wayback",
+   "config": "harvest_web@static",
+   "output_chars": 28027,
+   "output_sha256": "f040f53db581183225abf639aadfa5e1ee3693b6dd24773ac990a7374c34def8",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "IgnoreWithNoCheck [iwnc]"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "UseDropAndCreateTables [udct]"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "/ignore_table_attributes:ico ifd ifc"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "/struct_sync_options:iddo ith sud"
+    }
+   ],
+   "case": "apexsql-kb-cli-switches-wayback",
+   "config": "trafilatura-2.3.1@static",
+   "output_chars": 29059,
+   "output_sha256": "d4fab78de694c48466589fbb79144cd75916ae35d8ab9f76890d92974c2b6cd6",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "IgnoreWithNoCheck [iwnc]"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "UseDropAndCreateTables [udct]"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "/ignore_table_attributes:ico ifd ifc"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "/struct_sync_options:iddo ith sud"
+    }
+   ],
+   "case": "apexsql-kb-cli-switches-wayback",
+   "config": "trafilatura@static",
+   "output_chars": 29059,
+   "output_sha256": "d4fab78de694c48466589fbb79144cd75916ae35d8ab9f76890d92974c2b6cd6",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "IgnoreWithNoCheck [iwnc]"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "UseDropAndCreateTables [udct]"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "/ignore_table_attributes:ico ifd ifc"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "/struct_sync_options:iddo ith sud"
+    }
+   ],
+   "case": "apexsql-kb-cli-switches-wayback",
+   "config": "trafilatura-recall@static",
+   "output_chars": 35350,
+   "output_sha256": "87ff7303e27566dc33456c3ef00a845f37409c7ebe2634098082e223e23bc377",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Getting started with"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Showing changes"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Today we are releasing the"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "fail",
+     "target": "https://planetscale.com#"
+    },
+    {
+     "detail": "not reported",
+     "key": "metadata",
+     "outcome": "fail",
+     "target": "author"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "date_published"
+    }
+   ],
+   "case": "planetscale-schemadiff-blog",
+   "config": "harvest_web@static",
+   "output_chars": 3560,
+   "output_sha256": "67c3a4dacdcdafeb2f3d1c7064e3e4894a0e1e17b71b258f7adf0a1ca70a14a7",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Getting started with"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Showing changes"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Today we are releasing the"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "fail",
+     "target": "https://planetscale.com#"
+    },
+    {
+     "detail": "not reported",
+     "key": "metadata",
+     "outcome": "fail",
+     "target": "author"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "date_published"
+    }
+   ],
+   "case": "planetscale-schemadiff-blog",
+   "config": "trafilatura-2.3.1@static",
+   "output_chars": 3560,
+   "output_sha256": "67c3a4dacdcdafeb2f3d1c7064e3e4894a0e1e17b71b258f7adf0a1ca70a14a7",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Getting started with"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Showing changes"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Today we are releasing the"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": "https://planetscale.com#"
+    },
+    {
+     "detail": "not reported",
+     "key": "metadata",
+     "outcome": "fail",
+     "target": "author"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "date_published"
+    }
+   ],
+   "case": "planetscale-schemadiff-blog",
+   "config": "trafilatura@static",
+   "output_chars": 3662,
+   "output_sha256": "d75ea2046a082c98b7d46f583d064c2e888d54a4cc7752b4cbda3ea4b5d86b63",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Getting started with"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Showing changes"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Today we are releasing the"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": "https://planetscale.com#"
+    },
+    {
+     "detail": "not reported",
+     "key": "metadata",
+     "outcome": "fail",
+     "target": "author"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "date_published"
+    }
+   ],
+   "case": "planetscale-schemadiff-blog",
+   "config": "trafilatura-recall@static",
+   "output_chars": 3662,
+   "output_sha256": "d75ea2046a082c98b7d46f583d064c2e888d54a4cc7752b4cbda3ea4b5d86b63",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "This is a series of articles about database version control and database-as-code (GitOps)"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "author"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "date_published"
+    },
+    {
+     "detail": "not reported",
+     "key": "metadata",
+     "outcome": "fail",
+     "target": "date_modified"
+    }
+   ],
+   "case": "bytebase-state-vs-migration-blog",
+   "config": "harvest_web@static",
+   "output_chars": 10136,
+   "output_sha256": "5db0609fa158b566c3d5b328a521948caef2f04cccb0e1794cb5905c098af685",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "This is a series of articles about database version control and database-as-code (GitOps)"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "author"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "date_published"
+    },
+    {
+     "detail": "not reported",
+     "key": "metadata",
+     "outcome": "fail",
+     "target": "date_modified"
+    }
+   ],
+   "case": "bytebase-state-vs-migration-blog",
+   "config": "trafilatura-2.3.1@static",
+   "output_chars": 10136,
+   "output_sha256": "5db0609fa158b566c3d5b328a521948caef2f04cccb0e1794cb5905c098af685",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "This is a series of articles about database version control and database-as-code (GitOps)"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "author"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "date_published"
+    },
+    {
+     "detail": "not reported",
+     "key": "metadata",
+     "outcome": "fail",
+     "target": "date_modified"
+    }
+   ],
+   "case": "bytebase-state-vs-migration-blog",
+   "config": "trafilatura@static",
+   "output_chars": 10632,
+   "output_sha256": "b56466e83021e3be3ea73791e8ead5ea2de3a6d3411b8d5216a6653633128af0",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "This is a series of articles about database version control and database-as-code (GitOps)"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "author"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "date_published"
+    },
+    {
+     "detail": "not reported",
+     "key": "metadata",
+     "outcome": "fail",
+     "target": "date_modified"
+    }
+   ],
+   "case": "bytebase-state-vs-migration-blog",
+   "config": "trafilatura-recall@static",
+   "output_chars": 10632,
+   "output_sha256": "b56466e83021e3be3ea73791e8ead5ea2de3a6d3411b8d5216a6653633128af0",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "is a schema-migration safety parameter that happens to apply to every lock in the system."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "one to three seconds for DDL is the conventional range"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "author"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "date_published"
+    },
+    {
+     "detail": "not reported",
+     "key": "metadata",
+     "outcome": "fail",
+     "target": "date_modified"
+    }
+   ],
+   "case": "thebuild-gucs-lock-timeout",
+   "config": "harvest_web@static",
+   "output_chars": 5511,
+   "output_sha256": "7d6848c78e417a1fcabd949ccb9960f0eff6756fbdfaada66c835c03926ca8cd",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "is a schema-migration safety parameter that happens to apply to every lock in the system."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "one to three seconds for DDL is the conventional range"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "author"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "date_published"
+    },
+    {
+     "detail": "not reported",
+     "key": "metadata",
+     "outcome": "fail",
+     "target": "date_modified"
+    }
+   ],
+   "case": "thebuild-gucs-lock-timeout",
+   "config": "trafilatura-2.3.1@static",
+   "output_chars": 5588,
+   "output_sha256": "0a002afd12d52366c3e294eb5a3cde5d719b169f6eda7f1e69ab05373eb74d85",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "is a schema-migration safety parameter that happens to apply to every lock in the system."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "one to three seconds for DDL is the conventional range"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "author"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "date_published"
+    },
+    {
+     "detail": "not reported",
+     "key": "metadata",
+     "outcome": "fail",
+     "target": "date_modified"
+    }
+   ],
+   "case": "thebuild-gucs-lock-timeout",
+   "config": "trafilatura@static",
+   "output_chars": 5588,
+   "output_sha256": "0a002afd12d52366c3e294eb5a3cde5d719b169f6eda7f1e69ab05373eb74d85",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "is a schema-migration safety parameter that happens to apply to every lock in the system."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "one to three seconds for DDL is the conventional range"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "author"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "date_published"
+    },
+    {
+     "detail": "not reported",
+     "key": "metadata",
+     "outcome": "fail",
+     "target": "date_modified"
+    }
+   ],
+   "case": "thebuild-gucs-lock-timeout",
+   "config": "trafilatura-recall@static",
+   "output_chars": 5588,
+   "output_sha256": "0a002afd12d52366c3e294eb5a3cde5d719b169f6eda7f1e69ab05373eb74d85",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "fail",
+     "target": " "
+    },
+    {
+     "detail": "no image with that src",
+     "key": "images",
+     "outcome": "fail",
+     "target": "https://enterprisecraftsmanship.com/images/2015/2015-08-18-2.png"
+    },
+    {
+     "detail": "no image with that src",
+     "key": "images",
+     "outcome": "fail",
+     "target": "https://enterprisecraftsmanship.com/images/2015/2015-08-18-3.png"
+    },
+    {
+     "detail": "no image with that src",
+     "key": "images",
+     "outcome": "fail",
+     "target": "https://enterprisecraftsmanship.com/images/2015/2015-08-18-1.png"
+    },
+    {
+     "detail": "in a block with language '(none)', want 'csharp'",
+     "key": "code_blocks",
+     "outcome": "fail",
+     "target": "public class CreateUserTable : Migration"
+    },
+    {
+     "detail": "in a block with language '(none)', want 'sql'",
+     "key": "code_blocks",
+     "outcome": "fail",
+     "target": "-- Pre-execution script"
+    }
+   ],
+   "case": "enterprisecraftsmanship-state-vs-migration",
+   "config": "harvest_web@static",
+   "output_chars": 9134,
+   "output_sha256": "7f806ac9ad728231938a4ad2035729c8c7ceea170aa67fa18be9fc11cdb2e591",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "fail",
+     "target": " "
+    },
+    {
+     "detail": "",
+     "key": "images",
+     "outcome": "pass",
+     "target": "https://enterprisecraftsmanship.com/images/2015/2015-08-18-2.png"
+    },
+    {
+     "detail": "",
+     "key": "images",
+     "outcome": "pass",
+     "target": "https://enterprisecraftsmanship.com/images/2015/2015-08-18-3.png"
+    },
+    {
+     "detail": "",
+     "key": "images",
+     "outcome": "pass",
+     "target": "https://enterprisecraftsmanship.com/images/2015/2015-08-18-1.png"
+    },
+    {
+     "detail": "in a block with language '(none)', want 'csharp'",
+     "key": "code_blocks",
+     "outcome": "fail",
+     "target": "public class CreateUserTable : Migration"
+    },
+    {
+     "detail": "in a block with language '(none)', want 'sql'",
+     "key": "code_blocks",
+     "outcome": "fail",
+     "target": "-- Pre-execution script"
+    }
+   ],
+   "case": "enterprisecraftsmanship-state-vs-migration",
+   "config": "trafilatura-2.3.1@static",
+   "output_chars": 9455,
+   "output_sha256": "450b74e3a85cbecc4145da32b06b210ae9f95bc07df6e09ba5f3a732ccf7396f",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "fail",
+     "target": " "
+    },
+    {
+     "detail": "",
+     "key": "images",
+     "outcome": "pass",
+     "target": "https://enterprisecraftsmanship.com/images/2015/2015-08-18-2.png"
+    },
+    {
+     "detail": "",
+     "key": "images",
+     "outcome": "pass",
+     "target": "https://enterprisecraftsmanship.com/images/2015/2015-08-18-3.png"
+    },
+    {
+     "detail": "",
+     "key": "images",
+     "outcome": "pass",
+     "target": "https://enterprisecraftsmanship.com/images/2015/2015-08-18-1.png"
+    },
+    {
+     "detail": "",
+     "key": "code_blocks",
+     "outcome": "pass",
+     "target": "public class CreateUserTable : Migration"
+    },
+    {
+     "detail": "",
+     "key": "code_blocks",
+     "outcome": "pass",
+     "target": "-- Pre-execution script"
+    }
+   ],
+   "case": "enterprisecraftsmanship-state-vs-migration",
+   "config": "trafilatura@static",
+   "output_chars": 9467,
+   "output_sha256": "97c937d73575294b9c12097610f664ded1f8187d21df78ea2c9118aac54945ad",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "fail",
+     "target": " "
+    },
+    {
+     "detail": "",
+     "key": "images",
+     "outcome": "pass",
+     "target": "https://enterprisecraftsmanship.com/images/2015/2015-08-18-2.png"
+    },
+    {
+     "detail": "",
+     "key": "images",
+     "outcome": "pass",
+     "target": "https://enterprisecraftsmanship.com/images/2015/2015-08-18-3.png"
+    },
+    {
+     "detail": "",
+     "key": "images",
+     "outcome": "pass",
+     "target": "https://enterprisecraftsmanship.com/images/2015/2015-08-18-1.png"
+    },
+    {
+     "detail": "",
+     "key": "code_blocks",
+     "outcome": "pass",
+     "target": "public class CreateUserTable : Migration"
+    },
+    {
+     "detail": "",
+     "key": "code_blocks",
+     "outcome": "pass",
+     "target": "-- Pre-execution script"
+    }
+   ],
+   "case": "enterprisecraftsmanship-state-vs-migration",
+   "config": "trafilatura-recall@static",
+   "output_chars": 9467,
+   "output_sha256": "97c937d73575294b9c12097610f664ded1f8187d21df78ea2c9118aac54945ad",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "fail",
+     "target": " "
+    },
+    {
+     "detail": "no image with that src",
+     "key": "images",
+     "outcome": "fail",
+     "target": "https://postgres.ai/assets/blog/20210923/lock-conflicts-table.png?2"
+    },
+    {
+     "detail": "in a block with language '(none)', want 'sql'",
+     "key": "code_blocks",
+     "outcome": "fail",
+     "target": "create table test as select 1 as i;"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "author"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "date_published"
+    }
+   ],
+   "case": "postgresai-lock-timeout",
+   "config": "harvest_web@static",
+   "output_chars": 31148,
+   "output_sha256": "9d3998d7e8c91521792c72a33473edfc2552cdf2ddaf5690239b576097ef3837",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "fail",
+     "target": " "
+    },
+    {
+     "detail": "",
+     "key": "images",
+     "outcome": "pass",
+     "target": "https://postgres.ai/assets/blog/20210923/lock-conflicts-table.png?2"
+    },
+    {
+     "detail": "in a block with language '(none)', want 'sql'",
+     "key": "code_blocks",
+     "outcome": "fail",
+     "target": "create table test as select 1 as i;"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "author"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "date_published"
+    }
+   ],
+   "case": "postgresai-lock-timeout",
+   "config": "trafilatura-2.3.1@static",
+   "output_chars": 31403,
+   "output_sha256": "d34643dc9f59e1a0498e19a35bc68e313f25608201ca99e025900a8289b3c9f1",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "fail",
+     "target": " "
+    },
+    {
+     "detail": "",
+     "key": "images",
+     "outcome": "pass",
+     "target": "https://postgres.ai/assets/blog/20210923/lock-conflicts-table.png?2"
+    },
+    {
+     "detail": "",
+     "key": "code_blocks",
+     "outcome": "pass",
+     "target": "create table test as select 1 as i;"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "author"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "date_published"
+    }
+   ],
+   "case": "postgresai-lock-timeout",
+   "config": "trafilatura@static",
+   "output_chars": 32001,
+   "output_sha256": "4e192334dc5fd1c8d46f33029a809d7a381b17fca8114ae60d11b02517c78236",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "fail",
+     "target": " "
+    },
+    {
+     "detail": "",
+     "key": "images",
+     "outcome": "pass",
+     "target": "https://postgres.ai/assets/blog/20210923/lock-conflicts-table.png?2"
+    },
+    {
+     "detail": "",
+     "key": "code_blocks",
+     "outcome": "pass",
+     "target": "create table test as select 1 as i;"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "author"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "date_published"
+    }
+   ],
+   "case": "postgresai-lock-timeout",
+   "config": "trafilatura-recall@static",
+   "output_chars": 32001,
+   "output_sha256": "4e192334dc5fd1c8d46f33029a809d7a381b17fca8114ae60d11b02517c78236",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Miroslav Šulc"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Peter Eisentraut"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "14 February 2011"
+    },
+    {
+     "detail": "no link to that href",
+     "key": "links",
+     "outcome": "fail",
+     "target": "https://pyrseas.wordpress.com/2011/02/18/sql-database-version-control-%e2%80%93-depesz-versioning/"
+    }
+   ],
+   "case": "pyrseas-apgdiff-comments",
+   "config": "harvest_web@static",
+   "output_chars": 14483,
+   "output_sha256": "58f3bc7e6b3f1bf36943a6f94ff9cf378c0d7d50f69f8af98328a8a2cbb5bb8a",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Miroslav Šulc"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Peter Eisentraut"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "14 February 2011"
+    },
+    {
+     "detail": "no link to that href",
+     "key": "links",
+     "outcome": "fail",
+     "target": "https://pyrseas.wordpress.com/2011/02/18/sql-database-version-control-%e2%80%93-depesz-versioning/"
+    }
+   ],
+   "case": "pyrseas-apgdiff-comments",
+   "config": "trafilatura-2.3.1@static",
+   "output_chars": 14483,
+   "output_sha256": "58f3bc7e6b3f1bf36943a6f94ff9cf378c0d7d50f69f8af98328a8a2cbb5bb8a",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Miroslav Šulc"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Peter Eisentraut"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "14 February 2011"
+    },
+    {
+     "detail": "no link to that href",
+     "key": "links",
+     "outcome": "fail",
+     "target": "https://pyrseas.wordpress.com/2011/02/18/sql-database-version-control-%e2%80%93-depesz-versioning/"
+    }
+   ],
+   "case": "pyrseas-apgdiff-comments",
+   "config": "trafilatura@static",
+   "output_chars": 14489,
+   "output_sha256": "e00f1788337d18fdca56dff0880b882034f606f4514fd7b0106aceaa22ede84f",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Miroslav Šulc"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Peter Eisentraut"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "14 February 2011"
+    },
+    {
+     "detail": "no link to that href",
+     "key": "links",
+     "outcome": "fail",
+     "target": "https://pyrseas.wordpress.com/2011/02/18/sql-database-version-control-%e2%80%93-depesz-versioning/"
+    }
+   ],
+   "case": "pyrseas-apgdiff-comments",
+   "config": "trafilatura-recall@static",
+   "output_chars": 14489,
+   "output_sha256": "e00f1788337d18fdca56dff0880b882034f606f4514fd7b0106aceaa22ede84f",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "WHEN lock_not_available"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "ALTER TABLE mytablechild_01 NO INHERIT mytableparent;"
+    }
+   ],
+   "case": "depesz-short-alter-table-comments",
+   "config": "harvest_web@static",
+   "output_chars": 8162,
+   "output_sha256": "27c8ed493b1f1780769a66b9ab6e80b35f18655719ea8d4567e73d608e859228",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "WHEN lock_not_available"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "ALTER TABLE mytablechild_01 NO INHERIT mytableparent;"
+    }
+   ],
+   "case": "depesz-short-alter-table-comments",
+   "config": "trafilatura-2.3.1@static",
+   "output_chars": 8162,
+   "output_sha256": "27c8ed493b1f1780769a66b9ab6e80b35f18655719ea8d4567e73d608e859228",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "WHEN lock_not_available"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "ALTER TABLE mytablechild_01 NO INHERIT mytableparent;"
+    }
+   ],
+   "case": "depesz-short-alter-table-comments",
+   "config": "trafilatura@static",
+   "output_chars": 8160,
+   "output_sha256": "ca3e5ce9868e5c073e58e1fbf8824d8eb2608ad4f1466b44c4d181abef5f0324",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "WHEN lock_not_available"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "ALTER TABLE mytablechild_01 NO INHERIT mytableparent;"
+    }
+   ],
+   "case": "depesz-short-alter-table-comments",
+   "config": "trafilatura-recall@static",
+   "output_chars": 8160,
+   "output_sha256": "ca3e5ce9868e5c073e58e1fbf8824d8eb2608ad4f1466b44c4d181abef5f0324",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Commercial offerings can differentiate schemas between databases in an elegant and efficient manner."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Regarding open source solutions, there are a number of projects capable of diffing PostgreSQL database schemas."
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "fail",
+     "target": "^\\| 1 2 3"
+    },
+    {
+     "detail": "no fenced block contains it",
+     "key": "code_blocks",
+     "outcome": "fail",
+     "target": "apgdiff --ignore-start-with"
+    }
+   ],
+   "case": "percona-diffing-postgresql-schema",
+   "config": "harvest_web@static",
+   "output_chars": 5149,
+   "output_sha256": "5149fe496ff96a68e6cb6929a0a71da7c22c891410d1591d2db987e277dceb0d",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Commercial offerings can differentiate schemas between databases in an elegant and efficient manner."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Regarding open source solutions, there are a number of projects capable of diffing PostgreSQL database schemas."
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "fail",
+     "target": "^\\| 1 2 3"
+    },
+    {
+     "detail": "no fenced block contains it",
+     "key": "code_blocks",
+     "outcome": "fail",
+     "target": "apgdiff --ignore-start-with"
+    }
+   ],
+   "case": "percona-diffing-postgresql-schema",
+   "config": "trafilatura-2.3.1@static",
+   "output_chars": 5149,
+   "output_sha256": "5149fe496ff96a68e6cb6929a0a71da7c22c891410d1591d2db987e277dceb0d",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Commercial offerings can differentiate schemas between databases in an elegant and efficient manner."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Regarding open source solutions, there are a number of projects capable of diffing PostgreSQL database schemas."
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "fail",
+     "target": "^\\| 1 2 3"
+    },
+    {
+     "detail": "no fenced block contains it",
+     "key": "code_blocks",
+     "outcome": "fail",
+     "target": "apgdiff --ignore-start-with"
+    }
+   ],
+   "case": "percona-diffing-postgresql-schema",
+   "config": "trafilatura@static",
+   "output_chars": 5454,
+   "output_sha256": "10300090de904f6b53ebcf487eaff8007fd557c58ea011cc479b8975adda9964",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Commercial offerings can differentiate schemas between databases in an elegant and efficient manner."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Regarding open source solutions, there are a number of projects capable of diffing PostgreSQL database schemas."
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "fail",
+     "target": "^\\| 1 2 3"
+    },
+    {
+     "detail": "no fenced block contains it",
+     "key": "code_blocks",
+     "outcome": "fail",
+     "target": "apgdiff --ignore-start-with"
+    }
+   ],
+   "case": "percona-diffing-postgresql-schema",
+   "config": "trafilatura-recall@static",
+   "output_chars": 5870,
+   "output_sha256": "48925051d37e7a22b7f40f9903616129fc1626a85e622dd9c94abfdbab9da9e6",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "old project page at"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Useful PostgreSQL schema diff tool"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "fail",
+     "target": "If you found the product useful, you may like to donate us some amount."
+    },
+    {
+     "detail": "no link to that href",
+     "key": "links",
+     "outcome": "fail",
+     "target": "https://sourceforge.net/projects/apgdiff/"
+    },
+    {
+     "detail": "no link to that href",
+     "key": "links",
+     "outcome": "fail",
+     "target": "http://pyrseas.wordpress.com/2011/02/14/sql-database-version-control-apgdiff/"
+    }
+   ],
+   "case": "apgdiff-links-list",
+   "config": "harvest_web@static",
+   "output_chars": 539,
+   "output_sha256": "34181ca7df78dc3a28b97f804536bf581d66bdf2b1b62bcde2589f6edd58d7c4",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "old project page at"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Useful PostgreSQL schema diff tool"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "fail",
+     "target": "If you found the product useful, you may like to donate us some amount."
+    },
+    {
+     "detail": "no link to that href",
+     "key": "links",
+     "outcome": "fail",
+     "target": "https://sourceforge.net/projects/apgdiff/"
+    },
+    {
+     "detail": "no link to that href",
+     "key": "links",
+     "outcome": "fail",
+     "target": "http://pyrseas.wordpress.com/2011/02/14/sql-database-version-control-apgdiff/"
+    }
+   ],
+   "case": "apgdiff-links-list",
+   "config": "trafilatura-2.3.1@static",
+   "output_chars": 711,
+   "output_sha256": "dd3266a05de0ce0fc93ba2f4fcb19fb27aa8974e7666b61fcc756319587f88e8",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "old project page at"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Useful PostgreSQL schema diff tool"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "fail",
+     "target": "If you found the product useful, you may like to donate us some amount."
+    },
+    {
+     "detail": "no link to that href",
+     "key": "links",
+     "outcome": "fail",
+     "target": "https://sourceforge.net/projects/apgdiff/"
+    },
+    {
+     "detail": "no link to that href",
+     "key": "links",
+     "outcome": "fail",
+     "target": "http://pyrseas.wordpress.com/2011/02/14/sql-database-version-control-apgdiff/"
+    }
+   ],
+   "case": "apgdiff-links-list",
+   "config": "trafilatura@static",
+   "output_chars": 712,
+   "output_sha256": "f549f42e8308e50301074ec8905854f368c7082891d890fc95dfa680762df492",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "old project page at"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Useful PostgreSQL schema diff tool"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "fail",
+     "target": "If you found the product useful, you may like to donate us some amount."
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "pass",
+     "target": "https://sourceforge.net/projects/apgdiff/"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "pass",
+     "target": "http://pyrseas.wordpress.com/2011/02/14/sql-database-version-control-apgdiff/"
+    }
+   ],
+   "case": "apgdiff-links-list",
+   "config": "trafilatura-recall@static",
+   "output_chars": 2049,
+   "output_sha256": "23ecd74edeab9e6a31ae30c4be900f926eb5fe6078e3f2be813ffa2a280d37f7",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "min_pages 30"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://documentation.red-gate.com/sdc/troubleshooting/unexpected-behavior-technical-questions/which-data-types-can-be-compared"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://documentation.red-gate.com/sdc/using-the-command-line/command-line-syntax/exit-codes-used-in-the-command-line"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://documentation.red-gate.com/sdc/getting-started/requirements"
+    }
+   ],
+   "case": "redgate-sdc-docs-discovery",
+   "config": "harvest_web@static",
+   "output_chars": 274,
+   "output_sha256": "d7db2b192b18b204e0115763625255b886711eba27d1761e887f8b7666675755",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "min_pages 30"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://documentation.red-gate.com/sdc/troubleshooting/unexpected-behavior-technical-questions/which-data-types-can-be-compared"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://documentation.red-gate.com/sdc/using-the-command-line/command-line-syntax/exit-codes-used-in-the-command-line"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://documentation.red-gate.com/sdc/getting-started/requirements"
+    }
+   ],
+   "case": "redgate-sdc-docs-discovery",
+   "config": "trafilatura-2.3.1@static",
+   "output_chars": 274,
+   "output_sha256": "d7db2b192b18b204e0115763625255b886711eba27d1761e887f8b7666675755",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "min_pages 30"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://documentation.red-gate.com/sdc/troubleshooting/unexpected-behavior-technical-questions/which-data-types-can-be-compared"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://documentation.red-gate.com/sdc/using-the-command-line/command-line-syntax/exit-codes-used-in-the-command-line"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://documentation.red-gate.com/sdc/getting-started/requirements"
+    }
+   ],
+   "case": "redgate-sdc-docs-discovery",
+   "config": "trafilatura@static",
+   "output_chars": 274,
+   "output_sha256": "d7db2b192b18b204e0115763625255b886711eba27d1761e887f8b7666675755",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "min_pages 30"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://documentation.red-gate.com/sdc/troubleshooting/unexpected-behavior-technical-questions/which-data-types-can-be-compared"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://documentation.red-gate.com/sdc/using-the-command-line/command-line-syntax/exit-codes-used-in-the-command-line"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://documentation.red-gate.com/sdc/getting-started/requirements"
+    }
+   ],
+   "case": "redgate-sdc-docs-discovery",
+   "config": "trafilatura-recall@static",
+   "output_chars": 274,
+   "output_sha256": "d7db2b192b18b204e0115763625255b886711eba27d1761e887f8b7666675755",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "min_pages 60"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://docs.devart.com/schema-compare-for-sql-server/comparing-schemas/setting-data-sources.html"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://docs.devart.com/schema-compare-for-sql-server/using-the-command-line/exit-codes-used-in-the-command-line.html"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://docs.devart.com/schema-compare-for-sql-server/using-the-command-line/options-used-in-the-command-line.html"
+    }
+   ],
+   "case": "devart-docs-discovery",
+   "config": "harvest_web@static",
+   "output_chars": 743,
+   "output_sha256": "58952e82eb7d75598aa123d85bc63389f086faa88a5827dfe152cc747e6dcffb",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "min_pages 60"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://docs.devart.com/schema-compare-for-sql-server/comparing-schemas/setting-data-sources.html"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://docs.devart.com/schema-compare-for-sql-server/using-the-command-line/exit-codes-used-in-the-command-line.html"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://docs.devart.com/schema-compare-for-sql-server/using-the-command-line/options-used-in-the-command-line.html"
+    }
+   ],
+   "case": "devart-docs-discovery",
+   "config": "trafilatura-2.3.1@static",
+   "output_chars": 743,
+   "output_sha256": "58952e82eb7d75598aa123d85bc63389f086faa88a5827dfe152cc747e6dcffb",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "min_pages 60"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://docs.devart.com/schema-compare-for-sql-server/comparing-schemas/setting-data-sources.html"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://docs.devart.com/schema-compare-for-sql-server/using-the-command-line/exit-codes-used-in-the-command-line.html"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://docs.devart.com/schema-compare-for-sql-server/using-the-command-line/options-used-in-the-command-line.html"
+    }
+   ],
+   "case": "devart-docs-discovery",
+   "config": "trafilatura@static",
+   "output_chars": 743,
+   "output_sha256": "58952e82eb7d75598aa123d85bc63389f086faa88a5827dfe152cc747e6dcffb",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "min_pages 60"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://docs.devart.com/schema-compare-for-sql-server/comparing-schemas/setting-data-sources.html"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://docs.devart.com/schema-compare-for-sql-server/using-the-command-line/exit-codes-used-in-the-command-line.html"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://docs.devart.com/schema-compare-for-sql-server/using-the-command-line/options-used-in-the-command-line.html"
+    }
+   ],
+   "case": "devart-docs-discovery",
+   "config": "trafilatura-recall@static",
+   "output_chars": 1411,
+   "output_sha256": "e01feed3f0e20f937b251a8922bf57928482d9ad5d0ee726e01115378016e28a",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "The following types of data source can be compared:"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "You can select a data source from a"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "fail",
+     "target": "compared:\\s*\\n\\s*\\n?[-*] \\[?Database"
+    },
+    {
+     "detail": "no image with that src",
+     "key": "images",
+     "outcome": "fail",
+     "target": "https://docs.devart.com/images/schema-compare-for-sql-server/setting-sources.png"
+    },
+    {
+     "detail": "no link to that href",
+     "key": "links",
+     "outcome": "fail",
+     "target": "#select-a-scripts-folder"
+    }
+   ],
+   "case": "devart-docs-setting-data-sources",
+   "config": "harvest_web@static",
+   "output_chars": 4933,
+   "output_sha256": "61d1d78822526a36e188c3a06bf606d3a09818372da1d00c0d28df0dd6aeadbf",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "The following types of data source can be compared:"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "You can select a data source from a"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "fail",
+     "target": "compared:\\s*\\n\\s*\\n?[-*] \\[?Database"
+    },
+    {
+     "detail": "",
+     "key": "images",
+     "outcome": "pass",
+     "target": "https://docs.devart.com/images/schema-compare-for-sql-server/setting-sources.png"
+    },
+    {
+     "detail": "no link to that href",
+     "key": "links",
+     "outcome": "fail",
+     "target": "#select-a-scripts-folder"
+    }
+   ],
+   "case": "devart-docs-setting-data-sources",
+   "config": "trafilatura-2.3.1@static",
+   "output_chars": 7041,
+   "output_sha256": "903c7a1c5d336deee43f3e9db7d7db992a8b4f4e7a2a390dab16e8fd80ec3048",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "The following types of data source can be compared:"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "You can select a data source from a"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "fail",
+     "target": "compared:\\s*\\n\\s*\\n?[-*] \\[?Database"
+    },
+    {
+     "detail": "",
+     "key": "images",
+     "outcome": "pass",
+     "target": "https://docs.devart.com/images/schema-compare-for-sql-server/setting-sources.png"
+    },
+    {
+     "detail": "no link to that href",
+     "key": "links",
+     "outcome": "fail",
+     "target": "#select-a-scripts-folder"
+    }
+   ],
+   "case": "devart-docs-setting-data-sources",
+   "config": "trafilatura@static",
+   "output_chars": 7114,
+   "output_sha256": "78ad2e6e68d1c36b142ab173d0669e969c4337bb430a1fedba8ada05bfff4e94",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "The following types of data source can be compared:"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "You can select a data source from a"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "fail",
+     "target": "compared:\\s*\\n\\s*\\n?[-*] \\[?Database"
+    },
+    {
+     "detail": "",
+     "key": "images",
+     "outcome": "pass",
+     "target": "https://docs.devart.com/images/schema-compare-for-sql-server/setting-sources.png"
+    },
+    {
+     "detail": "no link to that href",
+     "key": "links",
+     "outcome": "fail",
+     "target": "#select-a-scripts-folder"
+    }
+   ],
+   "case": "devart-docs-setting-data-sources",
+   "config": "trafilatura-recall@static",
+   "output_chars": 7114,
+   "output_sha256": "78ad2e6e68d1c36b142ab173d0669e969c4337bb430a1fedba8ada05bfff4e94",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "min_pages 80"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://www.xsql.com/help/sql-server-comparison-bundle/01_schema_cmd_wz_overview.html"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://www.xsql.com/help/sql-server-comparison-bundle/schema_comparison_options.html"
+    }
+   ],
+   "case": "xsql-helpstudio-iframe",
+   "config": "harvest_web@static",
+   "output_chars": 0,
+   "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "min_pages 80"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://www.xsql.com/help/sql-server-comparison-bundle/01_schema_cmd_wz_overview.html"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://www.xsql.com/help/sql-server-comparison-bundle/schema_comparison_options.html"
+    }
+   ],
+   "case": "xsql-helpstudio-iframe",
+   "config": "trafilatura-2.3.1@static",
+   "output_chars": 0,
+   "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "min_pages 80"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://www.xsql.com/help/sql-server-comparison-bundle/01_schema_cmd_wz_overview.html"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://www.xsql.com/help/sql-server-comparison-bundle/schema_comparison_options.html"
+    }
+   ],
+   "case": "xsql-helpstudio-iframe",
+   "config": "trafilatura@static",
+   "output_chars": 0,
+   "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "min_pages 80"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://www.xsql.com/help/sql-server-comparison-bundle/01_schema_cmd_wz_overview.html"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://www.xsql.com/help/sql-server-comparison-bundle/schema_comparison_options.html"
+    }
+   ],
+   "case": "xsql-helpstudio-iframe",
+   "config": "trafilatura-recall@static",
+   "output_chars": 0,
+   "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostics_for",
+     "outcome": "n/a",
+     "target": "https://pgmig.readthedocs.io/configuration/ http_404"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "min_pages 4"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://pgmig.readthedocs.io/en/latest/configuration/"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://pgmig.readthedocs.io/en/latest/faq/"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://pgmig.readthedocs.io/en/latest/reference/api/"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_exclude https://pgmig.readthedocs.io/configuration/"
+    }
+   ],
+   "case": "pgmig-discovery",
+   "config": "harvest_web@static",
+   "output_chars": 2665,
+   "output_sha256": "0319bb4218bc5d98b239c767f9e9c54cfae2291d57759f84ad787a7b6869e99a",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostics_for",
+     "outcome": "n/a",
+     "target": "https://pgmig.readthedocs.io/configuration/ http_404"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "min_pages 4"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://pgmig.readthedocs.io/en/latest/configuration/"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://pgmig.readthedocs.io/en/latest/faq/"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://pgmig.readthedocs.io/en/latest/reference/api/"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_exclude https://pgmig.readthedocs.io/configuration/"
+    }
+   ],
+   "case": "pgmig-discovery",
+   "config": "trafilatura-2.3.1@static",
+   "output_chars": 2665,
+   "output_sha256": "0319bb4218bc5d98b239c767f9e9c54cfae2291d57759f84ad787a7b6869e99a",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostics_for",
+     "outcome": "n/a",
+     "target": "https://pgmig.readthedocs.io/configuration/ http_404"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "min_pages 4"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://pgmig.readthedocs.io/en/latest/configuration/"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://pgmig.readthedocs.io/en/latest/faq/"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://pgmig.readthedocs.io/en/latest/reference/api/"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_exclude https://pgmig.readthedocs.io/configuration/"
+    }
+   ],
+   "case": "pgmig-discovery",
+   "config": "trafilatura@static",
+   "output_chars": 2565,
+   "output_sha256": "59e54522f6f2a95de95527dc8968042d39f55e216f4fc6922bb6d5b7f154b102",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostics_for",
+     "outcome": "n/a",
+     "target": "https://pgmig.readthedocs.io/configuration/ http_404"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "min_pages 4"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://pgmig.readthedocs.io/en/latest/configuration/"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://pgmig.readthedocs.io/en/latest/faq/"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://pgmig.readthedocs.io/en/latest/reference/api/"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_exclude https://pgmig.readthedocs.io/configuration/"
+    }
+   ],
+   "case": "pgmig-discovery",
+   "config": "trafilatura-recall@static",
+   "output_chars": 2565,
+   "output_sha256": "59e54522f6f2a95de95527dc8968042d39f55e216f4fc6922bb6d5b7f154b102",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "min_pages 15"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://www.apgdiff.com/supported_features.php"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://www.apgdiff.com/links.php"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://www.apgdiff.com/how_it_works.php"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_exclude https://www.apgdiff.com/images/screenshot.png"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_exclude https://www.apgdiff.com/css/styles.css"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_exclude https://www.apgdiff.com/images/favicon.ico"
+    }
+   ],
+   "case": "apgdiff-site-discovery",
+   "config": "harvest_web@static",
+   "output_chars": 2543,
+   "output_sha256": "ca5059928b829ef1b20bf307b4cd0fa0e83700bd5a3f411027234d82f1e384db",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "min_pages 15"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://www.apgdiff.com/supported_features.php"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://www.apgdiff.com/links.php"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://www.apgdiff.com/how_it_works.php"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_exclude https://www.apgdiff.com/images/screenshot.png"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_exclude https://www.apgdiff.com/css/styles.css"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_exclude https://www.apgdiff.com/images/favicon.ico"
+    }
+   ],
+   "case": "apgdiff-site-discovery",
+   "config": "trafilatura-2.3.1@static",
+   "output_chars": 2649,
+   "output_sha256": "72c375432997242b96951d06afee21156c5c3f1c2d65ebc9de1a34b1bb51c62e",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "min_pages 15"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://www.apgdiff.com/supported_features.php"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://www.apgdiff.com/links.php"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://www.apgdiff.com/how_it_works.php"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_exclude https://www.apgdiff.com/images/screenshot.png"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_exclude https://www.apgdiff.com/css/styles.css"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_exclude https://www.apgdiff.com/images/favicon.ico"
+    }
+   ],
+   "case": "apgdiff-site-discovery",
+   "config": "trafilatura@static",
+   "output_chars": 2695,
+   "output_sha256": "272f4b325b32ae97a22a7f4eaff0ead1be230c3a23dd7ed67187d7612be4adaa",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "min_pages 15"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://www.apgdiff.com/supported_features.php"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://www.apgdiff.com/links.php"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://www.apgdiff.com/how_it_works.php"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_exclude https://www.apgdiff.com/images/screenshot.png"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_exclude https://www.apgdiff.com/css/styles.css"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_exclude https://www.apgdiff.com/images/favicon.ico"
+    }
+   ],
+   "case": "apgdiff-site-discovery",
+   "config": "trafilatura-recall@static",
+   "output_chars": 2902,
+   "output_sha256": "ece75200ae6495f5d75e47d6539f1f112ad58e1340b31e9e617ea29af4ad6fae",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [],
+   "case": "pgkit-dns",
+   "config": "harvest_web@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "no response body (dns_error)",
+   "status": "skipped"
+  },
+  {
+   "assertions": [],
+   "case": "pgkit-dns",
+   "config": "trafilatura-2.3.1@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "no response body (dns_error)",
+   "status": "skipped"
+  },
+  {
+   "assertions": [],
+   "case": "pgkit-dns",
+   "config": "trafilatura@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "no response body (dns_error)",
+   "status": "skipped"
+  },
+  {
+   "assertions": [],
+   "case": "pgkit-dns",
+   "config": "trafilatura-recall@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "no response body (dns_error)",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "http_404"
+    },
+    {
+     "detail": "",
+     "key": "no_content_from",
+     "outcome": "fail",
+     "target": "Oops, we could not find that web page!"
+    }
+   ],
+   "case": "idera-sqlcomparison-404",
+   "config": "harvest_web@static",
+   "output_chars": 1782,
+   "output_sha256": "8a297ded65545fe5578d71aa85e11f56e8beac5f646e71dbed07549876106a2f",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "http_404"
+    },
+    {
+     "detail": "",
+     "key": "no_content_from",
+     "outcome": "fail",
+     "target": "Oops, we could not find that web page!"
+    }
+   ],
+   "case": "idera-sqlcomparison-404",
+   "config": "trafilatura-2.3.1@static",
+   "output_chars": 1782,
+   "output_sha256": "8a297ded65545fe5578d71aa85e11f56e8beac5f646e71dbed07549876106a2f",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "http_404"
+    },
+    {
+     "detail": "",
+     "key": "no_content_from",
+     "outcome": "fail",
+     "target": "Oops, we could not find that web page!"
+    }
+   ],
+   "case": "idera-sqlcomparison-404",
+   "config": "trafilatura@static",
+   "output_chars": 1782,
+   "output_sha256": "8a297ded65545fe5578d71aa85e11f56e8beac5f646e71dbed07549876106a2f",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "http_404"
+    },
+    {
+     "detail": "",
+     "key": "no_content_from",
+     "outcome": "fail",
+     "target": "Oops, we could not find that web page!"
+    }
+   ],
+   "case": "idera-sqlcomparison-404",
+   "config": "trafilatura-recall@static",
+   "output_chars": 1782,
+   "output_sha256": "8a297ded65545fe5578d71aa85e11f56e8beac5f646e71dbed07549876106a2f",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "cloudflare_challenge"
+    },
+    {
+     "detail": "",
+     "key": "no_content_from",
+     "outcome": "pass",
+     "target": "Just a moment"
+    },
+    {
+     "detail": "",
+     "key": "no_content_from",
+     "outcome": "fail",
+     "target": "Enable JavaScript and cookies to continue"
+    }
+   ],
+   "case": "idera-wiki-turnstile",
+   "config": "harvest_web@static",
+   "output_chars": 41,
+   "output_sha256": "9fea79acb501af6f155bbcbdf68d8793cf904139a6b297609bdece09d5308124",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "cloudflare_challenge"
+    },
+    {
+     "detail": "",
+     "key": "no_content_from",
+     "outcome": "pass",
+     "target": "Just a moment"
+    },
+    {
+     "detail": "",
+     "key": "no_content_from",
+     "outcome": "fail",
+     "target": "Enable JavaScript and cookies to continue"
+    }
+   ],
+   "case": "idera-wiki-turnstile",
+   "config": "trafilatura-2.3.1@static",
+   "output_chars": 41,
+   "output_sha256": "9fea79acb501af6f155bbcbdf68d8793cf904139a6b297609bdece09d5308124",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "cloudflare_challenge"
+    },
+    {
+     "detail": "",
+     "key": "no_content_from",
+     "outcome": "pass",
+     "target": "Just a moment"
+    },
+    {
+     "detail": "",
+     "key": "no_content_from",
+     "outcome": "fail",
+     "target": "Enable JavaScript and cookies to continue"
+    }
+   ],
+   "case": "idera-wiki-turnstile",
+   "config": "trafilatura@static",
+   "output_chars": 41,
+   "output_sha256": "9fea79acb501af6f155bbcbdf68d8793cf904139a6b297609bdece09d5308124",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "cloudflare_challenge"
+    },
+    {
+     "detail": "",
+     "key": "no_content_from",
+     "outcome": "pass",
+     "target": "Just a moment"
+    },
+    {
+     "detail": "",
+     "key": "no_content_from",
+     "outcome": "fail",
+     "target": "Enable JavaScript and cookies to continue"
+    }
+   ],
+   "case": "idera-wiki-turnstile",
+   "config": "trafilatura-recall@static",
+   "output_chars": 41,
+   "output_sha256": "9fea79acb501af6f155bbcbdf68d8793cf904139a6b297609bdece09d5308124",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "waf_challenge"
+    }
+   ],
+   "case": "quest-support-apexsql-waf",
+   "config": "harvest_web@static",
+   "output_chars": 157,
+   "output_sha256": "ebccbd5922b41e48d556f96420b77b24fb66ddfe709666bb5b22acc99765c63f",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "waf_challenge"
+    }
+   ],
+   "case": "quest-support-apexsql-waf",
+   "config": "trafilatura-2.3.1@static",
+   "output_chars": 157,
+   "output_sha256": "ebccbd5922b41e48d556f96420b77b24fb66ddfe709666bb5b22acc99765c63f",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "waf_challenge"
+    }
+   ],
+   "case": "quest-support-apexsql-waf",
+   "config": "trafilatura@static",
+   "output_chars": 157,
+   "output_sha256": "ebccbd5922b41e48d556f96420b77b24fb66ddfe709666bb5b22acc99765c63f",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "waf_challenge"
+    }
+   ],
+   "case": "quest-support-apexsql-waf",
+   "config": "trafilatura-recall@static",
+   "output_chars": 157,
+   "output_sha256": "ebccbd5922b41e48d556f96420b77b24fb66ddfe709666bb5b22acc99765c63f",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "waf_challenge"
+    }
+   ],
+   "case": "quest-toad-product-waf",
+   "config": "harvest_web@static",
+   "output_chars": 157,
+   "output_sha256": "ebccbd5922b41e48d556f96420b77b24fb66ddfe709666bb5b22acc99765c63f",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "waf_challenge"
+    }
+   ],
+   "case": "quest-toad-product-waf",
+   "config": "trafilatura-2.3.1@static",
+   "output_chars": 157,
+   "output_sha256": "ebccbd5922b41e48d556f96420b77b24fb66ddfe709666bb5b22acc99765c63f",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "waf_challenge"
+    }
+   ],
+   "case": "quest-toad-product-waf",
+   "config": "trafilatura@static",
+   "output_chars": 157,
+   "output_sha256": "ebccbd5922b41e48d556f96420b77b24fb66ddfe709666bb5b22acc99765c63f",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "waf_challenge"
+    }
+   ],
+   "case": "quest-toad-product-waf",
+   "config": "trafilatura-recall@static",
+   "output_chars": 157,
+   "output_sha256": "ebccbd5922b41e48d556f96420b77b24fb66ddfe709666bb5b22acc99765c63f",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "waf_challenge"
+    }
+   ],
+   "case": "toadforsqlserver-waf",
+   "config": "harvest_web@static",
+   "output_chars": 157,
+   "output_sha256": "ebccbd5922b41e48d556f96420b77b24fb66ddfe709666bb5b22acc99765c63f",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "waf_challenge"
+    }
+   ],
+   "case": "toadforsqlserver-waf",
+   "config": "trafilatura-2.3.1@static",
+   "output_chars": 157,
+   "output_sha256": "ebccbd5922b41e48d556f96420b77b24fb66ddfe709666bb5b22acc99765c63f",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "waf_challenge"
+    }
+   ],
+   "case": "toadforsqlserver-waf",
+   "config": "trafilatura@static",
+   "output_chars": 157,
+   "output_sha256": "ebccbd5922b41e48d556f96420b77b24fb66ddfe709666bb5b22acc99765c63f",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "waf_challenge"
+    }
+   ],
+   "case": "toadforsqlserver-waf",
+   "config": "trafilatura-recall@static",
+   "output_chars": 157,
+   "output_sha256": "ebccbd5922b41e48d556f96420b77b24fb66ddfe709666bb5b22acc99765c63f",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [],
+   "case": "diffypick-tcp-drop",
+   "config": "harvest_web@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "conditional: the connect timeout did not recur at capture",
+   "status": "skipped"
+  },
+  {
+   "assertions": [],
+   "case": "diffypick-tcp-drop",
+   "config": "trafilatura-2.3.1@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "conditional: the connect timeout did not recur at capture",
+   "status": "skipped"
+  },
+  {
+   "assertions": [],
+   "case": "diffypick-tcp-drop",
+   "config": "trafilatura@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "conditional: the connect timeout did not recur at capture",
+   "status": "skipped"
+  },
+  {
+   "assertions": [],
+   "case": "diffypick-tcp-drop",
+   "config": "trafilatura-recall@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "conditional: the connect timeout did not recur at capture",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "in PostgreSQL has been: shell out to"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "have existed for a while. They work. They’re handy."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "And stop writing your own catalog walker. That problem is finally being solved."
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "author"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "date_published"
+    },
+    {
+     "detail": "not reported",
+     "key": "metadata",
+     "outcome": "fail",
+     "target": "date_modified"
+    }
+   ],
+   "case": "control-thebuild-retail-ddl",
+   "config": "harvest_web@static",
+   "output_chars": 2977,
+   "output_sha256": "20d0e7b2d28e187412f9141895c4de3240a5ed8ef3e9fb92d791945f0188fde1",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "in PostgreSQL has been: shell out to"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "have existed for a while. They work. They’re handy."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "And stop writing your own catalog walker. That problem is finally being solved."
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "author"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "date_published"
+    },
+    {
+     "detail": "not reported",
+     "key": "metadata",
+     "outcome": "fail",
+     "target": "date_modified"
+    }
+   ],
+   "case": "control-thebuild-retail-ddl",
+   "config": "trafilatura-2.3.1@static",
+   "output_chars": 3032,
+   "output_sha256": "9edacc14f0b7e215cad9e5826c00fdc9f353745356583db8e070e15b8af9a1c3",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "in PostgreSQL has been: shell out to"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "have existed for a while. They work. They’re handy."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "And stop writing your own catalog walker. That problem is finally being solved."
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "author"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "date_published"
+    },
+    {
+     "detail": "not reported",
+     "key": "metadata",
+     "outcome": "fail",
+     "target": "date_modified"
+    }
+   ],
+   "case": "control-thebuild-retail-ddl",
+   "config": "trafilatura@static",
+   "output_chars": 3032,
+   "output_sha256": "9edacc14f0b7e215cad9e5826c00fdc9f353745356583db8e070e15b8af9a1c3",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "in PostgreSQL has been: shell out to"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "have existed for a while. They work. They’re handy."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "And stop writing your own catalog walker. That problem is finally being solved."
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "author"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "date_published"
+    },
+    {
+     "detail": "not reported",
+     "key": "metadata",
+     "outcome": "fail",
+     "target": "date_modified"
+    }
+   ],
+   "case": "control-thebuild-retail-ddl",
+   "config": "trafilatura-recall@static",
+   "output_chars": 3032,
+   "output_sha256": "9edacc14f0b7e215cad9e5826c00fdc9f353745356583db8e070e15b8af9a1c3",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "export a PostgreSQL database as an SQL script or to other formats"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "pg_dump is a utility for exporting a PostgreSQL database."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "--schema-only"
+    }
+   ],
+   "case": "control-postgresql-pg-dump",
+   "config": "harvest_web@static",
+   "output_chars": 44864,
+   "output_sha256": "93e7a561f55030666dcb6dfbcd48148e6b7429d4b6a9410187fcf84c36942f2c",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "export a PostgreSQL database as an SQL script or to other formats"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "pg_dump is a utility for exporting a PostgreSQL database."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "--schema-only"
+    }
+   ],
+   "case": "control-postgresql-pg-dump",
+   "config": "trafilatura-2.3.1@static",
+   "output_chars": 44864,
+   "output_sha256": "93e7a561f55030666dcb6dfbcd48148e6b7429d4b6a9410187fcf84c36942f2c",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "export a PostgreSQL database as an SQL script or to other formats"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "pg_dump is a utility for exporting a PostgreSQL database."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "--schema-only"
+    }
+   ],
+   "case": "control-postgresql-pg-dump",
+   "config": "trafilatura@static",
+   "output_chars": 45254,
+   "output_sha256": "b35d8f2728762a287a9f33986b9bba07f9596abef19c7643a0d7ac98b56d87b7",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "export a PostgreSQL database as an SQL script or to other formats"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "pg_dump is a utility for exporting a PostgreSQL database."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "--schema-only"
+    }
+   ],
+   "case": "control-postgresql-pg-dump",
+   "config": "trafilatura-recall@static",
+   "output_chars": 46610,
+   "output_sha256": "90c3f04c7f50c0cb258962dd894509fb4795109da31c22d92c8fa201a09e4054",
+   "reason": null,
+   "status": "ok"
+  }
+ ],
+ "schema": 1
+}

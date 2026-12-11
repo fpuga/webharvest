@@ -525,7 +525,9 @@ cases:
     incident: {date: 2026-12-08, ref: "friction-log 2026-12-08 (wiki.idera.com behind Cloudflare Turnstile)"}
     expect:
       diagnostic: cloudflare_challenge
-      no_content_from: ["Just a moment"]
+      # The <title> is "Just a moment..."; trafilatura harvests the body text instead
+      # (found by the bench on 2026-12-11).
+      no_content_from: ["Just a moment", "Enable JavaScript and cookies to continue"]
     notes: HTTP 403, header cf-mitigated=challenge, challenge page with strict CSP. Never solve it.
 
   - id: quest-support-apexsql-waf

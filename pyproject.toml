@@ -23,8 +23,14 @@ dev = [
 ]
 # Dev tools outside the wheel: corpus/ and bench/
 bench = [
+    "html-to-markdown==3.24.0",
+    "htmldate==1.11.0",
     "httpx==0.29.0",
+    "lxml==6.2.1",
+    "markitdown==0.1.10",
     "pyyaml==6.0.4",
+    "readability-lxml==0.9",
+    "trafilatura==2.4.0",
 ]
 
 

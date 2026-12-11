@@ -70,7 +70,7 @@ cases:
 
 ### `expect` keys and matching rules
 
-The runner (ticket 05) implements these. Unless stated otherwise:
+`bench/scoring.py` implements these (see [`bench/README.md`](../bench/README.md)). Unless stated otherwise:
 
 - Assertions run against the Markdown **body**, without the frontmatter.
 - **Plain matching** first removes Markdown backslash escapes (`\_` becomes `_`, `\<` becomes `<`), then collapses runs of ASCII whitespace to one space. It is case-sensitive. NBSP (` `) is _not_ normalised, because it is itself an assertion.
@@ -92,7 +92,7 @@ The runner (ticket 05) implements these. Unless stated otherwise:
 | `no_content_from: [str]`                             | text from an error/challenge body that must never appear as harvested content                    |
 | `discovery: {min_pages, must_include, must_exclude}` | crawling from `url` yields ≥ `min_pages` distinct HTML pages, including/excluding those URLs     |
 
-**Matrix rows.** Comparison tables encode their cells as CSS icons, `<img alt>`, alt-less images, `td.checked` or div grids. How `webharvest` will write a check mark is decided in the [output contract](../.scratch/harvester-v2/issues/04-output-contract.md), so the assertion is semantic. Find the first table row or line whose first cell or start contains `label`. Then read the cells under `columns`, in order:
+**Matrix rows.** Comparison tables encode their cells as CSS icons, `<img alt>`, alt-less images, `td.checked` or div grids. How `webharvest` will write a check mark is decided in the [output contract](../.scratch/harvester-v2/issues/04-output-contract.md), so the assertion is semantic. Find the first table row or line whose first cell or start contains `label`; in a table row, the first cell _with text_, because layout cells holding only icons may come first (Altova). Then read the cells under `columns`, in order. In a table, each column is the header cell equal to its name, else the first one holding it as a whole word (`Pro` does not match `Professional`). On a line outside a table (a div grid), the markers after the label, on its line and then on the following lines, are read in the order of `columns`, which must therefore be the page's column order. Unquoted `yes`/`no` values are read as YAML booleans and mean the same:
 
 - `yes`: the cell holds a positive marker (✓, ✔, `Yes`, `yes`, `true`, `x`, or an image whose alt or filename reads as yes/check/tick/bullet).
 - `no`: the cell is empty, or holds a negative marker (✗, ✘, `No`, `—`, `-`, or an image reading as no/none/cross).
@@ -120,6 +120,8 @@ Diagnostic codes used here: `http_404`, `dns_error`, `waf_challenge` (AWS/CloudF
 ## Inventory (captured 2026-12-11)
 
 39 cases: 24 extraction, 5 discovery, 7 diagnostic and 3 controls (two dedicated controls plus the pgmig FAQ page). By status: 29 reproducible, 6 changed, 2 not reproducible and 2 control.
+
+The statuses were cross-checked by the bench on 2026-12-11 (`harvest_web` row of the "Scorer validation" section in [`bench/RESULTS.md`](../bench/RESULTS.md)). It found one manifest error, fixed: `idera-wiki-turnstile` asserted only the challenge's `<title>` ("Just a moment"), while trafilatura harvests its body text ("Enable JavaScript and cookies to continue"). `control-thebuild-retail-ddl` fails only `metadata.date_modified`, the gap its `notes` already record.
 
 | Kind       | Cases                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -24,6 +24,7 @@ A file that mixes tiers marks each test instead. Neither the name nor the folder
 The layout is flat while the package is flat:
 
 - `tests/test_<module>.py` tests `src/webharvest/<module>.py`. CLI behaviour goes in `tests/test_cli.py`.
+- `tests/test_bench_<module>.py` tests `bench/<module>.py`.
 - `tests/fakes.py`: in-memory fakes for the Protocol ports, which record their calls.
 - `tests/helpers.py`: fixture loaders and builders, such as `load_fixture(pattern, name)`.
 - `tests/fixtures/<pattern>/*.html`: minimal, hand-reduced HTML per failure pattern. Never full third-party pages.
@@ -66,7 +67,7 @@ Tests that drive the local Chrome are `integration` tests and skip themselves, w
 
 ## The benchmark is not tests
 
-`bench/` scores extractors against `corpus/`. It is a dev tool with its own command, not part of the suite.
+`bench/` scores extractors against `corpus/`. It is a dev tool with its own command, not part of the suite. Only its scorer, which will also score `webharvest`, has unit tests.
 
 ## Coverage policy
 

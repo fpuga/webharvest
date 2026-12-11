@@ -1,0 +1,148 @@
+"""Benchmark runner: ``uv run python -m bench {run,report,verify}``.
+
+The composition root of the benchmark: the only module that prints, builds the
+configs and writes the results files. See ``bench/README.md``.
+"""
+
+import argparse
+import difflib
+import json
+import os
+import sys
+from pathlib import Path
+
+from bench import report
+from bench.configs import offline_configs
+from bench.corpus import load_cases
+from bench.runner import Config, Outcome, results_document, run, timings_document
+
+
+RESULTS_DIR = Path(__file__).resolve().parent / "results"
+RESULTS = RESULTS_DIR / "results.json"
+TIMINGS = RESULTS_DIR / "timings.json"
+CEILINGS = RESULTS_DIR / "ceilings.json"
+RESULTS_MD = Path(__file__).resolve().parent / "RESULTS.md"
+
+
+def _dump(document: dict) -> str:
+    return json.dumps(document, indent=1, ensure_ascii=False, sort_keys=True) + "\n"
+
+
+def _load(path: Path) -> dict | None:
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+
+
+def _select(configs: list[Config], wanted: list[str] | None) -> list[Config]:
+    if not wanted:
+        return configs
+    unknown = set(wanted) - {config.id for config in configs}
+    if unknown:
+        sys.exit(f"unknown config: {', '.join(sorted(unknown))}")
+    return [config for config in configs if config.id in wanted]
+
+
+def _print_failures(outcomes: list[Outcome]) -> None:
+    for outcome in outcomes:
+        failed = [a for a in outcome.assertions if a["outcome"] == "fail"]
+        passed = sum(a["outcome"] == "pass" for a in outcome.assertions)
+        status = (
+            outcome.status
+            if outcome.status != "ok"
+            else f"{passed}/{passed + len(failed)}"
+        )
+        sys.stdout.write(
+            f"{outcome.case}  {outcome.config}  {status}  {outcome.reason or ''}\n"
+        )
+        for assertion in failed:
+            sys.stdout.write(
+                f"    ✗ {assertion['key']}: {assertion['target']}  {assertion['detail']}\n"
+            )
+
+
+def command_run(args: argparse.Namespace) -> int:
+    configs = _select(offline_configs(), args.config)
+    cases = [case for case in load_cases() if not args.case or case.id in args.case]
+    outcomes = run(configs, cases, jobs=args.jobs)
+    if args.config or args.case:
+        _print_failures(outcomes)
+        sys.stdout.write("Filtered run: results files left unchanged.\n")
+        return 0
+    RESULTS_DIR.mkdir(exist_ok=True)
+    RESULTS.write_text(
+        _dump(results_document(configs, cases, outcomes)), encoding="utf-8"
+    )
+    TIMINGS.write_text(
+        _dump(timings_document(outcomes, jobs=args.jobs)), encoding="utf-8"
+    )
+    return command_report(args)
+
+
+def command_report(_args: argparse.Namespace) -> int:
+    results = _load(RESULTS)
+    if results is None:
+        sys.exit(f"{RESULTS} is missing: run `uv run python -m bench run` first")
+    markdown = report.render(results, _load(TIMINGS), _load(CEILINGS), load_cases())
+    RESULTS_MD.write_text(markdown, encoding="utf-8")
+    sys.stdout.write(f"Wrote {RESULTS_MD.relative_to(Path.cwd())}\n")
+    return 0
+
+
+def command_verify(args: argparse.Namespace) -> int:
+    committed = RESULTS.read_text(encoding="utf-8") if RESULTS.exists() else ""
+    configs, cases = offline_configs(), load_cases()
+    fresh = _dump(results_document(configs, cases, run(configs, cases, jobs=args.jobs)))
+    if fresh == committed:
+        sys.stdout.write("bench verify: results.json is up to date.\n")
+        return 0
+    diff = difflib.unified_diff(
+        committed.splitlines(keepends=True),
+        fresh.splitlines(keepends=True),
+        "committed",
+        "re-run",
+    )
+    sys.stdout.writelines(diff)
+    return 1
+
+
+def _parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="python -m bench", description=__doc__.splitlines()[0]
+    )
+    commands = parser.add_subparsers(dest="command", required=True)
+    jobs = argparse.ArgumentParser(add_help=False)
+    jobs.add_argument(
+        "--jobs",
+        type=int,
+        default=max(1, (os.cpu_count() or 2) // 2),
+        help="parallel extractions",
+    )
+
+    run_parser = commands.add_parser(
+        "run", parents=[jobs], help="run every offline config and write the results"
+    )
+    run_parser.add_argument(
+        "--config", action="append", help="only this config id; prints, writes nothing"
+    )
+    run_parser.add_argument(
+        "--case", action="append", help="only this case id; prints, writes nothing"
+    )
+    run_parser.set_defaults(handler=command_run)
+
+    commands.add_parser("report", help="regenerate bench/RESULTS.md").set_defaults(
+        handler=command_report
+    )
+
+    verify_parser = commands.add_parser(
+        "verify", parents=[jobs], help="re-run offline and diff results.json"
+    )
+    verify_parser.set_defaults(handler=command_verify)
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = _parser().parse_args(argv)
+    return args.handler(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
