@@ -1,0 +1,62 @@
+# Python Code Guidelines
+
+Core rules for human contributors and AI agents. Prioritize clarity and maintainability over cleverness.
+
+## Code Style & Types
+
+- **Modern type hints**: MUST annotate all function signatures.
+  - Use `T | None` for nullable types.
+  - Avoid `Any` unless strictly necessary.
+- **Clean `__init__.py`**: ONLY imports, docstrings, constants and re-exports. `src/webharvest/__init__.py` holds only `__version__`, read from the installed metadata.
+  - NEVER define functions, classes, exception handling, or dynamic `__getattr__` in `__init__.py`.
+- **Zero-Shim Policy**: Do not keep deprecated re-export shims or backwards-compatibility aliases. Update callers directly to import from where code belongs.
+- **Lint and types**: ruff with `select = ["ALL"]` and strict complexity limits (`scripts/config/ruff.toml`, extended by `ruff.toml`), and `ty`, which blocks in `./scripts/lint.sh`. When a limit trips, split the function; do not raise the limit.
+
+## Python Versions
+
+Each version concept has a single source. Other documents should link here instead of repeating the numbers.
+
+| Concept                 | Source                                | What derives from it                           |
+| ----------------------- | ------------------------------------- | ---------------------------------------------- |
+| Minimum                 | `requires-python` in `pyproject.toml` | ruff target, `uv.lock`                         |
+| Development interpreter | `.python-version`                     | `uv python install`, `uv venv`, the test suite |
+
+The tests run on the development interpreter only.
+
+The package version also has a single source: `version` in `pyproject.toml`, bumped by hand following SemVer (minor bump when the output contract changes), with a `vX.Y.Z` git tag per consumer-facing release.
+
+## Architecture & Layering
+
+- **Flat modules with one dependency rule**:
+  - `cli.py` is the composition root and the only module that reads configuration (flags and `WEBHARVEST_*` environment variables), prints, builds concrete adapters, and maps exceptions to exit codes.
+  - Every other module receives its dependencies and never prints.
+  - Move to a layered layout past about three subcommands, or when a module grows past about 400 lines (an `extractors/` package first).
+- **Seams & Dependency Injection**:
+  - Abstract external I/O (HTTP, subprocess extractors, the headless browser, the filesystem) behind `typing.Protocol` ports.
+  - Third-party clients stay behind their port: `httpx` is imported only by the module that implements the `Fetcher` port.
+  - Instantiate concrete adapters exclusively at composition roots (`cli.py`, the benchmark, tests).
+- **Plain data**: use frozen `dataclasses` for settings and domain values.
+- **Configuration**: no configuration file. The precedence is flag > `WEBHARVEST_*` environment variable > default, resolved into a frozen `Settings` in `config.py` from the values `cli.py` passes in, and documented in `--help`. A file (`~/.config/webharvest/config.toml`, read with `tomllib`) is only justified by credentials or per-host profiles; secrets then come from a `*_cmd` command, never from flags.
+- **Dev tools outside the wheel**: `bench/` and `corpus/` import `webharvest` so they measure the real package. Their dependencies are in the `bench` dependency group.
+
+## Logging
+
+- Library modules use `logger = logging.getLogger(__name__)` and never print.
+- `cli.py` attaches the only handler: stderr, formatted `webharvest: <level>: <message>`, level set by `--log-level` or `WEBHARVEST_LOG_LEVEL` (default `warning`).
+- **Logs are not diagnostics.** Per-page diagnostics (HTTP status, WAF, JS-rendered content, extraction loss) are output data; logs only help debug webharvest itself.
+
+## Error Handling
+
+- **Catch Specific Exceptions**: Catch precise exception types; never use bare `except:` or swallow unexpected errors.
+- **Translate at the adapter boundary**: an adapter turns low-level exceptions into its own typed errors with a user-ready message (`raise … from None` when the cause adds nothing).
+- **The CLI catches only known types** and maps them to an `ExitCode`. Anything else propagates as a traceback, because it is a bug.
+- **Resource Management**: ALWAYS use context managers (`with` statements) for file handles, connections, and external resources.
+
+## Design & Testing
+
+- **Function Design**: Keep functions focused on a single responsibility with consistent levels of abstraction. Use guard clauses to reduce nesting.
+- **Class Design**: Prefer composition over inheritance. Avoid primitive obsession for long-lived domain concepts.
+- **Testing**:
+  - Write pytest tests for all new functions and domain logic following the Arrange-Act-Assert pattern.
+  - Prefer in-memory fakes (`tests/fakes.py`) over real I/O for unit tests.
+  - Maintain the configured coverage threshold. See [testing](testing.md).

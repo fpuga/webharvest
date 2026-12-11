@@ -1,0 +1,100 @@
+# webharvest
+
+A CLI that harvests URLs and documentation trees as faithful Markdown, with explicit diagnostics, for LLM-wiki research agents.
+
+## Project context
+
+webharvest replaces `scripts/harvest_web.py` in `~/development/try/llm-wiki/database-diff-tools` and the copy in the `~/.claude/skills/deep-research` skill. Its consumers are LLM agents, so `webharvest --help` and the shipped skill in `skills/webharvest/` are its manual. The work towards v2 is planned in `.scratch/harvester-v2/map.md`.
+
+- MUST read `CONTEXT.md` before naming a domain concept.
+- MUST read `.scratch/harvester-v2/map.md` before starting a ticket of that effort, and the ticket's `Blocked by` tickets.
+- MUST NOT commit full third-party pages. Snapshots stay in the gitignored `corpus/snapshots/`; committed fixtures are minimal, hand-reduced HTML (`corpus/README.md`).
+- MUST NOT add challenge or captcha evasion, nor call remote extraction services from the CLI.
+- MUST NOT create a git remote, push, or publish upstream issues/PRs without explicit approval from the human for that item.
+
+## Repository Structure
+
+- `src/webharvest/`. The package: `cli.py` (the only module that reads configuration, prints, builds adapters and maps exceptions to exit codes), `config.py`, `exit_code.py`. The module set grows with the implementation slices.
+- `tests/`. Flat `test_<module>.py` files, `fakes.py`, `helpers.py` and `fixtures/<pattern>/*.html`. See `docs/contributors/testing.md`.
+- `corpus/`. Benchmark corpus: committed `manifest.yaml` and `capture.py`; gitignored `snapshots/`. See `corpus/README.md`.
+- `bench/`. Benchmark runner (not yet written). Like `corpus/`, a dev tool outside the wheel.
+- `skills/webharvest/`. The agent skill shipped with the CLI.
+- `scripts/`. Development commands.
+- `docs/`: documentation for humans and agents.
+  - `docs/contributors/`: how to work on this repository.
+  - `docs/adr/`: decisions that are hard to reverse.
+  - `docs/agents/`: how the agent skills use this repository.
+- `.scratch/`. Work history: maps, tickets and research. Not documentation, and not formatted or linted (`.prettierignore`, `.markdownlint-cli2.jsonc`).
+
+## Workflow
+
+- Always use `uv`, not pip.
+- Run Python commands through uv: `uv run pytest`.
+- If needed, activate the virtualenv with `source .venv/bin/activate`.
+- Commits follow Conventional Commits, with optional scopes from module names (`fetch`, `prepass`, `bench`, `corpus`, `skill`…), and a `BREAKING CHANGE:` footer for output-contract changes.
+
+```bash
+# 1. Make changes
+
+# 2. Write tests for the changes
+
+# 3. Format the code
+./scripts/format.sh --quiet
+
+# 4. Lint and type check the code, and fix the errors if any
+./scripts/lint.sh
+
+# 5. Run tests. Read docs/contributors/testing.md for the tiers
+./scripts/test.sh # default suite: unit, cli and integration, with the coverage gate
+```
+
+## Commands
+
+All development commands MUST be run from the top-level directory.
+
+- `./scripts/install.sh`: Install Python, the virtualenv, the node tools and the pre-commit hooks, and link `~/.claude/skills/webharvest` to `skills/webharvest`.
+- `./scripts/format.sh`: Format new and modified files. Outputs the files being reformatted. Use `--quiet` to get a short message instead of the list of files.
+- `./scripts/lint.sh`: Lint and type check the new and modified files (ruff, ty, shellcheck, markdownlint). `--all` for the whole repository.
+- `./scripts/test.sh`: Run the default test suite with the coverage gate. `--network` runs only the live-internet tier.
+- `./scripts/clean.sh`: Remove build artifacts. `--all` also removes caches, `node_modules` and `.venv`, never `corpus/snapshots/`.
+- `uv run corpus/capture.py`: Capture the corpus snapshots (see `corpus/README.md`).
+
+## Architecture patterns and Code Guidelines
+
+**Remember:** Prioritize clarity and maintainability over cleverness. This is your core directive.
+
+- Python code guidelines: `@docs/contributors/python-code-guidelines.md`
+- Testing strategy: `@docs/contributors/testing.md`
+- CLI interface rules: `@docs/contributors/cli.md`
+- All code, comments, docstrings and documentation must be in English.
+
+## Testing guardrails for humans and agents
+
+- Every behavior change MUST include tests (new tests or updates to existing ones).
+- Every test file declares exactly one tier (`unit`, `cli`, `integration`, `network`).
+- The default suite MUST keep coverage of `src/webharvest` at or above the threshold in `scripts/test.sh` (90). Only ever raise it.
+- `network` tests are opt-in only; do not run them unless required by the task.
+- Before considering work done, run the tests relevant to the touched code and ensure they pass.
+- Before adding logic to an existing file, check if it belongs there.
+- If a file already has more than one clear responsibility, create a new module instead.
+
+## Working rules
+
+- **Verify before documenting.** Don't accept claims at face value, whether they come from the user or from older documents; check them first. In the documentation, state how each fact was verified, or mark it **(unverified)**.
+- **One topic, one owner.** When a change alters documented behaviour, update the owning document in the same commit: `--help` for flags, environment variables, exit codes and output format; `skills/webharvest/SKILL.md` for when and how agents use it; `docs/contributors/` for how to work here; `corpus/README.md` for the corpus.
+- **Be proactive.** Suggest documentation, methodologies, skills and tools that would make the work easier.
+- **Ask clarifying questions.** Ask questions that help the user make decisions based on their actual use cases, and that build a shared understanding between the user and the agent.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs are tracked as local markdown files under `.scratch/`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The triage workflow uses the canonical labels (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+This repo uses a single-context layout (`CONTEXT.md` + `docs/adr/` at the repo root). See `docs/agents/domain.md`.

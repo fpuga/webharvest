@@ -1,15 +1,58 @@
 # webharvest
 
-Faithful web-to-Markdown harvesting CLI for LLM-wiki research agents: turns URLs and documentation trees into Markdown without silent content loss, and reports *why* a page could not be harvested (HTTP status, WAF/challenge, JS-rendered content, detected extraction loss).
+Harvest web pages and documentation trees as faithful Markdown for LLM agents, without silent content loss, and say _why_ a page could not be harvested: HTTP status, DNS error, WAF or challenge page, JS-rendered content, or detected extraction loss.
 
-> Status: charting. The way to v2 is planned in [`.scratch/harvester-v2/map.md`](.scratch/harvester-v2/map.md).
+> Status: scaffolding. The package only has `--version` and `--log-level` so far. The way to v2 is planned in [`.scratch/harvester-v2/map.md`](.scratch/harvester-v2/map.md).
 
-## Consumers
+It replaces the `harvest_web.py` copies in `database-diff-tools` and in the `deep-research` agent skill.
 
-- `~/development/try/llm-wiki/database-diff-tools` (replaces `scripts/harvest_web.py`)
-- `~/.claude/skills/deep-research` (replaces its own `scripts/harvest_web.py` copy)
+## Install
 
-## Agent skills
+Not published yet. From a clone:
 
-- Issue tracker: local markdown under `.scratch/` — see `docs/agents/issue-tracker.md`.
-- Triage labels: see `docs/agents/triage-labels.md`.
+```bash
+uv tool install --editable .
+```
+
+Requires Python 3.14+.
+
+## Usage
+
+```bash
+webharvest --version
+webharvest --log-level debug
+```
+
+Commands arrive with the implementation slices. `webharvest --help` is the reference: flags, environment variables, configuration precedence and exit codes.
+
+## Output
+
+Pending the output contract ([ticket 04](.scratch/harvester-v2/issues/04-output-contract.md)).
+
+## Using it from an agent
+
+Tell the agent the command exists and that `webharvest --help` explains it. The agent skill shipped in [`skills/webharvest/`](skills/webharvest/SKILL.md) adds the judgment: when to use it and what to do with each diagnostic. `./scripts/install.sh` links it into `~/.claude/skills/webharvest`. Its content is written after the output contract.
+
+## Design decisions
+
+- **Explicit diagnostics.** A page that cannot be harvested is reported with its cause, never as empty output.
+- **The extraction strategy comes from a benchmark** over a corpus of real problematic pages ([`corpus/`](corpus/README.md)), not from taste.
+- **No challenge or captcha evasion.** A normal browser User-Agent, `robots.txt` respected, a per-host rate limit.
+- **No configuration file.** Flags and `WEBHARVEST_*` environment variables, with the precedence flag > environment variable > default.
+- **Logs are not diagnostics.** Logs on stderr only debug webharvest itself; per-page diagnostics are part of the output.
+
+## Development
+
+```bash
+./scripts/install.sh   # set up the virtualenv, node tools, pre-commit hooks and the skill link
+./scripts/test.sh      # tests with coverage (--network for the live-internet tier)
+./scripts/lint.sh      # lint and type check changed files (--all for everything)
+./scripts/format.sh    # format changed files (--all for everything)
+```
+
+Contributor guides live in [`docs/contributors/`](docs/contributors/); agents start at [`AGENTS.md`](AGENTS.md).
+
+## Why not…
+
+- **trafilatura alone?** It drops lists, icon-only table cells and trailing sections without saying so, and its caller cannot tell an HTTP 403 from an empty page. See the [extractor landscape](.scratch/harvester-v2/research/02-extractor-landscape.md).
+- **A remote extraction service (Jina Reader, Firecrawl)?** They are used only as a ceiling in the benchmark, never in the CLI.
