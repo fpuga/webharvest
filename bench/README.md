@@ -8,11 +8,13 @@ Scores HTML-to-Markdown extractors against the [benchmark corpus](../corpus/READ
 
 ```sh
 uv sync                     # Python extractors: the `bench` dependency group
-bench/install.sh            # Node extractors (bench/node/) and htmd-cli (.cache/bench-tools/)
+bench/install.sh            # Node extractors (bench/node/), htmd-cli (.cache/bench-tools/), pinned trafilatura (uv cache)
 uv run corpus/capture.py    # snapshots, if corpus/snapshots/ is empty (see corpus/README.md)
 ```
 
-Versions are pinned where each toolchain keeps them: `pyproject.toml`/`uv.lock` for Python, `bench/node/package-lock.json` for Node, `HTMD_CLI_VERSION` in `bench/install.sh` for htmd. `trafilatura==2.3.1` (`harvest_web.py`'s version) runs in an isolated uv environment so it does not clash with the newer one in the `bench` group.
+Versions are pinned where each toolchain keeps them: `pyproject.toml`/`uv.lock` for Python, `bench/node/package-lock.json` for Node, `HTMD_CLI_VERSION` in `bench/install.sh` for htmd, and `PINNED` in `bench/configs.py` for the older trafilatura that `harvest_web.py` uses. That one runs in an isolated uv environment, so it does not clash with the newer one in the `bench` group. It runs with `uv run --offline`, so `run` and `verify` never touch the network: `bench/install.sh` puts it in uv's cache, and with a cold cache its configs record an `error` that says to run `bench/install.sh`.
+
+`run` and `verify` check first that every selected config's tool is installed, and exit naming the missing one.
 
 `scripts/clean.sh --all` wipes `.cache/`, and with it htmd and the extracted Markdown; run `bench/install.sh` again afterwards.
 
@@ -21,7 +23,7 @@ Versions are pinned where each toolchain keeps them: `pyproject.toml`/`uv.lock` 
 ```sh
 uv run python -m bench run                    # every offline config × every case; writes results and RESULTS.md
 uv run python -m bench run --case ID --config ID   # a subset; prints failures, writes nothing
-uv run python -m bench run --live             # also the Jina Reader ceiling on the live URLs (network)
+uv run python -m bench run --live             # also the Jina Reader ceiling on the live URLs (network); not with --case/--config
 uv run python -m bench report                 # regenerate RESULTS.md from bench/results/*.json
 uv run python -m bench verify                 # re-run offline and diff results.json; exit 1 on any change
 ```
@@ -31,11 +33,12 @@ uv run python -m bench verify                 # re-run offline and diff results.
 - A **config** is an extractor, with or without the DOM pre-pass, on one input: `static` (`page.html`) or `rendered` (`rendered.html`). Its id reads `extractor[+pp]@input`. The configs are listed in `bench/configs.py`, with why each is there.
 - The `rendered` input is the DOM Chrome rendered at capture time (`corpus/capture.py --har`), so the headless path runs offline with no browser at bench time. Only the `har: true` cases have it.
 - The **derived** row (`+meta`) takes the body from one config and the metadata from trafilatura's metadata extractor and `htmldate.find_date(original_date=False)` (`bench/extractors/derived.py`).
-- Each extractor gets the snapshot HTML and the capture's final URL, the base for relative links.
-- The **pre-pass** (`bench/prepass.py`) is a rough prototype of the DOM pre-pass that v2 will own. It turns text-less markers into text (SVG and `role=img` labels, tick/cross icon classes, `td.checked`), gives lazy images their `src`, unhides `[hidden]` panels and inline `visibility: hidden` text, unwraps `<details>`, drops permalink anchors, makes `#anchor` links absolute on the page URL and replaces NBSP with spaces. Every local extractor is scored with and without it.
+- Each extractor gets the snapshot HTML and the capture's final URL, the base for relative links. `page.html` is decoded as a browser would, minus BOM sniffing: the `content-type` charset, else a `<meta charset>` near the start, else UTF-8; an unknown label is skipped, and undecodable bytes are replaced (`bench/corpus.py`). `rendered.html` is UTF-8.
+- The **pre-pass** (`bench/prepass.py`) is a rough prototype of the DOM pre-pass that v2 will own. It turns text-less markers into text (SVG labels, empty `role=img` labels, tick/cross icon-font classes outside buttons, marker cell classes like `td.checked`), gives lazy images their `src` over none or a `data:` placeholder, unhides `[hidden]` panels and inline `visibility: hidden` text, unwraps `<details>`, drops permalink anchors, makes `#anchor` links absolute on the page URL and replaces NBSP with spaces. It keeps the page's doctype, and adds none. Every local extractor is scored with and without it. The exact rules are in the module's docstrings and its tests.
 - `bench/scoring.py` implements the `expect` keys and matching rules of [`corpus/README.md`](../corpus/README.md), one function per key, with the Markdown syntax in `bench/markdown.py` and the matrix-row parser in `bench/rows.py`. It scores one assertion per expected item: `pass`, `fail` or `n/a`, for an output the subject cannot produce (rule in `corpus/README.md`). An extractor's `metadata` dict holds only the fields it can produce. The diagnostic and discovery keys become scorable once `webharvest` itself is a bench subject.
 - The **ceiling** (`--live`) sends each case URL, except the discovery cases, to Jina Reader (`r.jina.ai`, keyless, one request every 4 s, under its limit of 20 a minute) and scores the result against the same expectations. Live pages may have drifted from the snapshots. Remote services are a benchmark ceiling only, never part of the CLI; Firecrawl is not used (no account).
-- A crash or timeout is recorded as `error` and scored as empty output. A case with nothing to extract (DNS failure, or the conditional `connect_timeout` case when the drop did not recur) is `skipped`.
+- An extractor that fails is recorded as `error` and scored as empty output: a subprocess tool that exits non-zero, times out or prints unreadable output, or an in-process library that raises its own error type. Any other exception is a bench bug and stops the run. A case with nothing to extract (DNS failure, or the conditional `connect_timeout` case when the drop did not recur) is `skipped`.
+- **Timeouts.** A subprocess tool gets `TIMEOUT_S` (`bench/extractors/_subprocess.py`), far above the slowest page of a run (see `RESULTS.md`, "Runtime"). A timeout is not retried: it is an `error` whose reason says "timed out", and `verify` reports it as a change to look at, not as noise.
 
 ## Files
 

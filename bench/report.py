@@ -55,6 +55,12 @@ def _verdict(status: str, assertions: list[dict]) -> str:
     return "changed: either is consistent"
 
 
+def p90(seconds: list[float]) -> float:
+    """The 90th percentile by nearest rank: the ``ceil(0.9 n)``-th smallest value."""
+    rank = (9 * len(seconds) + 9) // 10  # ceil(0.9 n) in integers
+    return sorted(seconds)[rank - 1]
+
+
 def _percent(passed: int, total: int) -> str:
     return f"{passed}/{total} ({100 * passed / total:.0f} %)" if total else "—"
 
@@ -300,12 +306,11 @@ class Report:
         for config in self.config_ids:
             seconds = sorted(self.timings["seconds"].get(config, {}).values())
             if seconds:
-                p90 = seconds[min(len(seconds) - 1, int(0.9 * len(seconds)))]
                 rows.append(
                     [
                         f"`{config}`",
                         f"{statistics.median(seconds):.2f}",
-                        f"{p90:.2f}",
+                        f"{p90(seconds):.2f}",
                         f"{max(seconds):.2f}",
                     ]
                 )
@@ -320,7 +325,7 @@ class Report:
             "",
             intro,
             "",
-            *_table(["Config", "Median", "p90", "Max"], rows),
+            *_table(["Config", "Median", "p90 (nearest rank)", "Max"], rows),
         ]
 
     def _best_static(self) -> str:

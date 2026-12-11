@@ -5,8 +5,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from bench.extractors._frontmatter import split_frontmatter
-from bench.extractors._subprocess import run_tool
-from bench.model import Extraction, Page
+from bench.extractors._subprocess import read_json_object, run_tool
+from bench.model import Extraction, ExtractorError, Page
 
 
 NODE_DIR = Path(__file__).resolve().parents[1] / "node"
@@ -16,7 +16,10 @@ MDREAM = NODE_DIR / "node_modules" / ".bin" / "mdream"
 
 def _package_version(package: str) -> str:
     manifest = NODE_DIR / "node_modules" / package / "package.json"
-    return json.loads(manifest.read_text(encoding="utf-8"))["version"]
+    try:
+        return json.loads(manifest.read_text(encoding="utf-8"))["version"]
+    except FileNotFoundError:
+        raise ExtractorError(f"{package} not installed: run bench/install.sh") from None
 
 
 @dataclass(frozen=True)
@@ -42,14 +45,19 @@ class NodeScript:
         )
 
     def extract(self, page: Page) -> Extraction:
-        output = json.loads(
+        return parse_output(
             run_tool(["node", SCRIPT, self.tool, page.url], page.html, cwd=NODE_DIR)
         )
-        metadata = {
-            "author": output["author"] or "",
-            "date_published": output["published"] or "",
-        }
-        return Extraction(markdown=output["markdown"], metadata=metadata)
+
+
+def parse_output(stdout: str) -> Extraction:
+    """Read the JSON ``extract.mjs`` prints."""
+    output = read_json_object(stdout, ("markdown", "author", "published"))
+    metadata = {
+        "author": output["author"] or "",
+        "date_published": output["published"] or "",
+    }
+    return Extraction(markdown=output["markdown"], metadata=metadata)
 
 
 DEFUDDLE = NodeScript(

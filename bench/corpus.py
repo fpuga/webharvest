@@ -4,8 +4,10 @@ The format of both is documented in ``corpus/README.md``; the paths come from
 ``corpus/capture.py``, which writes them.
 """
 
+import codecs
 import hashlib
 import json
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -18,6 +20,12 @@ from corpus.capture import MANIFEST, SNAPSHOTS
 STATIC = "static"
 RENDERED = "rendered"
 INPUT_FILES = {STATIC: "page.html", RENDERED: "rendered.html"}
+HEADER_CHARSET = re.compile(r"""charset\s*=\s*["']?([^\s;"']+)""", re.IGNORECASE)
+META_CHARSET = re.compile(
+    rb"""<meta[^>]*?charset\s*=\s*["']?([^\s;"'/>]+)""", re.IGNORECASE
+)
+PRESCAN_BYTES = 1024
+"""How far a browser looks for ``<meta charset>`` (HTML standard, "prescan")."""
 
 
 @dataclass(frozen=True)
@@ -40,7 +48,8 @@ class Snapshot:
     directory: Path
     final_url: str
     error_kind: str | None
-    charset: str
+    charset: str | None
+    """The ``content-type`` header's charset label, if any."""
 
 
 class SkippedError(Exception):
@@ -73,7 +82,7 @@ def load_snapshot(case: Case, root: Path = SNAPSHOTS) -> Snapshot:
         raise SkippedError("no snapshot: run `uv run corpus/capture.py`")
     page = json.loads(meta_file.read_text(encoding="utf-8"))["page"]
     content_type = page.get("headers", {}).get("content-type", "")
-    charset = content_type.partition("charset=")[2].strip() or "utf-8"
+    charset = match.group(1) if (match := HEADER_CHARSET.search(content_type)) else None
     return Snapshot(
         case_id=case.id,
         directory=directory,
@@ -81,6 +90,27 @@ def load_snapshot(case: Case, root: Path = SNAPSHOTS) -> Snapshot:
         error_kind=page.get("error_kind"),
         charset=charset,
     )
+
+
+def _encoding(raw: bytes, header_charset: str | None) -> str:
+    """The page's encoding as a browser picks it, minus BOM sniffing.
+
+    The header's charset, else a ``<meta charset>`` in the first
+    ``PRESCAN_BYTES``, else UTF-8. An unknown label is skipped.
+    """
+    meta = META_CHARSET.search(raw[:PRESCAN_BYTES])
+    labels = (
+        header_charset,
+        meta.group(1).decode("ascii", "replace") if meta else None,
+    )
+    for label in labels:
+        if not label:
+            continue
+        try:
+            return codecs.lookup(label).name
+        except LookupError:
+            continue
+    return "utf-8"
 
 
 def has_input(case: Case, input_kind: str, root: Path = SNAPSHOTS) -> bool:
@@ -104,9 +134,9 @@ def load_page(case: Case, input_kind: str, root: Path = SNAPSHOTS) -> tuple[Page
         reason = snapshot.error_kind or f"no {path.name}"
         raise SkippedError(f"no response body ({reason})")
     raw = path.read_bytes()
-    html = raw.decode(
-        snapshot.charset if input_kind == STATIC else "utf-8", errors="replace"
-    )
+    # Chrome serialises the rendered DOM as UTF-8.
+    encoding = _encoding(raw, snapshot.charset) if input_kind == STATIC else "utf-8"
+    html = raw.decode(encoding, errors="replace")
     return Page(case_id=case.id, url=snapshot.final_url, html=html), hashlib.sha256(
         raw
     ).hexdigest()

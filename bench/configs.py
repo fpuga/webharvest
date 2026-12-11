@@ -22,6 +22,8 @@ TRAFILATURA_2_3_1 = Trafilatura(
     name="trafilatura-2.3.1", options=FULL_FLAGS, pinned="2.3.1"
 )
 """Attribution row: tells the 2.4.0 fixes apart from the effect of ``--images``."""
+PINNED = (HARVEST_WEB, TRAFILATURA_2_3_1)
+"""Run in their own uv environment, offline: ``bench/install.sh`` installs them."""
 TRAFILATURA = Trafilatura(name="trafilatura", options=FULL_FLAGS)
 TRAFILATURA_RECALL = Trafilatura(
     name="trafilatura-recall", options={**FULL_FLAGS, "recall": True}

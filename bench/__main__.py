@@ -17,8 +17,9 @@ import httpx
 
 from bench import report
 from bench.configs import offline_configs
-from bench.corpus import load_cases
+from bench.corpus import Case, load_cases
 from bench.extractors.remote import JinaReader
+from bench.model import ExtractorError
 from bench.runner import (
     Config,
     Outcome,
@@ -44,13 +45,25 @@ def _load(path: Path) -> dict | None:
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
 
 
-def _select(configs: list[Config], wanted: list[str] | None) -> list[Config]:
+def _select[T: (Config, Case)](
+    items: list[T], wanted: list[str] | None, kind: str
+) -> list[T]:
+    """The items whose id is ``wanted``, all of them if nothing is; exit on an unknown id."""
     if not wanted:
-        return configs
-    unknown = set(wanted) - {config.id for config in configs}
+        return items
+    unknown = set(wanted) - {item.id for item in items}
     if unknown:
-        sys.exit(f"unknown config: {', '.join(sorted(unknown))}")
-    return [config for config in configs if config.id in wanted]
+        sys.exit(f"unknown {kind}: {', '.join(sorted(unknown))}")
+    return [item for item in items if item.id in wanted]
+
+
+def _check_tools(configs: list[Config]) -> None:
+    """Exit before running if a config's tool is missing (its version is unreadable)."""
+    for config in configs:
+        try:
+            config.extractor.version()
+        except ExtractorError as error:
+            sys.exit(f"{config.id}: {error}")
 
 
 def _print_failures(outcomes: list[Outcome]) -> None:
@@ -72,10 +85,14 @@ def _print_failures(outcomes: list[Outcome]) -> None:
 
 
 def command_run(args: argparse.Namespace) -> int:
-    configs = _select(offline_configs(), args.config)
-    cases = [case for case in load_cases() if not args.case or case.id in args.case]
+    filtered = bool(args.config or args.case)
+    if args.live and filtered:
+        sys.exit("--live runs the ceiling on every case: leave out --case and --config")
+    configs = _select(offline_configs(), args.config, "config")
+    cases = _select(load_cases(), args.case, "case")
+    _check_tools(configs)
     outcomes = run(configs, cases, jobs=args.jobs)
-    if args.config or args.case:
+    if filtered:
         _print_failures(outcomes)
         sys.stdout.write("Filtered run: results files left unchanged.\n")
         return 0
@@ -119,6 +136,7 @@ def command_report(_args: argparse.Namespace) -> int:
 def command_verify(args: argparse.Namespace) -> int:
     committed = RESULTS.read_text(encoding="utf-8") if RESULTS.exists() else ""
     configs, cases = offline_configs(), load_cases()
+    _check_tools(configs)
     fresh = _dump(results_document(configs, cases, run(configs, cases, jobs=args.jobs)))
     if fresh == committed:
         sys.stdout.write("bench verify: results.json is up to date.\n")

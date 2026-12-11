@@ -16,6 +16,7 @@ from pathlib import Path
 import httpx
 
 from bench.corpus import (
+    SNAPSHOTS,
     STATIC,
     Case,
     SkippedError,
@@ -76,9 +77,14 @@ def _applies(config: Config, case: Case) -> bool:
     return config.input == STATIC or has_input(case, config.input)
 
 
-def run_one(config: Config, case: Case, output_dir: Path = OUTPUT_DIR) -> Outcome:
+def run_one(
+    config: Config,
+    case: Case,
+    output_dir: Path = OUTPUT_DIR,
+    snapshots: Path = SNAPSHOTS,
+) -> Outcome:
     try:
-        page, _ = load_page(case, config.input)
+        page, _ = load_page(case, config.input, snapshots)
     except SkippedError as skipped:
         return Outcome(case.id, config.id, "skipped", str(skipped), None, None, [], 0.0)
     status, reason = "ok", None

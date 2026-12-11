@@ -14,31 +14,36 @@ from dataclasses import dataclass, field
 from importlib.metadata import version
 from pathlib import Path
 
-from bench.extractors import trafilatura_job
 from bench.extractors._frontmatter import split_frontmatter
-from bench.extractors._subprocess import run_tool
+from bench.extractors._subprocess import read_json_object, run_tool
 from bench.model import Extraction, ExtractorError, Page
 
 
 with warnings.catch_warnings():
-    # urllib3 (via markitdown's requests) warns about optional SOCKS support on import.
+    # urllib3 (via trafilatura, and markitdown's requests) warns about optional
+    # SOCKS support on import.
     warnings.simplefilter("ignore")
     import html_to_markdown
-    from markitdown import MarkItDown, StreamInfo
+    from markitdown import MarkItDown, MarkItDownException, StreamInfo
     from readability import Document
+    from readability.readability import Unparseable
+
+    from bench.extractors import trafilatura_job
 
 
 JOB_SCRIPT = Path(trafilatura_job.__file__)
+UV_CACHE_MISS = "the network was disabled"
+"""In uv's error when ``--offline`` needs a package that is not in its cache."""
 HARVEST_WEB_FLAGS = {"formatting": True, "links": True}
 """``harvest_web.py`` runs ``trafilatura --markdown --formatting --links --with-metadata``."""
 
 
 @contextmanager
-def _library_errors(tool: str) -> Generator[None]:
-    """A third-party library that crashes is a result to record, not a bench bug."""
+def _library_errors(tool: str, *errors: type[Exception]) -> Generator[None]:
+    """A library's own errors are a result to record; anything else is a bench bug."""
     try:
         yield
-    except Exception as error:
+    except errors as error:
         message = f"{tool}: {type(error).__name__}: {str(error)[:200]}"
         raise ExtractorError(message) from error
 
@@ -74,24 +79,51 @@ class Trafilatura:
 
     def extract(self, page: Page) -> Extraction:
         if self.pinned is None:
-            with _library_errors("trafilatura"):
-                markdown = trafilatura_job.extract_markdown(
-                    page.html, page.url, self.options
-                )
+            # trafilatura reports a failed extraction by returning nothing.
+            markdown = trafilatura_job.extract_markdown(
+                page.html, page.url, self.options
+            )
             return _trafilatura_extraction(markdown)
+        job = json.dumps({"html": page.html, "url": page.url, "options": self.options})
         command = [
+            *self._uv_run(offline=True),
+            "python",
+            "-I",
+            "-W",
+            "ignore",
+            JOB_SCRIPT,
+        ]
+        try:
+            stdout = run_tool(command, job)
+        except ExtractorError as error:
+            if UV_CACHE_MISS in str(error):
+                message = f"trafilatura=={self.pinned} is not in uv's cache: run bench/install.sh"
+                raise ExtractorError(message) from None
+            raise
+        return parse_job_output(stdout, self.pinned)
+
+    def install(self) -> None:
+        """Put the pinned version in uv's cache, so ``extract`` runs offline."""
+        run_tool(
+            [*self._uv_run(offline=False), "python", "-I", "-c", "import trafilatura"],
+            "",
+        )
+
+    def _uv_run(self, *, offline: bool) -> list[str]:
+        return [
             "uv", "run", "--no-project", "--isolated", "--quiet",
+            *(["--offline"] if offline else []),
             "--python", sys.executable,
             "--with", f"trafilatura=={self.pinned}",
-            "python", "-I", "-W", "ignore", JOB_SCRIPT,
         ]  # fmt: skip
-        job = json.dumps({"html": page.html, "url": page.url, "options": self.options})
-        output = json.loads(run_tool(command, job))
-        if output["version"] != self.pinned:
-            raise ExtractorError(
-                f"ran trafilatura {output['version']}, want {self.pinned}"
-            )
-        return _trafilatura_extraction(output["markdown"])
+
+
+def parse_job_output(stdout: str, pinned: str) -> Extraction:
+    """Read the JSON ``trafilatura_job.py`` prints, run at the ``pinned`` version."""
+    output = read_json_object(stdout, ("markdown", "version"))
+    if output["version"] != pinned:
+        raise ExtractorError(f"ran trafilatura {output['version']}, want {pinned}")
+    return _trafilatura_extraction(output["markdown"])
 
 
 @dataclass(frozen=True)
@@ -109,7 +141,9 @@ class ReadabilityXberg:
         options = html_to_markdown.ConversionOptions(
             extract_metadata=False, base_url=page.url
         )
-        with _library_errors("readability-lxml/xberg"):
+        with _library_errors(
+            "readability-lxml/xberg", Unparseable, html_to_markdown.ConversionError
+        ):
             document = Document(page.html, url=page.url)
             article = document.summary(html_partial=True)
             markdown = html_to_markdown.convert(article, options).content or ""
@@ -135,7 +169,7 @@ class MarkItDownFullPage:
         info = StreamInfo(
             extension=".html", mimetype="text/html", charset="utf-8", url=page.url
         )
-        with _library_errors("markitdown"):
+        with _library_errors("markitdown", MarkItDownException):
             result = self._converter.convert_stream(
                 io.BytesIO(page.html.encode()), stream_info=info
             )
