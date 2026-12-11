@@ -72,7 +72,7 @@ All development commands MUST be run from the top-level directory.
 
 - Every behavior change MUST include tests (new tests or updates to existing ones).
 - Every test file declares exactly one tier (`unit`, `cli`, `integration`, `network`).
-- The default suite MUST keep coverage of `src/webharvest` at or above the threshold in `scripts/test.sh` (90). Only ever raise it.
+- The default suite MUST keep coverage of `src/webharvest` at or above the threshold in `scripts/test.sh`. Only ever raise it.
 - `network` tests are opt-in only; do not run them unless required by the task.
 - Before considering work done, run the tests relevant to the touched code and ensure they pass.
 - Before adding logic to an existing file, check if it belongs there.
@@ -81,7 +81,12 @@ All development commands MUST be run from the top-level directory.
 ## Working rules
 
 - **Verify before documenting.** Don't accept claims at face value, whether they come from the user or from older documents; check them first. In the documentation, state how each fact was verified, or mark it **(unverified)**.
-- **One topic, one owner.** When a change alters documented behaviour, update the owning document in the same commit: `--help` for flags, environment variables, exit codes and output format; `skills/webharvest/SKILL.md` for when and how agents use it; `docs/contributors/` for how to work here; `corpus/README.md` for the corpus.
+- **One topic, one owner.** Each fact lives in one file; everything else links to it.
+  - Owners: `--help` for flags, environment variables, exit codes and output format; `skills/webharvest/SKILL.md` for when and how agents use it; `docs/contributors/` for how to work here; `corpus/README.md` for the corpus; the config files (`pyproject.toml`, `package.json`, `scripts/`…) for versions and numeric parameters.
+  - **Link, don't copy.** Don't repeat versions, thresholds or other parameters outside their owner: explain the idea and point to the file. Deliberate stamps (the skill's `webharvest-version`) and dated facts are not copies.
+  - **Progressive disclosure.** `AGENTS.md` says _when_ to read each file; detailed rules live only in that file.
+  - When a change alters documented behaviour, update the owner in the same commit.
+  - `.scratch/`, `docs/adr/` and commit messages are dated records: their values are snapshots. Don't update them.
 - **Be proactive.** Suggest documentation, methodologies, skills and tools that would make the work easier.
 - **Ask clarifying questions.** Ask questions that help the user make decisions based on their actual use cases, and that build a shared understanding between the user and the agent.
 

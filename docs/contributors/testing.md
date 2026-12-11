@@ -71,7 +71,7 @@ Tests that drive the local Chrome are `integration` tests and skip themselves, w
 ## Coverage policy
 
 - `./scripts/test.sh` enforces coverage of `src/webharvest` with `--cov-fail-under=<threshold>`. The default tiers count; `network` does not.
-- The threshold is `90`, set in `scripts/test.sh`, not in `pytest.ini`.
+- The threshold is `cov_threshold` in `scripts/test.sh`, not in `pytest.ini`.
 
 Ratcheting policy:
 

@@ -14,7 +14,7 @@ Not published yet. From a clone:
 uv tool install --editable .
 ```
 
-Requires Python 3.14+.
+Needs a Python that satisfies `requires-python` in `pyproject.toml`.
 
 ## Usage
 
