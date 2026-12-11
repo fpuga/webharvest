@@ -9,7 +9,6 @@ import difflib
 import json
 import os
 import sys
-from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -19,7 +18,7 @@ from bench import report
 from bench.configs import offline_configs
 from bench.corpus import Case, load_cases
 from bench.extractors.remote import JinaReader
-from bench.model import ExtractorError
+from bench.model import ExtractorError, Status
 from bench.runner import (
     Config,
     Outcome,
@@ -72,7 +71,7 @@ def _print_failures(outcomes: list[Outcome]) -> None:
         passed = sum(a["outcome"] == "pass" for a in outcome.assertions)
         status = (
             outcome.status
-            if outcome.status != "ok"
+            if outcome.status != Status.OK
             else f"{passed}/{passed + len(failed)}"
         )
         sys.stdout.write(
@@ -117,9 +116,7 @@ def _ceilings(cases: list) -> dict:
     return {
         "fetched_on": datetime.now(UTC).date().isoformat(),
         "service": service.name,
-        "results": [
-            {k: v for k, v in asdict(o).items() if k != "seconds"} for o in outcomes
-        ],
+        "results": [outcome.record() for outcome in outcomes],
     }
 
 

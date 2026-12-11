@@ -1,7 +1,8 @@
 // Node extractors for the webharvest benchmark, called by bench/extractors/node.py.
 //
 // Usage: node extract.mjs <defuddle|readability-turndown> <page-url> < page.html
-// Prints one JSON object: {markdown, author, published, version}.
+// Prints one JSON object: {markdown, author, published}. Versions are read by
+// bench/extractors/node.py from the installed package.json files.
 //
 // The page URL is passed so relative links resolve as they would on a live
 // fetch: the CLIs of these tools only know it when they fetch the URL themselves.
@@ -23,10 +24,6 @@ const {
     parseLinkedomHTML,
 } = require("./node_modules/defuddle/dist/utils/linkedom-compat.js");
 
-function versionOf(name) {
-    return require(`./node_modules/${name}/package.json`).version;
-}
-
 async function runDefuddle(html, url) {
     // Same calls as `defuddle parse --markdown --json`, with the page URL.
     const document = parseLinkedomHTML(html, url);
@@ -38,7 +35,6 @@ async function runDefuddle(html, url) {
         markdown: result.contentMarkdown ?? result.content,
         author: result.author || null,
         published: result.published || null,
-        version: versionOf("defuddle"),
     };
 }
 
@@ -56,12 +52,6 @@ function runReadabilityTurndown(html, url) {
         markdown: article ? turndown.turndown(article.content ?? "") : "",
         author: article?.byline || null,
         published: article?.publishedTime || null,
-        version: [
-            `@mozilla/readability ${versionOf("@mozilla/readability")}`,
-            `turndown ${versionOf("turndown")}`,
-            `@joplin/turndown-plugin-gfm ${versionOf("@joplin/turndown-plugin-gfm")}`,
-            `jsdom ${versionOf("jsdom")}`,
-        ].join(", "),
     };
 }
 

@@ -7,7 +7,8 @@ checked by ``bench verify``; runtimes and ceilings are reported separately.
 import statistics
 from collections import defaultdict
 
-from bench.corpus import Case
+from bench.corpus import RENDERED, STATIC, Case
+from bench.model import Status
 from bench.scoring import FAIL, NOT_APPLICABLE, PASS
 
 
@@ -140,9 +141,9 @@ class Report:
         """Passed and scored assertions, fully passed and scored cases, errors."""
         passed = total = full = cases = errors = 0
         for result in self.results["results"]:
-            if result["config"] != config or result["status"] == "skipped":
+            if result["config"] != config or result["status"] == Status.SKIPPED:
                 continue
-            errors += result["status"] == "error"
+            errors += result["status"] == Status.ERROR
             assertions = result["assertions"]
             if body_only:
                 assertions = [a for a in assertions if a["key"] != "metadata"]
@@ -178,11 +179,26 @@ class Report:
         )
         return ["## Totals", "", intro, "", *_table(header, rows)]
 
+    def _variant(self, config: str, *, prepass: bool, input_kind: str) -> str | None:
+        """The config with ``config``'s extractor, this pre-pass and this input, if run."""
+        extractor = self.configs[config]["extractor"]
+        return next(
+            (
+                other
+                for other, d in self.configs.items()
+                if (d["extractor"], d["prepass"], d["input"])
+                == (extractor, prepass, input_kind)
+            ),
+            None,
+        )
+
     def _prepass(self) -> list[str]:
         pairs = [
-            (c, c.replace("@", "+pp@", 1)) for c in self.config_ids if "+pp@" not in c
+            (c, self._variant(c, prepass=True, input_kind=d["input"]))
+            for c, d in self.configs.items()
+            if not d["prepass"]
         ]
-        pairs = [(raw, pp) for raw, pp in pairs if pp in self.configs]
+        pairs = [(raw, pp) for raw, pp in pairs if pp is not None]
         if not pairs:
             return []
         rows = []
@@ -198,17 +214,18 @@ class Report:
         ]
 
     def _headless(self) -> list[str]:
-        rendered = [c for c in self.config_ids if c.endswith("@rendered")]
+        rendered = [c for c, d in self.configs.items() if d["input"] == RENDERED]
         if not rendered:
             return []
         rows = []
         for config in rendered:
-            static = config.removesuffix("@rendered") + "@static"
+            prepass = self.configs[config]["prepass"]
+            static = self._variant(config, prepass=prepass, input_kind=STATIC) or ""
             cases = [
                 case
                 for case in self.cases
                 if (result := self.by_key.get((case.id, config)))
-                and result["status"] != "skipped"
+                and result["status"] != Status.SKIPPED
             ]
             rows.append(
                 [
@@ -231,7 +248,7 @@ class Report:
         rows = []
         for case in self.cases:
             result = self.by_key.get((case.id, BASELINE))
-            if result is None or result["status"] == "skipped":
+            if result is None or result["status"] == Status.SKIPPED:
                 score = result["reason"] if result else "—"
                 rows.append(
                     [f"`{case.id}`", case.status, _cell(score), "not scored offline"]
@@ -253,7 +270,7 @@ class Report:
         passed = total = 0
         for case in cases:
             result = self.by_key.get((case.id, config))
-            if result and result["status"] != "skipped":
+            if result and result["status"] != Status.SKIPPED:
                 p, t = _scored(result["assertions"])
                 passed, total = passed + p, total + t
         return f"{passed}/{total}" if total else "—"
@@ -279,12 +296,14 @@ class Report:
         result = self.by_key.get((case.id, config))
         if result is None:
             return ""
-        if result["status"] == "skipped":
+        if result["status"] == Status.SKIPPED:
             return "skip"
         passed, total = _scored(result["assertions"])
         score = f"{passed}/{total}" if total else "—"
         mark = "**" if total and passed < total else ""
-        return f"{mark}{score}{mark}" + (" err" if result["status"] == "error" else "")
+        return f"{mark}{score}{mark}" + (
+            " err" if result["status"] == Status.ERROR else ""
+        )
 
     def _matrix(self) -> list[str]:
         rows = [
@@ -330,7 +349,7 @@ class Report:
 
     def _best_static(self) -> str:
         """The static config with the most passed body assertions."""
-        static = [c for c in self.config_ids if c.endswith("@static")]
+        static = [c for c, d in self.configs.items() if d["input"] == STATIC]
         return max(static, key=lambda c: self._config_totals(c, body_only=True)[0])
 
     def _ceilings(self) -> list[str]:
@@ -384,7 +403,7 @@ class Report:
             for c in self.config_ids
             if (case.id, c) in self.by_key
         ]
-        scored = [r for r in results if r["status"] != "skipped"]
+        scored = [r for r in results if r["status"] != Status.SKIPPED]
         if not scored or not scored[0]["assertions"]:
             return []
         configs = [r["config"] for r in scored]

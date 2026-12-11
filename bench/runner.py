@@ -11,6 +11,7 @@ import time
 from collections.abc import Callable, Iterable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
+from functools import partial
 from pathlib import Path
 
 import httpx
@@ -25,7 +26,7 @@ from bench.corpus import (
     manifest_sha256,
 )
 from bench.extractors.remote import JinaReader
-from bench.model import Extraction, Extractor, ExtractorError, Page
+from bench.model import Extraction, Extractor, ExtractorError, Page, Status
 from bench.scoring import score
 
 
@@ -64,13 +65,16 @@ class Outcome:
 
     case: str
     config: str
-    status: str
-    """``ok``, ``error`` or ``skipped``."""
+    status: Status
     reason: str | None
     output_sha256: str | None
     output_chars: int | None
     assertions: list[dict]
     seconds: float
+
+    def record(self) -> dict:
+        """The outcome as the results files keep it: without the runtime, which varies."""
+        return {key: value for key, value in asdict(self).items() if key != "seconds"}
 
 
 def _applies(config: Config, case: Case) -> bool:
@@ -86,26 +90,43 @@ def run_one(
     try:
         page, _ = load_page(case, config.input, snapshots)
     except SkippedError as skipped:
-        return Outcome(case.id, config.id, "skipped", str(skipped), None, None, [], 0.0)
-    status, reason = "ok", None
+        return Outcome(
+            case.id, config.id, Status.SKIPPED, str(skipped), None, None, [], 0.0
+        )
+
+    def extract() -> Extraction:
+        if config.prepass is None:
+            return config.extractor.extract(page)
+        html = config.prepass(page.html, page.url)
+        return config.extractor.extract(Page(page.case_id, page.url, html))
+
+    return _outcome(case, page.url, extract, output_dir / config.id)
+
+
+def _outcome(
+    case: Case, page_url: str, extract: Callable[[], Extraction], config_dir: Path
+) -> Outcome:
+    """Time ``extract``, keep its Markdown in ``config_dir`` and score it.
+
+    ``config_dir`` is the config's output directory, named after the config id.
+    """
+    status, reason = Status.OK, None
     started = time.perf_counter()
     try:
-        if config.prepass is not None:
-            page = Page(page.case_id, page.url, config.prepass(page.html, page.url))
-        extraction = config.extractor.extract(page)
+        extraction = extract()
     except ExtractorError as error:
-        status, reason, extraction = "error", str(error), Extraction(markdown="")
+        status, reason, extraction = Status.ERROR, str(error), Extraction(markdown="")
     seconds = time.perf_counter() - started
-    destination = output_dir / config.id / f"{case.id}.md"
-    destination.parent.mkdir(parents=True, exist_ok=True)
+    config_dir.mkdir(parents=True, exist_ok=True)
+    destination = config_dir / f"{case.id}.md"
     destination.write_text(extraction.markdown, encoding="utf-8")
     assertions = [
-        asdict(assertion) for assertion in score(case.expect, extraction, page.url)
+        asdict(assertion) for assertion in score(case.expect, extraction, page_url)
     ]
     digest = hashlib.sha256(extraction.markdown.encode()).hexdigest()
     return Outcome(
         case.id,
-        config.id,
+        config_dir.name,
         status,
         reason,
         digest,
@@ -145,17 +166,14 @@ def results_document(
         "schema": SCHEMA,
         "corpus": corpus_fingerprint(cases, configs),
         "configs": [{"id": config.id, **config.describe()} for config in configs],
-        "results": [
-            {key: value for key, value in asdict(outcome).items() if key != "seconds"}
-            for outcome in outcomes
-        ],
+        "results": [outcome.record() for outcome in outcomes],
     }
 
 
 def timings_document(outcomes: list[Outcome], *, jobs: int) -> dict:
     timings: dict[str, dict[str, float]] = {}
     for outcome in outcomes:
-        if outcome.status != "skipped":
+        if outcome.status != Status.SKIPPED:
             timings.setdefault(outcome.config, {})[outcome.case] = round(
                 outcome.seconds, 3
             )
@@ -166,33 +184,11 @@ def run_live(
     service: JinaReader, client: httpx.Client, cases: list[Case]
 ) -> list[Outcome]:
     """A remote ceiling on the live URL of every case but the discovery ones."""
-    outcomes = []
-    config = f"{service.name}@live"
-    for case in cases:
-        if case.kind == "discovery":
-            continue
-        status, reason = "ok", None
-        started = time.perf_counter()
-        try:
-            extraction = service.extract_live(client, case.url)
-        except ExtractorError as error:
-            status, reason, extraction = "error", str(error), Extraction(markdown="")
-        seconds = time.perf_counter() - started
-        destination = OUTPUT_DIR / config / f"{case.id}.md"
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        destination.write_text(extraction.markdown, encoding="utf-8")
-        assertions = [asdict(a) for a in score(case.expect, extraction, case.url)]
-        digest = hashlib.sha256(extraction.markdown.encode()).hexdigest()
-        outcomes.append(
-            Outcome(
-                case.id,
-                config,
-                status,
-                reason,
-                digest,
-                len(extraction.markdown),
-                assertions,
-                seconds,
-            )
+    config_dir = OUTPUT_DIR / f"{service.name}@live"
+    return [
+        _outcome(
+            case, case.url, partial(service.extract_live, client, case.url), config_dir
         )
-    return outcomes
+        for case in cases
+        if case.kind != "discovery"
+    ]

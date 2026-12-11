@@ -1,6 +1,7 @@
 """Plain data shared by the benchmark: what an extractor reads and what it returns."""
 
 from dataclasses import dataclass
+from enum import StrEnum
 from typing import Protocol
 
 
@@ -38,6 +39,16 @@ class Extraction:
     """Diagnostics reported per URL during a crawl."""
 
 
+class Status(StrEnum):
+    """How one config ran on one case."""
+
+    OK = "ok"
+    ERROR = "error"
+    """The extractor crashed, timed out or printed something unreadable: scored as empty."""
+    SKIPPED = "skipped"
+    """Nothing to extract from (no response body, or a conditional case that did not recur)."""
+
+
 class ExtractorError(Exception):
     """An extractor crashed, timed out or printed something unreadable."""
 
@@ -50,7 +61,7 @@ class Extractor(Protocol):
 
     @property
     def family(self) -> str:
-        """``main-content``, ``full-page``, ``boundary+converter`` or ``ceiling``."""
+        """``main-content``, ``full-page``, ``boundary+converter``, ``derived`` or ``ceiling``."""
         ...
 
     @property
