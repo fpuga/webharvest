@@ -70,3 +70,37 @@ Done on 2026-12-11. Results: [`bench/RESULTS.md`](../../../bench/RESULTS.md), ge
   - xberg: drops images after readability-lxml.
 
 **Left out, as agreed in the Plan:** HAR replay (moved to the map's strict-CSP item), Firecrawl, and crawling the `live_only` discovery cases.
+
+## Comments
+
+**2026-12-11, corrections after [ticket 15](15-regenerate-bench-results.md).** The results were regenerated after the scorer fixes ([13](13-fix-bench-scorer.md)) and the pre-pass and runner fixes ([14](14-harden-bench-prepass-runner.md)). The Answer above stays as written; this entry corrects it. The source is the new [`bench/RESULTS.md`](../../../bench/RESULTS.md), and every value below was read from it or from `bench/results/*.json`. No body assertion changed outcome in any of the 22 configs of this ticket. The 3 new `@rendered` configs without the pre-pass take codes C19–C21, so the former C19–C22 are now C22–C25.
+
+- **"The pre-pass helps every extractor (+4 to +10 assertions)": wrong at this run already.**
+  - Body-only (Totals): from +3 (defuddle, 80→83) to +13 (Readability + turndown, 64→77).
+  - The "Pre-pass effect" table counts all assertions, metadata included, which gives +4 to +13. defuddle's extra +1 there is a `date_published`.
+  - On the rendered DOM the pre-pass adds +3 for each of the three extractors.
+  - "Breaks nothing" holds.
+- **"Jina Reader ceiling: 76/125 against 99/112": the two sides had different bases.** 76/125 included Jina's 13 metadata assertions. Body-only, Jina passes **72/112 (64 %)**, against 99/112 (88 %) for `markitdown+pp@static`.
+  - `RESULTS.md`'s per-case ceiling table had the same mismatch (e.g. bytebase 2/4 vs 1/1). `report.py` now compares body assertions only, on both sides.
+  - The ceiling was re-scored offline from the cached Jina Markdown, after checking each file against the `output_sha256` it was scored with. The 13 metadata assertions are now `n/a`: 8 by ticket 13's rule (Jina reports no `author` and no `date_modified`), and the 5 `date_published` ones because the cache keeps only the body. 4 of those 5 passed in this run.
+  - "The local configs beat it on this corpus" holds.
+- **"The derived row passes 8/9 `metadata-date-modified`": that is the pattern bucket, not 8 of 9 `date_modified` assertions.** The bucket counts every assertion of the 2 cases tagged with that pattern, body and all metadata keys. Today it reads 8/9 for the derived row, and 7/7 for the trafilatura configs, whose `date_modified` is now `n/a`. `RESULTS.md` now has a "Metadata by field" section. Per field, the derived row passes:
+  - `author` 4/5;
+  - `date_published` 5/5;
+  - `date_modified` **1/3** (Bytebase only). htmldate misses both thebuild.com pages.
+
+  No other config produces `date_modified`.
+- **"PlanetScale's byline author" does not belong under "Assertions no static config passes".** `defuddle@static` and `defuddle+pp@static` pass it, and so does defuddle on the rendered DOM, as the bullet itself says ("found by defuddle only"). Checked over every scored assertion in `results.json`, the assertions no static config passes are:
+  - the two JS-rendered cases: Redgate pgCompare pricing's `\d+/user/year` and Devart ordering's three `contains`;
+  - `date_modified` on both thebuild.com pages;
+  - Percona's Crayon code block.
+
+  Every other assertion passes on some static config, as the Answer says.
+- **"`bench/scoring.py` implements every `expect` key of `corpus/README.md`": not true at this run.** The README did not document every rule the scorer applied (among them "column names in a row above", and the others ticket 13 lists). It is true after ticket 13.
+- **The research 02 smoke-fixture claim holds.** Ticket 14 verified it with a probe. With the pre-pass, every extractor reads all four PostgreSQL cells as yes, except trafilatura and trafilatura-recall, which drop the `<img alt="Yes">` cell.
+- **"Scorer check": `control-thebuild-retail-ddl` no longer fails `date_modified`.** trafilatura cannot produce that field, so it is `n/a` (ticket 13), and the control passes 5/5. The same applies to `bytebase-state-vs-migration-blog` and `thebuild-gucs-lock-timeout`: harvest_web now passes all their scored assertions. The scorer check reads them as "consistent: cannot produce metadata: date_modified" (rule agreed with the human in ticket 15), not as a mismatch. The incidents themselves are real.
+- **Findings numbers, re-checked:**
+  - Unchanged: 38 / 49 / 56 / 64 %; 80 / 81 / 71 / 71 / 57 / 44 %; 88 %; defuddle 71 %→74 %; mdream 20/21 and defuddle 21/23 on the rendered DOM; 10 of 13 metadata assertions for the derived row (4/5 + 5/5 + 1/3).
+  - **16/21 → 21/21** still holds, but it adds up two gains. Without the pre-pass, the rendered DOM alone lifts scope → htmd from 13/21 to 18/21; the pre-pass adds +3 on either input.
+  - **`js-rendered` 2/7 → 7/7** holds, and needs no pre-pass: `scope-htmd@rendered` already reaches 7/7.
+- **Inputs for [ticket 06](06-extraction-strategy.md) are unchanged.** The static ranking and the measured candidate (a selector scope plus htmd or markitdown after the pre-pass, 88 %) are the same, so 06 gets no comment.

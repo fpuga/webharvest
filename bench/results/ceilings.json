@@ -1,5 +1,6 @@
 {
  "fetched_on": "2026-12-11",
+ "rescored_on": "2026-12-11",
  "results": [
   {
    "assertions": [
@@ -586,15 +587,15 @@
      "target": "https://planetscale.com#"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "author"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "date_published"
     }
    ],
@@ -614,21 +615,21 @@
      "target": "This is a series of articles about database version control and database-as-code (GitOps)"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "author"
     },
     {
      "detail": "",
      "key": "metadata",
-     "outcome": "pass",
+     "outcome": "n/a",
      "target": "date_published"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "date_modified"
     }
    ],
@@ -654,21 +655,21 @@
      "target": "one to three seconds for DDL is the conventional range"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "author"
     },
     {
      "detail": "",
      "key": "metadata",
-     "outcome": "pass",
+     "outcome": "n/a",
      "target": "date_published"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "date_modified"
     }
    ],
@@ -746,15 +747,15 @@
      "target": "create table test as select 1 as i;"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "author"
     },
     {
      "detail": "",
      "key": "metadata",
-     "outcome": "pass",
+     "outcome": "n/a",
      "target": "date_published"
     }
    ],
@@ -1086,21 +1087,21 @@
      "target": "And stop writing your own catalog walker. That problem is finally being solved."
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "author"
     },
     {
      "detail": "",
      "key": "metadata",
-     "outcome": "pass",
+     "outcome": "n/a",
      "target": "date_published"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "date_modified"
     }
    ],

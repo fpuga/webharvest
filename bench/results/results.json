@@ -166,6 +166,33 @@
    "command": "scope(main, article, [role=main] | body) → htmd --ignored-tags head,script,style,noscript",
    "extractor": "scope-htmd",
    "family": "boundary+converter",
+   "id": "scope-htmd@rendered",
+   "input": "rendered",
+   "prepass": false,
+   "version": "htmd-cli 0.5.6"
+  },
+  {
+   "command": "mdream --origin <final_url> --preset minimal",
+   "extractor": "mdream-minimal",
+   "family": "full-page",
+   "id": "mdream-minimal@rendered",
+   "input": "rendered",
+   "prepass": false,
+   "version": "2.2.1"
+  },
+  {
+   "command": "defuddle parse --markdown --json (Defuddle(linkedom document, final_url))",
+   "extractor": "defuddle",
+   "family": "main-content",
+   "id": "defuddle@rendered",
+   "input": "rendered",
+   "prepass": false,
+   "version": "0.19.13"
+  },
+  {
+   "command": "scope(main, article, [role=main] | body) → htmd --ignored-tags head,script,style,noscript",
+   "extractor": "scope-htmd",
+   "family": "boundary+converter",
    "id": "scope-htmd+pp@rendered",
    "input": "rendered",
    "prepass": true,
@@ -1147,6 +1174,144 @@
    "config": "markitdown+pp@static",
    "output_chars": 29074,
    "output_sha256": "d15d17f0d15fe5c3e5112107e30cc4a3705bb952798f070768ff1cc8007a9389",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Full list of features"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Backup files (both native SQL Server & Redgate SQL Backup Pro)"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Folders of SQL scripts (for source control)"
+    },
+    {
+     "detail": "Standard: got no, want yes; Pro: got no, want yes",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Snapshots of the schema"
+    },
+    {
+     "detail": "Pro: got no, want yes",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Backup files (both native SQL Server"
+    },
+    {
+     "detail": "Pro: got no, want yes",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Folders of SQL scripts (for source control)"
+    }
+   ],
+   "case": "redgate-sql-compare-product",
+   "config": "scope-htmd@rendered",
+   "output_chars": 17155,
+   "output_sha256": "e528b5df0626e6bb1d2a897d551a0055a1eb3d0c2fc4e210f78835aa97348faf",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Full list of features"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Backup files (both native SQL Server & Redgate SQL Backup Pro)"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Folders of SQL scripts (for source control)"
+    },
+    {
+     "detail": "Standard: got no, want yes; Pro: got no, want yes",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Snapshots of the schema"
+    },
+    {
+     "detail": "Pro: got no, want yes",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Backup files (both native SQL Server"
+    },
+    {
+     "detail": "Pro: got no, want yes",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Folders of SQL scripts (for source control)"
+    }
+   ],
+   "case": "redgate-sql-compare-product",
+   "config": "mdream-minimal@rendered",
+   "output_chars": 12746,
+   "output_sha256": "565be6e67c0232942100257895956b0810480638fd68a42781a2859984e47ea0",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Full list of features"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Backup files (both native SQL Server & Redgate SQL Backup Pro)"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Folders of SQL scripts (for source control)"
+    },
+    {
+     "detail": "Standard: got no, want yes; Pro: got no, want yes",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Snapshots of the schema"
+    },
+    {
+     "detail": "Pro: got no, want yes",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Backup files (both native SQL Server"
+    },
+    {
+     "detail": "Pro: got no, want yes",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Folders of SQL scripts (for source control)"
+    }
+   ],
+   "case": "redgate-sql-compare-product",
+   "config": "defuddle@rendered",
+   "output_chars": 11675,
+   "output_sha256": "a5204b630e1dbedf4007483cbdac6dea3d40b24bd82b0e4823edee08f357abc1",
    "reason": null,
    "status": "ok"
   },
@@ -2620,6 +2785,108 @@
     }
    ],
    "case": "redgate-pgcompare-pricing",
+   "config": "scope-htmd@rendered",
+   "output_chars": 3031,
+   "output_sha256": "8b9c9ef8c668e5007e67f70c995ebe919f2b57781a97fdfee48b82e144c2c47e",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Subscription options"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "No. of user licenses"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": "Loading price"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "fail",
+     "target": "\\d+/user/year"
+    }
+   ],
+   "case": "redgate-pgcompare-pricing",
+   "config": "mdream-minimal@rendered",
+   "output_chars": 932,
+   "output_sha256": "87e9896390171bdc0c5dfba62c3152234d7ad1f578995b8f001c7a768d2f7cca",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Subscription options"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "No. of user licenses"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": "Loading price"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "fail",
+     "target": "\\d+/user/year"
+    }
+   ],
+   "case": "redgate-pgcompare-pricing",
+   "config": "defuddle@rendered",
+   "output_chars": 659,
+   "output_sha256": "e1f891bad3ad5df244c2f2f1885a184ce03c3134c4dfa81d8f25c06bdd12343b",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Subscription options"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "No. of user licenses"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": "Loading price"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "pass",
+     "target": "\\d+/user/year"
+    }
+   ],
+   "case": "redgate-pgcompare-pricing",
    "config": "scope-htmd+pp@rendered",
    "output_chars": 3031,
    "output_sha256": "8b9c9ef8c668e5007e67f70c995ebe919f2b57781a97fdfee48b82e144c2c47e",
@@ -3869,6 +4136,108 @@
    "config": "markitdown+pp@static",
    "output_chars": 16464,
    "output_sha256": "d856134e8f6aa2216bdf0aa7d491dede879643893c4f03be3f24a4e391d85b2a",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Aborts the deployment if there are any deployment warnings at or above the warning level specified."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "sco /activateSerial:123-456-789012-ABCD"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "/abortonwarnings:<warning level>"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "/verbose"
+    }
+   ],
+   "case": "redgate-sco-command-line-switches",
+   "config": "scope-htmd@rendered",
+   "output_chars": 20970,
+   "output_sha256": "f4f7f36735f5e0b9122631bc7b98280f8829a2de66b971270078399d7b8860ff",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Aborts the deployment if there are any deployment warnings at or above the warning level specified."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "sco /activateSerial:123-456-789012-ABCD"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "/abortonwarnings:<warning level>"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "/verbose"
+    }
+   ],
+   "case": "redgate-sco-command-line-switches",
+   "config": "mdream-minimal@rendered",
+   "output_chars": 17748,
+   "output_sha256": "b3710c0897a86563f530eca67ef0a623fa68a0773661322ec63316bceb921f4b",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Aborts the deployment if there are any deployment warnings at or above the warning level specified."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "sco /activateSerial:123-456-789012-ABCD"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "/abortonwarnings:<warning level>"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "/verbose"
+    }
+   ],
+   "case": "redgate-sco-command-line-switches",
+   "config": "defuddle@rendered",
+   "output_chars": 15645,
+   "output_sha256": "ae3377fe5e2242ca8e79a3fc8468066f6b602beb4245b04f6686951b2dbf0af1",
    "reason": null,
    "status": "ok"
   },
@@ -5408,9 +5777,93 @@
     }
    ],
    "case": "devart-sql-schemacompare-ordering",
+   "config": "scope-htmd@rendered",
+   "output_chars": 2993,
+   "output_sha256": "f8dc7c4cd0420ab7800693a79197df2e3d003d4d33d52de1c3e6e4663910915a",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Basic features edition"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Full-featured edition"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Price does not include taxes"
+    }
+   ],
+   "case": "devart-sql-schemacompare-ordering",
+   "config": "mdream-minimal@rendered",
+   "output_chars": 3206,
+   "output_sha256": "78ccaa1a51797478dc3e9a2e5401af8712f15a866c0d055656af860aa31ad941",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Basic features edition"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Full-featured edition"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Price does not include taxes"
+    }
+   ],
+   "case": "devart-sql-schemacompare-ordering",
+   "config": "defuddle@rendered",
+   "output_chars": 1769,
+   "output_sha256": "d55b0f0199c39774db65cda1e0b0ebec4a5bd54ea3bcb548585608aa85267b9b",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Basic features edition"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Full-featured edition"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Price does not include taxes"
+    }
+   ],
+   "case": "devart-sql-schemacompare-ordering",
    "config": "scope-htmd+pp@rendered",
-   "output_chars": 2994,
-   "output_sha256": "0099f6b8611a6b9b16de0b92e99beb11ba6bea4880645576063ea652618ffaec",
+   "output_chars": 2993,
+   "output_sha256": "f8dc7c4cd0420ab7800693a79197df2e3d003d4d33d52de1c3e6e4663910915a",
    "reason": null,
    "status": "ok"
   },
@@ -11659,9 +12112,9 @@
      "target": "author"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "date_published"
     }
    ],
@@ -12027,9 +12480,9 @@
      "target": "author"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "date_published"
     }
    ],
@@ -12175,6 +12628,144 @@
    "config": "markitdown+pp@static",
    "output_chars": 5915,
    "output_sha256": "ee12dbae777cce3d4e3876f361110111be59d966d83cf46885240474b9b662e6",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Getting started with"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Showing changes"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Today we are releasing the"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": "https://planetscale.com#"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "author"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "date_published"
+    }
+   ],
+   "case": "planetscale-schemadiff-blog",
+   "config": "scope-htmd@rendered",
+   "output_chars": 4085,
+   "output_sha256": "2a82435c2450ffb597d0bd8f33d9f85373446be9e380549658b6992e7bf69c22",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Getting started with"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Showing changes"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Today we are releasing the"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": "https://planetscale.com#"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "author"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "date_published"
+    }
+   ],
+   "case": "planetscale-schemadiff-blog",
+   "config": "mdream-minimal@rendered",
+   "output_chars": 3790,
+   "output_sha256": "3e7d9715cbcc166fc1dfff550a6c58c6f6e9b929c8fc9a71e44a6855541bc014",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Getting started with"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Showing changes"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Today we are releasing the"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": "https://planetscale.com#"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "author"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "date_published"
+    }
+   ],
+   "case": "planetscale-schemadiff-blog",
+   "config": "defuddle@rendered",
+   "output_chars": 3472,
+   "output_sha256": "29b50b9b9fc7ab74c4a3f40df2611d825563818bf859ecf4224032e5ba2a0e2a",
    "reason": null,
    "status": "ok"
   },
@@ -12383,9 +12974,9 @@
      "target": "date_published"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "date_modified"
     }
    ],
@@ -12417,9 +13008,9 @@
      "target": "date_published"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "date_modified"
     }
    ],
@@ -12451,9 +13042,9 @@
      "target": "date_published"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "date_modified"
     }
    ],
@@ -12485,9 +13076,9 @@
      "target": "date_published"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "date_modified"
     }
    ],
@@ -12519,9 +13110,9 @@
      "target": "date_published"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "date_modified"
     }
    ],
@@ -12553,9 +13144,9 @@
      "target": "date_published"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "date_modified"
     }
    ],
@@ -12581,15 +13172,15 @@
      "target": "author"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "date_published"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "date_modified"
     }
    ],
@@ -12723,9 +13314,9 @@
      "target": "date_published"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "date_modified"
     }
    ],
@@ -12757,9 +13348,9 @@
      "target": "date_published"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "date_modified"
     }
    ],
@@ -12791,9 +13382,9 @@
      "target": "date_published"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "date_modified"
     }
    ],
@@ -12825,9 +13416,9 @@
      "target": "date_published"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "date_modified"
     }
    ],
@@ -12853,15 +13444,15 @@
      "target": "author"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "date_published"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "date_modified"
     }
    ],
@@ -13035,9 +13626,9 @@
      "target": "date_published"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "date_modified"
     }
    ],
@@ -13075,9 +13666,9 @@
      "target": "date_published"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "date_modified"
     }
    ],
@@ -13115,9 +13706,9 @@
      "target": "date_published"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "date_modified"
     }
    ],
@@ -13155,9 +13746,9 @@
      "target": "date_published"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "date_modified"
     }
    ],
@@ -13195,9 +13786,9 @@
      "target": "date_published"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "date_modified"
     }
    ],
@@ -13235,9 +13826,9 @@
      "target": "date_published"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "date_modified"
     }
    ],
@@ -13269,15 +13860,15 @@
      "target": "author"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "date_published"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "date_modified"
     }
    ],
@@ -13435,9 +14026,9 @@
      "target": "date_published"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "date_modified"
     }
    ],
@@ -13475,9 +14066,9 @@
      "target": "date_published"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "date_modified"
     }
    ],
@@ -13515,9 +14106,9 @@
      "target": "date_published"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "date_modified"
     }
    ],
@@ -13555,9 +14146,9 @@
      "target": "date_published"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "date_modified"
     }
    ],
@@ -13589,15 +14180,15 @@
      "target": "author"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "date_published"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "date_modified"
     }
    ],
@@ -14909,9 +15500,9 @@
      "target": "author"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "date_published"
     }
    ],
@@ -15229,9 +15820,9 @@
      "target": "author"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "date_published"
     }
    ],
@@ -18481,6 +19072,108 @@
    "config": "markitdown+pp@static",
    "output_chars": 2398,
    "output_sha256": "1c218528c8d86f5d9380113d9e86bec50e2a4017c5707a47a01d967dc59e9ab6",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "min_pages 30"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://documentation.red-gate.com/sdc/troubleshooting/unexpected-behavior-technical-questions/which-data-types-can-be-compared"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://documentation.red-gate.com/sdc/using-the-command-line/command-line-syntax/exit-codes-used-in-the-command-line"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://documentation.red-gate.com/sdc/getting-started/requirements"
+    }
+   ],
+   "case": "redgate-sdc-docs-discovery",
+   "config": "scope-htmd@rendered",
+   "output_chars": 3922,
+   "output_sha256": "941c3c25eefccb0c8de572279d2470d2985908ef0f06dfa2bb389a4c7962c7d8",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "min_pages 30"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://documentation.red-gate.com/sdc/troubleshooting/unexpected-behavior-technical-questions/which-data-types-can-be-compared"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://documentation.red-gate.com/sdc/using-the-command-line/command-line-syntax/exit-codes-used-in-the-command-line"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://documentation.red-gate.com/sdc/getting-started/requirements"
+    }
+   ],
+   "case": "redgate-sdc-docs-discovery",
+   "config": "mdream-minimal@rendered",
+   "output_chars": 1697,
+   "output_sha256": "4dad868fed90cde9c68e543bbf6709bdfba279dae561f90277099629746be084",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "min_pages 30"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://documentation.red-gate.com/sdc/troubleshooting/unexpected-behavior-technical-questions/which-data-types-can-be-compared"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://documentation.red-gate.com/sdc/using-the-command-line/command-line-syntax/exit-codes-used-in-the-command-line"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://documentation.red-gate.com/sdc/getting-started/requirements"
+    }
+   ],
+   "case": "redgate-sdc-docs-discovery",
+   "config": "defuddle@rendered",
+   "output_chars": 710,
+   "output_sha256": "63be8474559b0866004b3162f844106d705ad3f95bb0ad6b40b211111d42af58",
    "reason": null,
    "status": "ok"
   },
@@ -24657,9 +25350,9 @@
      "target": "date_published"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "date_modified"
     }
    ],
@@ -24703,9 +25396,9 @@
      "target": "date_published"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "date_modified"
     }
    ],
@@ -24749,9 +25442,9 @@
      "target": "date_published"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "date_modified"
     }
    ],
@@ -24795,9 +25488,9 @@
      "target": "date_published"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "date_modified"
     }
    ],
@@ -24841,9 +25534,9 @@
      "target": "date_published"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "date_modified"
     }
    ],
@@ -24887,9 +25580,9 @@
      "target": "date_published"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "date_modified"
     }
    ],
@@ -24927,15 +25620,15 @@
      "target": "author"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "date_published"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "date_modified"
     }
    ],
@@ -25117,9 +25810,9 @@
      "target": "date_published"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "date_modified"
     }
    ],
@@ -25163,9 +25856,9 @@
      "target": "date_published"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "date_modified"
     }
    ],
@@ -25209,9 +25902,9 @@
      "target": "date_published"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "date_modified"
     }
    ],
@@ -25255,9 +25948,9 @@
      "target": "date_published"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "date_modified"
     }
    ],
@@ -25295,15 +25988,15 @@
      "target": "author"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "date_published"
     },
     {
-     "detail": "not reported",
+     "detail": "",
      "key": "metadata",
-     "outcome": "fail",
+     "outcome": "n/a",
      "target": "date_modified"
     }
    ],
