@@ -1,11 +1,9 @@
-# /// script
-# requires-python = ">=3.12"
-# dependencies = ["httpx>=0.28", "pyyaml>=6"]
-# ///
 """Capture full HTML snapshots of the benchmark corpus (see corpus/README.md).
 
 Usage:
     uv run corpus/capture.py [CASE_ID ...] [--har] [--force]
+
+Its dependencies are in the `bench` dependency group of pyproject.toml.
 
 For each case in corpus/manifest.yaml (or only the given ids) this fetches the
 case URL plus its `extra_urls` with a normal browser User-Agent, honouring
@@ -37,6 +35,7 @@ from urllib.parse import quote, urlsplit
 
 import httpx
 import yaml
+
 
 ROOT = Path(__file__).resolve().parent
 MANIFEST = ROOT / "manifest.yaml"
@@ -122,9 +121,11 @@ def _wayback(url: str, timestamp: str | None) -> dict | None:
         query += f"&timestamp={timestamp}"
     _throttle("archive.org", WAYBACK_DELAY_S)
     try:
-        resp = httpx.get(f"https://archive.org/wayback/available?{query}", timeout=TIMEOUT)
+        resp = httpx.get(
+            f"https://archive.org/wayback/available?{query}", timeout=TIMEOUT
+        )
         closest = resp.json().get("archived_snapshots", {}).get("closest")
-    except (httpx.HTTPError, ValueError):
+    except httpx.HTTPError, ValueError:
         return None
     if not closest:
         return None
@@ -139,7 +140,9 @@ def _slug(url: str) -> str:
     return hashlib.sha256(url.encode()).hexdigest()[:12]
 
 
-def capture_url(client: httpx.Client, url: str, dest: Path, name: str, wayback_ts: str | None) -> dict:
+def capture_url(
+    client: httpx.Client, url: str, target: Path, wayback_ts: str | None
+) -> dict:
     meta: dict = {
         "requested_url": url,
         "captured_at": datetime.now(UTC).isoformat(timespec="seconds"),
@@ -160,24 +163,29 @@ def capture_url(client: httpx.Client, url: str, dest: Path, name: str, wayback_t
             meta["status"] = resp.status_code
             meta["final_url"] = str(resp.url)
             meta["redirects"] = [[r.status_code, str(r.url)] for r in resp.history]
-            meta["headers"] = {k: resp.headers[k] for k in KEPT_HEADERS if k in resp.headers}
+            meta["headers"] = {
+                k: resp.headers[k] for k in KEPT_HEADERS if k in resp.headers
+            }
             meta["bytes"] = len(resp.content)
             meta["sha256"] = hashlib.sha256(resp.content).hexdigest()
-            meta["file"] = name
-            (dest / name).write_bytes(resp.content)
+            meta["file"] = target.name
+            target.write_bytes(resp.content)
     if not urlsplit(url).netloc.endswith("archive.org"):
         meta["wayback"] = _wayback(url, wayback_ts)
     return meta
 
 
 def capture_har(url: str, dest: Path) -> dict:
-    from playwright.sync_api import Error, sync_playwright  # noqa: PLC0415
+    # Not in the bench group: run with `uv run --with playwright` (see the docstring).
+    from playwright.sync_api import Error, sync_playwright  # noqa: PLC0415  # ty: ignore[import-not-found]
 
     har = dest / "page.har"
     meta: dict = {"captured_at": datetime.now(UTC).isoformat(timespec="seconds")}
     with sync_playwright() as p:
         browser = p.chromium.launch(channel="chrome", headless=True)
-        context = browser.new_context(user_agent=USER_AGENT, record_har_path=str(har), record_har_content="embed")
+        context = browser.new_context(
+            user_agent=USER_AGENT, record_har_path=str(har), record_har_content="embed"
+        )
         page = context.new_page()
         try:
             resp = page.goto(url, wait_until="networkidle", timeout=45_000)
@@ -195,43 +203,63 @@ def capture_har(url: str, dest: Path) -> dict:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("ids", nargs="*", help="case ids to capture (default: all)")
-    ap.add_argument("--har", action="store_true", help="also record HAR + rendered DOM for har: true cases")
-    ap.add_argument("--force", action="store_true", help="recapture cases that already have a snapshot")
-    args = ap.parse_args()
-
+    args = _parser().parse_args()
     cases = yaml.safe_load(MANIFEST.read_text(encoding="utf-8"))["cases"]
     if args.ids:
         unknown = set(args.ids) - {c["id"] for c in cases}
         if unknown:
-            print(f"unknown case ids: {sorted(unknown)}", file=sys.stderr)
+            sys.stderr.write(f"unknown case ids: {sorted(unknown)}\n")
             return 2
         cases = [c for c in cases if c["id"] in args.ids]
 
     socket.setdefaulttimeout(30)
-    with httpx.Client(headers=BROWSER_HEADERS, follow_redirects=True, timeout=TIMEOUT) as client:
+    with httpx.Client(
+        headers=BROWSER_HEADERS, follow_redirects=True, timeout=TIMEOUT
+    ) as client:
         for case in cases:
-            dest = SNAPSHOTS / case["id"]
-            meta_path = dest / "meta.json"
-            if meta_path.exists() and not args.force and not args.har:
-                print(f"[keep] {case['id']}")
-                continue
-            dest.mkdir(parents=True, exist_ok=True)
-            wayback_ts = str(case.get("incident_date", "")).replace("-", "") or None
-            meta = json.loads(meta_path.read_text()) if meta_path.exists() else {}
-            if args.force or "page" not in meta:
-                meta["page"] = capture_url(client, case["url"], dest, "page.html", wayback_ts)
-                meta["extra"] = [
-                    capture_url(client, extra, dest, f"extra-{_slug(extra)}.html", wayback_ts)
-                    for extra in case.get("extra_urls", [])
-                ]
-            if args.har and case.get("har"):
-                meta["har"] = capture_har(case["url"], dest)
-            meta_path.write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-            page = meta["page"]
-            print(f"[{page.get('status', page.get('error_kind'))}] {case['id']} {page.get('final_url', case['url'])}")
+            _capture_case(client, case, force=args.force, har=args.har)
     return 0
+
+
+def _parser() -> argparse.ArgumentParser:
+    ap = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
+    ap.add_argument("ids", nargs="*", help="case ids to capture (default: all)")
+    ap.add_argument(
+        "--har",
+        action="store_true",
+        help="also record HAR + rendered DOM for har: true cases",
+    )
+    ap.add_argument(
+        "--force",
+        action="store_true",
+        help="recapture cases that already have a snapshot",
+    )
+    return ap
+
+
+def _capture_case(client: httpx.Client, case: dict, *, force: bool, har: bool) -> None:
+    dest = SNAPSHOTS / case["id"]
+    meta_path = dest / "meta.json"
+    if meta_path.exists() and not force and not har:
+        sys.stdout.write(f"[keep] {case['id']}\n")
+        return
+    dest.mkdir(parents=True, exist_ok=True)
+    wayback_ts = str(case.get("incident_date", "")).replace("-", "") or None
+    meta = json.loads(meta_path.read_text()) if meta_path.exists() else {}
+    if force or "page" not in meta:
+        meta["page"] = capture_url(client, case["url"], dest / "page.html", wayback_ts)
+        meta["extra"] = [
+            capture_url(client, extra, dest / f"extra-{_slug(extra)}.html", wayback_ts)
+            for extra in case.get("extra_urls", [])
+        ]
+    if har and case.get("har"):
+        meta["har"] = capture_har(case["url"], dest)
+    meta_path.write_text(
+        json.dumps(meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    page = meta["page"]
+    status = page.get("status", page.get("error_kind"))
+    sys.stdout.write(f"[{status}] {case['id']} {page.get('final_url', case['url'])}\n")
 
 
 if __name__ == "__main__":
