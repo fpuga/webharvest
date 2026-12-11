@@ -26,6 +26,18 @@ webharvest replaces `scripts/harvest_web.py` in `~/development/try/llm-wiki/data
   - `docs/agents/`: how the agent skills use this repository.
 - `.scratch/`. Work history: maps, tickets and research. Not documentation, and not formatted or linted (`.prettierignore`, `.markdownlint-cli2.jsonc`).
 
+## Ownership
+
+You are the owner and long-term maintainer of the internal design: `src/`, `tests/`, `scripts/`, `bench/`, `corpus/capture.py` and `docs/contributors/`. Consolidate duplication and fix structure that gets in the way instead of building around it.
+
+Not yours to change without the human's approval:
+
+- The output contract: what `--help` documents (flags, environment variables, exit codes, output format).
+- Decisions in a ticket's `## Answer`: propose reopening them; don't deviate.
+- The source repos (`redmine-cli`, `sigd-controlplane`, `database-diff-tools`, the `deep-research` skill): read only.
+
+List every change the task didn't ask for in the final report, one line each.
+
 ## Workflow
 
 - Always use `uv`, not pip.
