@@ -98,6 +98,7 @@ class Report:
             self._configs,
             self._totals,
             self._prepass,
+            self._headless,
             self._validation,
             self._patterns,
             self._matrix,
@@ -189,6 +190,34 @@ class Report:
             "",
             *_table(["Config", "Without", "With pre-pass", "Δ passed"], rows),
         ]
+
+    def _headless(self) -> list[str]:
+        rendered = [c for c in self.config_ids if c.endswith("@rendered")]
+        if not rendered:
+            return []
+        rows = []
+        for config in rendered:
+            static = config.removesuffix("@rendered") + "@static"
+            cases = [
+                case
+                for case in self.cases
+                if (result := self.by_key.get((case.id, config)))
+                and result["status"] != "skipped"
+            ]
+            rows.append(
+                [
+                    f"`{config}`",
+                    str(len(cases)),
+                    self._score(cases, static),
+                    self._score(cases, config),
+                ]
+            )
+        intro = (
+            "The same config on `page.html` and on `rendered.html` (the DOM Chrome "
+            "rendered at capture), over the cases that have both."
+        )
+        header = ["Config", "Cases", "Static", "Rendered"]
+        return ["## Headless input", "", intro, "", *_table(header, rows)]
 
     def _validation(self) -> list[str]:
         if BASELINE not in self.configs:

@@ -25,7 +25,9 @@ uv run python -m bench verify                 # re-run offline and diff results.
 
 ## How it works
 
-- A **config** is an extractor, with or without the DOM pre-pass, on one input: `static` (`page.html`) or `rendered` (`rendered.html`). Its id reads `extractor[+pp]@input`. The configs are listed in `bench/configs.py`.
+- A **config** is an extractor, with or without the DOM pre-pass, on one input: `static` (`page.html`) or `rendered` (`rendered.html`). Its id reads `extractor[+pp]@input`. The configs are listed in `bench/configs.py`, with why each is there.
+- The `rendered` input is the DOM Chrome rendered at capture time (`corpus/capture.py --har`), so the headless path runs offline with no browser at bench time. Only the `har: true` cases have it.
+- The **derived** row (`+meta`) takes the body from one config and the metadata from trafilatura's metadata extractor and `htmldate.find_date(original_date=False)` (`bench/extractors/derived.py`).
 - Each extractor gets the snapshot HTML and the capture's final URL, the base for relative links.
 - The **pre-pass** (`bench/prepass.py`, unit-tested in `tests/test_bench_prepass.py`) is a rough prototype of the DOM pre-pass that v2 will own. It turns text-less markers into text (SVG and `role=img` labels, tick/cross icon classes, `td.checked`), gives lazy images their `src`, unhides `[hidden]` panels and inline `visibility: hidden` text, unwraps `<details>`, drops permalink anchors, makes `#anchor` links absolute on the page URL and replaces NBSP with spaces. Every local extractor is scored with and without it.
 - `bench/scoring.py` implements the `expect` keys and matching rules of [`corpus/README.md`](../corpus/README.md) and scores one assertion per expected item: `pass`, `fail` or `n/a`. `n/a` is for outputs the subject cannot produce: `diagnostic`, `diagnostics`, `diagnostics_for` and `discovery` for any plain extractor, and `metadata` for converters that report none. These keys become scorable once `webharvest` itself is a bench subject. `no_content_from` is scored for every extractor.
