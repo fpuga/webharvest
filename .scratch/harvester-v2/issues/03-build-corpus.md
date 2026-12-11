@@ -21,7 +21,7 @@ Assemble the benchmark corpus so extractors can be scored. From `database-diff-t
   - The 6 JS-relevant cases also have a **HAR** plus rendered DOM (Playwright, `channel="chrome"`).
 - **A root cause in the friction log was wrong.** The pgmig "Zensical pages skipped" entry (2026-11-27) was really an HTTP 404 masked as "No extractable content":
   - `https://pgmig.readthedocs.io/` 302-redirects to `/en/latest/`, whose links are relative.
-  - `harvest_web.py` resolves them with `urljoin(seed_url, href)`, using the URL from *before* the redirect, so it fetches `/configuration/` and gets a 404.
+  - `harvest_web.py` resolves them with `urljoin(seed_url, href)`, using the URL from _before_ the redirect, so it fetches `/configuration/` and gets a 404.
   - `sitemap.xml` and the `<link rel="canonical">` tags also point at those 404 URLs.
   - The only real Zensical extraction loss is the trailing `PgmigUnsupportedError` section on `/reference/api/`.
 - **Sites have drifted, so diagnostics cannot rely on status codes alone.**
@@ -60,7 +60,7 @@ The matching rules are fixed in `corpus/README.md`: body only, Markdown escapes 
 Full snapshots, HARs and rendered DOMs are in the gitignored `corpus/snapshots/`, rebuilt by `corpus/capture.py`, together with capture metadata and Wayback URLs. The case list:
 
 - **39 cases**: 29 reproducible, 6 changed, 2 not reproducible.
-- **3 controls**: The Build *Retail DDL*, PostgreSQL `pg_dump` docs, pgmig FAQ.
+- **3 controls**: The Build _Retail DDL_, PostgreSQL `pg_dump` docs, pgmig FAQ.
 - **Strict CSP**: PlanetScale.
 - **5 discovery seeds**: Scroll Viewport, `rawNavData`, nested iframes, redirect-base, asset filter.
 - **7 diagnostics**: DNS, styled 404, Cloudflare challenge, 3 AWS WAF 202 challenges, conditional TCP drop.

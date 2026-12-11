@@ -8,6 +8,7 @@ Label: wayfinder:grilling
 ## Question
 
 > Inputs from [Build the benchmark corpus](03-build-corpus.md):
+>
 > - Discovery must resolve relative links against the **final URL after redirects**. pgmig's "Zensical skips" were really 404s from `urljoin(seed_url, …)` after a 302 to `/en/latest/`, and its sitemap and canonical tags also point at 404s.
 > - The JS-nav discovery cases are Scroll Viewport's lazy REST tree, Devart's inline `rawNavData` array (with a sitemap advertised in robots.txt) and HelpStudio's nested iframes.
 > - Seen on the corpus but not yet scored: trafilatura 2.4.0 still fails on tick and matrix cells, div grids, link-only lists, trailing and collapsed sections, byline author and `dateModified`.

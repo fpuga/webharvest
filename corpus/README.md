@@ -2,11 +2,11 @@
 
 Real pages that broke `harvest_web.py` in `database-diff-tools` (friction log, wiki log, rejected registry, git history, 2026-11-21 → 2026-12-09), plus a few control pages. Each case has concrete expectations taken from the page's own HTML. The benchmark runner ([ticket 05](../.scratch/harvester-v2/issues/05-run-benchmark.md)) scores extractors against them. Built in [ticket 03](../.scratch/harvester-v2/issues/03-build-corpus.md).
 
-| Path | Committed | What |
-|---|---|---|
-| `manifest.yaml` | yes | one entry per case: URL, failure patterns, status, expectations |
-| `capture.py` | yes | polite fetcher that (re)builds `snapshots/` |
-| `snapshots/<case-id>/` | **no** (gitignored) | full third-party HTML, HAR, rendered DOM, `meta.json` |
+| Path                   | Committed           | What                                                            |
+| ---------------------- | ------------------- | --------------------------------------------------------------- |
+| `manifest.yaml`        | yes                 | one entry per case: URL, failure patterns, status, expectations |
+| `capture.py`           | yes                 | polite fetcher that (re)builds `snapshots/`                     |
+| `snapshots/<case-id>/` | **no** (gitignored) | full third-party HTML, HAR, rendered DOM, `meta.json`           |
 
 Full third-party pages are never committed. Minimal hand-reduced fixtures per failure pattern belong to [ticket 07](../.scratch/harvester-v2/issues/07-upstream-triage.md). `snapshots/` is deliberately **not** under `.cache/`, which `scripts/clean.sh --all` wipes.
 
@@ -21,17 +21,17 @@ uv run --with playwright corpus/capture.py --har   # + HAR and rendered DOM for 
 - Sends a normal desktop-Chrome User-Agent and browser `Accept` headers.
 - Checks `robots.txt` per host and records the result. A disallowed URL is not fetched; its `meta.json` records `error_kind: robots_disallowed`.
 - Waits 5 s between requests to the same host and 2 s between Wayback availability lookups.
-- Never evades a challenge. A 403/202 challenge page is saved as is, because it *is* the expected diagnostic.
+- Never evades a challenge. A 403/202 challenge page is saved as is, because it _is_ the expected diagnostic.
 - The HAR is recorded with Playwright driving the local Chrome (`channel="chrome"`, same UA, `wait_until="networkidle"`, content embedded). The runner can replay it offline with `route_from_har`.
 
 ### `snapshots/<case-id>/`
 
-| File | Content |
-|---|---|
-| `page.html` | raw response body of the case URL, whatever the status |
-| `extra-<sha12>.html` | body of each `extra_urls` entry (`meta.json` maps URL to file) |
-| `page.har`, `rendered.html` | only with `--har` on `har: true` cases |
-| `meta.json` | `page`, `extra[]` and `har` records, described below |
+| File                        | Content                                                        |
+| --------------------------- | -------------------------------------------------------------- |
+| `page.html`                 | raw response body of the case URL, whatever the status         |
+| `extra-<sha12>.html`        | body of each `extra_urls` entry (`meta.json` maps URL to file) |
+| `page.har`, `rendered.html` | only with `--har` on `har: true` cases                         |
+| `meta.json`                 | `page`, `extra[]` and `har` records, described below           |
 
 Each `meta.json` record holds:
 
@@ -46,18 +46,18 @@ Each `meta.json` record holds:
 
 ```yaml
 cases:
-  - id: kebab-case-unique          # also the snapshot dir name
-    url: "https://…"                # what the CLI would be asked to harvest
+  - id: kebab-case-unique # also the snapshot dir name
+    url: "https://…" # what the CLI would be asked to harvest
     kind: extraction | discovery | diagnostic | control
-    patterns: [tag, …]              # failure-pattern vocabulary below
+    patterns: [tag, …] # failure-pattern vocabulary below
     status: reproducible | changed | not_reproducible | control
     incident: {date: YYYY-MM-DD, ref: "where the pain was recorded"}
-    har: true                       # optional: JS-relevant, record HAR + rendered DOM
-    strict_csp: true                # optional: CSP script-src without 'unsafe-inline'
-    live_only: true                 # optional: cannot be scored from the snapshot alone
-    extra_urls: [ … ]               # optional: also captured (frames, sitemap, 404 targets)
-    wayback: "https://web.archive.org/…"   # optional: period capture of a dead/changed page
-    expect: { … }                   # below
+    har: true # optional: JS-relevant, record HAR + rendered DOM
+    strict_csp: true # optional: CSP script-src without 'unsafe-inline'
+    live_only: true # optional: cannot be scored from the snapshot alone
+    extra_urls: […] # optional: also captured (frames, sitemap, 404 targets)
+    wayback: "https://web.archive.org/…" # optional: period capture of a dead/changed page
+    expect: {…} # below
     notes: free text
 ```
 
@@ -73,24 +73,24 @@ cases:
 The runner (ticket 05) implements these. Unless stated otherwise:
 
 - Assertions run against the Markdown **body**, without the frontmatter.
-- **Plain matching** first removes Markdown backslash escapes (`\_` becomes `_`, `\<` becomes `<`), then collapses runs of ASCII whitespace to one space. It is case-sensitive. NBSP (` `) is *not* normalised, because it is itself an assertion.
+- **Plain matching** first removes Markdown backslash escapes (`\_` becomes `_`, `\<` becomes `<`), then collapses runs of ASCII whitespace to one space. It is case-sensitive. NBSP (` `) is _not_ normalised, because it is itself an assertion.
 - URLs are compared after resolving against the page URL and percent-decoding.
 
-| Key | Meaning |
-|---|---|
-| `contains: [str]` | each string occurs (plain matching) |
-| `not_contains: [str]` | none occurs (plain matching) |
-| `regex: [re]` / `not_regex: [re]` | Python regex on the raw Markdown body, `re.MULTILINE` |
-| `images: [{alt, src}]` | a Markdown image `![alt](src)` with that alt (`""` = any/empty) and that absolute src, in place |
-| `links: [{href, text?}]` | a Markdown link to `href` (and with `text`, if given) |
-| `code_blocks: [{lang?, contains}]` | a fenced block containing `contains`; if `lang` is given, the fence's info string must be `lang` |
-| `rows: [{label, columns, values}]` | semantic matrix row (see below) |
-| `metadata: {author, date_published, date_modified}` | values the harvester must report in frontmatter/diagnostics (dates `YYYY-MM-DD`) |
-| `diagnostic: code` | the page must be reported with this diagnostic and **no content** |
-| `diagnostics: [code]` | additional diagnostics expected *alongside* content (e.g. `image_evidence`) |
-| `diagnostics_for: {url: code}` | per-URL diagnostics expected during a discovery run |
-| `no_content_from: [str]` | text from an error/challenge body that must never appear as harvested content |
-| `discovery: {min_pages, must_include, must_exclude}` | crawling from `url` yields ≥ `min_pages` distinct HTML pages, including/excluding those URLs |
+| Key                                                  | Meaning                                                                                          |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `contains: [str]`                                    | each string occurs (plain matching)                                                              |
+| `not_contains: [str]`                                | none occurs (plain matching)                                                                     |
+| `regex: [re]` / `not_regex: [re]`                    | Python regex on the raw Markdown body, `re.MULTILINE`                                            |
+| `images: [{alt, src}]`                               | a Markdown image `![alt](src)` with that alt (`""` = any/empty) and that absolute src, in place  |
+| `links: [{href, text?}]`                             | a Markdown link to `href` (and with `text`, if given)                                            |
+| `code_blocks: [{lang?, contains}]`                   | a fenced block containing `contains`; if `lang` is given, the fence's info string must be `lang` |
+| `rows: [{label, columns, values}]`                   | semantic matrix row (see below)                                                                  |
+| `metadata: {author, date_published, date_modified}`  | values the harvester must report in frontmatter/diagnostics (dates `YYYY-MM-DD`)                 |
+| `diagnostic: code`                                   | the page must be reported with this diagnostic and **no content**                                |
+| `diagnostics: [code]`                                | additional diagnostics expected _alongside_ content (e.g. `image_evidence`)                      |
+| `diagnostics_for: {url: code}`                       | per-URL diagnostics expected during a discovery run                                              |
+| `no_content_from: [str]`                             | text from an error/challenge body that must never appear as harvested content                    |
+| `discovery: {min_pages, must_include, must_exclude}` | crawling from `url` yields ≥ `min_pages` distinct HTML pages, including/excluding those URLs     |
 
 **Matrix rows.** Comparison tables encode their cells as CSS icons, `<img alt>`, alt-less images, `td.checked` or div grids. How `webharvest` will write a check mark is decided in the [output contract](../.scratch/harvester-v2/issues/04-output-contract.md), so the assertion is semantic. Find the first table row or line whose first cell or start contains `label`. Then read the cells under `columns`, in order:
 
@@ -103,27 +103,27 @@ Diagnostic codes used here: `http_404`, `dns_error`, `waf_challenge` (AWS/CloudF
 
 ### Failure-pattern vocabulary
 
-| Group | Tags |
-|---|---|
-| Lists | `list-loss`, `link-list`, `nested-list-in-table` |
-| Sections | `trailing-section-loss`, `middle-section-loss`, `collapsed-content` |
-| Tables | `table-dropped`, `div-grid-matrix`; checkmarks: `table-checkmark-css-icon`, `table-checkmark-img-alt`, `table-checkmark-img-no-alt`, `table-checkmark-td-class` |
-| Images | `image-dropped`, `image-evidence`, `lazy-image` |
-| Code | `code-lang-lost`, `code-line-number-table`, `code-in-comments`, `nbsp-in-pre` |
-| Links | `heading-anchor-rewritten`, `permalink-anchor-leak` |
-| Metadata | `metadata-byline-author`, `metadata-date-modified`, `comment-metadata` |
-| Rendering and boundary | `js-rendered`, `nextjs-ssr`, `nav-boilerplate`, `strict-csp` |
-| Platforms | `confluence-scroll-viewport`, `zensical` |
-| Discovery | `discovery-js-tree`, `discovery-js-nav`, `discovery-iframe`, `discovery-redirect-base`, `discovery-sitemap-broken`, `discovery-asset-filter` |
-| Access | `http-404-masked`, `dns-error`, `waf-challenge`, `cloudflare-challenge`, `connect-timeout`, `redirect-chain` |
+| Group                  | Tags                                                                                                                                                            |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Lists                  | `list-loss`, `link-list`, `nested-list-in-table`                                                                                                                |
+| Sections               | `trailing-section-loss`, `middle-section-loss`, `collapsed-content`                                                                                             |
+| Tables                 | `table-dropped`, `div-grid-matrix`; checkmarks: `table-checkmark-css-icon`, `table-checkmark-img-alt`, `table-checkmark-img-no-alt`, `table-checkmark-td-class` |
+| Images                 | `image-dropped`, `image-evidence`, `lazy-image`                                                                                                                 |
+| Code                   | `code-lang-lost`, `code-line-number-table`, `code-in-comments`, `nbsp-in-pre`                                                                                   |
+| Links                  | `heading-anchor-rewritten`, `permalink-anchor-leak`                                                                                                             |
+| Metadata               | `metadata-byline-author`, `metadata-date-modified`, `comment-metadata`                                                                                          |
+| Rendering and boundary | `js-rendered`, `nextjs-ssr`, `nav-boilerplate`, `strict-csp`                                                                                                    |
+| Platforms              | `confluence-scroll-viewport`, `zensical`                                                                                                                        |
+| Discovery              | `discovery-js-tree`, `discovery-js-nav`, `discovery-iframe`, `discovery-redirect-base`, `discovery-sitemap-broken`, `discovery-asset-filter`                    |
+| Access                 | `http-404-masked`, `dns-error`, `waf-challenge`, `cloudflare-challenge`, `connect-timeout`, `redirect-chain`                                                    |
 
 ## Inventory (captured 2026-12-11)
 
 39 cases: 24 extraction, 5 discovery, 7 diagnostic and 3 controls (two dedicated controls plus the pgmig FAQ page). By status: 29 reproducible, 6 changed, 2 not reproducible and 2 control.
 
-| Kind | Cases |
-|---|---|
+| Kind       | Cases                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | extraction | Redgate SQL Compare (CSS-icon ticks), pgCompare product (changed) and pricing (JS-rendered prices), SDC data-types PNG, SCO switches (not reproducible), Devart editions (div grid) and ordering (JS-rendered), Devart docs data sources (link-only list), pgmig configuration (permalink leak) and reference/api (trailing section), pg-diff GitHub Pages (trailing section), Altova editions (alt-less tick images) and what's new (collapsed versions), ApexSQL product (`td.checked`) and KB switches (nested lists) via Wayback, PlanetScale (byline, anchors, **strict CSP**), Bytebase and The Build (`dateModified`), Enterprise Craftsmanship (diagrams, code languages, NBSP), PostgresAI (diagram, code language), Pyrseas and depesz (comments), Percona (`<ol>`, Crayon), apgdiff links |
-| discovery | Redgate SDC Scroll Viewport tree, Devart docs `rawNavData`, xSQL HelpStudio nested iframes, pgmig redirect base + broken sitemap, apgdiff asset filter |
-| diagnostic | pgkit.dev DNS, Idera 404 (styled 239 KB body), wiki.idera.com Cloudflare challenge, 3 Quest/Toad AWS WAF challenges, diffy-pick TCP drop (not reproducible) |
-| control | pgmig FAQ (Zensical), The Build *Retail DDL*, PostgreSQL `pg_dump` docs (CSP without `'unsafe-inline'` as well) |
+| discovery  | Redgate SDC Scroll Viewport tree, Devart docs `rawNavData`, xSQL HelpStudio nested iframes, pgmig redirect base + broken sitemap, apgdiff asset filter                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| diagnostic | pgkit.dev DNS, Idera 404 (styled 239 KB body), wiki.idera.com Cloudflare challenge, 3 Quest/Toad AWS WAF challenges, diffy-pick TCP drop (not reproducible)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| control    | pgmig FAQ (Zensical), The Build _Retail DDL_, PostgreSQL `pg_dump` docs (CSP without `'unsafe-inline'` as well)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |

@@ -8,6 +8,7 @@ Label: wayfinder:grilling
 ## Question
 
 > Inputs from [Build the benchmark corpus](03-build-corpus.md): the corpus asserts the diagnostics `http_404`, `dns_error`, `waf_challenge`, `cloudflare_challenge`, `connect_timeout` and `image_evidence`, plus per-URL diagnostics during a crawl. Rename them here if needed and the manifest follows. Evidence the contract must cover:
+>
 > - AWS WAF now answers **HTTP 202** + `x-amzn-waf-action: challenge`, not 403. Cloudflare sends 403 + `cf-mitigated: challenge`.
 > - Idera's 404 body is a 239 KB extractable page, so a 4xx status must suppress content.
 > - Check marks are scored semantically (`yes`/`no`), so the contract only has to pick one unambiguous rendering per cell.
