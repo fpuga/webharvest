@@ -250,15 +250,17 @@ class Report:
             return []
         rows = []
         for raw, pp in pairs:
-            raw_passed, raw_total, *_ = self._config_totals(raw)
-            pp_passed, pp_total, *_ = self._config_totals(pp)
+            raw_passed, raw_total, *_ = self._config_totals(raw, body_only=True)
+            pp_passed, pp_total, *_ = self._config_totals(pp, body_only=True)
             rows.append([f"`{raw}`", _percent(raw_passed, raw_total), _percent(pp_passed, pp_total),
                          f"{pp_passed - raw_passed:+d}"])  # fmt: skip
-        return [
-            "## Pre-pass effect",
-            "",
-            *_table(["Config", "Without", "With pre-pass", "Δ passed"], rows),
-        ]
+        intro = (
+            "The same config without and with the pre-pass, on body assertions only "
+            "(**Body only** in the totals): the pre-pass also changes the HTML that "
+            "some extractors read metadata from, which **Metadata by field** shows."
+        )
+        header = ["Config", "Without", "With pre-pass", "Δ passed"]
+        return ["## Pre-pass effect", "", intro, "", *_table(header, rows)]
 
     def _headless(self) -> list[str]:
         rendered = [c for c, d in self.configs.items() if d["input"] == RENDERED]
@@ -278,13 +280,14 @@ class Report:
                 [
                     f"`{config}`",
                     str(len(cases)),
-                    self._score(cases, static),
-                    self._score(cases, config),
+                    self._score(cases, static, body_only=True),
+                    self._score(cases, config, body_only=True),
                 ]
             )
         intro = (
             "The same config on `page.html` and on `rendered.html` (the DOM Chrome "
-            "rendered at capture), over the cases that have both."
+            "rendered at capture), over the cases that have both. Body assertions "
+            "only, like **Pre-pass effect**."
         )
         header = ["Config", "Cases", "Static", "Rendered"]
         return ["## Headless input", "", intro, "", *_table(header, rows)]
@@ -314,12 +317,15 @@ class Report:
         header = ["Case", "Status", BASELINE, "Verdict"]
         return ["## Scorer validation", "", intro, "", *_table(header, rows)]
 
-    def _score(self, cases: list[Case], config: str) -> str:
+    def _score(self, cases: list[Case], config: str, *, body_only: bool = False) -> str:
         passed = total = 0
         for case in cases:
             result = self.by_key.get((case.id, config))
             if result and result["status"] != Status.SKIPPED:
-                p, t = _scored(result["assertions"])
+                assertions = result["assertions"]
+                if body_only:
+                    assertions = _body(assertions)
+                p, t = _scored(assertions)
                 passed, total = passed + p, total + t
         return f"{passed}/{total}" if total else "—"
 

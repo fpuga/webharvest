@@ -112,3 +112,23 @@ Done on 2026-12-11. The corrections to ticket 05 are in [its `## Comments`](05-r
 - `corpus/README.md`'s Inventory paragraph is reworded, as ticket 13 asked.
 - The map's line for 05 changes only in the Jina figure: 72/112 body-only instead of 76/125.
 - **[Ticket 06](06-extraction-strategy.md) gets no comment.** Its question quotes none of 05's numbers, and neither the static ranking nor the measured candidate changed: a selector scope plus htmd or markitdown after the pre-pass, 88 %. One new fact for 06, recorded in 05's comment: the rendered DOM alone (`scope-htmd@rendered`) already passes `js-rendered` 7/7, without the pre-pass.
+
+## Comments
+
+**2026-12-11, "Pre-pass effect" and "Headless input" switched to body-only.** This reverses the Answer's decision to leave the "Pre-pass effect" table on all assertions. The reason: both tables are what [ticket 06](06-extraction-strategy.md) reads to decide whether the pre-pass pays off and when to escalate to the rendered DOM, and with metadata counted they mix in effects that are not body gains. The pre-pass also changes the HTML defuddle reads its metadata from. Denominators also differed by how much metadata a config produces (122, 117 or 112), so percentages were not comparable across rows or with the Totals. Effects on metadata stay visible in "Metadata by field".
+
+- `report.py`: both tables count body assertions only, and their intros say so; tests in `tests/test_bench_report.py`. Only `RESULTS.md` was regenerated (`bench report`). `results.json` is unchanged and `bench verify` passes.
+- Every row of both tables now matches the Totals' **Body only** column. Rows that changed:
+
+  | Table | Config | All assertions | Body only |
+  | --- | --- | --- | --- |
+  | Pre-pass effect | `trafilatura@static` | 72 → 77/122, +5 | 63 → 68/112, +5 |
+  | Pre-pass effect | `trafilatura-recall@static` | 81 → 86/122, +5 | 72 → 77/112, +5 |
+  | Pre-pass effect | `defuddle@static` | 89 → 93/122, **+4** | 80 → 83/112, **+3** |
+  | Pre-pass effect | `readability-turndown@static` | 72 → 85/122, +13 | 64 → 77/112, +13 |
+  | Pre-pass effect | `readability-lxml-xberg@static` | 49 → 56/117, +7 | 49 → 56/112, +7 |
+  | Pre-pass effect | `defuddle@rendered` | 18 → 21/23, +3 | 16 → 19/21, +3 |
+  | Headless input | `defuddle@rendered` | 14 → 18/23, **+4** | 13 → 16/21, **+3** |
+  | Headless input | `defuddle+pp@rendered` | 18 → 21/23, +3 | 16 → 19/21, +3 |
+
+- Only defuddle's Δ moved, by 1 in each table, both times a `date_published`. The pre-pass range is now +3 to +13 in the table itself, as 05's comment already quoted from the Totals. On the 6 HAR cases, rendering gains +5, +4 and +3 for htmd, mdream and defuddle without the pre-pass, and +5, +4, +3 with it.

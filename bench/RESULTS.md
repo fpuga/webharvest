@@ -93,32 +93,34 @@ Passed/scored `metadata` assertions per field, for the configs that report any. 
 
 ## Pre-pass effect
 
+The same config without and with the pre-pass, on body assertions only (**Body only** in the totals): the pre-pass also changes the HTML that some extractors read metadata from, which **Metadata by field** shows.
+
 | Config | Without | With pre-pass | Δ passed |
 |---|---|---|---|
-| `trafilatura@static` | 72/122 (59 %) | 77/122 (63 %) | +5 |
-| `trafilatura-recall@static` | 81/122 (66 %) | 86/122 (70 %) | +5 |
-| `defuddle@static` | 89/122 (73 %) | 93/122 (76 %) | +4 |
-| `readability-turndown@static` | 72/122 (59 %) | 85/122 (70 %) | +13 |
-| `readability-lxml-xberg@static` | 49/117 (42 %) | 56/117 (48 %) | +7 |
+| `trafilatura@static` | 63/112 (56 %) | 68/112 (61 %) | +5 |
+| `trafilatura-recall@static` | 72/112 (64 %) | 77/112 (69 %) | +5 |
+| `defuddle@static` | 80/112 (71 %) | 83/112 (74 %) | +3 |
+| `readability-turndown@static` | 64/112 (57 %) | 77/112 (69 %) | +13 |
+| `readability-lxml-xberg@static` | 49/112 (44 %) | 56/112 (50 %) | +7 |
 | `scope-htmd@static` | 90/112 (80 %) | 98/112 (88 %) | +8 |
 | `mdream-minimal@static` | 79/112 (71 %) | 84/112 (75 %) | +5 |
 | `markitdown@static` | 91/112 (81 %) | 99/112 (88 %) | +8 |
 | `scope-htmd@rendered` | 18/21 (86 %) | 21/21 (100 %) | +3 |
 | `mdream-minimal@rendered` | 17/21 (81 %) | 20/21 (95 %) | +3 |
-| `defuddle@rendered` | 18/23 (78 %) | 21/23 (91 %) | +3 |
+| `defuddle@rendered` | 16/21 (76 %) | 19/21 (90 %) | +3 |
 
 ## Headless input
 
-The same config on `page.html` and on `rendered.html` (the DOM Chrome rendered at capture), over the cases that have both.
+The same config on `page.html` and on `rendered.html` (the DOM Chrome rendered at capture), over the cases that have both. Body assertions only, like **Pre-pass effect**.
 
 | Config | Cases | Static | Rendered |
 |---|---|---|---|
 | `scope-htmd@rendered` | 6 | 13/21 | 18/21 |
 | `mdream-minimal@rendered` | 6 | 13/21 | 17/21 |
-| `defuddle@rendered` | 6 | 14/23 | 18/23 |
+| `defuddle@rendered` | 6 | 13/21 | 16/21 |
 | `scope-htmd+pp@rendered` | 6 | 16/21 | 21/21 |
 | `mdream-minimal+pp@rendered` | 6 | 16/21 | 20/21 |
-| `defuddle+pp@rendered` | 6 | 18/23 | 21/23 |
+| `defuddle+pp@rendered` | 6 | 16/21 | 19/21 |
 
 ## Scorer validation
 

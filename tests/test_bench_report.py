@@ -31,14 +31,20 @@ def assertion(key: str, target: str, outcome: str) -> dict:
     return {"key": key, "target": target, "outcome": outcome, "detail": ""}
 
 
-def results(assertions: list[dict], config_id: str = CONFIG) -> dict:
+def results(
+    assertions: list[dict],
+    config_id: str = CONFIG,
+    *,
+    prepass: bool = False,
+    input_kind: str = "static",
+) -> dict:
     config = {
         "id": config_id,
         "extractor": "tool",
         "family": "full-page",
         "version": "1",
-        "prepass": False,
-        "input": "static",
+        "prepass": prepass,
+        "input": input_kind,
         "command": "tool",
     }
     result = {"case": CASE.id, "config": config_id, "status": "ok", "reason": None}
@@ -46,6 +52,15 @@ def results(assertions: list[dict], config_id: str = CONFIG) -> dict:
         "corpus": {"manifest_sha256": "0" * 64, "snapshots": {}},
         "configs": [config],
         "results": [{**result, "assertions": assertions}],
+    }
+
+
+def combined(*documents: dict) -> dict:
+    """One results document with the configs and results of every ``documents``."""
+    return {
+        "corpus": documents[0]["corpus"],
+        "configs": [c for d in documents for c in d["configs"]],
+        "results": [r for d in documents for r in d["results"]],
     }
 
 
@@ -145,3 +160,35 @@ class TestScorerValidation:
         ]
 
         assert self.verdict(assertions) == "**MISMATCH**: no failure"
+
+
+# The pre-pass changes the HTML that an extractor also reads its metadata from, so a
+# metadata gain would pass for a body gain.
+BODY_PASSES = assertion("contains", "a", "pass")
+WITHOUT_METADATA = [BODY_PASSES, assertion("metadata", "author", "fail")]
+WITH_METADATA = [BODY_PASSES, assertion("metadata", "author", "pass")]
+
+
+class TestPrepassEffect:
+    def test_counts_body_assertions_only(self):
+        # Ticket 15 follow-up: defuddle's +4 was +3 on the body and +1 date_published.
+        document = combined(
+            results(WITHOUT_METADATA),
+            results(WITH_METADATA, "tool+pp@static", prepass=True),
+        )
+
+        rows = section(render(document, None, None, [CASE]), "Pre-pass effect")
+
+        assert rows[1] == f"| `{CONFIG}` | 1/1 (100 %) | 1/1 (100 %) | +0 |"
+
+
+class TestHeadlessInput:
+    def test_counts_body_assertions_only(self):
+        document = combined(
+            results(WITHOUT_METADATA),
+            results(WITH_METADATA, "tool@rendered", input_kind="rendered"),
+        )
+
+        rows = section(render(document, None, None, [CASE]), "Headless input")
+
+        assert rows[1] == "| `tool@rendered` | 1 | 1/1 | 1/1 |"
