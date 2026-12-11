@@ -233,28 +233,70 @@ Wall time per page in seconds, with 8 extractions in parallel; pre-pass included
 
 | Config | Median | p90 | Max |
 |---|---|---|---|
-| `harvest_web@static` | 0.33 | 0.52 | 0.61 |
-| `trafilatura-2.3.1@static` | 0.34 | 0.50 | 1.01 |
-| `trafilatura@static` | 0.04 | 0.16 | 0.37 |
-| `trafilatura-recall@static` | 0.03 | 0.16 | 0.32 |
-| `defuddle@static` | 1.16 | 1.49 | 1.64 |
-| `readability-turndown@static` | 1.28 | 1.69 | 2.07 |
-| `readability-lxml-xberg@static` | 0.03 | 0.10 | 0.19 |
-| `scope-htmd@static` | 0.01 | 0.02 | 0.05 |
-| `mdream-minimal@static` | 0.06 | 0.09 | 0.11 |
-| `markitdown@static` | 0.04 | 0.12 | 0.22 |
-| `trafilatura+pp@static` | 0.07 | 0.28 | 0.57 |
-| `trafilatura-recall+pp@static` | 0.06 | 0.22 | 0.35 |
-| `defuddle+pp@static` | 1.18 | 1.49 | 1.90 |
-| `readability-turndown+pp@static` | 1.32 | 1.86 | 2.00 |
-| `readability-lxml-xberg+pp@static` | 0.04 | 0.21 | 0.35 |
-| `scope-htmd+pp@static` | 0.01 | 0.06 | 0.08 |
-| `mdream-minimal+pp@static` | 0.07 | 0.14 | 0.15 |
-| `markitdown+pp@static` | 0.04 | 0.15 | 0.18 |
-| `scope-htmd+pp@rendered` | 0.03 | 0.11 | 0.11 |
-| `mdream-minimal+pp@rendered` | 0.07 | 0.14 | 0.14 |
-| `defuddle+pp@rendered` | 1.33 | 1.82 | 1.82 |
-| `scope-htmd+meta+pp@static` | 0.05 | 0.19 | 0.28 |
+| `harvest_web@static` | 0.30 | 0.50 | 0.65 |
+| `trafilatura-2.3.1@static` | 0.29 | 0.56 | 0.59 |
+| `trafilatura@static` | 0.04 | 0.19 | 0.35 |
+| `trafilatura-recall@static` | 0.03 | 0.15 | 0.34 |
+| `defuddle@static` | 1.11 | 1.42 | 1.74 |
+| `readability-turndown@static` | 1.27 | 1.77 | 2.13 |
+| `readability-lxml-xberg@static` | 0.03 | 0.20 | 0.27 |
+| `scope-htmd@static` | 0.01 | 0.03 | 0.03 |
+| `mdream-minimal@static` | 0.05 | 0.11 | 0.13 |
+| `markitdown@static` | 0.04 | 0.15 | 0.28 |
+| `trafilatura+pp@static` | 0.06 | 0.35 | 0.42 |
+| `trafilatura-recall+pp@static` | 0.05 | 0.28 | 0.47 |
+| `defuddle+pp@static` | 1.12 | 1.54 | 1.68 |
+| `readability-turndown+pp@static` | 1.27 | 1.98 | 2.26 |
+| `readability-lxml-xberg+pp@static` | 0.04 | 0.17 | 0.35 |
+| `scope-htmd+pp@static` | 0.01 | 0.05 | 0.07 |
+| `mdream-minimal+pp@static` | 0.06 | 0.13 | 0.18 |
+| `markitdown+pp@static` | 0.05 | 0.13 | 0.38 |
+| `scope-htmd+pp@rendered` | 0.03 | 0.12 | 0.12 |
+| `mdream-minimal+pp@rendered` | 0.10 | 0.14 | 0.14 |
+| `defuddle+pp@rendered` | 1.32 | 1.42 | 1.42 |
+| `scope-htmd+meta+pp@static` | 0.04 | 0.25 | 0.32 |
+
+## Ceiling (live, not verified)
+
+jina-reader on the **live** URLs, fetched 2026-12-11, so pages may differ from the snapshots; next to `markitdown+pp@static`, the best static config, on the snapshot. A comparison only: remote services are never part of the CLI.
+
+| Case | jina-reader | Error | `markitdown+pp@static` |
+|---|---|---|---|
+| `redgate-sql-compare-product` | 3/6 |  | 6/6 |
+| `redgate-pgcompare-product` | 3/4 |  | 3/4 |
+| `redgate-pgcompare-pricing` | 4/4 |  | 2/4 |
+| `redgate-sdc-data-types-png` | 2/2 |  | 2/2 |
+| `redgate-sco-command-line-switches` | 4/4 |  | 4/4 |
+| `devart-sql-schemacompare-editions` | 6/6 |  | 6/6 |
+| `devart-sql-schemacompare-ordering` | 3/3 |  | 0/3 |
+| `pgmig-configuration` | 4/4 |  | 4/4 |
+| `pgmig-reference-api` | 5/5 |  | 5/5 |
+| `pgmig-faq` | 3/3 |  | 3/3 |
+| `pgdiff-ghpages-trailing` | 4/4 |  | 4/4 |
+| `altova-databasespy-editions` | 3/6 |  | 6/6 |
+| `altova-databasespy-whatsnew` | 6/6 |  | 6/6 |
+| `apexsql-diff-product-wayback` | 0/6 err | HTTP 403 | 6/6 |
+| `apexsql-kb-cli-switches-wayback` | 0/4 err | HTTP 403 | 4/4 |
+| `planetscale-schemadiff-blog` | 4/6 |  | 4/4 |
+| `bytebase-state-vs-migration-blog` | 2/4 |  | 1/1 |
+| `thebuild-gucs-lock-timeout` | 3/5 |  | 2/2 |
+| `enterprisecraftsmanship-state-vs-migration` | 0/6 |  | 4/6 |
+| `postgresai-lock-timeout` | 2/5 |  | 2/3 |
+| `pyrseas-apgdiff-comments` | 0/4 |  | 4/4 |
+| `depesz-short-alter-table-comments` | 0/2 |  | 2/2 |
+| `percona-diffing-postgresql-schema` | 3/4 |  | 3/4 |
+| `apgdiff-links-list` | 1/5 err | HTTP 422 | 4/5 |
+| `devart-docs-setting-data-sources` | 4/5 |  | 5/5 |
+| `pgkit-dns` | — err | HTTP 422 | — |
+| `idera-sqlcomparison-404` | 0/1 |  | 0/1 |
+| `idera-wiki-turnstile` | 2/2 |  | 1/2 |
+| `quest-support-apexsql-waf` | — |  | — |
+| `quest-toad-product-waf` | — |  | — |
+| `toadforsqlserver-waf` | — |  | — |
+| `diffypick-tcp-drop` | — |  | — |
+| `control-thebuild-retail-ddl` | 4/6 |  | 3/3 |
+| `control-postgresql-pg-dump` | 1/3 |  | 3/3 |
+| **Total** | 76/125 |  | 99/112 |
 
 ## Per case
 

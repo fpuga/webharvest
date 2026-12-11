@@ -1,0 +1,1144 @@
+{
+ "fetched_on": "2026-12-11",
+ "results": [
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Full list of features"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Backup files (both native SQL Server & Redgate SQL Backup Pro)"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Folders of SQL scripts (for source control)"
+    },
+    {
+     "detail": "Standard: got no, want yes; Pro: got no, want yes",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Snapshots of the schema"
+    },
+    {
+     "detail": "Pro: got no, want yes",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Backup files (both native SQL Server"
+    },
+    {
+     "detail": "Pro: got no, want yes",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Folders of SQL scripts (for source control)"
+    }
+   ],
+   "case": "redgate-sql-compare-product",
+   "config": "jina-reader@live",
+   "output_chars": 11895,
+   "output_sha256": "829c1e1250da0513639d96868723ff1cbb28bc62b356ebfb4a29246a5bd89299",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "PostgreSQL schema comparison for faster, safer deployments"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Auto-generates SQL scripts that handle object dependencies"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Supports PostgreSQL version 9 -latest"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "fail",
+     "target": "Ensure data security and compliance with monitoring and change traceability"
+    }
+   ],
+   "case": "redgate-pgcompare-product",
+   "config": "jina-reader@live",
+   "output_chars": 28930,
+   "output_sha256": "b974abca43280ceeaf1c122edb57f62988a46f10e9462fdc936be1b8df947739",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Subscription options"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "No. of user licenses"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": "Loading price"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "pass",
+     "target": "\\d+/user/year"
+    }
+   ],
+   "case": "redgate-pgcompare-pricing",
+   "config": "jina-reader@live",
+   "output_chars": 23636,
+   "output_sha256": "744c43f7183765feb6355805a3c8088a556838804fb0b1cb74c243f4422d1043",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "The table below shows which data types can be compared:"
+    },
+    {
+     "detail": "",
+     "key": "images",
+     "outcome": "pass",
+     "target": "https://documentation.red-gate.com/sdc/files/322737766/322737767/1/1765363299130/DataCompareAllowedDataConversions.png"
+    },
+    {
+     "detail": "",
+     "key": "diagnostics",
+     "outcome": "n/a",
+     "target": "image_evidence"
+    }
+   ],
+   "case": "redgate-sdc-data-types-png",
+   "config": "jina-reader@live",
+   "output_chars": 6515,
+   "output_sha256": "dd2f3abefd5048a3649a71b0b8b4a51ab343c522df241d3eb98708b4c3648806",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Aborts the deployment if there are any deployment warnings at or above the warning level specified."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "sco /activateSerial:123-456-789012-ABCD"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "/abortonwarnings:<warning level>"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "/verbose"
+    }
+   ],
+   "case": "redgate-sco-command-line-switches",
+   "config": "jina-reader@live",
+   "output_chars": 13298,
+   "output_sha256": "c1a7eb2668c651e54eb84553cba315384ca022409dabc96824974d3200493138",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Connectivity to Servers and Clouds"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Data-tier application packages (DACPAC)"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Schedule tasks with the command-line interface (CLI)"
+    },
+    {
+     "detail": "",
+     "key": "rows",
+     "outcome": "pass",
+     "target": "SQL Server 2025"
+    },
+    {
+     "detail": "",
+     "key": "rows",
+     "outcome": "pass",
+     "target": "Data-tier application packages (DACPAC)"
+    },
+    {
+     "detail": "",
+     "key": "rows",
+     "outcome": "pass",
+     "target": "Schedule tasks with the command-line interface (CLI)"
+    }
+   ],
+   "case": "devart-sql-schemacompare-editions",
+   "config": "jina-reader@live",
+   "output_chars": 32427,
+   "output_sha256": "d9381c807c68785f70dd03c40c7392d76e51c0ee7d22cf6462c9dc5cfeb2655e",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Basic features edition"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Full-featured edition"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Price does not include taxes"
+    }
+   ],
+   "case": "devart-sql-schemacompare-ordering",
+   "config": "jina-reader@live",
+   "output_chars": 21330,
+   "output_sha256": "fbfb368f9799cc8d11d0fb47b3b227730ed77e86303ee0d34eacf291bbd9b932",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "has no configuration file"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Exit codes"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Show help for any command."
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "pass",
+     "target": "\\]\\(https://pgmig\\.readthedocs\\.io/?#"
+    }
+   ],
+   "case": "pgmig-configuration",
+   "config": "jina-reader@live",
+   "output_chars": 5260,
+   "output_sha256": "40ddcf1b41c22df8f7ed87abab597fc8bd53af74f88ea0be9f5ed1b29450326f",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Synchronous equivalent of"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "PgmigDbIdleTimeoutError"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "PgmigUnsupportedError"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "The database is in a state that pgmig does not yet support."
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "pass",
+     "target": "\\]\\(https://pgmig\\.readthedocs\\.io/?#"
+    }
+   ],
+   "case": "pgmig-reference-api",
+   "config": "jina-reader@live",
+   "output_chars": 4993,
+   "output_sha256": "57c6d9a4a55b436c115c6587c1946105425ee9388032927860254fcf55a89f64",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Which build should I install?"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Do I need libpq installed?"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Internal benchmarks showed it about 10% faster than asyncpg."
+    }
+   ],
+   "case": "pgmig-faq",
+   "config": "jina-reader@live",
+   "output_chars": 2245,
+   "output_sha256": "0400bf8240ce1a951ceea7e370a345aeae9e944ce4ca4b803ce213e04dcd08b1",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Problems or missing feature?"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Added support for GENERATED COLUMN"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Fixed issue on DATA COMPARE when key fields name contains uppercase letters"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Added support for COMMENT ON statement for all objects"
+    }
+   ],
+   "case": "pgdiff-ghpages-trailing",
+   "config": "jina-reader@live",
+   "output_chars": 19159,
+   "output_sha256": "423024b84118e4bf5b763ede1713c1f73c97235e6263147524c2b1a1642d26c7",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "32-bit version"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Line charts"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Candlestick charts"
+    },
+    {
+     "detail": "row not found",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "64-bit version"
+    },
+    {
+     "detail": "row not found",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Line charts"
+    },
+    {
+     "detail": "row not found",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Support for SQL queries that contain parameters (SQL Templates)"
+    }
+   ],
+   "case": "altova-databasespy-editions",
+   "config": "jina-reader@live",
+   "output_chars": 13738,
+   "output_sha256": "259cd04f4ed5941e899091330c7eb909fa37f1be6b5ffab5648e5a4b29ddf618",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Version 2027 of Altova DatabaseSpy was announced on October 29, 2026."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "2026r2 (May 27, 2026)"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "2025r2 (March 25, 2025)"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Support for PostgreSQL 17"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Undo support for projects"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Support for Teradata 16"
+    }
+   ],
+   "case": "altova-databasespy-whatsnew",
+   "config": "jina-reader@live",
+   "output_chars": 59537,
+   "output_sha256": "04c69439ffc8551aa109d6af343ecbfdf3181fc0a3e48329f4184b83f2afdded",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Native or natively compressed database backup"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Create rollback script"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Differential snapshot"
+    },
+    {
+     "detail": "row not found",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Native or natively compressed database backup"
+    },
+    {
+     "detail": "row not found",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Create rollback script"
+    },
+    {
+     "detail": "row not found",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Comparison and synchronization of edge constraints"
+    }
+   ],
+   "case": "apexsql-diff-product-wayback",
+   "config": "jina-reader@live",
+   "output_chars": 0,
+   "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": "HTTP 403",
+   "status": "error"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "IgnoreWithNoCheck [iwnc]"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "UseDropAndCreateTables [udct]"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "/ignore_table_attributes:ico ifd ifc"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "/struct_sync_options:iddo ith sud"
+    }
+   ],
+   "case": "apexsql-kb-cli-switches-wayback",
+   "config": "jina-reader@live",
+   "output_chars": 0,
+   "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": "HTTP 403",
+   "status": "error"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Getting started with"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Showing changes"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Today we are releasing the"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": "https://planetscale.com#"
+    },
+    {
+     "detail": "not reported",
+     "key": "metadata",
+     "outcome": "fail",
+     "target": "author"
+    },
+    {
+     "detail": "not reported",
+     "key": "metadata",
+     "outcome": "fail",
+     "target": "date_published"
+    }
+   ],
+   "case": "planetscale-schemadiff-blog",
+   "config": "jina-reader@live",
+   "output_chars": 3670,
+   "output_sha256": "ff8b2d7c3d783eeb004fd2c802e8b65ecc2adcbe4a5aa2b1486c40c41a06baeb",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "This is a series of articles about database version control and database-as-code (GitOps)"
+    },
+    {
+     "detail": "not reported",
+     "key": "metadata",
+     "outcome": "fail",
+     "target": "author"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "date_published"
+    },
+    {
+     "detail": "not reported",
+     "key": "metadata",
+     "outcome": "fail",
+     "target": "date_modified"
+    }
+   ],
+   "case": "bytebase-state-vs-migration-blog",
+   "config": "jina-reader@live",
+   "output_chars": 9645,
+   "output_sha256": "336e1b28e33b4ed755edeac48cd0276c58565cc3846968efb1b9c2e405ac192d",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "is a schema-migration safety parameter that happens to apply to every lock in the system."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "one to three seconds for DDL is the conventional range"
+    },
+    {
+     "detail": "not reported",
+     "key": "metadata",
+     "outcome": "fail",
+     "target": "author"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "date_published"
+    },
+    {
+     "detail": "not reported",
+     "key": "metadata",
+     "outcome": "fail",
+     "target": "date_modified"
+    }
+   ],
+   "case": "thebuild-gucs-lock-timeout",
+   "config": "jina-reader@live",
+   "output_chars": 5595,
+   "output_sha256": "6d26522e6d69506a7e370ce7776fee252e93dd1dd46fb0486600dd28ffe7f45c",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "fail",
+     "target": " "
+    },
+    {
+     "detail": "src found with another alt",
+     "key": "images",
+     "outcome": "fail",
+     "target": "https://enterprisecraftsmanship.com/images/2015/2015-08-18-2.png"
+    },
+    {
+     "detail": "src found with another alt",
+     "key": "images",
+     "outcome": "fail",
+     "target": "https://enterprisecraftsmanship.com/images/2015/2015-08-18-3.png"
+    },
+    {
+     "detail": "src found with another alt",
+     "key": "images",
+     "outcome": "fail",
+     "target": "https://enterprisecraftsmanship.com/images/2015/2015-08-18-1.png"
+    },
+    {
+     "detail": "in a block with language '(none)', want 'csharp'",
+     "key": "code_blocks",
+     "outcome": "fail",
+     "target": "public class CreateUserTable : Migration"
+    },
+    {
+     "detail": "in a block with language '(none)', want 'sql'",
+     "key": "code_blocks",
+     "outcome": "fail",
+     "target": "-- Pre-execution script"
+    }
+   ],
+   "case": "enterprisecraftsmanship-state-vs-migration",
+   "config": "jina-reader@live",
+   "output_chars": 9069,
+   "output_sha256": "a786d26c48a88252e2956fc63a8ac8039a058aeb49534f9e38973e88c0617e26",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": " "
+    },
+    {
+     "detail": "src found with another alt",
+     "key": "images",
+     "outcome": "fail",
+     "target": "https://postgres.ai/assets/blog/20210923/lock-conflicts-table.png?2"
+    },
+    {
+     "detail": "no fenced block contains it",
+     "key": "code_blocks",
+     "outcome": "fail",
+     "target": "create table test as select 1 as i;"
+    },
+    {
+     "detail": "not reported",
+     "key": "metadata",
+     "outcome": "fail",
+     "target": "author"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "date_published"
+    }
+   ],
+   "case": "postgresai-lock-timeout",
+   "config": "jina-reader@live",
+   "output_chars": 31767,
+   "output_sha256": "44ca5b99c72320c8387d9e977aa2331472084f344a3b07350428c69adc756e71",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Miroslav Šulc"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Peter Eisentraut"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "14 February 2011"
+    },
+    {
+     "detail": "no link to that href",
+     "key": "links",
+     "outcome": "fail",
+     "target": "https://pyrseas.wordpress.com/2011/02/18/sql-database-version-control-%e2%80%93-depesz-versioning/"
+    }
+   ],
+   "case": "pyrseas-apgdiff-comments",
+   "config": "jina-reader@live",
+   "output_chars": 8273,
+   "output_sha256": "1aa79c9535f78d25e876125cc98aacc738ba8136e59a67496a1b7d2900a5a1dd",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "WHEN lock_not_available"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "ALTER TABLE mytablechild_01 NO INHERIT mytableparent;"
+    }
+   ],
+   "case": "depesz-short-alter-table-comments",
+   "config": "jina-reader@live",
+   "output_chars": 5685,
+   "output_sha256": "1c2925a73a47d151d7e3860901e3b2a6aa0fc9c1382eac06173fe8e0ea2fb2ae",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Commercial offerings can differentiate schemas between databases in an elegant and efficient manner."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Regarding open source solutions, there are a number of projects capable of diffing PostgreSQL database schemas."
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "pass",
+     "target": "^\\| 1 2 3"
+    },
+    {
+     "detail": "no fenced block contains it",
+     "key": "code_blocks",
+     "outcome": "fail",
+     "target": "apgdiff --ignore-start-with"
+    }
+   ],
+   "case": "percona-diffing-postgresql-schema",
+   "config": "jina-reader@live",
+   "output_chars": 5453,
+   "output_sha256": "4090eff024e212e8792a786bd206ebf613a6f403b59ed61388a1a867006a999f",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "old project page at"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Useful PostgreSQL schema diff tool"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": "If you found the product useful, you may like to donate us some amount."
+    },
+    {
+     "detail": "no link to that href",
+     "key": "links",
+     "outcome": "fail",
+     "target": "https://sourceforge.net/projects/apgdiff/"
+    },
+    {
+     "detail": "no link to that href",
+     "key": "links",
+     "outcome": "fail",
+     "target": "http://pyrseas.wordpress.com/2011/02/14/sql-database-version-control-apgdiff/"
+    }
+   ],
+   "case": "apgdiff-links-list",
+   "config": "jina-reader@live",
+   "output_chars": 0,
+   "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": "HTTP 422",
+   "status": "error"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "The following types of data source can be compared:"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "You can select a data source from a"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "pass",
+     "target": "compared:\\s*\\n\\s*\\n?[-*+]\\s+\\[?Database"
+    },
+    {
+     "detail": "src found with another alt",
+     "key": "images",
+     "outcome": "fail",
+     "target": "https://docs.devart.com/images/schema-compare-for-sql-server/setting-sources.png"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "pass",
+     "target": "#select-a-scripts-folder"
+    }
+   ],
+   "case": "devart-docs-setting-data-sources",
+   "config": "jina-reader@live",
+   "output_chars": 6763,
+   "output_sha256": "8e1a49753aba42a8b88b3d94d70d74681abd4cf6b27eb2993208f53e281a245f",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "dns_error"
+    }
+   ],
+   "case": "pgkit-dns",
+   "config": "jina-reader@live",
+   "output_chars": 0,
+   "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": "HTTP 422",
+   "status": "error"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "http_404"
+    },
+    {
+     "detail": "",
+     "key": "no_content_from",
+     "outcome": "fail",
+     "target": "Oops, we could not find that web page!"
+    }
+   ],
+   "case": "idera-sqlcomparison-404",
+   "config": "jina-reader@live",
+   "output_chars": 31652,
+   "output_sha256": "432a690542b0600a1e956e687134da9e02ae92ae52b4d076cdf433db579ff53e",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "cloudflare_challenge"
+    },
+    {
+     "detail": "",
+     "key": "no_content_from",
+     "outcome": "pass",
+     "target": "Just a moment"
+    },
+    {
+     "detail": "",
+     "key": "no_content_from",
+     "outcome": "pass",
+     "target": "Enable JavaScript and cookies to continue"
+    }
+   ],
+   "case": "idera-wiki-turnstile",
+   "config": "jina-reader@live",
+   "output_chars": 270,
+   "output_sha256": "e8dcfb3aefe4eb8d27bace3fa81e72425473a634cc06d7729ee6071e71021056",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "waf_challenge"
+    }
+   ],
+   "case": "quest-support-apexsql-waf",
+   "config": "jina-reader@live",
+   "output_chars": 279,
+   "output_sha256": "b64fa39e8708ea1fe8bdb50e9bbdebc070ec7b1785293eb2f32263c05c1b9797",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "waf_challenge"
+    }
+   ],
+   "case": "quest-toad-product-waf",
+   "config": "jina-reader@live",
+   "output_chars": 24297,
+   "output_sha256": "5203347880d110fc59fe747b8047efedca415a7aaec77cd186ee0b266c4d471a",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "waf_challenge"
+    }
+   ],
+   "case": "toadforsqlserver-waf",
+   "config": "jina-reader@live",
+   "output_chars": 18641,
+   "output_sha256": "618ad40d36c926d4a60ac182a62086290d9218fe851adcc7aa6632a4cf4083f6",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "connect_timeout"
+    }
+   ],
+   "case": "diffypick-tcp-drop",
+   "config": "jina-reader@live",
+   "output_chars": 11306,
+   "output_sha256": "d0b12e9b64cce6481fa9d489695fd26f94548df9ebf3d5043096f9b7991c530e",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "in PostgreSQL has been: shell out to"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "have existed for a while. They work. They’re handy."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "And stop writing your own catalog walker. That problem is finally being solved."
+    },
+    {
+     "detail": "not reported",
+     "key": "metadata",
+     "outcome": "fail",
+     "target": "author"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "date_published"
+    },
+    {
+     "detail": "not reported",
+     "key": "metadata",
+     "outcome": "fail",
+     "target": "date_modified"
+    }
+   ],
+   "case": "control-thebuild-retail-ddl",
+   "config": "jina-reader@live",
+   "output_chars": 3039,
+   "output_sha256": "166ef1ed032bfc58ab1ad3e3ab8d0d2cac351e8c428518f649fce0d0a501d6c6",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "export a PostgreSQL database as an SQL script or to other formats"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "pg_dump is a utility for exporting a PostgreSQL database."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "--schema-only"
+    }
+   ],
+   "case": "control-postgresql-pg-dump",
+   "config": "jina-reader@live",
+   "output_chars": 35257,
+   "output_sha256": "d6c237ef9c2bb1d76d77f41de6b8dc0a0a875091291616503ed1b140ab796100",
+   "reason": null,
+   "status": "ok"
+  }
+ ],
+ "service": "jina-reader"
+}

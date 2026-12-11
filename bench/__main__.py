@@ -9,12 +9,24 @@ import difflib
 import json
 import os
 import sys
+from dataclasses import asdict
+from datetime import UTC, datetime
 from pathlib import Path
+
+import httpx
 
 from bench import report
 from bench.configs import offline_configs
 from bench.corpus import load_cases
-from bench.runner import Config, Outcome, results_document, run, timings_document
+from bench.extractors.remote import JinaReader
+from bench.runner import (
+    Config,
+    Outcome,
+    results_document,
+    run,
+    run_live,
+    timings_document,
+)
 
 
 RESULTS_DIR = Path(__file__).resolve().parent / "results"
@@ -74,7 +86,24 @@ def command_run(args: argparse.Namespace) -> int:
     TIMINGS.write_text(
         _dump(timings_document(outcomes, jobs=args.jobs)), encoding="utf-8"
     )
+    if args.live:
+        CEILINGS.write_text(_dump(_ceilings(cases)), encoding="utf-8")
     return command_report(args)
+
+
+def _ceilings(cases: list) -> dict:
+    """Run Jina Reader on the live URLs: network, throttled, not verified."""
+    service = JinaReader()
+    sys.stdout.write(f"Fetching {len(cases)} live URLs through {service.name}…\n")
+    with httpx.Client(follow_redirects=True) as client:
+        outcomes = run_live(service, client, cases)
+    return {
+        "fetched_on": datetime.now(UTC).date().isoformat(),
+        "service": service.name,
+        "results": [
+            {k: v for k, v in asdict(o).items() if k != "seconds"} for o in outcomes
+        ],
+    }
 
 
 def command_report(_args: argparse.Namespace) -> int:
@@ -125,6 +154,11 @@ def _parser() -> argparse.ArgumentParser:
     )
     run_parser.add_argument(
         "--case", action="append", help="only this case id; prints, writes nothing"
+    )
+    run_parser.add_argument(
+        "--live",
+        action="store_true",
+        help="also run the Jina Reader ceiling on the live URLs (network, ~4 s a page)",
     )
     run_parser.set_defaults(handler=command_run)
 

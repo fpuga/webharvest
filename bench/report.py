@@ -323,32 +323,44 @@ class Report:
             *_table(["Config", "Median", "p90", "Max"], rows),
         ]
 
+    def _best_static(self) -> str:
+        """The static config with the most passed body assertions."""
+        static = [c for c in self.config_ids if c.endswith("@static")]
+        return max(static, key=lambda c: self._config_totals(c, body_only=True)[0])
+
     def _ceilings(self) -> list[str]:
         if not self.ceilings:
             return []
+        best = self._best_static()
         rows = []
+        passed = total = best_passed = best_total = 0
         for result in self.ceilings["results"]:
-            passed, total = _scored(result["assertions"])
-            score = (
-                result["status"]
-                if result["status"] != "ok"
-                else f"{passed}/{total}"
-                if total
-                else "—"
+            p, t = _scored(result["assertions"])
+            passed, total = passed + p, total + t
+            local = self.by_key.get((result["case"], best))
+            lp, lt = _scored(local["assertions"]) if local else (0, 0)
+            best_passed, best_total = best_passed + lp, best_total + lt
+            note = _cell(_short(result.get("reason") or "", 40))
+            score = f"{p}/{t}" if t else "—"
+            rows.append(
+                [
+                    f"`{result['case']}`",
+                    score + (" err" if note else ""),
+                    note,
+                    f"{lp}/{lt}" if lt else "—",
+                ]
             )
-            rows.append([f"`{result['case']}`", result["config"], _cell(_short(result.get("reason") or "", 40)),
-                         score])  # fmt: skip
-        intro = (
-            f"Remote services on the **live** URLs, fetched {self.ceilings['fetched_on']}, so pages may differ "
-            "from the snapshots. A comparison only: never part of the CLI."
+        rows.append(
+            ["**Total**", f"{passed}/{total}", "", f"{best_passed}/{best_total}"]
         )
-        return [
-            "## Ceilings (live, not verified)",
-            "",
-            intro,
-            "",
-            *_table(["Case", "Service", "Note", "Score"], rows),
-        ]
+        intro = (
+            f"{self.ceilings['service']} on the **live** URLs, fetched "
+            f"{self.ceilings['fetched_on']}, so pages may differ from the snapshots; "
+            f"next to `{best}`, the best static config, on the snapshot. A comparison "
+            "only: remote services are never part of the CLI."
+        )
+        header = ["Case", self.ceilings["service"], "Error", f"`{best}`"]
+        return ["## Ceiling (live, not verified)", "", intro, "", *_table(header, rows)]
 
     def _details(self) -> list[str]:
         lines = [

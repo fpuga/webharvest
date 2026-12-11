@@ -13,6 +13,8 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
+import httpx
+
 from bench.corpus import (
     STATIC,
     Case,
@@ -21,6 +23,7 @@ from bench.corpus import (
     load_page,
     manifest_sha256,
 )
+from bench.extractors.remote import JinaReader
 from bench.model import Extraction, Extractor, ExtractorError, Page
 from bench.scoring import score
 
@@ -151,3 +154,39 @@ def timings_document(outcomes: list[Outcome], *, jobs: int) -> dict:
                 outcome.seconds, 3
             )
     return {"jobs": jobs, "seconds": timings}
+
+
+def run_live(
+    service: JinaReader, client: httpx.Client, cases: list[Case]
+) -> list[Outcome]:
+    """A remote ceiling on the live URL of every case but the discovery ones."""
+    outcomes = []
+    config = f"{service.name}@live"
+    for case in cases:
+        if case.kind == "discovery":
+            continue
+        status, reason = "ok", None
+        started = time.perf_counter()
+        try:
+            extraction = service.extract_live(client, case.url)
+        except ExtractorError as error:
+            status, reason, extraction = "error", str(error), Extraction(markdown="")
+        seconds = time.perf_counter() - started
+        destination = OUTPUT_DIR / config / f"{case.id}.md"
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_text(extraction.markdown, encoding="utf-8")
+        assertions = [asdict(a) for a in score(case.expect, extraction, case.url)]
+        digest = hashlib.sha256(extraction.markdown.encode()).hexdigest()
+        outcomes.append(
+            Outcome(
+                case.id,
+                config,
+                status,
+                reason,
+                digest,
+                len(extraction.markdown),
+                assertions,
+                seconds,
+            )
+        )
+    return outcomes
