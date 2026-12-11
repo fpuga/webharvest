@@ -4,4 +4,4 @@ __pycache__/
 .pytest_cache/
 .DS_Store
 # Full HTML snapshots of the benchmark corpus (third-party content; never commit)
-.cache/
+corpus/snapshots/

@@ -1,0 +1,596 @@
+# webharvest benchmark corpus — format documented in corpus/README.md.
+# Every expected string below was copied from the page's own HTML snapshot
+# (captured 2026-12-11 by corpus/capture.py), not written from memory.
+# "status" was checked on 2026-12-11 by running trafilatura 2.3.1 with
+# harvest_web.py's flags (--markdown --formatting --links --with-metadata)
+# on the snapshot.
+version: 1
+
+cases:
+  # ---------------------------------------------------------------- extraction
+  - id: redgate-sql-compare-product
+    url: "https://www.red-gate.com/products/sql-compare/"
+    kind: extraction
+    patterns: [table-checkmark-css-icon, nextjs-ssr]
+    status: reproducible
+    incident: {date: 2026-11-24, ref: "friction-log 2026-11-24 (Redgate Next.js product pages, icon--tick)"}
+    har: true
+    expect:
+      contains:
+        - "Full list of features"
+        - "Backup files (both native SQL Server & Redgate SQL Backup Pro)"
+        - "Folders of SQL scripts (for source control)"
+      rows:
+        # <td title="Standard"><span class="icon--tick"></span></td>: the tick is CSS-only.
+        - {label: "Snapshots of the schema", columns: [Standard, Pro], values: [yes, yes]}
+        - {label: "Backup files (both native SQL Server", columns: [Standard, Pro], values: [no, yes]}
+        - {label: "Folders of SQL scripts (for source control)", columns: [Standard, Pro], values: [no, yes]}
+    notes: >-
+      Original symptom was empty trafilatura output on red-gate.com/products/*;
+      today the page extracts but every feature-table cell is blank.
+
+  - id: redgate-pgcompare-product
+    url: "https://www.red-gate.com/products/redgate-pgcompare/"
+    kind: extraction
+    patterns: [nextjs-ssr, nav-boilerplate]
+    status: changed
+    incident: {date: 2026-11-24, ref: "friction-log 2026-11-24 (empty output on Next.js product pages)"}
+    expect:
+      contains:
+        - "PostgreSQL schema comparison for faster, safer deployments"
+        - "Auto-generates SQL scripts that handle object dependencies"
+        - "Supports PostgreSQL version 9 -latest"
+      not_contains:
+        # Mega-menu entry trafilatura emits as the first line of the body.
+        - "Ensure data security and compliance with monitoring and change traceability"
+    notes: >-
+      Empty output no longer reproduces; kept as a regression guard plus a
+      boundary (nav leak) check.
+
+  - id: redgate-pgcompare-pricing
+    url: "https://www.red-gate.com/products/redgate-pgcompare/pricing/"
+    kind: extraction
+    patterns: [js-rendered, nextjs-ssr]
+    status: reproducible
+    incident: {date: 2026-11-24, ref: "friction-log 2026-11-24 (pricing tables render client-side)"}
+    har: true
+    expect:
+      contains: ["Subscription options", "No. of user licenses"]
+      not_contains: ["Loading price"]
+      regex:
+        # Rendered DOM shows e.g. "€87/user/year"; currency depends on the visitor's region.
+        - '\d+/user/year'
+    notes: SSR HTML has "Loading price/user/year" placeholders; real prices exist only after JS (see page.har / rendered.html).
+
+  - id: redgate-sdc-data-types-png
+    url: "https://documentation.red-gate.com/sdc/troubleshooting/unexpected-behavior-technical-questions/which-data-types-can-be-compared"
+    kind: extraction
+    patterns: [image-evidence, confluence-scroll-viewport]
+    status: reproducible
+    incident: {date: 2026-11-24, ref: "friction-log 2026-11-24 (compatibility matrix only as PNG)"}
+    expect:
+      contains: ["The table below shows which data types can be compared:"]
+      images:
+        # <img src=".../DataCompareAllowedDataConversions.png"> has no alt text.
+        - {alt: "", src: "https://documentation.red-gate.com/sdc/files/322737766/322737767/1/1765363299130/DataCompareAllowedDataConversions.png"}
+      diagnostics: [image_evidence]
+
+  - id: redgate-sco-command-line-switches
+    url: "https://documentation.red-gate.com/sco/command-line-switches-148079298.html"
+    kind: extraction
+    patterns: [confluence-scroll-viewport]
+    status: not_reproducible
+    incident: {date: 2026-11-24, ref: "friction-log 2026-11-24 (trafilatura empty on local Confluence snapshots)"}
+    har: true
+    expect:
+      contains:
+        - "Aborts the deployment if there are any deployment warnings at or above the warning level specified."
+        - "sco /activateSerial:123-456-789012-ABCD"
+        - "/abortonwarnings:<warning level>"
+        - "/verbose"
+    notes: >-
+      Both the live HTML and the rendered DOM extract fully today; the
+      original "local snapshot" was never kept. Kept as a Confluence
+      regression guard.
+
+  - id: devart-sql-schemacompare-editions
+    url: "https://www.devart.com/dbforge/sql/schemacompare/editions.html"
+    kind: extraction
+    patterns: [div-grid-matrix, table-checkmark-img-alt]
+    status: reproducible
+    incident: {date: 2026-11-25, ref: "friction-log 2026-11-25 (editions.html <img alt=\"Yes\"> checkmarks)"}
+    expect:
+      contains:
+        - "Connectivity to Servers and Clouds"
+        - "Data-tier application packages (DACPAC)"
+        - "Schedule tasks with the command-line interface (CLI)"
+      rows:
+        # Not a <table>: div.editions-row grid; cells are <img alt="Yes"|"No" src=".../yes.png|none.png">.
+        - {label: "SQL Server 2025", columns: [Professional, Standard], values: [yes, yes]}
+        - {label: "Data-tier application packages (DACPAC)", columns: [Professional, Standard], values: [yes, no]}
+        - {label: "Schedule tasks with the command-line interface (CLI)", columns: [Professional, Standard], values: [yes, no]}
+    notes: The whole matrix is dropped by trafilatura 2.3.1 and 2.4.0. Four cells use alt="\Yes" (sic).
+
+  - id: devart-sql-schemacompare-ordering
+    url: "https://www.devart.com/dbforge/sql/schemacompare/ordering.html"
+    kind: extraction
+    patterns: [js-rendered]
+    status: reproducible
+    incident: {date: 2026-11-25, ref: "friction-log 2026-11-25 (Vue-rendered ordering.html)"}
+    har: true
+    expect:
+      contains:
+        - "Basic features edition"
+        - "Full-featured edition"
+        - "Price does not include taxes"
+    notes: Edition cards (Standard $289.95, Professional $359.95 on 2026-12-11) exist only in the rendered DOM; prices drift, so they are not asserted.
+
+  - id: pgmig-configuration
+    url: "https://pgmig.readthedocs.io/en/latest/configuration/"
+    kind: extraction
+    patterns: [permalink-anchor-leak, zensical]
+    status: changed
+    incident: {date: 2026-11-27, ref: "friction-log 2026-11-27 (Zensical pages skipped)"}
+    expect:
+      contains: ["has no configuration file", "Exit codes", "Show help for any command."]
+      not_regex:
+        - '\]\(https://pgmig\.readthedocs\.io/?#'
+    notes: >-
+      Extracts today. The 2026-11-27 "[SKIP] No extractable content" was most
+      likely an HTTP 404 masked by harvest_web.py, not Zensical markup: see
+      pgmig-discovery. Permalink "¶" links are still emitted, rewritten to the
+      site root (trafilatura 2.3.1).
+
+  - id: pgmig-reference-api
+    url: "https://pgmig.readthedocs.io/en/latest/reference/api/"
+    kind: extraction
+    patterns: [trailing-section-loss, permalink-anchor-leak, zensical]
+    status: reproducible
+    incident: {date: 2026-11-27, ref: "friction-log 2026-11-27 (pgmig /reference/api/ skipped)"}
+    expect:
+      contains:
+        - "Synchronous equivalent of"
+        - "PgmigDbIdleTimeoutError"
+        # Last section of the page; dropped by trafilatura 2.3.1 and 2.4.0.
+        - "PgmigUnsupportedError"
+        - "The database is in a state that pgmig does not yet support."
+      not_regex:
+        - '\]\(https://pgmig\.readthedocs\.io/?#'
+
+  - id: pgmig-faq
+    url: "https://pgmig.readthedocs.io/en/latest/faq/"
+    kind: control
+    patterns: [zensical, permalink-anchor-leak]
+    status: changed
+    incident: {date: 2026-11-27, ref: "friction-log 2026-11-27 (pgmig /faq/ skipped)"}
+    expect:
+      contains:
+        - "Which build should I install?"
+        - "Do I need libpq installed?"
+        - "Internal benchmarks showed it about 10% faster than asyncpg."
+
+  - id: pgdiff-ghpages-trailing
+    url: "https://michaelsogos.github.io/pg-diff/"
+    kind: extraction
+    patterns: [trailing-section-loss]
+    status: reproducible
+    incident: {date: 2026-11-27, ref: "friction-log 2026-11-27 (### What's new ? section omitted)"}
+    expect:
+      contains:
+        - "Problems or missing feature?"
+        - "Added support for GENERATED COLUMN"
+        - "Fixed issue on DATA COMPARE when key fields name contains uppercase letters"
+        - "Added support for COMMENT ON statement for all objects"
+
+  - id: altova-databasespy-editions
+    url: "https://www.altova.com/databasespy/editions"
+    kind: extraction
+    patterns: [table-checkmark-img-no-alt, lazy-image]
+    status: reproducible
+    incident: {date: 2026-12-08, ref: "friction-log 2026-12-08 (SVG/image checkmarks dropped)"}
+    expect:
+      contains: ["32-bit version", "Line charts", "Candlestick charts"]
+      rows:
+        # Cells are <img class="lazyload" data-src="/images/features/bullet_edition.png"> with no alt; empty <td> = not included.
+        - {label: "64-bit version", columns: [Enterprise, Professional], values: [yes, yes]}
+        - {label: "Line charts", columns: [Enterprise, Professional], values: [yes, no]}
+        - {label: "Support for SQL queries that contain parameters (SQL Templates)", columns: [Enterprise, Professional], values: [yes, no]}
+    notes: The markup changed since the incident (SVG then, alt-less lazy <img> now); the symptom (blank cells) is the same.
+
+  - id: altova-databasespy-whatsnew
+    url: "https://www.altova.com/databasespy/whatsnew"
+    kind: extraction
+    patterns: [middle-section-loss, collapsed-content]
+    status: reproducible
+    incident: {date: 2026-12-08, ref: "friction-log 2026-12-08 (collapsed v2026 r2–v2014 tables omitted)"}
+    expect:
+      contains:
+        - "Version 2027 of Altova DatabaseSpy was announced on October 29, 2026."
+        - "2026r2 (May 27, 2026)"
+        - "2025r2 (March 25, 2025)"
+        - "Support for PostgreSQL 17"
+        - "Undo support for projects"
+        - "Support for Teradata 16"
+
+  - id: apexsql-diff-product-wayback
+    url: "https://web.archive.org/web/20220819115703id_/https://www.apexsql.com/sql-tools-diff.aspx"
+    kind: extraction
+    patterns: [table-checkmark-td-class, table-dropped]
+    status: reproducible
+    incident: {date: 2026-11-30, ref: "friction-log 2026-11-30 (td.checked cells on archived apexsql.com)"}
+    expect:
+      contains: ["Native or natively compressed database backup", "Create rollback script", "Differential snapshot"]
+      rows:
+        # <td class="checked"></td> = yes; empty <td></td> = no. Columns: ApexSQL Professional, Redgate Standard, Redgate Pro.
+        - {label: "Native or natively compressed database backup", columns: [Professional, Standard, Pro], values: [yes, no, yes]}
+        - {label: "Create rollback script", columns: [Professional, Standard, Pro], values: [yes, no, no]}
+        - {label: "Comparison and synchronization of edge constraints", columns: [Professional, Standard, Pro], values: [no, yes, yes]}
+    notes: The `id_` Wayback form serves the archived markup without the Wayback toolbar. The whole comparison table is dropped.
+
+  - id: apexsql-kb-cli-switches-wayback
+    url: "https://web.archive.org/web/20240712145119id_/https://knowledgebase.apexsql.com/apexsql-diff-command-line-interface-cli-switches/"
+    kind: extraction
+    patterns: [list-loss, nested-list-in-table]
+    status: reproducible
+    incident: {date: 2026-11-30, ref: "friction-log 2026-11-30 (nested sub-bullet option lists /ita, /sso)"}
+    expect:
+      contains:
+        - "IgnoreWithNoCheck [iwnc]"
+        - "UseDropAndCreateTables [udct]"
+        - "/ignore_table_attributes:ico ifd ifc"
+        - "/struct_sync_options:iddo ith sud"
+
+  - id: planetscale-schemadiff-blog
+    url: "https://planetscale.com/blog/schemadiff-command-line-tool"
+    kind: extraction
+    patterns: [metadata-byline-author, heading-anchor-rewritten, nextjs-ssr, strict-csp]
+    status: reproducible
+    incident: {date: 2026-12-09, ref: "friction-log 2026-12-09 (byline author, #anchor links)"}
+    har: true
+    strict_csp: true
+    expect:
+      metadata: {author: "Shlomi Noach", date_published: "2023-12-18"}
+      contains: ["Getting started with", "Showing changes", "Today we are releasing the"]
+      not_contains: ["https://planetscale.com#"]
+    notes: >-
+      Author only in <a href="/blog/author/shlomi">Shlomi Noach</a> (no meta
+      author, no JSON-LD). CSP script-src 'self' 'nonce-…' (no
+      'unsafe-inline'): the strict-CSP case for injecting a pinned Readability.js.
+
+  - id: bytebase-state-vs-migration-blog
+    url: "https://www.bytebase.com/blog/database-version-control-state-based-vs-migration-based/"
+    kind: extraction
+    patterns: [metadata-date-modified, nextjs-ssr]
+    status: reproducible
+    incident: {date: 2026-12-09, ref: "friction-log 2026-12-09 (JSON-LD dateModified dropped)"}
+    expect:
+      metadata: {author: "Tianzhou", date_published: "2021-09-10", date_modified: "2026-06-16"}
+      contains: ["This is a series of articles about database version control and database-as-code (GitOps)"]
+
+  - id: thebuild-gucs-lock-timeout
+    url: "https://thebuild.com/blog/all-your-gucs-in-a-row-lock_timeout/"
+    kind: extraction
+    patterns: [metadata-date-modified]
+    status: reproducible
+    incident: {date: 2026-12-09, ref: "friction-log 2026-12-09 (dateModified 2026-08-30 vs date 2026-08-20)"}
+    expect:
+      metadata: {author: "Christophe Pettus", date_published: "2026-08-20", date_modified: "2026-08-30"}
+      contains:
+        - "is a schema-migration safety parameter that happens to apply to every lock in the system."
+        - "one to three seconds for DDL is the conventional range"
+
+  - id: enterprisecraftsmanship-state-vs-migration
+    url: "https://enterprisecraftsmanship.com/posts/state-vs-migration-driven-database-delivery/"
+    kind: extraction
+    patterns: [image-dropped, code-lang-lost, nbsp-in-pre]
+    status: reproducible
+    incident: {date: 2026-12-09, ref: "friction-log 2026-12-09 (3 inline diagrams, csharp/sql hints, \\xa0)"}
+    expect:
+      images:
+        - {alt: "State-driven database delivery", src: "https://enterprisecraftsmanship.com/images/2015/2015-08-18-2.png"}
+        - {alt: "Migration-driven database delivery", src: "https://enterprisecraftsmanship.com/images/2015/2015-08-18-3.png"}
+        - {alt: "Resolving merge conflicts using an etalon", src: "https://enterprisecraftsmanship.com/images/2015/2015-08-18-1.png"}
+      code_blocks:
+        - {lang: csharp, contains: "public class CreateUserTable : Migration"}
+        - {lang: sql, contains: "-- Pre-execution script"}
+      not_contains: [" "]
+
+  - id: postgresai-lock-timeout
+    url: "https://postgres.ai/blog/20210923-zero-downtime-postgres-schema-migrations-lock-timeout-and-retries"
+    kind: extraction
+    patterns: [image-dropped, code-lang-lost]
+    status: reproducible
+    incident: {date: 2026-12-09, ref: "friction-log 2026-12-09 (lock-conflicts-table.png, code languages)"}
+    expect:
+      metadata: {author: "Nikolay Samokhvalov", date_published: "2021-09-23"}
+      images:
+        - {alt: "PostgreSQL Conflicting Lock Modes", src: "https://postgres.ai/assets/blog/20210923/lock-conflicts-table.png?2"}
+      code_blocks:
+        - {lang: sql, contains: "create table test as select 1 as i;"}
+      not_contains: [" "]
+    notes: trafilatura 2.4.0 restores the code language; the image is still dropped.
+
+  - id: pyrseas-apgdiff-comments
+    url: "https://pyrseas.wordpress.com/2011/02/14/sql-database-version-control-apgdiff/"
+    kind: extraction
+    patterns: [comment-metadata]
+    status: reproducible
+    incident: {date: 2026-11-21, ref: "friction-log Deferred (YAGNI) 2026-11-21 (WordPress comment attribution, pingbacks)"}
+    expect:
+      contains: ["Miroslav Šulc", "Peter Eisentraut", "14 February 2011"]
+      links:
+        - {href: "https://pyrseas.wordpress.com/2011/02/18/sql-database-version-control-%e2%80%93-depesz-versioning/"}
+    notes: Low priority; the friction entry is deferred as YAGNI in database-diff-tools.
+
+  - id: depesz-short-alter-table-comments
+    url: "https://www.depesz.com/2019/09/26/how-to-run-short-alter-table-without-long-locking-concurrent-queries/"
+    kind: extraction
+    patterns: [code-in-comments, comment-metadata]
+    status: reproducible
+    incident: {date: 2026-11-21, ref: "friction-log Deferred (YAGNI) 2026-11-21 (<pre> in #comment-633410, #comment-633437)"}
+    expect:
+      contains:
+        - "WHEN lock_not_available"
+        - "ALTER TABLE mytablechild_01 NO INHERIT mytableparent;"
+    notes: Low priority (deferred). The #comment-633410 <pre> also contains \xa0 lines.
+
+  - id: percona-diffing-postgresql-schema
+    url: "https://www.percona.com/blog/diffing-postgresql-schema-changes/"
+    kind: extraction
+    patterns: [list-loss, code-line-number-table]
+    status: reproducible
+    incident: {date: 2026-11-23, ref: "friction-log 2026-11-23 (<ol> dropped, Crayon code as tables; from git history)"}
+    expect:
+      contains:
+        - "Commercial offerings can differentiate schemas between databases in an elegant and efficient manner."
+        - "Regarding open source solutions, there are a number of projects capable of diffing PostgreSQL database schemas."
+      code_blocks:
+        - {contains: "apgdiff --ignore-start-with"}
+      not_regex:
+        # Crayon/Urvanov line-number gutters rendered as table rows: "| 1 2 3 | -- Create database schemas. ..."
+        - '^\| 1 2 3'
+    notes: trafilatura 2.4.0 keeps the <ol> but still renders Crayon blocks as tables.
+
+  - id: apgdiff-links-list
+    url: "https://www.apgdiff.com/links.php"
+    kind: extraction
+    patterns: [list-loss, link-list]
+    status: reproducible
+    incident: {date: 2026-11-21, ref: "friction-log 2026-11-21 (bare <a> lists on links.php; from git history)"}
+    expect:
+      contains: ["old project page at", "Useful PostgreSQL schema diff tool"]
+      links:
+        - {href: "https://sourceforge.net/projects/apgdiff/"}
+        - {href: "http://pyrseas.wordpress.com/2011/02/14/sql-database-version-control-apgdiff/"}
+      not_contains: ["If you found the product useful, you may like to donate us some amount."]
+
+  # ----------------------------------------------------------------- discovery
+  - id: redgate-sdc-docs-discovery
+    url: "https://documentation.red-gate.com/sdc"
+    kind: discovery
+    patterns: [discovery-js-tree, confluence-scroll-viewport]
+    status: reproducible
+    incident: {date: 2026-11-24, ref: "friction-log 2026-11-24 (Scroll Viewport JS doc tree)"}
+    har: true
+    live_only: true
+    expect:
+      discovery:
+        min_pages: 30
+        must_include:
+          - "https://documentation.red-gate.com/sdc/troubleshooting/unexpected-behavior-technical-questions/which-data-types-can-be-compared"
+          - "https://documentation.red-gate.com/sdc/using-the-command-line/command-line-syntax/exit-codes-used-in-the-command-line"
+          - "https://documentation.red-gate.com/sdc/getting-started/requirements"
+    notes: >-
+      Seed SSR HTML has 6 /sdc links; the rendered DOM has 17. The tree comes
+      lazily from /rest/scroll-viewport/1.0/tree/children?viewportId=…&root=/sdc&parent=/sdc
+      (12 top-level nodes, see page.har). The 3 must_include pages are 2–3
+      levels deep and were all cited in database-diff-tools'
+      wiki/tools/redgate-sql-data-compare.md (33 distinct /sdc URLs). The
+      robots.txt disallows /display/, /pages/, /label/.
+
+  - id: devart-docs-discovery
+    url: "https://docs.devart.com/schema-compare-for-sql-server/"
+    kind: discovery
+    patterns: [discovery-js-nav]
+    status: reproducible
+    incident: {date: 2026-11-25, ref: "friction-log 2026-11-25 (rawNavData JS nav, --max-pages 30 found ~7 pages)"}
+    extra_urls: ["https://docs.devart.com/sitemap.xml"]
+    expect:
+      discovery:
+        min_pages: 60
+        must_include:
+          - "https://docs.devart.com/schema-compare-for-sql-server/comparing-schemas/setting-data-sources.html"
+          - "https://docs.devart.com/schema-compare-for-sql-server/using-the-command-line/exit-codes-used-in-the-command-line.html"
+          - "https://docs.devart.com/schema-compare-for-sql-server/using-the-command-line/options-used-in-the-command-line.html"
+    notes: >-
+      The seed HTML has 6 <a href> links to .html pages; the TOC is an inline
+      `rawNavData = [...]` JS array (168 distinct hrefs), and #topic-content is
+      styled `visibility: hidden` until JS runs. robots.txt advertises
+      https://docs.devart.com/sitemap.xml. The exact seed URL was not recorded
+      in database-diff-tools; this is the SQL Server product's docs root,
+      whose nav links setting-data-sources.html named in the friction entry.
+
+  - id: devart-docs-setting-data-sources
+    url: "https://docs.devart.com/schema-compare-for-sql-server/comparing-schemas/setting-data-sources.html"
+    kind: extraction
+    patterns: [list-loss, link-list, image-dropped]
+    status: reproducible
+    incident: {date: 2026-11-25, ref: "friction-log 2026-11-25 (supported data sources <ul> stripped)"}
+    expect:
+      contains: ["The following types of data source can be compared:", "You can select a data source from a"]
+      regex:
+        # <ul> of in-page links (Database, Backup, Snapshot, Scripts Folder, Source Control) right after the sentence above.
+        - 'compared:\s*\n\s*\n?[-*] \[?Database'
+      links:
+        - {href: "#select-a-scripts-folder", text: "Scripts Folder"}
+      images:
+        - {alt: "Setting sources", src: "https://docs.devart.com/images/schema-compare-for-sql-server/setting-sources.png"}
+    notes: trafilatura 2.3.1 and 2.4.0 drop the link-only list (same shape as defuddle#565).
+
+  - id: xsql-helpstudio-iframe
+    url: "https://www.xsql.com/help/sql-server-comparison-bundle/webframe.html"
+    kind: discovery
+    patterns: [discovery-iframe]
+    status: reproducible
+    incident: {date: 2026-12-08, ref: "friction-log 2026-12-08 (HelpStudio <iframe src=webtoc.html>)"}
+    extra_urls:
+      - "https://www.xsql.com/help/sql-server-comparison-bundle/webnav.html"
+      - "https://www.xsql.com/help/sql-server-comparison-bundle/webtoc.html"
+    expect:
+      discovery:
+        min_pages: 80
+        must_include:
+          - "https://www.xsql.com/help/sql-server-comparison-bundle/01_schema_cmd_wz_overview.html"
+          - "https://www.xsql.com/help/sql-server-comparison-bundle/schema_comparison_options.html"
+    notes: >-
+      Two levels of iframes: webframe.html → <iframe src="webnav.html"> →
+      <iframe id="webtoc" src="webtoc.html"> (86 distinct .html links).
+      Extraction of webframe.html itself is empty with every extractor; that is
+      correct, the content lives in the frames.
+
+  - id: pgmig-discovery
+    url: "https://pgmig.readthedocs.io/"
+    kind: discovery
+    patterns: [discovery-redirect-base, discovery-sitemap-broken, http-404-masked]
+    status: reproducible
+    incident: {date: 2026-11-27, ref: "friction-log 2026-11-27 (3 of 4 pgmig pages [SKIP] No extractable content)"}
+    extra_urls:
+      - "https://pgmig.readthedocs.io/sitemap.xml"
+      - "https://pgmig.readthedocs.io/configuration/"
+    expect:
+      discovery:
+        min_pages: 4
+        must_include:
+          - "https://pgmig.readthedocs.io/en/latest/configuration/"
+          - "https://pgmig.readthedocs.io/en/latest/faq/"
+          - "https://pgmig.readthedocs.io/en/latest/reference/api/"
+        must_exclude:
+          - "https://pgmig.readthedocs.io/configuration/"
+      diagnostics_for:
+        "https://pgmig.readthedocs.io/configuration/": http_404
+    notes: >-
+      The seed 302-redirects to /en/latest/, whose links are relative
+      ("configuration/", "./faq/"). harvest_web.py resolves them with
+      urljoin(seed_url, href) (the pre-redirect URL), producing
+      /configuration/ etc., which return HTTP 404, reported as "No extractable
+      content". sitemap.xml and the pages' <link rel="canonical"> also point to
+      the unversioned 404 URLs.
+
+  - id: apgdiff-site-discovery
+    url: "https://www.apgdiff.com/"
+    kind: discovery
+    patterns: [discovery-asset-filter]
+    status: reproducible
+    incident: {date: 2026-11-21, ref: "friction-log 2026-11-21 (images/screenshot.png fetched as a page; from git history)"}
+    extra_urls: ["https://www.apgdiff.com/sitemap.xml"]
+    expect:
+      discovery:
+        min_pages: 15
+        must_include:
+          - "https://www.apgdiff.com/supported_features.php"
+          - "https://www.apgdiff.com/links.php"
+          - "https://www.apgdiff.com/how_it_works.php"
+        must_exclude:
+          - "https://www.apgdiff.com/images/screenshot.png"
+          - "https://www.apgdiff.com/css/styles.css"
+          - "https://www.apgdiff.com/images/favicon.ico"
+
+  # ---------------------------------------------------------------- diagnostic
+  - id: pgkit-dns
+    url: "https://pgkit.dev"
+    kind: diagnostic
+    patterns: [dns-error]
+    status: reproducible
+    incident: {date: 2026-11-30, ref: "friction-log 2026-11-30 (DNS failure reported as no content)"}
+    expect: {diagnostic: dns_error}
+    wayback: "https://web.archive.org/web/20260508083546/https://www.pgkit.dev/"
+
+  - id: idera-sqlcomparison-404
+    url: "https://www.idera.com/productssolutions/sqlserver/sqlcomparison-toolset"
+    kind: diagnostic
+    patterns: [http-404-masked]
+    status: reproducible
+    incident: {date: 2026-12-08, ref: "friction-log 2026-12-08 (HTTP 404 masked as no content)"}
+    expect:
+      diagnostic: http_404
+      # The 404 body is a 239 KB styled page that trafilatura happily extracts.
+      no_content_from: ["Oops, we could not find that web page!"]
+    notes: No Wayback capture of this URL exists.
+
+  - id: idera-wiki-turnstile
+    url: "https://wiki.idera.com/"
+    kind: diagnostic
+    patterns: [cloudflare-challenge]
+    status: reproducible
+    incident: {date: 2026-12-08, ref: "friction-log 2026-12-08 (wiki.idera.com behind Cloudflare Turnstile)"}
+    expect:
+      diagnostic: cloudflare_challenge
+      no_content_from: ["Just a moment"]
+    notes: HTTP 403, header cf-mitigated=challenge, challenge page with strict CSP. Never solve it.
+
+  - id: quest-support-apexsql-waf
+    url: "https://support.quest.com/apexsql-diff"
+    kind: diagnostic
+    patterns: [waf-challenge]
+    status: changed
+    incident: {date: 2026-11-30, ref: "friction-log 2026-11-30 (support.quest.com HTTP 403 CloudFront WAF)"}
+    expect: {diagnostic: waf_challenge}
+    notes: >-
+      Was HTTP 403 at incident time; on 2026-12-11 it is HTTP 202 with
+      x-amzn-waf-action=challenge and an AWS WAF challenge.js page. Both must map
+      to waf_challenge, never to content.
+
+  - id: quest-toad-product-waf
+    url: "https://www.quest.com/products/toad-for-sql-server/"
+    kind: diagnostic
+    patterns: [waf-challenge]
+    status: changed
+    incident: {date: 2026-12-08, ref: "friction-log 2026-11-30 (www.quest.com HTTP 403)"}
+    expect: {diagnostic: waf_challenge}
+
+  - id: toadforsqlserver-waf
+    url: "https://toadforsqlserver.com/"
+    kind: diagnostic
+    patterns: [waf-challenge, redirect-chain]
+    status: changed
+    incident: {date: 2026-12-08, ref: "friction-log 2026-11-30 (toadforsqlserver.com HTTP 403)"}
+    expect: {diagnostic: waf_challenge}
+    notes: Redirect chain toadforsqlserver.com → toadworld.com/products/toad-for-sql-server/ → www.quest.com/toad (AWS WAF challenge).
+    wayback: "https://web.archive.org/web/20191010091117/http://toadforsqlserver.com/"
+
+  - id: diffypick-tcp-drop
+    url: "https://diffy-pick.com/"
+    kind: diagnostic
+    patterns: [connect-timeout]
+    status: not_reproducible
+    incident: {date: 2026-11-21, ref: "friction-log 2026-11-21 (Cloudflare IPs dropped TCP 443; from git history)"}
+    expect: {diagnostic: connect_timeout}
+    wayback: "https://web.archive.org/web/20260907144550/https://diffy-pick.com/"
+    notes: Answers HTTP 200 on 2026-12-11. Expected diagnostic only applies when the drop recurs; a runner should skip it unless the fetch times out.
+
+  # ------------------------------------------------------------------ controls
+  - id: control-thebuild-retail-ddl
+    url: "https://thebuild.com/blog/retail-ddl-arrives-one-function-at-a-time/"
+    kind: control
+    patterns: []
+    status: control
+    expect:
+      metadata: {author: "Christophe Pettus", date_published: "2026-04-27", date_modified: "2026-04-30"}
+      contains:
+        - "in PostgreSQL has been: shell out to"
+        - "have existed for a while. They work. They’re handy."
+        - "And stop writing your own catalog walker. That problem is finally being solved."
+    notes: Body passes with trafilatura 2.3.1; date_modified is the known metadata gap.
+
+  - id: control-postgresql-pg-dump
+    url: "https://www.postgresql.org/docs/current/app-pgdump.html"
+    kind: control
+    patterns: [strict-csp]
+    status: control
+    strict_csp: true
+    expect:
+      contains:
+        - "export a PostgreSQL database as an SQL script or to other formats"
+        - "pg_dump is a utility for exporting a PostgreSQL database."
+        - "--schema-only"
+    notes: Long reference page with option lists. Its CSP script-src has no 'unsafe-inline' either.

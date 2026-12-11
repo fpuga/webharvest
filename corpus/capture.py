@@ -1,0 +1,238 @@
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["httpx>=0.28", "pyyaml>=6"]
+# ///
+"""Capture full HTML snapshots of the benchmark corpus (see corpus/README.md).
+
+Usage:
+    uv run corpus/capture.py [CASE_ID ...] [--har] [--force]
+
+For each case in corpus/manifest.yaml (or only the given ids) this fetches the
+case URL plus its `extra_urls` with a normal browser User-Agent, honouring
+robots.txt and a per-host delay, and writes them under
+corpus/snapshots/<case-id>/ (gitignored) together with meta.json: capture
+date, HTTP status, final URL, redirect chain, selected response headers,
+network error kind, and the closest Wayback Machine capture.
+
+--har additionally records a HAR plus the rendered DOM with Playwright
+driving the local Chrome (channel="chrome") for cases with `har: true`.
+It needs `uv run --with playwright corpus/capture.py --har`.
+
+No challenge/captcha evasion: a 403/429/challenge response is saved as-is,
+because that response *is* the expected diagnostic.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import socket
+import sys
+import time
+import urllib.robotparser
+from datetime import UTC, datetime
+from pathlib import Path
+from urllib.parse import quote, urlsplit
+
+import httpx
+import yaml
+
+ROOT = Path(__file__).resolve().parent
+MANIFEST = ROOT / "manifest.yaml"
+SNAPSHOTS = ROOT / "snapshots"
+
+USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+BROWSER_HEADERS = {
+    "User-Agent": USER_AGENT,
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "en-US,en;q=0.9",
+}
+PER_HOST_DELAY_S = 5.0
+WAYBACK_DELAY_S = 2.0
+TIMEOUT = httpx.Timeout(30.0, connect=10.0)
+KEPT_HEADERS = (
+    "content-type",
+    "content-length",
+    "server",
+    "cf-ray",
+    "cf-mitigated",
+    "x-amz-cf-id",
+    "x-amzn-waf-action",
+    "x-cache",
+    "location",
+    "retry-after",
+    "content-security-policy",
+    "last-modified",
+)
+
+_last_hit: dict[str, float] = {}
+_robots: dict[str, urllib.robotparser.RobotFileParser | None] = {}
+
+
+def _throttle(host: str, delay: float = PER_HOST_DELAY_S) -> None:
+    wait = _last_hit.get(host, 0.0) + delay - time.monotonic()
+    if wait > 0:
+        time.sleep(wait)
+    _last_hit[host] = time.monotonic()
+
+
+def _robots_allows(client: httpx.Client, url: str) -> bool | None:
+    """True/False from robots.txt; None when robots.txt itself is unreachable."""
+    parts = urlsplit(url)
+    base = f"{parts.scheme}://{parts.netloc}"
+    if base not in _robots:
+        _throttle(parts.netloc)
+        try:
+            resp = client.get(f"{base}/robots.txt")
+        except httpx.HTTPError:
+            _robots[base] = None
+        else:
+            parser = urllib.robotparser.RobotFileParser()
+            if resp.status_code >= 400:  # noqa: PLR2004  # no robots.txt = allow all
+                parser.parse([])
+            else:
+                parser.parse(resp.text.splitlines())
+            _robots[base] = parser
+    parser = _robots[base]
+    return None if parser is None else parser.can_fetch(USER_AGENT, url)
+
+
+def _error_kind(exc: Exception) -> str:
+    text = repr(exc)
+    if isinstance(exc, httpx.ConnectTimeout):
+        return "connect_timeout"
+    if isinstance(exc, httpx.TimeoutException):
+        return "timeout"
+    if isinstance(exc, httpx.ConnectError) and (
+        "Name or service not known" in text
+        or "nodename nor servname" in text
+        or "Temporary failure in name resolution" in text
+        or "No address associated" in text
+    ):
+        return "dns_error"
+    if isinstance(exc, httpx.ConnectError):
+        return "connect_error"
+    return "network_error"
+
+
+def _wayback(url: str, timestamp: str | None) -> dict | None:
+    query = f"url={quote(url, safe='')}"
+    if timestamp:
+        query += f"&timestamp={timestamp}"
+    _throttle("archive.org", WAYBACK_DELAY_S)
+    try:
+        resp = httpx.get(f"https://archive.org/wayback/available?{query}", timeout=TIMEOUT)
+        closest = resp.json().get("archived_snapshots", {}).get("closest")
+    except (httpx.HTTPError, ValueError):
+        return None
+    if not closest:
+        return None
+    return {
+        "url": closest["url"].replace("http://", "https://", 1),
+        "timestamp": closest["timestamp"],
+        "status": closest.get("status"),
+    }
+
+
+def _slug(url: str) -> str:
+    return hashlib.sha256(url.encode()).hexdigest()[:12]
+
+
+def capture_url(client: httpx.Client, url: str, dest: Path, name: str, wayback_ts: str | None) -> dict:
+    meta: dict = {
+        "requested_url": url,
+        "captured_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        "user_agent": USER_AGENT,
+    }
+    allowed = _robots_allows(client, url)
+    meta["robots_allowed"] = allowed
+    if allowed is False:
+        meta["error_kind"] = "robots_disallowed"
+    else:
+        _throttle(urlsplit(url).netloc)
+        try:
+            resp = client.get(url)
+        except httpx.HTTPError as exc:
+            meta["error_kind"] = _error_kind(exc)
+            meta["error"] = repr(exc)
+        else:
+            meta["status"] = resp.status_code
+            meta["final_url"] = str(resp.url)
+            meta["redirects"] = [[r.status_code, str(r.url)] for r in resp.history]
+            meta["headers"] = {k: resp.headers[k] for k in KEPT_HEADERS if k in resp.headers}
+            meta["bytes"] = len(resp.content)
+            meta["sha256"] = hashlib.sha256(resp.content).hexdigest()
+            meta["file"] = name
+            (dest / name).write_bytes(resp.content)
+    if not urlsplit(url).netloc.endswith("archive.org"):
+        meta["wayback"] = _wayback(url, wayback_ts)
+    return meta
+
+
+def capture_har(url: str, dest: Path) -> dict:
+    from playwright.sync_api import Error, sync_playwright  # noqa: PLC0415
+
+    har = dest / "page.har"
+    meta: dict = {"captured_at": datetime.now(UTC).isoformat(timespec="seconds")}
+    with sync_playwright() as p:
+        browser = p.chromium.launch(channel="chrome", headless=True)
+        context = browser.new_context(user_agent=USER_AGENT, record_har_path=str(har), record_har_content="embed")
+        page = context.new_page()
+        try:
+            resp = page.goto(url, wait_until="networkidle", timeout=45_000)
+            meta["status"] = resp.status if resp else None
+            meta["final_url"] = page.url
+            meta["wait_condition"] = "networkidle"
+            (dest / "rendered.html").write_text(page.content(), encoding="utf-8")
+            meta["rendered_file"] = "rendered.html"
+        except Error as exc:
+            meta["error"] = str(exc).splitlines()[0]
+        context.close()
+        browser.close()
+    meta["har_file"] = har.name
+    return meta
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("ids", nargs="*", help="case ids to capture (default: all)")
+    ap.add_argument("--har", action="store_true", help="also record HAR + rendered DOM for har: true cases")
+    ap.add_argument("--force", action="store_true", help="recapture cases that already have a snapshot")
+    args = ap.parse_args()
+
+    cases = yaml.safe_load(MANIFEST.read_text(encoding="utf-8"))["cases"]
+    if args.ids:
+        unknown = set(args.ids) - {c["id"] for c in cases}
+        if unknown:
+            print(f"unknown case ids: {sorted(unknown)}", file=sys.stderr)
+            return 2
+        cases = [c for c in cases if c["id"] in args.ids]
+
+    socket.setdefaulttimeout(30)
+    with httpx.Client(headers=BROWSER_HEADERS, follow_redirects=True, timeout=TIMEOUT) as client:
+        for case in cases:
+            dest = SNAPSHOTS / case["id"]
+            meta_path = dest / "meta.json"
+            if meta_path.exists() and not args.force and not args.har:
+                print(f"[keep] {case['id']}")
+                continue
+            dest.mkdir(parents=True, exist_ok=True)
+            wayback_ts = str(case.get("incident_date", "")).replace("-", "") or None
+            meta = json.loads(meta_path.read_text()) if meta_path.exists() else {}
+            if args.force or "page" not in meta:
+                meta["page"] = capture_url(client, case["url"], dest, "page.html", wayback_ts)
+                meta["extra"] = [
+                    capture_url(client, extra, dest, f"extra-{_slug(extra)}.html", wayback_ts)
+                    for extra in case.get("extra_urls", [])
+                ]
+            if args.har and case.get("har"):
+                meta["har"] = capture_har(case["url"], dest)
+            meta_path.write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            page = meta["page"]
+            print(f"[{page.get('status', page.get('error_kind'))}] {case['id']} {page.get('final_url', case['url'])}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
