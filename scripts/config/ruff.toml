@@ -1,0 +1,121 @@
+line-length = 88
+indent-width = 4
+
+
+# At least in v0.14.14 this is the only way to create only one ruff cache
+# folder under root .cache
+cache-dir = "../../.cache/.ruff_cache"
+
+# Additive with root ruff.toml file
+extend-exclude = [".cache"]
+
+fix = true
+# fix-only = true
+force-exclude = true
+preview = false
+respect-gitignore = true
+
+
+[format]
+
+docstring-code-format = true
+docstring-code-line-length = "dynamic"
+indent-style = "space"
+line-ending = "lf"
+quote-style = "double"
+skip-magic-trailing-comma = true
+
+[lint]
+typing-extensions = true
+
+# There are  issues with typer, pytest and python3.14 around this
+# future-annotations = true
+# extend-safe-fixes = ["TC001", "TC002", "TC003"]
+
+select = ["ALL"]
+
+ignore = [
+    "D1",    # No pita si falta el docstrings, pero si existe debe seguir las convenciones
+    "TD003", # Missing issue link on the line following this TODO
+    "FIX",   # Line contains TODO, FIXME, ..., consider resolving the issue
+    "B011",  # S101 is more general
+    # TODO
+    "RSE102", # Many bugs in this rule and confusing for me. https://github.com/jdufresne/flake8-raise/issues/1
+    "PTH201", # Allow to use Path(".") instead on onfly "Path()". explicit is better here
+    # There are  issues with typer, pytest and python3.14 around this
+    "TC",
+    # Compatibility with ruff format
+    "W191",
+    "E111",
+    "E114",
+    "E117",
+    "E501",
+    "D206",
+    "D300",
+    "Q000",
+    "Q001",
+    "Q002",
+    "Q003",
+    "COM812",
+    "COM819",
+    "ISC001",
+]
+
+
+[lint.per-file-ignores]
+"__init__.py" = ["TID252"]
+# https://github.com/astral-sh/ruff/issues/8795#issuecomment-1868950524
+"/**/tests/*" = ["S101", "S105", "PLR2004"]
+
+# TODO: quitar ANN con esto a true
+[lint.flake8-annotations]
+ignore-fully-untyped = true
+suppress-dummy-args = true
+
+
+[lint.flake8-tidy-imports]
+# Avoid all relative imports except in __init__ files ignoring TID252
+ban-relative-imports = "all"
+
+# There are  issues with typer, pytest and python3.14 around this
+# [lint.flake8-type-checking]
+# exempt-modules = ["typing", "typing_extensions"]
+# quote-annotations = false
+# strict = false
+
+[lint.flake8-unused-arguments]
+ignore-variadic-names = false # TODO
+
+[lint.isort]
+lines-after-imports = 2
+combine-as-imports = true
+split-on-trailing-comma = false
+
+
+[lint.mccabe]
+# default is 10
+max-complexity = 6
+
+[lint.pycodestyle]
+ignore-overlong-task-comments = true
+
+[lint.pydocstyle]
+convention = "google"
+ignore-var-parameters = true
+
+
+[lint.pylint]
+# default is 5
+max-args = 4
+# default is 5
+max-bool-expr = 3
+# default is 12
+max-branches = 5
+# default is 15
+max-locals = 5
+# default is 5
+max-nested-blocks = 4
+# default is 10
+max-public-methods = 20
+# default is 50
+max-statements = 30

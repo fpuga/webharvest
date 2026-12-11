@@ -1,0 +1,85 @@
+fail_fast: false
+repos:
+    # See https://pre-commit.com/hooks.html for more hooks
+
+    - repo: "https://github.com/pre-commit/pre-commit-hooks"
+      rev: v6.0.0
+      hooks:
+          - id: check-merge-conflict
+          - id: check-added-large-files
+            args: [--maxkb=1024]
+
+    - repo: https://github.com/astral-sh/ruff-pre-commit
+      # Ruff version.
+      rev: v0.17.6
+      hooks:
+          # Run the linter.
+          - id: ruff-check
+            args: [--fix]
+            verbose: false
+            priority: 20
+
+          # Run the formatter.
+          - id: ruff-format
+            verbose: false
+            priority: 10
+
+    # - repo: https://github.com/rvben/rumdl
+    #   rev: v0.1.25
+    #   hooks:
+    #     # Run the linter
+    #     # Lints files and fails if any issues are found.
+    #     - id: rumdl
+    #       priority: 20
+    #     # Run the formatter
+    #     # Auto-formats files and fails if unfixable issues remain.
+    #     - id: rumdl-fmt
+    #       priority: 10
+
+    - repo: local
+      hooks:
+          - id: prettier
+            name: prettier
+            entry: npx prettier
+            # Default ignore files: .gitignore and .prettierignore
+            args: [--write]
+            language: system
+            types: [file]
+            files: \.(js|jsx|ts|tsx|json|md|vue|yaml|yml)$ # html
+            verbose: false
+            priority: 10
+
+          - id: "markdownlint-cli2"
+            name: "markdownlint-cli2"
+            entry: npx markdownlint-cli2
+            language: system
+            types: [markdown]
+            verbose: false
+            priority: 20
+
+          - id: shfmt
+            name: shfmt
+            entry: shfmt
+            args: [-l, -w]
+            language: system
+            types: [shell]
+            verbose: false
+            priority: 10
+
+          - id: shellcheck
+            name: shellcheck
+            entry: shellcheck
+            language: system
+            types: [shell]
+            verbose: false
+            priority:
+                20
+
+                # - id: tests-fast
+                #   name: tests-fast
+                #   entry: ./scripts/test.sh --fast
+                #   language: system
+                #   pass_filenames: false
+                #   stages: [pre-commit]
+                #   verbose: false
+                #   priority: 30

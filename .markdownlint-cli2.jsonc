@@ -1,0 +1,24 @@
+//https://github.com/DavidAnson/markdownlint/blob/main/doc/md033.md
+{
+    "gitignore": true,
+    "noBanner": true,
+    "noProgress": true,
+    // Not linted: agent work history (.scratch/) and generated benchmark results.
+    // Keep in sync with .prettierignore.
+    "ignores": [
+        "**/*-full-transcript.md",
+        ".scratch/**",
+        "bench/RESULTS.md",
+        "bench/results/**",
+    ],
+    "config": {
+        "extends": "markdownlint/style/prettier",
+        // allows inline html
+        "MD033": false,
+        // allows bare url
+        "MD034": false,
+        "MD024": {
+            "siblings_only": true,
+        },
+    },
+}

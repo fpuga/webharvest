@@ -1,0 +1,9 @@
+{
+    "private": true,
+    "type": "module",
+    "devDependencies": {
+        "markdownlint-cli2": "0.24.2",
+        "markdownlint-cli2-formatter-pretty": "0.0.10",
+        "prettier": "3.10.2"
+    }
+}

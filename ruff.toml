@@ -1,0 +1,27 @@
+extend = "./scripts/config/ruff.toml"
+
+# https://docs.astral.sh/ruff/settings/#namespace-packages
+# Dev tools outside the wheel, run as scripts, not packages
+namespace-packages = ["scripts", "corpus", "bench"]
+
+[lint]
+
+ignore = [
+    "ANN",
+    "ERA",
+    "TRY003",
+    "EM101",
+    "EM102",
+    #  Datetime issues
+    "DTZ",
+    # No license chosen yet, so no copyright notices
+    # (.scratch/harvester-v2/issues/10-project-license.md)
+    "CPY",
+]
+
+[lint.isort]
+known-first-party = ["webharvest"]
+
+[lint.extend-per-file-ignores]
+# A CLI prints its results
+"src/webharvest/cli.py" = ["T201"]

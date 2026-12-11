@@ -1,0 +1,45 @@
+[project]
+name = "webharvest"
+version = "0.1.0"
+description = "Faithful web-to-Markdown harvesting for LLM agents, with explicit diagnostics."
+readme = "README.md"
+authors = [{ name = "Francisco Puga" }]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Environment :: Console",
+    "Private :: Do Not Upload",
+]
+requires-python = ">=3.14"
+dependencies = []
+
+
+[dependency-groups]
+dev = [
+    "prek==0.6.0",
+    "pytest==9.2.0",
+    "pytest-cov==7.1.0",
+    "ruff==0.17.6",
+    "ty==1.1.0",
+]
+# Dev tools outside the wheel: corpus/ and bench/
+bench = [
+    "httpx==0.29.0",
+    "pyyaml==6.0.4",
+]
+
+
+[project.scripts]
+webharvest = "webharvest.cli:main"
+
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv]
+exclude-newer = "7 days"
+default-groups = ["dev", "bench"]
+
+[tool.ty.src]
+# ty also checks the dev tools outside the wheel. tests/ is not type-checked.
+include = ["src", "bench", "corpus"]
