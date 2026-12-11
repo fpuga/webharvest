@@ -8,6 +8,8 @@ import io
 import json
 import sys
 import warnings
+from collections.abc import Generator
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from importlib.metadata import version
 from pathlib import Path
@@ -29,6 +31,16 @@ with warnings.catch_warnings():
 JOB_SCRIPT = Path(trafilatura_job.__file__)
 HARVEST_WEB_FLAGS = {"formatting": True, "links": True}
 """``harvest_web.py`` runs ``trafilatura --markdown --formatting --links --with-metadata``."""
+
+
+@contextmanager
+def _library_errors(tool: str) -> Generator[None]:
+    """A third-party library that crashes is a result to record, not a bench bug."""
+    try:
+        yield
+    except Exception as error:
+        message = f"{tool}: {type(error).__name__}: {str(error)[:200]}"
+        raise ExtractorError(message) from error
 
 
 def _trafilatura_extraction(markdown: str) -> Extraction:
@@ -62,9 +74,11 @@ class Trafilatura:
 
     def extract(self, page: Page) -> Extraction:
         if self.pinned is None:
-            return _trafilatura_extraction(
-                trafilatura_job.extract_markdown(page.html, page.url, self.options)
-            )
+            with _library_errors("trafilatura"):
+                markdown = trafilatura_job.extract_markdown(
+                    page.html, page.url, self.options
+                )
+            return _trafilatura_extraction(markdown)
         command = [
             "uv", "run", "--no-project", "--isolated", "--quiet",
             "--python", sys.executable,
@@ -92,15 +106,15 @@ class ReadabilityXberg:
         return f"readability-lxml {version('readability-lxml')}, html-to-markdown {version('html-to-markdown')}"
 
     def extract(self, page: Page) -> Extraction:
-        document = Document(page.html, url=page.url)
-        article = document.summary(html_partial=True)
         options = html_to_markdown.ConversionOptions(
             extract_metadata=False, base_url=page.url
         )
-        markdown = html_to_markdown.convert(article, options).content or ""
-        return Extraction(
-            markdown=markdown, metadata={"author": document.author() or ""}
-        )
+        with _library_errors("readability-lxml/xberg"):
+            document = Document(page.html, url=page.url)
+            article = document.summary(html_partial=True)
+            markdown = html_to_markdown.convert(article, options).content or ""
+            author = document.author() or ""
+        return Extraction(markdown=markdown, metadata={"author": author})
 
 
 @dataclass(frozen=True)
@@ -121,7 +135,8 @@ class MarkItDownFullPage:
         info = StreamInfo(
             extension=".html", mimetype="text/html", charset="utf-8", url=page.url
         )
-        result = self._converter.convert_stream(
-            io.BytesIO(page.html.encode()), stream_info=info
-        )
+        with _library_errors("markitdown"):
+            result = self._converter.convert_stream(
+                io.BytesIO(page.html.encode()), stream_info=info
+            )
         return Extraction(markdown=result.markdown or "")

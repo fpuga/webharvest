@@ -71,7 +71,8 @@ class Report:
         self.timings = timings
         self.ceilings = ceilings
         self.cases = cases
-        self.config_ids = list(results["configs"])
+        self.configs = {config["id"]: config for config in results["configs"]}
+        self.config_ids = list(self.configs)
         self.codes = {
             config: f"C{index}" for index, config in enumerate(self.config_ids, start=1)
         }
@@ -118,7 +119,7 @@ class Report:
                 _cell(d["version"]),
                 _cell(d["command"]),
             ]
-            for c, d in self.results["configs"].items()
+            for c, d in self.configs.items()
         ]
         return [
             "## Configs",
@@ -126,13 +127,19 @@ class Report:
             *_table(["Code", "Config", "Family", "Version", "Command"], rows),
         ]
 
-    def _config_totals(self, config: str) -> tuple[int, int, int, int, int]:
+    def _config_totals(
+        self, config: str, *, body_only: bool = False
+    ) -> tuple[int, int, int, int, int]:
+        """Passed and scored assertions, fully passed and scored cases, errors."""
         passed = total = full = cases = errors = 0
         for result in self.results["results"]:
             if result["config"] != config or result["status"] == "skipped":
                 continue
             errors += result["status"] == "error"
-            p, t = _scored(result["assertions"])
+            assertions = result["assertions"]
+            if body_only:
+                assertions = [a for a in assertions if a["key"] != "metadata"]
+            p, t = _scored(assertions)
             passed, total = passed + p, total + t
             if t:
                 cases += 1
@@ -142,25 +149,33 @@ class Report:
     def _totals(self) -> list[str]:
         rows = []
         for config in self.config_ids:
-            passed, total, full, cases, errors = self._config_totals(config)
+            passed, total, _, _, errors = self._config_totals(config)
+            body = self._config_totals(config, body_only=True)
+            body_passed, body_total, full, cases, _ = body
             rows.append(
                 [
                     self.codes[config],
                     f"`{config}`",
                     _percent(passed, total),
+                    _percent(body_passed, body_total),
                     f"{full}/{cases}",
                     str(errors),
                 ]
             )
-        header = ["Code", "Config", "Assertions passed", "Cases fully passed", "Errors"]
-        intro = "Scored assertions only: `n/a` (an output the config cannot produce) is left out."
+        header = ["Code", "Config", "All", "Body only", "Cases passed (body)", "Errors"]
+        intro = (
+            "Passed/scored assertions. `n/a` (an output the config cannot produce) is "
+            "left out, so configs that report no metadata have fewer scored assertions; "
+            "**Body only** leaves `metadata` out for every config and compares like "
+            "with like."
+        )
         return ["## Totals", "", intro, "", *_table(header, rows)]
 
     def _prepass(self) -> list[str]:
         pairs = [
             (c, c.replace("@", "+pp@", 1)) for c in self.config_ids if "+pp@" not in c
         ]
-        pairs = [(raw, pp) for raw, pp in pairs if pp in self.results["configs"]]
+        pairs = [(raw, pp) for raw, pp in pairs if pp in self.configs]
         if not pairs:
             return []
         rows = []
@@ -176,7 +191,7 @@ class Report:
         ]
 
     def _validation(self) -> list[str]:
-        if BASELINE not in self.results["configs"]:
+        if BASELINE not in self.configs:
             return []
         rows = []
         for case in self.cases:
@@ -267,7 +282,9 @@ class Report:
                 )
         intro = (
             f"Wall time per page in seconds, with {self.timings['jobs']} extractions in parallel; pre-pass included. "
-            "Indicative only, and not checked by `bench verify`."
+            "Subprocess configs (Node tools, htmd, trafilatura 2.3.1 via uv) include "
+            "process start-up; in-process Python libraries do not. Indicative only, "
+            "and not checked by `bench verify`."
         )
         return [
             "## Runtime",

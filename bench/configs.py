@@ -1,6 +1,13 @@
 """The benchmarked configs: the shortlist of research 02, built here and only here."""
 
-from bench.extractors.python_libs import HARVEST_WEB_FLAGS, Trafilatura
+from bench.extractors.node import DEFUDDLE, READABILITY_TURNDOWN, Mdream
+from bench.extractors.python_libs import (
+    HARVEST_WEB_FLAGS,
+    MarkItDownFullPage,
+    ReadabilityXberg,
+    Trafilatura,
+)
+from bench.extractors.rust import ScopeHtmd
 from bench.runner import Config
 
 
@@ -18,11 +25,23 @@ TRAFILATURA_RECALL = Trafilatura(
 )
 
 
+LOCAL_EXTRACTORS = (
+    TRAFILATURA,
+    TRAFILATURA_RECALL,
+    DEFUDDLE,
+    READABILITY_TURNDOWN,
+    ReadabilityXberg(),
+    ScopeHtmd(),
+    Mdream(),
+    MarkItDownFullPage(),
+)
+"""Rows 1-7 of the research 02 shortlist."""
+
+
 def offline_configs() -> list[Config]:
     """Every config that runs from the snapshots, in report order."""
     return [
         Config(HARVEST_WEB, prepass=None),
         Config(TRAFILATURA_2_3_1, prepass=None),
-        Config(TRAFILATURA, prepass=None),
-        Config(TRAFILATURA_RECALL, prepass=None),
+        *(Config(extractor, prepass=None) for extractor in LOCAL_EXTRACTORS),
     ]

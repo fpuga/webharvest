@@ -135,7 +135,7 @@ def results_document(
     return {
         "schema": SCHEMA,
         "corpus": corpus_fingerprint(cases, configs),
-        "configs": {config.id: config.describe() for config in configs},
+        "configs": [{"id": config.id, **config.describe()} for config in configs],
         "results": [
             {key: value for key, value in asdict(outcome).items() if key != "seconds"}
             for outcome in outcomes

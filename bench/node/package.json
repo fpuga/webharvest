@@ -1,0 +1,13 @@
+{
+    "private": true,
+    "type": "module",
+    "description": "Node extractors for the webharvest benchmark (bench/extractors/node.py). Versions pinned exactly.",
+    "dependencies": {
+        "@joplin/turndown-plugin-gfm": "1.0.71",
+        "@mozilla/readability": "0.6.0",
+        "defuddle": "0.19.13",
+        "jsdom": "29.1.1",
+        "mdream": "2.2.1",
+        "turndown": "7.2.5"
+    }
+}

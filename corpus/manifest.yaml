@@ -420,7 +420,7 @@ cases:
       contains: ["The following types of data source can be compared:", "You can select a data source from a"]
       regex:
         # <ul> of in-page links (Database, Backup, Snapshot, Scripts Folder, Source Control) right after the sentence above.
-        - 'compared:\s*\n\s*\n?[-*] \[?Database'
+        - 'compared:\s*\n\s*\n?[-*+]\s+\[?Database'
       links:
         - {href: "#select-a-scripts-folder", text: "Scripts Folder"}
       images:
