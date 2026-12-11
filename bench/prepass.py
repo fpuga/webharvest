@@ -16,17 +16,29 @@ from lxml import html as lxml_html
 
 YES = "✓"
 NO = "✗"
-# research 02: /(^|-)(tick|check|checked|yes|cross|no)(-|$)/, plus minus/unchecked.
-YES_CLASS = re.compile(r"(^|-)(tick|check|checked|yes)(-|$)")
-NO_CLASS = re.compile(r"(^|-)(cross|no|minus|unchecked|times)(-|$)")
+# research 02's tick/check/cross words, plus minus/unchecked/times/xmark.
+YES_WORDS = frozenset({"tick", "check", "checked", "yes"})
+NO_WORDS = frozenset({"cross", "no", "minus", "unchecked", "times", "xmark"})
+ICON_CLASS = re.compile(r"^(?:icon|fa|glyphicon|bi)[-_]+(.+)$")
+"""An icon-font class: ``icon--tick``, ``icon-check``, ``fa-check-circle``."""
 LAZY_SRC = ("data-src", "data-lazy-src", "data-original")
 PERMALINK_TEXT = {"", "¶", "#", "§", "🔗", "link"}
 VISIBILITY_HIDDEN = re.compile(r"visibility\s*:\s*hidden\s*;?\s*", re.IGNORECASE)
 UTF8_PARSER = lxml_html.HTMLParser(encoding="utf-8")
+SOURCE_DOCTYPE = re.compile(
+    r"\A\ufeff?\s*(?:<\?xml[^>]*>\s*)?(?:<!--.*?-->\s*)*<!doctype",
+    re.IGNORECASE | re.DOTALL,
+)
+"""A doctype at the start of the source, after a BOM, XML declaration or comments."""
 
 
 def prepass(html: str, page_url: str) -> str:
-    tree = lxml_html.document_fromstring(html.encode(), parser=UTF8_PARSER)
+    try:
+        tree = lxml_html.document_fromstring(html.encode(), parser=UTF8_PARSER)
+    except (
+        lxml_html.etree.ParserError
+    ):  # no element at all, e.g. an empty challenge body
+        return html
     for step in (
         _icons_to_text,
         _class_markers,
@@ -37,7 +49,8 @@ def prepass(html: str, page_url: str) -> str:
         step(tree)
     _links(tree, page_url)
     _normalise_nbsp(tree)
-    doctype = tree.getroottree().docinfo.doctype or None
+    # lxml reports an HTML 4.0 Transitional doctype for a page that has none.
+    doctype = tree.getroottree().docinfo.doctype if SOURCE_DOCTYPE.match(html) else None
     return lxml_html.tostring(tree, encoding="unicode", doctype=doctype)
 
 
@@ -56,8 +69,14 @@ def _replace_with_text(element: lxml_html.HtmlElement, text: str) -> None:
 
 
 def _icons_to_text(tree: lxml_html.HtmlElement) -> None:
-    """``svg[aria-label|title]`` and ``[role=img][aria-label]`` become their label."""
-    for element in tree.xpath("//svg | //*[@role='img'][@aria-label]"):
+    """``svg[aria-label|title]`` and an empty ``[role=img][aria-label]`` become their label.
+
+    A ``[role=img]`` holding an image or text (a ``<figure>`` around an
+    ``<img>``) is left alone: replacing it would drop what it holds.
+    """
+    for element in tree.xpath(
+        "//svg | //*[@role='img'][@aria-label][not(.//img)][not(normalize-space())]"
+    ):
         title = element.find("title")
         label = element.get("aria-label") or (
             title.text_content() if title is not None else ""
@@ -70,23 +89,47 @@ def _is_empty(element: lxml_html.HtmlElement) -> bool:
     return len(element) == 0 and not (element.text or "").strip()
 
 
+def _class_words(element: lxml_html.HtmlElement) -> set[str]:
+    """The words of ``element``'s classes that may name a marker.
+
+    A cell's whole class names (``td.checked``); for ``span`` and ``i``, the
+    words after an icon-font prefix (``icon--tick``, ``fa-circle-xmark``), so
+    utility classes like ``no-print`` or ``check-in`` name nothing.
+    """
+    classes = element.get("class", "").split()
+    if element.tag in {"td", "th"}:
+        return set(classes)
+    return {
+        word
+        for name in classes
+        if (icon := ICON_CLASS.match(name))
+        for word in re.split(r"[-_]+", icon.group(1))
+    }
+
+
 def _class_markers(tree: lxml_html.HtmlElement) -> None:
-    """An empty element whose class reads tick/check or cross/minus gets ✓ or ✗."""
+    """An empty cell or icon whose class reads tick/check or cross/minus gets ✓ or ✗.
+
+    Icons inside a ``<button>`` are controls (a quantity "minus"), not markers.
+    A negative word wins, as in the scorer's image names.
+    """
     for element in tree.xpath(
         "//td[@class] | //th[@class] | //span[@class] | //i[@class]"
     ):
-        if not _is_empty(element):
+        if not _is_empty(element) or element.xpath("ancestor::button"):
             continue
-        classes = element.get("class", "").split()
-        if any(YES_CLASS.search(name) for name in classes):
-            element.text = YES
-        elif any(NO_CLASS.search(name) for name in classes):
+        words = _class_words(element)
+        if words & NO_WORDS:
             element.text = NO
+        elif words & YES_WORDS:
+            element.text = YES
 
 
 def _lazy_images(tree: lxml_html.HtmlElement) -> None:
+    """A lazy-loaded image gets its real ``src``, over none or a ``data:`` placeholder."""
     for image in tree.iter("img"):
-        if image.get("src"):
+        src = image.get("src", "").strip()
+        if src and not src.startswith("data:"):
             continue
         lazy = next((image.get(name) for name in LAZY_SRC if image.get(name)), None)
         if lazy:

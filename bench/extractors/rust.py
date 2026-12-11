@@ -19,7 +19,12 @@ SCOPE = "//main | //article | //*[@role='main']"
 def scope(html: str) -> str:
     """The outermost elements matching ``SCOPE``, in document order, or the body."""
     # Bytes plus an explicit encoding: lxml refuses str input with an XML declaration.
-    tree = lxml_html.document_fromstring(html.encode(), parser=UTF8_PARSER)
+    try:
+        tree = lxml_html.document_fromstring(html.encode(), parser=UTF8_PARSER)
+    except (
+        lxml_html.etree.ParserError
+    ):  # no element at all, e.g. an empty challenge body
+        return ""
     matches = tree.xpath(SCOPE)
     matched = set(matches)
     outermost = [
