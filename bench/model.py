@@ -26,7 +26,11 @@ class Extraction:
     markdown: str
     """The body only, without frontmatter."""
     metadata: dict[str, str] | None = None
-    """``author``, ``date_published`` and ``date_modified``, when reported."""
+    """``author``, ``date_published`` and ``date_modified``.
+
+    A key holds what the subject reported, ``""`` when it found nothing; a key
+    is absent when the subject cannot produce that field, which scores ``n/a``.
+    """
     diagnostics: tuple[str, ...] | None = None
     pages: tuple[str, ...] | None = None
     """URLs of the HTML pages a crawl harvested."""

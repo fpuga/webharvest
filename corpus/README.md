@@ -70,32 +70,39 @@ cases:
 
 ### `expect` keys and matching rules
 
-`bench/scoring.py` implements these (see [`bench/README.md`](../bench/README.md)). Unless stated otherwise:
+`bench/scoring.py` implements these, with `bench/markdown.py` and `bench/rows.py` (see [`bench/README.md`](../bench/README.md)). Unless stated otherwise:
 
 - Assertions run against the Markdown **body**, without the frontmatter.
 - **Plain matching** first removes Markdown backslash escapes (`\_` becomes `_`, `\<` becomes `<`), then collapses runs of ASCII whitespace to one space. It is case-sensitive. NBSP (` `) is _not_ normalised, because it is itself an assertion.
-- URLs are compared after resolving against the page URL and percent-decoding.
+- **Visible text** is what a reader sees of a Markdown fragment: a link becomes its text, emphasis and code marks (`**`, `__`, `*`, `` ` ``) are dropped, then plain matching applies. A single `_` is kept, so `snake_case` survives.
+- URLs are compared after resolving against the page URL and percent-decoding. A destination may be written `<…>` (spaces allowed) or bare with one level of balanced parentheses (`a_(1).png`), as CommonMark allows.
+- Each expected item gives `pass`, `fail` or `n/a`. `n/a` is for an output the subject cannot produce at all; it is never a failure. A plain extractor produces no `diagnostic`, `diagnostics`, `diagnostics_for` or `discovery`, and only the `metadata` fields it reports (below).
 
-| Key                                                  | Meaning                                                                                          |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `contains: [str]`                                    | each string occurs (plain matching)                                                              |
-| `not_contains: [str]`                                | none occurs (plain matching)                                                                     |
-| `regex: [re]` / `not_regex: [re]`                    | Python regex on the raw Markdown body, `re.MULTILINE`                                            |
-| `images: [{alt, src}]`                               | a Markdown image `![alt](src)` with that alt (`""` = any/empty) and that absolute src, in place  |
-| `links: [{href, text?}]`                             | a Markdown link to `href` (and with `text`, if given)                                            |
-| `code_blocks: [{lang?, contains}]`                   | a fenced block containing `contains`; if `lang` is given, the fence's info string must be `lang` |
-| `rows: [{label, columns, values}]`                   | semantic matrix row (see below)                                                                  |
-| `metadata: {author, date_published, date_modified}`  | values the harvester must report in frontmatter/diagnostics (dates `YYYY-MM-DD`)                 |
-| `diagnostic: code`                                   | the page must be reported with this diagnostic and **no content**                                |
-| `diagnostics: [code]`                                | additional diagnostics expected _alongside_ content (e.g. `image_evidence`)                      |
-| `diagnostics_for: {url: code}`                       | per-URL diagnostics expected during a discovery run                                              |
-| `no_content_from: [str]`                             | text from an error/challenge body that must never appear as harvested content                    |
-| `discovery: {min_pages, must_include, must_exclude}` | crawling from `url` yields ≥ `min_pages` distinct HTML pages, including/excluding those URLs     |
+| Key                                                  | Meaning                                                                                                                                                                                                                             |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `contains: [str]`                                    | each string occurs (plain matching)                                                                                                                                                                                                 |
+| `not_contains: [str]`                                | none occurs (plain matching)                                                                                                                                                                                                        |
+| `regex: [re]` / `not_regex: [re]`                    | Python regex on the raw Markdown body, `re.MULTILINE`                                                                                                                                                                               |
+| `images: [{alt, src}]`                               | a Markdown image `![alt](src)` anywhere in the body, with that absolute src and that alt (`""` = any/empty; plain matching on both sides)                                                                                           |
+| `links: [{href, text?}]`                             | a Markdown link or autolink (`<https://…>`) to `href`; with `text`, its visible text equals `text`'s                                                                                                                                |
+| `code_blocks: [{lang?, contains}]`                   | a fenced block, indented or not, containing `contains` (plain matching); if `lang` is given, the first word of the fence's info string must be `lang` (case-sensitive), as CommonMark reads the language                            |
+| `rows: [{label, columns, values}]`                   | semantic matrix row (see below)                                                                                                                                                                                                     |
+| `metadata: {author, date_published, date_modified}`  | values the harvester must report in frontmatter/diagnostics: the reported author contains `author`; a reported date starts with the `YYYY-MM-DD` given. A field the subject reports empty fails; a field it cannot produce is `n/a` |
+| `diagnostic: code`                                   | the page must be reported with this diagnostic and **no content**                                                                                                                                                                   |
+| `diagnostics: [code]`                                | additional diagnostics expected _alongside_ content (e.g. `image_evidence`)                                                                                                                                                         |
+| `diagnostics_for: {url: code}`                       | per-URL diagnostics expected during a discovery run                                                                                                                                                                                 |
+| `no_content_from: [str]`                             | text from an error/challenge body that must never appear as harvested content                                                                                                                                                       |
+| `discovery: {min_pages, must_include, must_exclude}` | crawling from `url` yields ≥ `min_pages` distinct HTML pages, including/excluding those URLs                                                                                                                                        |
 
-**Matrix rows.** Comparison tables encode their cells as CSS icons, `<img alt>`, alt-less images, `td.checked` or div grids. How `webharvest` will write a check mark is decided in the [output contract](../.scratch/harvester-v2/issues/04-output-contract.md), so the assertion is semantic. Find the first table row or line whose first cell or start contains `label`; in a table row, the first cell _with text_, because layout cells holding only icons may come first (Altova). Then read the cells under `columns`, in order. In a table, each column is the header cell equal to its name, else the first one holding it as a whole word (`Pro` does not match `Professional`). On a line outside a table (a div grid), the markers after the label, on its line and then on the following lines, are read in the order of `columns`, which must therefore be the page's column order. Unquoted `yes`/`no` values are read as YAML booleans and mean the same:
+**Matrix rows.** Comparison tables encode their cells as CSS icons, `<img alt>`, alt-less images, `td.checked` or div grids. How `webharvest` will write a check mark is decided in the [output contract](../.scratch/harvester-v2/issues/04-output-contract.md), so the assertion is semantic. Find the first row with `label`, whichever comes first in the body:
 
-- `yes`: the cell holds a positive marker (✓, ✔, `Yes`, `yes`, `true`, `x`, or an image whose alt or filename reads as yes/check/tick/bullet).
-- `no`: the cell is empty, or holds a negative marker (✗, ✘, `No`, `—`, `-`, or an image reading as no/none/cross).
+- **In a table**, a row whose first cell _with text_ contains `label`, because layout cells holding only icons may come first (Altova). Then read the cells under `columns`, in order. Each column is the header cell whose visible text equals its name, else the first one holding it as a whole word (`Pro` does not match `Professional`). The column names may sit in a body row above the matched one instead of the header row, as in tables with grouped headers (ApexSQL: vendors, then editions). The nearest row above that names every column is used, and the header row is the last candidate.
+- **On a line outside a table** (a div grid), a line whose visible text starts with `label`, after any heading, quote or list prefix. Then read the markers after the label in the order of `columns`, which must therefore be the page's column order. First the cells on the label's line, separated by two or more spaces or a tab. Then one cell per following non-blank line, ignoring a list bullet before it (`- ✓`). Reading stops at the first line that is not a marker, and the columns left are read as empty.
+
+Unquoted `yes`/`no` values are read as YAML booleans and mean the same. Marker words are compared case-insensitively, and a cell is a marker only if it holds nothing else:
+
+- `yes`: the cell holds a positive marker (✓, ✔, ☑, ✅, `yes`, `true`, `x`, `included`), or only images whose alt or filename reads as yes/check/tick/bullet.
+- `no`: the cell is empty, or holds only a negative marker (✗, ✘, ✕, ❌, `no`, `false`, `none`, `—`, `–`, `-`), images reading as no/none/cross/uncheck, or both. A negative word wins in an image name: `unchecked.svg` and `no-check.png` read as `no`.
 
 A row passes only if every column matches. An all-blank row therefore fails as soon as any value is `yes`.
 

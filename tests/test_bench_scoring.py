@@ -1,7 +1,7 @@
 import pytest
 
 from bench.model import Extraction
-from bench.scoring import FAIL, NOT_APPLICABLE, PASS, plain, score
+from bench.scoring import FAIL, NOT_APPLICABLE, PASS, score
 
 
 pytestmark = pytest.mark.unit
@@ -18,12 +18,6 @@ def md(markdown: str, **kwargs) -> Extraction:
 
 
 class TestPlainMatching:
-    def test_removes_backslash_escapes_and_collapses_ascii_whitespace(self):
-        assert plain("snake\\_case  \n\t<a \\<b>") == "snake_case <a <b>"
-
-    def test_keeps_nbsp(self):
-        assert plain("a\xa0 b") == "a\xa0 b"
-
     def test_contains_uses_plain_matching(self):
         result = outcomes(
             {"contains": ["max_pages value", "absent"]}, md("the max\\_pages\nvalue")
@@ -76,6 +70,32 @@ class TestImages:
 
         assert outcomes(expect, md("![](/x.png)"))[0][2] == FAIL
 
+    def test_alt_uses_plain_matching_on_both_sides(self):
+        # Review finding 5: the wanted alt was compared without plain matching.
+        expect = {"images": [{"alt": "lock_modes  table ", "src": "/x.png"}]}
+
+        assert outcomes(expect, md("![lock\\_modes\ntable](/x.png)"))[0][2] == PASS
+
+    @pytest.mark.parametrize(
+        "markdown",
+        [
+            # Review finding 6: the src stopped at the first ")".
+            "![A](/img/a_(1).png)",
+            '![A](/img/a_(1).png "title")',
+            "![A](</img/a_(1).png>)",
+            "[![A](/img/a_(1).png)](/img/a_(1).png)",
+        ],
+    )
+    def test_src_with_balanced_parentheses(self, markdown):
+        expect = {"images": [{"alt": "A", "src": "https://example.com/img/a_(1).png"}]}
+
+        assert outcomes(expect, md(markdown))[0][2] == PASS
+
+    def test_src_in_angle_brackets_may_hold_spaces(self):
+        expect = {"images": [{"alt": "A", "src": "https://example.com/img/a b.png"}]}
+
+        assert outcomes(expect, md("![A](</img/a b.png>)"))[0][2] == PASS
+
     def test_image_inside_a_link(self):
         expect = {"images": [{"alt": "A", "src": "https://example.com/x.png?2"}]}
 
@@ -102,6 +122,28 @@ class TestLinks:
         expect = {"links": [{"href": "#scripts", "text": "Scripts Folder"}]}
 
         assert outcomes(expect, md("[Scripts](#scripts)"))[0][2] == FAIL
+
+    @pytest.mark.parametrize(
+        "markdown",
+        [
+            # Review finding 4: emphasis inside the link text was compared.
+            "[**Scripts Folder**](#scripts)",
+            "[`Scripts` *Folder*](#scripts)",
+            "[Scripts\nFolder](#scripts)",
+        ],
+    )
+    def test_text_is_compared_as_visible_text(self, markdown):
+        expect = {"links": [{"href": "#scripts", "text": "Scripts Folder"}]}
+
+        assert outcomes(expect, md(markdown))[0][2] == PASS
+
+    def test_href_with_balanced_parentheses(self):
+        # Review finding 6: the href stopped at the first ")".
+        expect = {"links": [{"href": "https://en.wikipedia.org/wiki/Diff_(Unix)"}]}
+
+        markdown = "[diff](https://en.wikipedia.org/wiki/Diff_(Unix))"
+
+        assert outcomes(expect, md(markdown))[0][2] == PASS
 
     def test_root_rewritten_anchor_does_not_match(self):
         expect = {"links": [{"href": "#scripts"}]}
@@ -130,6 +172,27 @@ class TestCodeBlocks:
 
         assert [r[2] for r in outcomes(expect, md(body))] == [PASS, FAIL, PASS]
 
+    def test_language_is_the_first_word_of_the_info_string(self):
+        # Review finding 7: the README said "the info string must be lang".
+        body = '```sql title="setup.sql" {.numberLines}\nselect 1;\n```\n'
+        expect = {"code_blocks": [{"lang": "sql", "contains": "select 1;"}]}
+
+        assert outcomes(expect, md(body))[0][2] == PASS
+
+    @pytest.mark.parametrize("info", ["SQL", "postgresql", "sql-template", ""])
+    def test_language_must_be_that_word_exactly(self, info):
+        body = f"```{info}\nselect 1;\n```\n"
+        expect = {"code_blocks": [{"lang": "sql", "contains": "select 1;"}]}
+
+        assert outcomes(expect, md(body))[0][2] == FAIL
+
+    def test_fence_indented_inside_a_list_item(self):
+        # Review finding 6: fences indented 4+ spaces were not read.
+        body = "1. Run:\n\n    ```sql\n    select 1;\n    ```\n"
+        expect = {"code_blocks": [{"lang": "sql", "contains": "select 1;"}]}
+
+        assert outcomes(expect, md(body))[0][2] == PASS
+
     def test_text_outside_a_fence_does_not_count(self):
         expect = {"code_blocks": [{"contains": "apgdiff --ignore"}]}
 
@@ -140,103 +203,37 @@ class TestRows:
     TABLE = (
         "| Feature | Standard | Pro |\n"
         "| --- | --- | --- |\n"
-        "| Snapshots of the schema | ✓ | ✓ |\n"
         "| Backup files | | ![Yes](/img/yes.png) |\n"
-        "| Folders | ✗ | |\n"
     )
 
-    def test_reads_cells_under_the_named_columns(self):
+    def test_passes_when_every_column_matches(self):
         expect = {
             "rows": [
-                {
-                    "label": "Snapshots",
-                    "columns": ["Standard", "Pro"],
-                    "values": ["yes", "yes"],
-                },
                 {
                     "label": "Backup files",
                     "columns": ["Standard", "Pro"],
                     "values": ["no", "yes"],
-                },
-                {
-                    "label": "Folders",
-                    "columns": ["Pro", "Standard"],
-                    "values": ["no", "no"],
-                },
+                }
             ]
         }
 
-        assert [r[2] for r in outcomes(expect, md(self.TABLE))] == [PASS, PASS, PASS]
+        assert outcomes(expect, md(self.TABLE)) == [("rows", "Backup files", PASS)]
 
-    def test_blank_cells_fail_a_yes(self):
-        body = "| Feature | Standard | Pro |\n| --- | --- | --- |\n| Snapshots | | |\n"
+    def test_fails_naming_each_wrong_column(self):
         expect = {
             "rows": [
                 {
-                    "label": "Snapshots",
+                    "label": "Backup files",
                     "columns": ["Standard", "Pro"],
                     "values": ["yes", "yes"],
                 }
             ]
         }
 
-        result = score(expect, md(body), PAGE_URL)[0]
+        result = score(expect, md(self.TABLE), PAGE_URL)[0]
 
         assert result.outcome == FAIL
-        assert "Standard: got no, want yes" in result.detail
-
-    def test_label_cell_is_the_first_cell_with_text(self):
-        # Altova: two mobile-only icon cells precede the label cell.
-        body = (
-            "|  |  |  | Enterprise | Professional |\n"
-            "|---|---|---|---|---|\n"
-            "| ![](/e.gif) |  | Line charts | ![](/bullet_edition.png) |  |\n"
-        )
-        expect = {
-            "rows": [
-                {
-                    "label": "Line charts",
-                    "columns": ["Enterprise", "Professional"],
-                    "values": ["yes", "no"],
-                }
-            ]
-        }
-
-        assert outcomes(expect, md(body))[0][2] == PASS
-
-    def test_columns_named_in_a_row_below_an_empty_header(self):
-        # ApexSQL: "ApexSQL | Redgate" above "Professional | Standard | Pro".
-        body = (
-            "|  |  |  |  |\n| --- | --- | --- | --- |\n"
-            "|  | ApexSQL | Redgate | |\n"
-            "|  | Professional | Standard | Pro |\n"
-            "| [Create rollback script](/r) | ✓ |  |  |\n"
-        )
-        expect = {
-            "rows": [
-                {
-                    "label": "Create rollback script",
-                    "columns": ["Professional", "Standard", "Pro"],
-                    "values": ["yes", "no", "no"],
-                }
-            ]
-        }
-
-        assert outcomes(expect, md(body))[0][2] == PASS
-
-    def test_label_in_a_link_on_a_plain_line(self):
-        body = "[Native backup](https://x.example/a)\n\n✓\n\n✗\n\n[Next](/n)\n"
-        expect = {
-            "rows": [
-                {
-                    "label": "Native backup",
-                    "columns": ["A", "B"],
-                    "values": ["yes", "no"],
-                }
-            ]
-        }
-
-        assert outcomes(expect, md(body))[0][2] == PASS
+        assert result.detail == "Standard: got no, want yes"
 
     def test_yaml_booleans_are_read_as_yes_and_no(self):
         # PyYAML reads unquoted yes/no in the manifest as True/False (YAML 1.1).
@@ -252,78 +249,13 @@ class TestRows:
 
         assert outcomes(expect, md(self.TABLE))[0][2] == PASS
 
-    def test_column_name_matches_whole_words_only(self):
-        body = (
-            "| Feature | ApexSQL Professional | Redgate Standard | Redgate Pro |\n"
-            "|---|---|---|---|\n"
-            "| Create rollback script | ✓ | | |\n"
-        )
-        expect = {
-            "rows": [
-                {
-                    "label": "Create rollback script",
-                    "columns": ["Professional", "Standard", "Pro"],
-                    "values": ["yes", "no", "no"],
-                }
-            ]
-        }
-
-        assert outcomes(expect, md(body))[0][2] == PASS
-
-    @pytest.mark.parametrize(
-        ("cell", "value"),
-        [
-            ("Yes", "yes"),
-            ("✔", "yes"),
-            ("x", "yes"),
-            ("![\\Yes](/i/yes.png)", "yes"),
-            ("![](/images/features/bullet_edition.png)", "yes"),
-            ('<img alt="Yes" src="yes.png">', "yes"),
-            ("No", "no"),
-            ("—", "no"),
-            ("![No](/i/none.png)", "no"),
-            ("", "no"),
-            ("Contact sales", "other"),
-        ],
-    )
-    def test_cell_markers(self, cell, value):
-        body = f"| F | A |\n|---|---|\n| Row | {cell} |\n"
-        expect = {"rows": [{"label": "Row", "columns": ["A"], "values": ["yes"]}]}
-
-        assert outcomes(expect, md(body))[0][2] == (PASS if value == "yes" else FAIL)
-
-    def test_missing_row_fails(self):
-        expect = {"rows": [{"label": "Nowhere", "columns": ["A"], "values": ["yes"]}]}
+    def test_a_row_that_cannot_be_read_fails_with_the_reason(self):
+        expect = {"rows": [{"label": "Nowhere", "columns": ["Pro"], "values": ["yes"]}]}
 
         result = score(expect, md(self.TABLE), PAGE_URL)[0]
 
         assert result.outcome == FAIL
         assert result.detail == "row not found"
-
-    def test_label_on_a_plain_line_reads_the_following_markers(self):
-        body = (
-            "SQL Server 2025\n\n![Yes](/yes.png)\n\n![No](/none.png)\n\nNext feature\n"
-        )
-        expect = {
-            "rows": [
-                {
-                    "label": "SQL Server 2025",
-                    "columns": ["Professional", "Standard"],
-                    "values": ["yes", "no"],
-                }
-            ]
-        }
-
-        assert outcomes(expect, md(body))[0][2] == PASS
-
-    def test_table_without_the_columns_in_its_header_fails(self):
-        body = "| | |\n|---|---|\n| Row | ✓ |\n"
-        expect = {"rows": [{"label": "Row", "columns": ["A"], "values": ["yes"]}]}
-
-        result = score(expect, md(body), PAGE_URL)[0]
-
-        assert result.outcome == FAIL
-        assert "column A not in the table header" in result.detail
 
 
 class TestMetadata:
@@ -333,6 +265,7 @@ class TestMetadata:
             metadata={
                 "author": "Shlomi Noach; PlanetScale",
                 "date_published": "2023-12-18T10:00:00Z",
+                "date_modified": "",
             },
         )
         expect = {
@@ -359,6 +292,16 @@ class TestMetadata:
         details = [r.detail for r in score(expect, extraction, PAGE_URL)]
 
         assert details == ["reported another value", "reported 2023-12-17"]
+
+    def test_not_applicable_for_a_field_the_subject_cannot_produce(self):
+        # Review finding 8: a field missing from the metadata dict scored fail.
+        extraction = md("", metadata={"date_published": "2023-12-18"})
+        expect = {"metadata": {"author": "A", "date_published": "2023-12-18"}}
+
+        assert outcomes(expect, extraction) == [
+            ("metadata", "author", NOT_APPLICABLE),
+            ("metadata", "date_published", PASS),
+        ]
 
     def test_not_applicable_when_the_subject_reports_no_metadata(self):
         result = outcomes({"metadata": {"author": "A"}}, md("A"))
