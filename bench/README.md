@@ -2,7 +2,7 @@
 
 Scores HTML-to-Markdown extractors against the [benchmark corpus](../corpus/README.md), so the extraction strategy is chosen by measurement. Built in [ticket 05](../.scratch/harvester-v2/issues/05-run-benchmark.md); the results are in [`RESULTS.md`](RESULTS.md).
 
-`bench/` is a dev tool outside the wheel, like `corpus/`. It is not part of the test suite; only its scorer has unit tests (`tests/test_bench_scoring.py`).
+`bench/` is a dev tool outside the wheel, like `corpus/`. Running it is not part of the test suite; which of its modules have tests, and to what bar, is in [Tests for `bench/`](../docs/contributors/testing.md#tests-for-bench).
 
 ## Setup
 
@@ -32,7 +32,7 @@ uv run python -m bench verify                 # re-run offline and diff results.
 - The `rendered` input is the DOM Chrome rendered at capture time (`corpus/capture.py --har`), so the headless path runs offline with no browser at bench time. Only the `har: true` cases have it.
 - The **derived** row (`+meta`) takes the body from one config and the metadata from trafilatura's metadata extractor and `htmldate.find_date(original_date=False)` (`bench/extractors/derived.py`).
 - Each extractor gets the snapshot HTML and the capture's final URL, the base for relative links.
-- The **pre-pass** (`bench/prepass.py`, unit-tested in `tests/test_bench_prepass.py`) is a rough prototype of the DOM pre-pass that v2 will own. It turns text-less markers into text (SVG and `role=img` labels, tick/cross icon classes, `td.checked`), gives lazy images their `src`, unhides `[hidden]` panels and inline `visibility: hidden` text, unwraps `<details>`, drops permalink anchors, makes `#anchor` links absolute on the page URL and replaces NBSP with spaces. Every local extractor is scored with and without it.
+- The **pre-pass** (`bench/prepass.py`) is a rough prototype of the DOM pre-pass that v2 will own. It turns text-less markers into text (SVG and `role=img` labels, tick/cross icon classes, `td.checked`), gives lazy images their `src`, unhides `[hidden]` panels and inline `visibility: hidden` text, unwraps `<details>`, drops permalink anchors, makes `#anchor` links absolute on the page URL and replaces NBSP with spaces. Every local extractor is scored with and without it.
 - `bench/scoring.py` implements the `expect` keys and matching rules of [`corpus/README.md`](../corpus/README.md) and scores one assertion per expected item: `pass`, `fail` or `n/a`. `n/a` is for outputs the subject cannot produce: `diagnostic`, `diagnostics`, `diagnostics_for` and `discovery` for any plain extractor, and `metadata` for converters that report none. These keys become scorable once `webharvest` itself is a bench subject. `no_content_from` is scored for every extractor.
 - The **ceiling** (`--live`) sends each case URL, except the discovery cases, to Jina Reader (`r.jina.ai`, keyless, one request every 4 s, under its limit of 20 a minute) and scores the result against the same expectations. Live pages may have drifted from the snapshots. Remote services are a benchmark ceiling only, never part of the CLI; Firecrawl is not used (no account).
 - A crash or timeout is recorded as `error` and scored as empty output. A case with nothing to extract (DNS failure, or the conditional `connect_timeout` case when the drop did not recur) is `skipped`.
