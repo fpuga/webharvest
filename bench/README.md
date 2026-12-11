@@ -30,7 +30,7 @@ uv run python -m bench verify                 # re-run offline and diff results.
 
 ## How it works
 
-- A **config** is an extractor, with or without the DOM pre-pass, on one input: `static` (`page.html`) or `rendered` (`rendered.html`). Its id reads `extractor[+pp]@input`. The configs are listed in `bench/configs.py`, with why each is there.
+- A **config** is an extractor, with or without the DOM pre-pass, on one input: `static` (`page.html`) or `rendered` (`rendered.html`). Its id reads `extractor[+pp]@input`. The configs are listed in `bench/configs.py`, with why each is there. The headless configs run with and without the pre-pass too, so the gain from the rendered DOM and the gain from the pre-pass can be told apart.
 - The `rendered` input is the DOM Chrome rendered at capture time (`corpus/capture.py --har`), so the headless path runs offline with no browser at bench time. Only the `har: true` cases have it.
 - The **derived** row (`+meta`) takes the body from one config and the metadata from trafilatura's metadata extractor and `htmldate.find_date(original_date=False)` (`bench/extractors/derived.py`).
 - Each extractor gets the snapshot HTML and the capture's final URL, the base for relative links. `page.html` is decoded as a browser would, minus BOM sniffing: the `content-type` charset, else a `<meta charset>` near the start, else UTF-8; an unknown label is skipped, and undecodable bytes are replaced (`bench/corpus.py`). `rendered.html` is UTF-8.

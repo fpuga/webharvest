@@ -45,7 +45,7 @@ LOCAL_EXTRACTORS = (
 """Rows 1-7 of the research 02 shortlist."""
 
 HEADLESS = (SCOPE_HTMD, MDREAM, DEFUDDLE)
-"""Row 8, on the saved rendered DOM of the `har: true` cases, with the pre-pass.
+"""Row 8, on the saved rendered DOM of the `har: true` cases, with and without the pre-pass.
 
 The two best static configs of rows 1-6 in the 2026-12-11 run (bench/RESULTS.md),
 plus defuddle, the best main-content extractor, one assertion behind mdream.
@@ -59,6 +59,7 @@ def offline_configs() -> list[Config]:
         Config(TRAFILATURA_2_3_1, prepass=None),
         *(Config(extractor, prepass=None) for extractor in LOCAL_EXTRACTORS),
         *(Config(extractor, prepass=prepass) for extractor in LOCAL_EXTRACTORS),
+        *(Config(extractor, prepass=None, input=RENDERED) for extractor in HEADLESS),
         *(Config(extractor, prepass=prepass, input=RENDERED) for extractor in HEADLESS),
         Config(BodyPlusMetadata(body=SCOPE_HTMD), prepass=prepass),
     ]
