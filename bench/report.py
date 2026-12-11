@@ -13,6 +13,9 @@ from bench.scoring import FAIL, NOT_APPLICABLE, PASS
 
 
 BASELINE = "harvest_web@static"
+METADATA = "metadata"
+METADATA_FIELDS = ("author", "date_published", "date_modified")
+"""The fields of the ``metadata`` key in ``corpus/README.md``, in report order."""
 TARGET_WIDTH = 70
 
 
@@ -37,13 +40,31 @@ def _scored(assertions: list[dict]) -> tuple[int, int]:
     return passed, passed + failed
 
 
+def _body(assertions: list[dict]) -> list[dict]:
+    """The assertions on the Markdown body: every key but ``metadata``."""
+    return [a for a in assertions if a["key"] != METADATA]
+
+
 def _verdict(status: str, assertions: list[dict]) -> str:
     """Whether a baseline score agrees with the case's manifest ``status``."""
     passed, total = _scored(assertions)
     if not total:
         return "not scored offline (n/a only)"
     if status == "reproducible":
-        return "consistent" if passed < total else "**MISMATCH**: no failure"
+        if passed < total:
+            return "consistent"
+        # A metadata field the baseline cannot produce is n/a, not a failure,
+        # although not reporting it is the recorded incident.
+        missing = [
+            f"{a['key']}: {a['target']}"
+            for a in assertions
+            if a["key"] == METADATA and a["outcome"] == NOT_APPLICABLE
+        ]
+        return (
+            f"consistent: cannot produce {_cell('; '.join(missing))}"
+            if missing
+            else "**MISMATCH**: no failure"
+        )
     if status in {"not_reproducible", "control"}:
         failed = [
             f"{a['key']}: {a['target']}" for a in assertions if a["outcome"] == FAIL
@@ -104,6 +125,7 @@ class Report:
         for section in (
             self._configs,
             self._totals,
+            self._metadata,
             self._prepass,
             self._headless,
             self._validation,
@@ -146,7 +168,7 @@ class Report:
             errors += result["status"] == Status.ERROR
             assertions = result["assertions"]
             if body_only:
-                assertions = [a for a in assertions if a["key"] != "metadata"]
+                assertions = _body(assertions)
             p, t = _scored(assertions)
             passed, total = passed + p, total + t
             if t:
@@ -178,6 +200,31 @@ class Report:
             "with like."
         )
         return ["## Totals", "", intro, "", *_table(header, rows)]
+
+    def _metadata(self) -> list[str]:
+        rows = []
+        for config in self.config_ids:
+            cells = []
+            for field in METADATA_FIELDS:
+                assertions = [
+                    a
+                    for r in self.results["results"]
+                    if r["config"] == config and r["status"] != Status.SKIPPED
+                    for a in r["assertions"]
+                    if a["key"] == METADATA and a["target"] == field
+                ]
+                passed, total = _scored(assertions)
+                cells.append(f"{passed}/{total}" if total else "—")
+            if any(cell != "—" for cell in cells):
+                rows.append([f"`{config}`", *cells])
+        if not rows:
+            return []
+        intro = (
+            "Passed/scored `metadata` assertions per field, for the configs that "
+            "report any. `—`: the config cannot produce the field (`n/a`)."
+        )
+        header = ["Config", *METADATA_FIELDS]
+        return ["## Metadata by field", "", intro, "", *_table(header, rows)]
 
     def _variant(self, config: str, *, prepass: bool, input_kind: str) -> str | None:
         """The config with ``config``'s extractor, this pre-pass and this input, if run."""
@@ -260,7 +307,8 @@ class Report:
         intro = (
             f"Scorer check: `{BASELINE}` (trafilatura 2.3.1 with `harvest_web.py`'s "
             "flags) against each case's `status` in the manifest. A `reproducible` case "
-            "must fail at least one scored assertion; `not_reproducible` and `control` "
+            "must fail at least one scored assertion, or have a `metadata` field the "
+            "baseline cannot produce (`n/a`); `not_reproducible` and `control` "
             "cases must pass all of them."
         )
         header = ["Case", "Status", BASELINE, "Verdict"]
@@ -359,10 +407,10 @@ class Report:
         rows = []
         passed = total = best_passed = best_total = 0
         for result in self.ceilings["results"]:
-            p, t = _scored(result["assertions"])
+            p, t = _scored(_body(result["assertions"]))
             passed, total = passed + p, total + t
             local = self.by_key.get((result["case"], best))
-            lp, lt = _scored(local["assertions"]) if local else (0, 0)
+            lp, lt = _scored(_body(local["assertions"])) if local else (0, 0)
             best_passed, best_total = best_passed + lp, best_total + lt
             note = _cell(_short(result.get("reason") or "", 40))
             score = f"{p}/{t}" if t else "—"
@@ -380,9 +428,15 @@ class Report:
         intro = (
             f"{self.ceilings['service']} on the **live** URLs, fetched "
             f"{self.ceilings['fetched_on']}, so pages may differ from the snapshots; "
-            f"next to `{best}`, the best static config, on the snapshot. A comparison "
-            "only: remote services are never part of the CLI."
+            f"next to `{best}`, the best static config, on the snapshot. Body "
+            "assertions only on both sides, like **Body only** in the totals. A "
+            "comparison only: remote services are never part of the CLI."
         )
+        if rescored_on := self.ceilings.get("rescored_on"):
+            intro += (
+                f" Re-scored from the cached body on {rescored_on} "
+                "(`bench rescore-ceiling`)."
+            )
         header = ["Case", self.ceilings["service"], "Error", f"`{best}`"]
         return ["## Ceiling (live, not verified)", "", intro, "", *_table(header, rows)]
 
