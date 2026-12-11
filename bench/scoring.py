@@ -360,13 +360,31 @@ def _row_in_table(
 ) -> tuple[int, Callable[[], tuple[list[str], str]]] | None:
     """Find the first table row with the label; return its line and a cell reader."""
     for _, header, body in _tables(lines):
-        for line_index in body:
+        for position, line_index in enumerate(body):
             cells = _split_row(lines[line_index])
             if row["label"] in _label_cell(cells):
-                return line_index, lambda h=header, c=cells: _cells_by_header(
+                above = [_split_row(lines[i]) for i in body[:position]]
+                headers = [*reversed(above), header]
+                return line_index, lambda h=headers, c=cells: _cells_by_headers(
                     h, c, row["columns"]
                 )
     return None
+
+
+def _cells_by_headers(
+    headers: list[list[str]], cells: list[str], columns: list[str]
+) -> tuple[list[str], str]:
+    """Read the cells under the nearest row above that names every column.
+
+    Tables with grouped headers (ApexSQL: vendor, then edition) name the columns
+    in a body row; the GFM header row is the last candidate.
+    """
+    problem = ""
+    for header in headers:
+        values, problem = _cells_by_header(header, cells, columns)
+        if not problem:
+            return values, ""
+    return [], problem
 
 
 def _cells_by_header(
@@ -404,8 +422,8 @@ def _markers_after(
     Without a header, cells are read in the order of ``columns``, which is the
     page's column order.
     """
-    rest = lines[index]
-    rest = rest[rest.find(label) + len(label) :] if label in rest else ""
+    line = _visible(lines[index])
+    rest = line[line.find(label) + len(label) :] if label in line else ""
     cells = [token for token in re.split(r"\s{2,}|\t", rest) if token.strip()]
     for line in lines[index + 1 :]:
         if len(cells) >= count:

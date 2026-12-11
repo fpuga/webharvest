@@ -204,6 +204,40 @@ class TestRows:
 
         assert outcomes(expect, md(body))[0][2] == PASS
 
+    def test_columns_named_in_a_row_below_an_empty_header(self):
+        # ApexSQL: "ApexSQL | Redgate" above "Professional | Standard | Pro".
+        body = (
+            "|  |  |  |  |\n| --- | --- | --- | --- |\n"
+            "|  | ApexSQL | Redgate | |\n"
+            "|  | Professional | Standard | Pro |\n"
+            "| [Create rollback script](/r) | ✓ |  |  |\n"
+        )
+        expect = {
+            "rows": [
+                {
+                    "label": "Create rollback script",
+                    "columns": ["Professional", "Standard", "Pro"],
+                    "values": ["yes", "no", "no"],
+                }
+            ]
+        }
+
+        assert outcomes(expect, md(body))[0][2] == PASS
+
+    def test_label_in_a_link_on_a_plain_line(self):
+        body = "[Native backup](https://x.example/a)\n\n✓\n\n✗\n\n[Next](/n)\n"
+        expect = {
+            "rows": [
+                {
+                    "label": "Native backup",
+                    "columns": ["A", "B"],
+                    "values": ["yes", "no"],
+                }
+            ]
+        }
+
+        assert outcomes(expect, md(body))[0][2] == PASS
+
     def test_yaml_booleans_are_read_as_yes_and_no(self):
         # PyYAML reads unquoted yes/no in the manifest as True/False (YAML 1.1).
         expect = {

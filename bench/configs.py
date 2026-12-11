@@ -8,6 +8,7 @@ from bench.extractors.python_libs import (
     Trafilatura,
 )
 from bench.extractors.rust import ScopeHtmd
+from bench.prepass import prepass
 from bench.runner import Config
 
 
@@ -44,4 +45,5 @@ def offline_configs() -> list[Config]:
         Config(HARVEST_WEB, prepass=None),
         Config(TRAFILATURA_2_3_1, prepass=None),
         *(Config(extractor, prepass=None) for extractor in LOCAL_EXTRACTORS),
+        *(Config(extractor, prepass=prepass) for extractor in LOCAL_EXTRACTORS),
     ]

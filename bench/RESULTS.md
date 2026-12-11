@@ -21,6 +21,14 @@ Corpus: `corpus/manifest.yaml` sha256 `c2c8bff6bfae`, 39 cases, 37 with a respon
 | C8 | `scope-htmd@static` | boundary+converter | htmd-cli 0.5.6 | scope(main, article, [role=main] \| body) → htmd --ignored-tags head,script,style,noscript |
 | C9 | `mdream-minimal@static` | full-page | 2.2.1 | mdream --origin <final_url> --preset minimal |
 | C10 | `markitdown@static` | full-page | 0.1.10 | markitdown (convert_stream, .html) |
+| C11 | `trafilatura+pp@static` | main-content | 2.4.0 | trafilatura --markdown --with-metadata --formatting --images --links (extract(url=final_url)) |
+| C12 | `trafilatura-recall+pp@static` | main-content | 2.4.0 | trafilatura --markdown --with-metadata --formatting --images --links --recall (extract(url=final_url)) |
+| C13 | `defuddle+pp@static` | main-content | 0.19.13 | defuddle parse --markdown --json (Defuddle(linkedom document, final_url)) |
+| C14 | `readability-turndown+pp@static` | boundary+converter | @mozilla/readability 0.6.0, turndown 7.2.5, @joplin/turndown-plugin-gfm 1.0.71, jsdom 29.1.1 | Readability(JSDOM(html, final_url)).parse() → turndown + @joplin gfm (atx, fenced) |
+| C15 | `readability-lxml-xberg+pp@static` | boundary+converter | readability-lxml 0.9, html-to-markdown 3.24.0 | readability.Document(html, url).summary(html_partial=True) → html_to_markdown.convert(base_url) |
+| C16 | `scope-htmd+pp@static` | boundary+converter | htmd-cli 0.5.6 | scope(main, article, [role=main] \| body) → htmd --ignored-tags head,script,style,noscript |
+| C17 | `mdream-minimal+pp@static` | full-page | 2.2.1 | mdream --origin <final_url> --preset minimal |
+| C18 | `markitdown+pp@static` | full-page | 0.1.10 | markitdown (convert_stream, .html) |
 
 ## Totals
 
@@ -35,9 +43,30 @@ Passed/scored assertions. `n/a` (an output the config cannot produce) is left ou
 | C5 | `defuddle@static` | 89/125 (71 %) | 80/112 (71 %) | 17/29 | 0 |
 | C6 | `readability-turndown@static` | 72/125 (58 %) | 64/112 (57 %) | 13/29 | 0 |
 | C7 | `readability-lxml-xberg@static` | 49/125 (39 %) | 49/112 (44 %) | 10/29 | 0 |
-| C8 | `scope-htmd@static` | 88/112 (79 %) | 88/112 (79 %) | 17/29 | 0 |
-| C9 | `mdream-minimal@static` | 77/112 (69 %) | 77/112 (69 %) | 15/29 | 0 |
-| C10 | `markitdown@static` | 89/112 (79 %) | 89/112 (79 %) | 17/29 | 0 |
+| C8 | `scope-htmd@static` | 90/112 (80 %) | 90/112 (80 %) | 18/29 | 0 |
+| C9 | `mdream-minimal@static` | 79/112 (71 %) | 79/112 (71 %) | 16/29 | 0 |
+| C10 | `markitdown@static` | 91/112 (81 %) | 91/112 (81 %) | 18/29 | 0 |
+| C11 | `trafilatura+pp@static` | 77/125 (62 %) | 68/112 (61 %) | 13/29 | 0 |
+| C12 | `trafilatura-recall+pp@static` | 86/125 (69 %) | 77/112 (69 %) | 14/29 | 0 |
+| C13 | `defuddle+pp@static` | 93/125 (74 %) | 83/112 (74 %) | 18/29 | 0 |
+| C14 | `readability-turndown+pp@static` | 85/125 (68 %) | 77/112 (69 %) | 16/29 | 0 |
+| C15 | `readability-lxml-xberg+pp@static` | 56/125 (45 %) | 56/112 (50 %) | 11/29 | 0 |
+| C16 | `scope-htmd+pp@static` | 98/112 (88 %) | 98/112 (88 %) | 21/29 | 0 |
+| C17 | `mdream-minimal+pp@static` | 84/112 (75 %) | 84/112 (75 %) | 19/29 | 0 |
+| C18 | `markitdown+pp@static` | 99/112 (88 %) | 99/112 (88 %) | 20/29 | 0 |
+
+## Pre-pass effect
+
+| Config | Without | With pre-pass | Δ passed |
+|---|---|---|---|
+| `trafilatura@static` | 72/125 (58 %) | 77/125 (62 %) | +5 |
+| `trafilatura-recall@static` | 81/125 (65 %) | 86/125 (69 %) | +5 |
+| `defuddle@static` | 89/125 (71 %) | 93/125 (74 %) | +4 |
+| `readability-turndown@static` | 72/125 (58 %) | 85/125 (68 %) | +13 |
+| `readability-lxml-xberg@static` | 49/125 (39 %) | 56/125 (45 %) | +7 |
+| `scope-htmd@static` | 90/112 (80 %) | 98/112 (88 %) | +8 |
+| `mdream-minimal@static` | 79/112 (71 %) | 84/112 (75 %) | +5 |
+| `markitdown@static` | 91/112 (81 %) | 99/112 (88 %) | +8 |
 
 ## Scorer validation
 
@@ -89,96 +118,96 @@ Scorer check: `harvest_web@static` (trafilatura 2.3.1 with `harvest_web.py`'s fl
 
 Passed/scored assertions over the cases tagged with each failure pattern. `—`: nothing scored.
 
-| Pattern | Cases | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| `cloudflare-challenge` | 1 | 1/2 | 1/2 | 1/2 | 1/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 1/2 |
-| `code-in-comments` | 1 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 2/2 | 2/2 | 2/2 |
-| `code-lang-lost` | 2 | 2/11 | 6/11 | 9/11 | 9/11 | 11/11 | 6/11 | 5/11 | 7/9 | 7/9 | 4/9 |
-| `code-line-number-table` | 1 | 0/4 | 0/4 | 2/4 | 2/4 | 3/4 | 3/4 | 3/4 | 1/4 | 2/4 | 3/4 |
-| `collapsed-content` | 1 | 1/6 | 6/6 | 6/6 | 6/6 | 5/6 | 0/6 | 0/6 | 6/6 | 6/6 | 6/6 |
-| `comment-metadata` | 2 | 0/6 | 0/6 | 0/6 | 0/6 | 0/6 | 0/6 | 0/6 | 6/6 | 2/6 | 6/6 |
-| `confluence-scroll-viewport` | 3 | 5/6 | 5/6 | 5/6 | 5/6 | 6/6 | 6/6 | 4/6 | 6/6 | 5/6 | 6/6 |
-| `connect-timeout` | 1 | — | — | — | — | — | — | — | — | — | — |
-| `discovery-asset-filter` | 1 | — | — | — | — | — | — | — | — | — | — |
-| `discovery-iframe` | 1 | — | — | — | — | — | — | — | — | — | — |
-| `discovery-js-nav` | 1 | — | — | — | — | — | — | — | — | — | — |
-| `discovery-js-tree` | 1 | — | — | — | — | — | — | — | — | — | — |
-| `discovery-redirect-base` | 1 | — | — | — | — | — | — | — | — | — | — |
-| `discovery-sitemap-broken` | 1 | — | — | — | — | — | — | — | — | — | — |
-| `div-grid-matrix` | 1 | 0/6 | 0/6 | 0/6 | 0/6 | 3/6 | 0/6 | 0/6 | 4/6 | 4/6 | 4/6 |
-| `dns-error` | 1 | — | — | — | — | — | — | — | — | — | — |
-| `heading-anchor-rewritten` | 1 | 4/6 | 4/6 | 5/6 | 5/6 | 5/6 | 4/6 | 2/6 | 4/4 | 4/4 | 4/4 |
-| `http-404-masked` | 2 | 0/1 | 0/1 | 0/1 | 0/1 | 1/1 | 1/1 | 0/1 | 0/1 | 0/1 | 0/1 |
-| `image-dropped` | 3 | 4/16 | 9/16 | 12/16 | 12/16 | 14/16 | 6/16 | 5/16 | 12/14 | 7/14 | 9/14 |
-| `image-evidence` | 1 | 1/2 | 1/2 | 1/2 | 1/2 | 2/2 | 2/2 | 0/2 | 2/2 | 1/2 | 2/2 |
-| `js-rendered` | 2 | 2/7 | 2/7 | 2/7 | 2/7 | 2/7 | 1/7 | 1/7 | 2/7 | 2/7 | 2/7 |
-| `lazy-image` | 1 | 3/6 | 6/6 | 6/6 | 6/6 | 3/6 | 3/6 | 3/6 | 3/6 | 3/6 | 6/6 |
-| `link-list` | 2 | 2/10 | 3/10 | 3/10 | 7/10 | 8/10 | 4/10 | 0/10 | 9/10 | 4/10 | 9/10 |
-| `list-loss` | 4 | 4/18 | 5/18 | 7/18 | 13/18 | 15/18 | 11/18 | 7/18 | 14/18 | 10/18 | 16/18 |
-| `metadata-byline-author` | 1 | 4/6 | 4/6 | 5/6 | 5/6 | 5/6 | 4/6 | 2/6 | 4/4 | 4/4 | 4/4 |
-| `metadata-date-modified` | 2 | 7/9 | 7/9 | 7/9 | 7/9 | 7/9 | 7/9 | 3/9 | 3/3 | 3/3 | 3/3 |
-| `middle-section-loss` | 1 | 1/6 | 6/6 | 6/6 | 6/6 | 5/6 | 0/6 | 0/6 | 6/6 | 6/6 | 6/6 |
-| `nav-boilerplate` | 1 | 3/4 | 3/4 | 3/4 | 3/4 | 2/4 | 3/4 | 1/4 | 3/4 | 4/4 | 3/4 |
-| `nbsp-in-pre` | 1 | 0/6 | 3/6 | 5/6 | 5/6 | 6/6 | 3/6 | 2/6 | 5/6 | 5/6 | 3/6 |
-| `nested-list-in-table` | 1 | 2/4 | 2/4 | 2/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 |
-| `nextjs-ssr` | 5 | 15/24 | 15/24 | 16/24 | 16/24 | 15/24 | 14/24 | 8/24 | 13/19 | 14/19 | 13/19 |
-| `permalink-anchor-leak` | 3 | 8/12 | 8/12 | 10/12 | 10/12 | 12/12 | 12/12 | 10/12 | 12/12 | 12/12 | 12/12 |
-| `redirect-chain` | 1 | — | — | — | — | — | — | — | — | — | — |
-| `strict-csp` | 2 | 7/9 | 7/9 | 8/9 | 8/9 | 8/9 | 5/9 | 3/9 | 7/7 | 7/7 | 7/7 |
-| `table-checkmark-css-icon` | 1 | 3/6 | 3/6 | 3/6 | 3/6 | 3/6 | 3/6 | 3/6 | 3/6 | 3/6 | 3/6 |
-| `table-checkmark-img-alt` | 1 | 0/6 | 0/6 | 0/6 | 0/6 | 3/6 | 0/6 | 0/6 | 4/6 | 4/6 | 4/6 |
-| `table-checkmark-img-no-alt` | 1 | 3/6 | 6/6 | 6/6 | 6/6 | 3/6 | 3/6 | 3/6 | 3/6 | 3/6 | 6/6 |
-| `table-checkmark-td-class` | 1 | 0/6 | 0/6 | 0/6 | 0/6 | 0/6 | 3/6 | 0/6 | 3/6 | 0/6 | 3/6 |
-| `table-dropped` | 1 | 0/6 | 0/6 | 0/6 | 0/6 | 0/6 | 3/6 | 0/6 | 3/6 | 0/6 | 3/6 |
-| `trailing-section-loss` | 2 | 2/9 | 2/9 | 3/9 | 6/9 | 9/9 | 9/9 | 7/9 | 9/9 | 9/9 | 9/9 |
-| `waf-challenge` | 3 | — | — | — | — | — | — | — | — | — | — |
-| `zensical` | 3 | 8/12 | 8/12 | 10/12 | 10/12 | 12/12 | 12/12 | 10/12 | 12/12 | 12/12 | 12/12 |
+| Pattern | Cases | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `cloudflare-challenge` | 1 | 1/2 | 1/2 | 1/2 | 1/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 1/2 | 1/2 | 1/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 1/2 |
+| `code-in-comments` | 1 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 2/2 | 2/2 | 2/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 2/2 | 2/2 | 2/2 |
+| `code-lang-lost` | 2 | 2/11 | 6/11 | 9/11 | 9/11 | 11/11 | 6/11 | 5/11 | 7/9 | 7/9 | 4/9 | 11/11 | 11/11 | 11/11 | 8/11 | 6/11 | 8/9 | 9/9 | 6/9 |
+| `code-line-number-table` | 1 | 0/4 | 0/4 | 2/4 | 2/4 | 3/4 | 3/4 | 3/4 | 1/4 | 2/4 | 3/4 | 2/4 | 2/4 | 3/4 | 3/4 | 3/4 | 1/4 | 2/4 | 3/4 |
+| `collapsed-content` | 1 | 1/6 | 6/6 | 6/6 | 6/6 | 5/6 | 0/6 | 0/6 | 6/6 | 6/6 | 6/6 | 6/6 | 6/6 | 5/6 | 0/6 | 0/6 | 6/6 | 6/6 | 6/6 |
+| `comment-metadata` | 2 | 0/6 | 0/6 | 0/6 | 0/6 | 0/6 | 0/6 | 0/6 | 6/6 | 2/6 | 6/6 | 0/6 | 0/6 | 0/6 | 0/6 | 0/6 | 6/6 | 2/6 | 6/6 |
+| `confluence-scroll-viewport` | 3 | 5/6 | 5/6 | 5/6 | 5/6 | 6/6 | 6/6 | 4/6 | 6/6 | 5/6 | 6/6 | 5/6 | 5/6 | 6/6 | 6/6 | 4/6 | 6/6 | 5/6 | 6/6 |
+| `connect-timeout` | 1 | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
+| `discovery-asset-filter` | 1 | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
+| `discovery-iframe` | 1 | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
+| `discovery-js-nav` | 1 | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
+| `discovery-js-tree` | 1 | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
+| `discovery-redirect-base` | 1 | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
+| `discovery-sitemap-broken` | 1 | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
+| `div-grid-matrix` | 1 | 0/6 | 0/6 | 0/6 | 0/6 | 3/6 | 0/6 | 0/6 | 6/6 | 6/6 | 6/6 | 0/6 | 0/6 | 3/6 | 0/6 | 0/6 | 6/6 | 6/6 | 6/6 |
+| `dns-error` | 1 | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
+| `heading-anchor-rewritten` | 1 | 4/6 | 4/6 | 5/6 | 5/6 | 5/6 | 4/6 | 2/6 | 4/4 | 4/4 | 4/4 | 5/6 | 5/6 | 6/6 | 4/6 | 2/6 | 4/4 | 4/4 | 4/4 |
+| `http-404-masked` | 2 | 0/1 | 0/1 | 0/1 | 0/1 | 1/1 | 1/1 | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 | 1/1 | 1/1 | 0/1 | 0/1 | 0/1 | 0/1 |
+| `image-dropped` | 3 | 4/16 | 9/16 | 12/16 | 12/16 | 14/16 | 6/16 | 5/16 | 12/14 | 7/14 | 9/14 | 14/16 | 14/16 | 14/16 | 13/16 | 9/16 | 13/14 | 9/14 | 11/14 |
+| `image-evidence` | 1 | 1/2 | 1/2 | 1/2 | 1/2 | 2/2 | 2/2 | 0/2 | 2/2 | 1/2 | 2/2 | 1/2 | 1/2 | 2/2 | 2/2 | 0/2 | 2/2 | 1/2 | 2/2 |
+| `js-rendered` | 2 | 2/7 | 2/7 | 2/7 | 2/7 | 2/7 | 1/7 | 1/7 | 2/7 | 2/7 | 2/7 | 2/7 | 2/7 | 2/7 | 1/7 | 1/7 | 2/7 | 2/7 | 2/7 |
+| `lazy-image` | 1 | 3/6 | 6/6 | 6/6 | 6/6 | 3/6 | 3/6 | 3/6 | 3/6 | 3/6 | 6/6 | 6/6 | 6/6 | 3/6 | 3/6 | 3/6 | 6/6 | 3/6 | 6/6 |
+| `link-list` | 2 | 2/10 | 3/10 | 3/10 | 7/10 | 8/10 | 4/10 | 0/10 | 9/10 | 4/10 | 9/10 | 3/10 | 7/10 | 8/10 | 9/10 | 3/10 | 9/10 | 4/10 | 9/10 |
+| `list-loss` | 4 | 4/18 | 5/18 | 7/18 | 13/18 | 15/18 | 11/18 | 7/18 | 14/18 | 10/18 | 16/18 | 7/18 | 13/18 | 15/18 | 16/18 | 10/18 | 14/18 | 10/18 | 16/18 |
+| `metadata-byline-author` | 1 | 4/6 | 4/6 | 5/6 | 5/6 | 5/6 | 4/6 | 2/6 | 4/4 | 4/4 | 4/4 | 5/6 | 5/6 | 6/6 | 4/6 | 2/6 | 4/4 | 4/4 | 4/4 |
+| `metadata-date-modified` | 2 | 7/9 | 7/9 | 7/9 | 7/9 | 7/9 | 7/9 | 3/9 | 3/3 | 3/3 | 3/3 | 7/9 | 7/9 | 7/9 | 7/9 | 3/9 | 3/3 | 3/3 | 3/3 |
+| `middle-section-loss` | 1 | 1/6 | 6/6 | 6/6 | 6/6 | 5/6 | 0/6 | 0/6 | 6/6 | 6/6 | 6/6 | 6/6 | 6/6 | 5/6 | 0/6 | 0/6 | 6/6 | 6/6 | 6/6 |
+| `nav-boilerplate` | 1 | 3/4 | 3/4 | 3/4 | 3/4 | 2/4 | 3/4 | 1/4 | 3/4 | 4/4 | 3/4 | 3/4 | 3/4 | 2/4 | 3/4 | 1/4 | 3/4 | 4/4 | 3/4 |
+| `nbsp-in-pre` | 1 | 0/6 | 3/6 | 5/6 | 5/6 | 6/6 | 3/6 | 2/6 | 5/6 | 5/6 | 3/6 | 6/6 | 6/6 | 6/6 | 4/6 | 3/6 | 6/6 | 6/6 | 4/6 |
+| `nested-list-in-table` | 1 | 2/4 | 2/4 | 2/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 2/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 |
+| `nextjs-ssr` | 5 | 15/24 | 15/24 | 16/24 | 16/24 | 15/24 | 14/24 | 8/24 | 13/19 | 14/19 | 13/19 | 19/24 | 19/24 | 19/24 | 17/24 | 11/24 | 16/19 | 17/19 | 16/19 |
+| `permalink-anchor-leak` | 3 | 8/12 | 8/12 | 10/12 | 10/12 | 12/12 | 12/12 | 10/12 | 12/12 | 12/12 | 12/12 | 10/12 | 10/12 | 12/12 | 12/12 | 10/12 | 12/12 | 12/12 | 12/12 |
+| `redirect-chain` | 1 | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
+| `strict-csp` | 2 | 7/9 | 7/9 | 8/9 | 8/9 | 8/9 | 5/9 | 3/9 | 7/7 | 7/7 | 7/7 | 8/9 | 8/9 | 9/9 | 5/9 | 3/9 | 7/7 | 7/7 | 7/7 |
+| `table-checkmark-css-icon` | 1 | 3/6 | 3/6 | 3/6 | 3/6 | 3/6 | 3/6 | 3/6 | 3/6 | 3/6 | 3/6 | 6/6 | 6/6 | 6/6 | 6/6 | 6/6 | 6/6 | 6/6 | 6/6 |
+| `table-checkmark-img-alt` | 1 | 0/6 | 0/6 | 0/6 | 0/6 | 3/6 | 0/6 | 0/6 | 6/6 | 6/6 | 6/6 | 0/6 | 0/6 | 3/6 | 0/6 | 0/6 | 6/6 | 6/6 | 6/6 |
+| `table-checkmark-img-no-alt` | 1 | 3/6 | 6/6 | 6/6 | 6/6 | 3/6 | 3/6 | 3/6 | 3/6 | 3/6 | 6/6 | 6/6 | 6/6 | 3/6 | 3/6 | 3/6 | 6/6 | 3/6 | 6/6 |
+| `table-checkmark-td-class` | 1 | 0/6 | 0/6 | 0/6 | 0/6 | 0/6 | 3/6 | 0/6 | 3/6 | 0/6 | 3/6 | 0/6 | 0/6 | 0/6 | 6/6 | 0/6 | 4/6 | 0/6 | 6/6 |
+| `table-dropped` | 1 | 0/6 | 0/6 | 0/6 | 0/6 | 0/6 | 3/6 | 0/6 | 3/6 | 0/6 | 3/6 | 0/6 | 0/6 | 0/6 | 6/6 | 0/6 | 4/6 | 0/6 | 6/6 |
+| `trailing-section-loss` | 2 | 2/9 | 2/9 | 3/9 | 6/9 | 9/9 | 9/9 | 7/9 | 9/9 | 9/9 | 9/9 | 3/9 | 6/9 | 9/9 | 9/9 | 7/9 | 9/9 | 9/9 | 9/9 |
+| `waf-challenge` | 3 | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
+| `zensical` | 3 | 8/12 | 8/12 | 10/12 | 10/12 | 12/12 | 12/12 | 10/12 | 12/12 | 12/12 | 12/12 | 10/12 | 10/12 | 12/12 | 12/12 | 10/12 | 12/12 | 12/12 | 12/12 |
 
 ## Cases by config
 
 Passed/scored assertions; bold when something failed. Empty: the config does not apply.
 
-| Case | Status | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| `redgate-sql-compare-product` | reproducible | **3/6** | **3/6** | **3/6** | **3/6** | **3/6** | **3/6** | **3/6** | **3/6** | **3/6** | **3/6** |
-| `redgate-pgcompare-product` | changed | **3/4** | **3/4** | **3/4** | **3/4** | **2/4** | **3/4** | **1/4** | **3/4** | 4/4 | **3/4** |
-| `redgate-pgcompare-pricing` | reproducible | **2/4** | **2/4** | **2/4** | **2/4** | **2/4** | **1/4** | **1/4** | **2/4** | **2/4** | **2/4** |
-| `redgate-sdc-data-types-png` | reproducible | **1/2** | **1/2** | **1/2** | **1/2** | 2/2 | 2/2 | **0/2** | 2/2 | **1/2** | 2/2 |
-| `redgate-sco-command-line-switches` | not_reproducible | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 |
-| `devart-sql-schemacompare-editions` | reproducible | **0/6** | **0/6** | **0/6** | **0/6** | **3/6** | **0/6** | **0/6** | **4/6** | **4/6** | **4/6** |
-| `devart-sql-schemacompare-ordering` | reproducible | **0/3** | **0/3** | **0/3** | **0/3** | **0/3** | **0/3** | **0/3** | **0/3** | **0/3** | **0/3** |
-| `pgmig-configuration` | changed | **3/4** | **3/4** | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 |
-| `pgmig-reference-api` | reproducible | **2/5** | **2/5** | **3/5** | **3/5** | 5/5 | 5/5 | **3/5** | 5/5 | 5/5 | 5/5 |
-| `pgmig-faq` | changed | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
-| `pgdiff-ghpages-trailing` | reproducible | **0/4** | **0/4** | **0/4** | **3/4** | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 |
-| `altova-databasespy-editions` | reproducible | **3/6** | 6/6 | 6/6 | 6/6 | **3/6** | **3/6** | **3/6** | **3/6** | **3/6** | 6/6 |
-| `altova-databasespy-whatsnew` | reproducible | **1/6** | 6/6 | 6/6 | 6/6 | **5/6** | **0/6** | **0/6** | 6/6 | 6/6 | 6/6 |
-| `apexsql-diff-product-wayback` | reproducible | **0/6** | **0/6** | **0/6** | **0/6** | **0/6** | **3/6** | **0/6** | **3/6** | **0/6** | **3/6** |
-| `apexsql-kb-cli-switches-wayback` | reproducible | **2/4** | **2/4** | **2/4** | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 |
-| `planetscale-schemadiff-blog` | reproducible | **4/6** | **4/6** | **5/6** | **5/6** | **5/6** | **4/6** | **2/6** | 4/4 | 4/4 | 4/4 |
-| `bytebase-state-vs-migration-blog` | reproducible | **3/4** | **3/4** | **3/4** | **3/4** | **3/4** | **3/4** | **1/4** | 1/1 | 1/1 | 1/1 |
-| `thebuild-gucs-lock-timeout` | reproducible | **4/5** | **4/5** | **4/5** | **4/5** | **4/5** | **4/5** | **2/5** | 2/2 | 2/2 | 2/2 |
-| `enterprisecraftsmanship-state-vs-migration` | reproducible | **0/6** | **3/6** | **5/6** | **5/6** | 6/6 | **3/6** | **2/6** | **5/6** | **5/6** | **3/6** |
-| `postgresai-lock-timeout` | reproducible | **2/5** | **3/5** | **4/5** | **4/5** | 5/5 | **3/5** | **3/5** | **2/3** | **2/3** | **1/3** |
-| `pyrseas-apgdiff-comments` | reproducible | **0/4** | **0/4** | **0/4** | **0/4** | **0/4** | **0/4** | **0/4** | 4/4 | **0/4** | 4/4 |
-| `depesz-short-alter-table-comments` | reproducible | **0/2** | **0/2** | **0/2** | **0/2** | **0/2** | **0/2** | **0/2** | 2/2 | 2/2 | 2/2 |
-| `percona-diffing-postgresql-schema` | reproducible | **0/4** | **0/4** | **2/4** | **2/4** | **3/4** | **3/4** | **3/4** | **1/4** | **2/4** | **3/4** |
-| `apgdiff-links-list` | reproducible | **0/5** | **0/5** | **0/5** | **4/5** | 5/5 | **4/5** | **0/5** | **4/5** | **4/5** | **4/5** |
-| `redgate-sdc-docs-discovery` | reproducible | — | — | — | — | — | — | — | — | — | — |
-| `devart-docs-discovery` | reproducible | — | — | — | — | — | — | — | — | — | — |
-| `devart-docs-setting-data-sources` | reproducible | **2/5** | **3/5** | **3/5** | **3/5** | **3/5** | **0/5** | **0/5** | 5/5 | **0/5** | 5/5 |
-| `xsql-helpstudio-iframe` | reproducible | — | — | — | — | — | — | — | — | — | — |
-| `pgmig-discovery` | reproducible | — | — | — | — | — | — | — | — | — | — |
-| `apgdiff-site-discovery` | reproducible | — | — | — | — | — | — | — | — | — | — |
-| `pgkit-dns` | reproducible | skip | skip | skip | skip | skip | skip | skip | skip | skip | skip |
-| `idera-sqlcomparison-404` | reproducible | **0/1** | **0/1** | **0/1** | **0/1** | 1/1 | 1/1 | **0/1** | **0/1** | **0/1** | **0/1** |
-| `idera-wiki-turnstile` | reproducible | **1/2** | **1/2** | **1/2** | **1/2** | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | **1/2** |
-| `quest-support-apexsql-waf` | changed | — | — | — | — | — | — | — | — | — | — |
-| `quest-toad-product-waf` | changed | — | — | — | — | — | — | — | — | — | — |
-| `toadforsqlserver-waf` | changed | — | — | — | — | — | — | — | — | — | — |
-| `diffypick-tcp-drop` | not_reproducible | skip | skip | skip | skip | skip | skip | skip | skip | skip | skip |
-| `control-thebuild-retail-ddl` | control | **5/6** | **5/6** | **5/6** | **5/6** | **5/6** | **5/6** | **3/6** | 3/3 | 3/3 | 3/3 |
-| `control-postgresql-pg-dump` | control | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | **1/3** | **1/3** | 3/3 | 3/3 | 3/3 |
+| Case | Status | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `redgate-sql-compare-product` | reproducible | **3/6** | **3/6** | **3/6** | **3/6** | **3/6** | **3/6** | **3/6** | **3/6** | **3/6** | **3/6** | 6/6 | 6/6 | 6/6 | 6/6 | 6/6 | 6/6 | 6/6 | 6/6 |
+| `redgate-pgcompare-product` | changed | **3/4** | **3/4** | **3/4** | **3/4** | **2/4** | **3/4** | **1/4** | **3/4** | 4/4 | **3/4** | **3/4** | **3/4** | **2/4** | **3/4** | **1/4** | **3/4** | 4/4 | **3/4** |
+| `redgate-pgcompare-pricing` | reproducible | **2/4** | **2/4** | **2/4** | **2/4** | **2/4** | **1/4** | **1/4** | **2/4** | **2/4** | **2/4** | **2/4** | **2/4** | **2/4** | **1/4** | **1/4** | **2/4** | **2/4** | **2/4** |
+| `redgate-sdc-data-types-png` | reproducible | **1/2** | **1/2** | **1/2** | **1/2** | 2/2 | 2/2 | **0/2** | 2/2 | **1/2** | 2/2 | **1/2** | **1/2** | 2/2 | 2/2 | **0/2** | 2/2 | **1/2** | 2/2 |
+| `redgate-sco-command-line-switches` | not_reproducible | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 |
+| `devart-sql-schemacompare-editions` | reproducible | **0/6** | **0/6** | **0/6** | **0/6** | **3/6** | **0/6** | **0/6** | 6/6 | 6/6 | 6/6 | **0/6** | **0/6** | **3/6** | **0/6** | **0/6** | 6/6 | 6/6 | 6/6 |
+| `devart-sql-schemacompare-ordering` | reproducible | **0/3** | **0/3** | **0/3** | **0/3** | **0/3** | **0/3** | **0/3** | **0/3** | **0/3** | **0/3** | **0/3** | **0/3** | **0/3** | **0/3** | **0/3** | **0/3** | **0/3** | **0/3** |
+| `pgmig-configuration` | changed | **3/4** | **3/4** | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 |
+| `pgmig-reference-api` | reproducible | **2/5** | **2/5** | **3/5** | **3/5** | 5/5 | 5/5 | **3/5** | 5/5 | 5/5 | 5/5 | **3/5** | **3/5** | 5/5 | 5/5 | **3/5** | 5/5 | 5/5 | 5/5 |
+| `pgmig-faq` | changed | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| `pgdiff-ghpages-trailing` | reproducible | **0/4** | **0/4** | **0/4** | **3/4** | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | **0/4** | **3/4** | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 |
+| `altova-databasespy-editions` | reproducible | **3/6** | 6/6 | 6/6 | 6/6 | **3/6** | **3/6** | **3/6** | **3/6** | **3/6** | 6/6 | 6/6 | 6/6 | **3/6** | **3/6** | **3/6** | 6/6 | **3/6** | 6/6 |
+| `altova-databasespy-whatsnew` | reproducible | **1/6** | 6/6 | 6/6 | 6/6 | **5/6** | **0/6** | **0/6** | 6/6 | 6/6 | 6/6 | 6/6 | 6/6 | **5/6** | **0/6** | **0/6** | 6/6 | 6/6 | 6/6 |
+| `apexsql-diff-product-wayback` | reproducible | **0/6** | **0/6** | **0/6** | **0/6** | **0/6** | **3/6** | **0/6** | **3/6** | **0/6** | **3/6** | **0/6** | **0/6** | **0/6** | 6/6 | **0/6** | **4/6** | **0/6** | 6/6 |
+| `apexsql-kb-cli-switches-wayback` | reproducible | **2/4** | **2/4** | **2/4** | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | **2/4** | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 |
+| `planetscale-schemadiff-blog` | reproducible | **4/6** | **4/6** | **5/6** | **5/6** | **5/6** | **4/6** | **2/6** | 4/4 | 4/4 | 4/4 | **5/6** | **5/6** | 6/6 | **4/6** | **2/6** | 4/4 | 4/4 | 4/4 |
+| `bytebase-state-vs-migration-blog` | reproducible | **3/4** | **3/4** | **3/4** | **3/4** | **3/4** | **3/4** | **1/4** | 1/1 | 1/1 | 1/1 | **3/4** | **3/4** | **3/4** | **3/4** | **1/4** | 1/1 | 1/1 | 1/1 |
+| `thebuild-gucs-lock-timeout` | reproducible | **4/5** | **4/5** | **4/5** | **4/5** | **4/5** | **4/5** | **2/5** | 2/2 | 2/2 | 2/2 | **4/5** | **4/5** | **4/5** | **4/5** | **2/5** | 2/2 | 2/2 | 2/2 |
+| `enterprisecraftsmanship-state-vs-migration` | reproducible | **0/6** | **3/6** | **5/6** | **5/6** | 6/6 | **3/6** | **2/6** | **5/6** | **5/6** | **3/6** | 6/6 | 6/6 | 6/6 | **4/6** | **3/6** | 6/6 | 6/6 | **4/6** |
+| `postgresai-lock-timeout` | reproducible | **2/5** | **3/5** | **4/5** | **4/5** | 5/5 | **3/5** | **3/5** | **2/3** | **2/3** | **1/3** | 5/5 | 5/5 | 5/5 | **4/5** | **3/5** | **2/3** | 3/3 | **2/3** |
+| `pyrseas-apgdiff-comments` | reproducible | **0/4** | **0/4** | **0/4** | **0/4** | **0/4** | **0/4** | **0/4** | 4/4 | **0/4** | 4/4 | **0/4** | **0/4** | **0/4** | **0/4** | **0/4** | 4/4 | **0/4** | 4/4 |
+| `depesz-short-alter-table-comments` | reproducible | **0/2** | **0/2** | **0/2** | **0/2** | **0/2** | **0/2** | **0/2** | 2/2 | 2/2 | 2/2 | **0/2** | **0/2** | **0/2** | **0/2** | **0/2** | 2/2 | 2/2 | 2/2 |
+| `percona-diffing-postgresql-schema` | reproducible | **0/4** | **0/4** | **2/4** | **2/4** | **3/4** | **3/4** | **3/4** | **1/4** | **2/4** | **3/4** | **2/4** | **2/4** | **3/4** | **3/4** | **3/4** | **1/4** | **2/4** | **3/4** |
+| `apgdiff-links-list` | reproducible | **0/5** | **0/5** | **0/5** | **4/5** | 5/5 | **4/5** | **0/5** | **4/5** | **4/5** | **4/5** | **0/5** | **4/5** | 5/5 | **4/5** | **0/5** | **4/5** | **4/5** | **4/5** |
+| `redgate-sdc-docs-discovery` | reproducible | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
+| `devart-docs-discovery` | reproducible | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
+| `devart-docs-setting-data-sources` | reproducible | **2/5** | **3/5** | **3/5** | **3/5** | **3/5** | **0/5** | **0/5** | 5/5 | **0/5** | 5/5 | **3/5** | **3/5** | **3/5** | 5/5 | **3/5** | 5/5 | **0/5** | 5/5 |
+| `xsql-helpstudio-iframe` | reproducible | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
+| `pgmig-discovery` | reproducible | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
+| `apgdiff-site-discovery` | reproducible | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
+| `pgkit-dns` | reproducible | skip | skip | skip | skip | skip | skip | skip | skip | skip | skip | skip | skip | skip | skip | skip | skip | skip | skip |
+| `idera-sqlcomparison-404` | reproducible | **0/1** | **0/1** | **0/1** | **0/1** | 1/1 | 1/1 | **0/1** | **0/1** | **0/1** | **0/1** | **0/1** | **0/1** | 1/1 | 1/1 | **0/1** | **0/1** | **0/1** | **0/1** |
+| `idera-wiki-turnstile` | reproducible | **1/2** | **1/2** | **1/2** | **1/2** | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | **1/2** | **1/2** | **1/2** | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | **1/2** |
+| `quest-support-apexsql-waf` | changed | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
+| `quest-toad-product-waf` | changed | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
+| `toadforsqlserver-waf` | changed | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
+| `diffypick-tcp-drop` | not_reproducible | skip | skip | skip | skip | skip | skip | skip | skip | skip | skip | skip | skip | skip | skip | skip | skip | skip | skip |
+| `control-thebuild-retail-ddl` | control | **5/6** | **5/6** | **5/6** | **5/6** | **5/6** | **5/6** | **3/6** | 3/3 | 3/3 | 3/3 | **5/6** | **5/6** | **5/6** | **5/6** | **3/6** | 3/3 | 3/3 | 3/3 |
+| `control-postgresql-pg-dump` | control | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | **1/3** | **1/3** | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | **1/3** | **1/3** | 3/3 | 3/3 | 3/3 |
 
 ## Runtime
 
@@ -186,16 +215,24 @@ Wall time per page in seconds, with 8 extractions in parallel; pre-pass included
 
 | Config | Median | p90 | Max |
 |---|---|---|---|
-| `harvest_web@static` | 0.31 | 0.57 | 1.09 |
-| `trafilatura-2.3.1@static` | 0.34 | 0.60 | 0.68 |
-| `trafilatura@static` | 0.05 | 0.21 | 0.23 |
-| `trafilatura-recall@static` | 0.04 | 0.18 | 0.34 |
-| `defuddle@static` | 1.22 | 1.64 | 2.18 |
-| `readability-turndown@static` | 1.39 | 1.85 | 2.22 |
-| `readability-lxml-xberg@static` | 0.04 | 0.10 | 0.35 |
-| `scope-htmd@static` | 0.01 | 0.02 | 0.06 |
-| `mdream-minimal@static` | 0.06 | 0.11 | 0.18 |
-| `markitdown@static` | 0.04 | 0.11 | 0.19 |
+| `harvest_web@static` | 0.32 | 0.47 | 0.58 |
+| `trafilatura-2.3.1@static` | 0.31 | 0.53 | 0.74 |
+| `trafilatura@static` | 0.05 | 0.18 | 0.62 |
+| `trafilatura-recall@static` | 0.03 | 0.16 | 0.53 |
+| `defuddle@static` | 1.24 | 1.55 | 1.62 |
+| `readability-turndown@static` | 1.29 | 1.81 | 2.04 |
+| `readability-lxml-xberg@static` | 0.04 | 0.14 | 0.26 |
+| `scope-htmd@static` | 0.01 | 0.02 | 0.04 |
+| `mdream-minimal@static` | 0.06 | 0.11 | 0.16 |
+| `markitdown@static` | 0.03 | 0.10 | 0.13 |
+| `trafilatura+pp@static` | 0.04 | 0.25 | 0.53 |
+| `trafilatura-recall+pp@static` | 0.04 | 0.26 | 0.48 |
+| `defuddle+pp@static` | 1.17 | 1.53 | 1.66 |
+| `readability-turndown+pp@static` | 1.40 | 1.77 | 2.17 |
+| `readability-lxml-xberg+pp@static` | 0.03 | 0.16 | 0.22 |
+| `scope-htmd+pp@static` | 0.01 | 0.06 | 0.08 |
+| `mdream-minimal+pp@static` | 0.06 | 0.10 | 0.24 |
+| `markitdown+pp@static` | 0.04 | 0.14 | 0.25 |
 
 ## Per case
 
@@ -205,14 +242,14 @@ Wall time per page in seconds, with 8 extractions in parallel; pre-pass included
 
 extraction, reproducible; patterns: table-checkmark-css-icon, nextjs-ssr.
 
-| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `contains: Full list of features` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `contains: Backup files (both native SQL Server & Redgate SQL Backup Pro)` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `contains: Folders of SQL scripts (for source control)` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `rows: Snapshots of the schema` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| `rows: Backup files (both native SQL Server` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| `rows: Folders of SQL scripts (for source control)` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
+| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `contains: Full list of features` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `contains: Backup files (both native SQL Server & Redgate SQL Backup Pro)` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `contains: Folders of SQL scripts (for source control)` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `rows: Snapshots of the schema` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `rows: Backup files (both native SQL Server` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `rows: Folders of SQL scripts (for source control)` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 
 - `rows: Snapshots of the schema` (C1, C2, C3, C4, C5, C6, C7, C8, C9, C10): Standard: got no, want yes; Pro: got no, want yes
 - `rows: Backup files (both native SQL Server` (C1, C2, C3, C4, C5, C6, C7, C8, C9, C10): Pro: got no, want yes
@@ -222,465 +259,462 @@ extraction, reproducible; patterns: table-checkmark-css-icon, nextjs-ssr.
 
 extraction, changed; patterns: nextjs-ssr, nav-boilerplate.
 
-| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `contains: PostgreSQL schema comparison for faster, safer deployments` | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ |
-| `contains: Auto-generates SQL scripts that handle object dependencies` | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✓ | ✓ | ✓ |
-| `contains: Supports PostgreSQL version 9 -latest` | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✓ | ✓ | ✓ |
-| `not_contains: Ensure data security and compliance with monitoring and change tracea…` | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ |
+| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `contains: PostgreSQL schema comparison for faster, safer deployments` | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ |
+| `contains: Auto-generates SQL scripts that handle object dependencies` | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✓ | ✓ | ✓ |
+| `contains: Supports PostgreSQL version 9 -latest` | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✓ | ✓ | ✓ |
+| `not_contains: Ensure data security and compliance with monitoring and change tracea…` | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ |
 
 ### `redgate-pgcompare-pricing`
 
 extraction, reproducible; patterns: js-rendered, nextjs-ssr.
 
-| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `contains: Subscription options` | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ |
-| `contains: No. of user licenses` | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ |
-| `not_contains: Loading price` | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ |
-| `regex: \\d+/user/year` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
+| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `contains: Subscription options` | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ |
+| `contains: No. of user licenses` | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ |
+| `not_contains: Loading price` | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ |
+| `regex: \\d+/user/year` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
 
 ### `redgate-sdc-data-types-png`
 
 extraction, reproducible; patterns: image-evidence, confluence-scroll-viewport.
 
-| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `contains: The table below shows which data types can be compared:` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ |
-| `images: https://documentation.red-gate.com/sdc/files/322737766/322737767/1/17…` | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✗ | ✓ | ✗ | ✓ |
-| `diagnostics: image_evidence` | · | · | · | · | · | · | · | · | · | · |
+| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `contains: The table below shows which data types can be compared:` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ |
+| `images: https://documentation.red-gate.com/sdc/files/322737766/322737767/1/17…` | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✓ | ✓ | ✗ | ✓ | ✗ | ✓ |
+| `diagnostics: image_evidence` | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 
-- `images: https://documentation.red-gate.com/sdc/files/322737766/322737767/1/17…` (C1, C2, C3, C4, C7, C9): no image with that src
+- `images: https://documentation.red-gate.com/sdc/files/322737766/322737767/1/17…` (C1, C2, C3, C4, C7, C9, C11, C12, C15, C17): no image with that src
 
 ### `redgate-sco-command-line-switches`
 
 extraction, not_reproducible; patterns: confluence-scroll-viewport.
 
-| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `contains: Aborts the deployment if there are any deployment warnings at or abov…` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `contains: sco /activateSerial:123-456-789012-ABCD` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `contains: /abortonwarnings:<warning level>` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `contains: /verbose` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `contains: Aborts the deployment if there are any deployment warnings at or abov…` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `contains: sco /activateSerial:123-456-789012-ABCD` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `contains: /abortonwarnings:<warning level>` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `contains: /verbose` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 
 ### `devart-sql-schemacompare-editions`
 
 extraction, reproducible; patterns: div-grid-matrix, table-checkmark-img-alt.
 
-| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `contains: Connectivity to Servers and Clouds` | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ |
-| `contains: Data-tier application packages (DACPAC)` | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ |
-| `contains: Schedule tasks with the command-line interface (CLI)` | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ |
-| `rows: SQL Server 2025` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ |
-| `rows: Data-tier application packages (DACPAC)` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| `rows: Schedule tasks with the command-line interface (CLI)` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
+| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `contains: Connectivity to Servers and Clouds` | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ |
+| `contains: Data-tier application packages (DACPAC)` | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ |
+| `contains: Schedule tasks with the command-line interface (CLI)` | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ |
+| `rows: SQL Server 2025` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ |
+| `rows: Data-tier application packages (DACPAC)` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ |
+| `rows: Schedule tasks with the command-line interface (CLI)` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ |
 
-- `rows: SQL Server 2025` (C1, C2, C3, C4, C6, C7): row not found
-- `rows: SQL Server 2025` (C5): Professional: got no, want yes; Standard: got no, want yes
-- `rows: Data-tier application packages (DACPAC)` (C1, C2, C3, C4, C6, C7): row not found
-- `rows: Data-tier application packages (DACPAC)` (C5): Professional: got other, want yes
-- `rows: Data-tier application packages (DACPAC)` (C8, C9, C10): Professional: got other, want yes; Standard: got yes, want no
-- `rows: Schedule tasks with the command-line interface (CLI)` (C1, C2, C3, C4, C6, C7): row not found
-- `rows: Schedule tasks with the command-line interface (CLI)` (C5): Professional: got other, want yes
-- `rows: Schedule tasks with the command-line interface (CLI)` (C8, C9, C10): Professional: got other, want yes; Standard: got yes, want no
+- `rows: SQL Server 2025` (C1, C2, C3, C4, C6, C7, C11, C12, C14, C15): row not found
+- `rows: SQL Server 2025` (C5, C13): Professional: got no, want yes; Standard: got no, want yes
+- `rows: Data-tier application packages (DACPAC)` (C1, C2, C3, C4, C6, C7, C11, C12, C14, C15): row not found
+- `rows: Data-tier application packages (DACPAC)` (C5, C13): Professional: got no, want yes
+- `rows: Schedule tasks with the command-line interface (CLI)` (C1, C2, C3, C4, C6, C7, C11, C12, C14, C15): row not found
+- `rows: Schedule tasks with the command-line interface (CLI)` (C5, C13): Professional: got no, want yes
 
 ### `devart-sql-schemacompare-ordering`
 
 extraction, reproducible; patterns: js-rendered.
 
-| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `contains: Basic features edition` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| `contains: Full-featured edition` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| `contains: Price does not include taxes` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
+| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `contains: Basic features edition` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
+| `contains: Full-featured edition` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
+| `contains: Price does not include taxes` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
 
 ### `pgmig-configuration`
 
 extraction, changed; patterns: permalink-anchor-leak, zensical.
 
-| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `contains: has no configuration file` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `contains: Exit codes` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `contains: Show help for any command.` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `not_regex: \\]\\(https://pgmig\\.readthedocs\\.io/?#` | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `contains: has no configuration file` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `contains: Exit codes` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `contains: Show help for any command.` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `not_regex: \\]\\(https://pgmig\\.readthedocs\\.io/?#` | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 
 ### `pgmig-reference-api`
 
 extraction, reproducible; patterns: trailing-section-loss, permalink-anchor-leak, zensical.
 
-| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `contains: Synchronous equivalent of` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `contains: PgmigDbIdleTimeoutError` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ |
-| `contains: PgmigUnsupportedError` | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ |
-| `contains: The database is in a state that pgmig does not yet support.` | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `not_regex: \\]\\(https://pgmig\\.readthedocs\\.io/?#` | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `contains: Synchronous equivalent of` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `contains: PgmigDbIdleTimeoutError` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ |
+| `contains: PgmigUnsupportedError` | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ |
+| `contains: The database is in a state that pgmig does not yet support.` | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `not_regex: \\]\\(https://pgmig\\.readthedocs\\.io/?#` | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 
 ### `pgmig-faq`
 
 control, changed; patterns: zensical, permalink-anchor-leak.
 
-| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `contains: Which build should I install?` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `contains: Do I need libpq installed?` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `contains: Internal benchmarks showed it about 10% faster than asyncpg.` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `contains: Which build should I install?` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `contains: Do I need libpq installed?` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `contains: Internal benchmarks showed it about 10% faster than asyncpg.` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 
 ### `pgdiff-ghpages-trailing`
 
 extraction, reproducible; patterns: trailing-section-loss.
 
-| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `contains: Problems or missing feature?` | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `contains: Added support for GENERATED COLUMN` | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `contains: Fixed issue on DATA COMPARE when key fields name contains uppercase l…` | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `contains: Added support for COMMENT ON statement for all objects` | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `contains: Problems or missing feature?` | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `contains: Added support for GENERATED COLUMN` | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `contains: Fixed issue on DATA COMPARE when key fields name contains uppercase l…` | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `contains: Added support for COMMENT ON statement for all objects` | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 
 ### `altova-databasespy-editions`
 
 extraction, reproducible; patterns: table-checkmark-img-no-alt, lazy-image.
 
-| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `contains: 32-bit version` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `contains: Line charts` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `contains: Candlestick charts` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `rows: 64-bit version` | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
-| `rows: Line charts` | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
-| `rows: Support for SQL queries that contain parameters (SQL Templates)` | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
+| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `contains: 32-bit version` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `contains: Line charts` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `contains: Candlestick charts` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `rows: 64-bit version` | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ |
+| `rows: Line charts` | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ |
+| `rows: Support for SQL queries that contain parameters (SQL Templates)` | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ |
 
-- `rows: 64-bit version` (C1, C5, C9): Enterprise: got no, want yes; Professional: got no, want yes
-- `rows: 64-bit version` (C6, C7, C8): row not found
-- `rows: Line charts` (C1, C5, C9): Enterprise: got no, want yes
-- `rows: Line charts` (C6, C7, C8): row not found
-- `rows: Support for SQL queries that contain parameters (SQL Templates)` (C1, C5, C9): Enterprise: got no, want yes
-- `rows: Support for SQL queries that contain parameters (SQL Templates)` (C6, C7, C8): row not found
+- `rows: 64-bit version` (C1, C5, C9, C13, C17): Enterprise: got no, want yes; Professional: got no, want yes
+- `rows: 64-bit version` (C6, C7, C8, C14, C15): row not found
+- `rows: Line charts` (C1, C5, C9, C13, C17): Enterprise: got no, want yes
+- `rows: Line charts` (C6, C7, C8, C14, C15): row not found
+- `rows: Support for SQL queries that contain parameters (SQL Templates)` (C1, C5, C9, C13, C17): Enterprise: got no, want yes
+- `rows: Support for SQL queries that contain parameters (SQL Templates)` (C6, C7, C8, C14, C15): row not found
 
 ### `altova-databasespy-whatsnew`
 
 extraction, reproducible; patterns: middle-section-loss, collapsed-content.
 
-| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `contains: Version 2027 of Altova DatabaseSpy was announced on October 29, 2026.` | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ |
-| `contains: 2026r2 (May 27, 2026)` | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ |
-| `contains: 2025r2 (March 25, 2025)` | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ |
-| `contains: Support for PostgreSQL 17` | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ |
-| `contains: Undo support for projects` | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ |
-| `contains: Support for Teradata 16` | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ |
+| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `contains: Version 2027 of Altova DatabaseSpy was announced on October 29, 2026.` | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ |
+| `contains: 2026r2 (May 27, 2026)` | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ |
+| `contains: 2025r2 (March 25, 2025)` | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ |
+| `contains: Support for PostgreSQL 17` | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ |
+| `contains: Undo support for projects` | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ |
+| `contains: Support for Teradata 16` | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ |
 
 ### `apexsql-diff-product-wayback`
 
 extraction, reproducible; patterns: table-checkmark-td-class, table-dropped.
 
-| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `contains: Native or natively compressed database backup` | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✓ |
-| `contains: Create rollback script` | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✓ |
-| `contains: Differential snapshot` | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✓ |
-| `rows: Native or natively compressed database backup` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| `rows: Create rollback script` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| `rows: Comparison and synchronization of edge constraints` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
+| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `contains: Native or natively compressed database backup` | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✓ |
+| `contains: Create rollback script` | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✓ |
+| `contains: Differential snapshot` | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✓ |
+| `rows: Native or natively compressed database backup` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ | ✓ |
+| `rows: Create rollback script` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✓ |
+| `rows: Comparison and synchronization of edge constraints` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ | ✓ |
 
-- `rows: Native or natively compressed database backup` (C1, C2, C3, C4, C5, C7, C9): row not found
-- `rows: Native or natively compressed database backup` (C6, C10): column Professional not in the table header
-- `rows: Native or natively compressed database backup` (C8): Professional: got other, want yes; Pro: got no, want yes
-- `rows: Create rollback script` (C1, C2, C3, C4, C5, C7, C9): row not found
-- `rows: Create rollback script` (C6, C10): column Professional not in the table header
-- `rows: Create rollback script` (C8): Professional: got no, want yes
-- `rows: Comparison and synchronization of edge constraints` (C1, C2, C3, C4, C5, C7, C9): row not found
-- `rows: Comparison and synchronization of edge constraints` (C6, C10): column Professional not in the table header
-- `rows: Comparison and synchronization of edge constraints` (C8): Standard: got no, want yes; Pro: got no, want yes
+- `rows: Native or natively compressed database backup` (C1, C2, C3, C4, C5, C7, C9, C11, C12, C13, C15, C17): row not found
+- `rows: Native or natively compressed database backup` (C6, C8, C10): Professional: got no, want yes; Pro: got no, want yes
+- `rows: Native or natively compressed database backup` (C16): Standard: got yes, want no; Pro: got no, want yes
+- `rows: Create rollback script` (C1, C2, C3, C4, C5, C7, C9, C11, C12, C13, C15, C17): row not found
+- `rows: Create rollback script` (C6, C8, C10): Professional: got no, want yes
+- `rows: Comparison and synchronization of edge constraints` (C1, C2, C3, C4, C5, C7, C9, C11, C12, C13, C15, C17): row not found
+- `rows: Comparison and synchronization of edge constraints` (C6, C8, C10): Standard: got no, want yes; Pro: got no, want yes
+- `rows: Comparison and synchronization of edge constraints` (C16): Professional: got yes, want no; Pro: got no, want yes
 
 ### `apexsql-kb-cli-switches-wayback`
 
 extraction, reproducible; patterns: list-loss, nested-list-in-table.
 
-| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `contains: IgnoreWithNoCheck [iwnc]` | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `contains: UseDropAndCreateTables [udct]` | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `contains: /ignore_table_attributes:ico ifd ifc` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `contains: /struct_sync_options:iddo ith sud` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `contains: IgnoreWithNoCheck [iwnc]` | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `contains: UseDropAndCreateTables [udct]` | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `contains: /ignore_table_attributes:ico ifd ifc` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `contains: /struct_sync_options:iddo ith sud` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 
 ### `planetscale-schemadiff-blog`
 
 extraction, reproducible; patterns: metadata-byline-author, heading-anchor-rewritten, nextjs-ssr, strict-csp.
 
-| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `contains: Getting started with` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ |
-| `contains: Showing changes` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ |
-| `contains: Today we are releasing the` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `not_contains: https://planetscale.com#` | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `metadata: author` | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | · | · | · |
-| `metadata: date_published` | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | · | · | · |
+| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `contains: Getting started with` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ |
+| `contains: Showing changes` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ |
+| `contains: Today we are releasing the` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `not_contains: https://planetscale.com#` | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `metadata: author` | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | · | · | · | ✗ | ✗ | ✓ | ✗ | ✗ | · | · | · |
+| `metadata: date_published` | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | · | · | · | ✓ | ✓ | ✓ | ✗ | ✗ | · | · | · |
 
-- `metadata: author` (C1, C2, C3, C4, C6): not reported
-- `metadata: author` (C7): reported another value
+- `metadata: author` (C1, C2, C3, C4, C6, C11, C12, C14): not reported
+- `metadata: author` (C7, C15): reported another value
 - `metadata: date_published` (C5): reported December 1
-- `metadata: date_published` (C6, C7): not reported
+- `metadata: date_published` (C6, C7, C14, C15): not reported
 
 ### `bytebase-state-vs-migration-blog`
 
 extraction, reproducible; patterns: metadata-date-modified, nextjs-ssr.
 
-| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `contains: This is a series of articles about database version control and datab…` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `metadata: author` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | · | · | · |
-| `metadata: date_published` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | · | · | · |
-| `metadata: date_modified` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | · | · | · |
+| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `contains: This is a series of articles about database version control and datab…` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `metadata: author` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | · | · | · | ✓ | ✓ | ✓ | ✓ | ✗ | · | · | · |
+| `metadata: date_published` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | · | · | · | ✓ | ✓ | ✓ | ✓ | ✗ | · | · | · |
+| `metadata: date_modified` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | · | · | · | ✗ | ✗ | ✗ | ✗ | ✗ | · | · | · |
 
-- `metadata: author` (C7): reported another value
-- `metadata: date_published` (C7): not reported
-- `metadata: date_modified` (C1, C2, C3, C4, C5, C6, C7): not reported
+- `metadata: author` (C7, C15): reported another value
+- `metadata: date_published` (C7, C15): not reported
+- `metadata: date_modified` (C1, C2, C3, C4, C5, C6, C7, C11, C12, C13, C14, C15): not reported
 
 ### `thebuild-gucs-lock-timeout`
 
 extraction, reproducible; patterns: metadata-date-modified.
 
-| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `contains: is a schema-migration safety parameter that happens to apply to every…` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `contains: one to three seconds for DDL is the conventional range` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `metadata: author` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | · | · | · |
-| `metadata: date_published` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | · | · | · |
-| `metadata: date_modified` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | · | · | · |
+| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `contains: is a schema-migration safety parameter that happens to apply to every…` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `contains: one to three seconds for DDL is the conventional range` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `metadata: author` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | · | · | · | ✓ | ✓ | ✓ | ✓ | ✗ | · | · | · |
+| `metadata: date_published` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | · | · | · | ✓ | ✓ | ✓ | ✓ | ✗ | · | · | · |
+| `metadata: date_modified` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | · | · | · | ✗ | ✗ | ✗ | ✗ | ✗ | · | · | · |
 
-- `metadata: author` (C7): reported another value
-- `metadata: date_published` (C7): not reported
-- `metadata: date_modified` (C1, C2, C3, C4, C5, C6, C7): not reported
+- `metadata: author` (C7, C15): reported another value
+- `metadata: date_published` (C7, C15): not reported
+- `metadata: date_modified` (C1, C2, C3, C4, C5, C6, C7, C11, C12, C13, C14, C15): not reported
 
 ### `enterprisecraftsmanship-state-vs-migration`
 
 extraction, reproducible; patterns: image-dropped, code-lang-lost, nbsp-in-pre.
 
-| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `not_contains:  ` | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| `images: https://enterprisecraftsmanship.com/images/2015/2015-08-18-2.png` | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ |
-| `images: https://enterprisecraftsmanship.com/images/2015/2015-08-18-3.png` | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ |
-| `images: https://enterprisecraftsmanship.com/images/2015/2015-08-18-1.png` | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ |
-| `code_blocks: public class CreateUserTable : Migration` | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ |
-| `code_blocks: -- Pre-execution script` | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ |
+| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `not_contains:  ` | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `images: https://enterprisecraftsmanship.com/images/2015/2015-08-18-2.png` | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ |
+| `images: https://enterprisecraftsmanship.com/images/2015/2015-08-18-3.png` | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ |
+| `images: https://enterprisecraftsmanship.com/images/2015/2015-08-18-1.png` | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ |
+| `code_blocks: public class CreateUserTable : Migration` | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ |
+| `code_blocks: -- Pre-execution script` | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ |
 
-- `images: https://enterprisecraftsmanship.com/images/2015/2015-08-18-2.png` (C1, C7): no image with that src
-- `images: https://enterprisecraftsmanship.com/images/2015/2015-08-18-3.png` (C1, C7): no image with that src
-- `images: https://enterprisecraftsmanship.com/images/2015/2015-08-18-1.png` (C1, C7): no image with that src
-- `code_blocks: public class CreateUserTable : Migration` (C1, C2, C6, C10): in a block with language '(none)', want 'csharp'
-- `code_blocks: -- Pre-execution script` (C1, C2, C6, C10): in a block with language '(none)', want 'sql'
+- `images: https://enterprisecraftsmanship.com/images/2015/2015-08-18-2.png` (C1, C7, C15): no image with that src
+- `images: https://enterprisecraftsmanship.com/images/2015/2015-08-18-3.png` (C1, C7, C15): no image with that src
+- `images: https://enterprisecraftsmanship.com/images/2015/2015-08-18-1.png` (C1, C7, C15): no image with that src
+- `code_blocks: public class CreateUserTable : Migration` (C1, C2, C6, C10, C14, C18): in a block with language '(none)', want 'csharp'
+- `code_blocks: -- Pre-execution script` (C1, C2, C6, C10, C14, C18): in a block with language '(none)', want 'sql'
 
 ### `postgresai-lock-timeout`
 
 extraction, reproducible; patterns: image-dropped, code-lang-lost.
 
-| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `not_contains:  ` | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ |
-| `images: https://postgres.ai/assets/blog/20210923/lock-conflicts-table.png?2` | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `code_blocks: create table test as select 1 as i;` | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ |
-| `metadata: author` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | · | · | · |
-| `metadata: date_published` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | · | · | · |
+| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `not_contains:  ` | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ |
+| `images: https://postgres.ai/assets/blog/20210923/lock-conflicts-table.png?2` | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `code_blocks: create table test as select 1 as i;` | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ |
+| `metadata: author` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | · | · | · | ✓ | ✓ | ✓ | ✓ | ✗ | · | · | · |
+| `metadata: date_published` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | · | · | · | ✓ | ✓ | ✓ | ✓ | ✗ | · | · | · |
 
 - `images: https://postgres.ai/assets/blog/20210923/lock-conflicts-table.png?2` (C1): no image with that src
-- `code_blocks: create table test as select 1 as i;` (C1, C2, C6, C10): in a block with language '(none)', want 'sql'
-- `metadata: author` (C7): reported another value
-- `metadata: date_published` (C7): not reported
+- `code_blocks: create table test as select 1 as i;` (C1, C2, C6, C10, C14, C18): in a block with language '(none)', want 'sql'
+- `metadata: author` (C7, C15): reported another value
+- `metadata: date_published` (C7, C15): not reported
 
 ### `pyrseas-apgdiff-comments`
 
 extraction, reproducible; patterns: comment-metadata.
 
-| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `contains: Miroslav Šulc` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ |
-| `contains: Peter Eisentraut` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ |
-| `contains: 14 February 2011` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ |
-| `links: https://pyrseas.wordpress.com/2011/02/18/sql-database-version-control…` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ |
+| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `contains: Miroslav Šulc` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ |
+| `contains: Peter Eisentraut` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ |
+| `contains: 14 February 2011` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ |
+| `links: https://pyrseas.wordpress.com/2011/02/18/sql-database-version-control…` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ |
 
-- `links: https://pyrseas.wordpress.com/2011/02/18/sql-database-version-control…` (C1, C2, C3, C4, C5, C6, C7, C9): no link to that href
+- `links: https://pyrseas.wordpress.com/2011/02/18/sql-database-version-control…` (C1, C2, C3, C4, C5, C6, C7, C9, C11, C12, C13, C14, C15, C17): no link to that href
 
 ### `depesz-short-alter-table-comments`
 
 extraction, reproducible; patterns: code-in-comments, comment-metadata.
 
-| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `contains: WHEN lock_not_available` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ |
-| `contains: ALTER TABLE mytablechild_01 NO INHERIT mytableparent;` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ |
+| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `contains: WHEN lock_not_available` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ |
+| `contains: ALTER TABLE mytablechild_01 NO INHERIT mytableparent;` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ |
 
 ### `percona-diffing-postgresql-schema`
 
 extraction, reproducible; patterns: list-loss, code-line-number-table.
 
-| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `contains: Commercial offerings can differentiate schemas between databases in a…` | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ |
-| `contains: Regarding open source solutions, there are a number of projects capab…` | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ |
-| `not_regex: ^\\\| 1 2 3` | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ |
-| `code_blocks: apgdiff --ignore-start-with` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
+| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `contains: Commercial offerings can differentiate schemas between databases in a…` | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ |
+| `contains: Regarding open source solutions, there are a number of projects capab…` | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ |
+| `not_regex: ^\\\| 1 2 3` | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ |
+| `code_blocks: apgdiff --ignore-start-with` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
 
-- `code_blocks: apgdiff --ignore-start-with` (C1, C2, C3, C4, C5, C6, C7, C8, C9, C10): no fenced block contains it
+- `code_blocks: apgdiff --ignore-start-with` (C1, C2, C3, C4, C5, C6, C7, C8, C9, C10, C11, C12, C13, C14, C15, C16, C17, C18): no fenced block contains it
 
 ### `apgdiff-links-list`
 
 extraction, reproducible; patterns: list-loss, link-list.
 
-| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `contains: old project page at` | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ |
-| `contains: Useful PostgreSQL schema diff tool` | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ |
-| `not_contains: If you found the product useful, you may like to donate us some amoun…` | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| `links: https://sourceforge.net/projects/apgdiff/` | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ |
-| `links: http://pyrseas.wordpress.com/2011/02/14/sql-database-version-control-…` | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ |
+| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `contains: old project page at` | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ |
+| `contains: Useful PostgreSQL schema diff tool` | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ |
+| `not_contains: If you found the product useful, you may like to donate us some amoun…` | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ |
+| `links: https://sourceforge.net/projects/apgdiff/` | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ |
+| `links: http://pyrseas.wordpress.com/2011/02/14/sql-database-version-control-…` | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ |
 
-- `links: https://sourceforge.net/projects/apgdiff/` (C1, C2, C3, C7): no link to that href
-- `links: http://pyrseas.wordpress.com/2011/02/14/sql-database-version-control-…` (C1, C2, C3, C7): no link to that href
+- `links: https://sourceforge.net/projects/apgdiff/` (C1, C2, C3, C7, C11, C15): no link to that href
+- `links: http://pyrseas.wordpress.com/2011/02/14/sql-database-version-control-…` (C1, C2, C3, C7, C11, C15): no link to that href
 
 ### `redgate-sdc-docs-discovery`
 
 discovery, reproducible; patterns: discovery-js-tree, confluence-scroll-viewport.
 
-| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `discovery: min_pages 30` | · | · | · | · | · | · | · | · | · | · |
-| `discovery: must_include https://documentation.red-gate.com/sdc/troubleshooting/u…` | · | · | · | · | · | · | · | · | · | · |
-| `discovery: must_include https://documentation.red-gate.com/sdc/using-the-command…` | · | · | · | · | · | · | · | · | · | · |
-| `discovery: must_include https://documentation.red-gate.com/sdc/getting-started/r…` | · | · | · | · | · | · | · | · | · | · |
+| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `discovery: min_pages 30` | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| `discovery: must_include https://documentation.red-gate.com/sdc/troubleshooting/u…` | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| `discovery: must_include https://documentation.red-gate.com/sdc/using-the-command…` | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| `discovery: must_include https://documentation.red-gate.com/sdc/getting-started/r…` | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 
 ### `devart-docs-discovery`
 
 discovery, reproducible; patterns: discovery-js-nav.
 
-| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `discovery: min_pages 60` | · | · | · | · | · | · | · | · | · | · |
-| `discovery: must_include https://docs.devart.com/schema-compare-for-sql-server/co…` | · | · | · | · | · | · | · | · | · | · |
-| `discovery: must_include https://docs.devart.com/schema-compare-for-sql-server/us…` | · | · | · | · | · | · | · | · | · | · |
-| `discovery: must_include https://docs.devart.com/schema-compare-for-sql-server/us…` | · | · | · | · | · | · | · | · | · | · |
+| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `discovery: min_pages 60` | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| `discovery: must_include https://docs.devart.com/schema-compare-for-sql-server/co…` | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| `discovery: must_include https://docs.devart.com/schema-compare-for-sql-server/us…` | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| `discovery: must_include https://docs.devart.com/schema-compare-for-sql-server/us…` | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 
 ### `devart-docs-setting-data-sources`
 
 extraction, reproducible; patterns: list-loss, link-list, image-dropped.
 
-| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `contains: The following types of data source can be compared:` | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✗ | ✓ |
-| `contains: You can select a data source from a` | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✗ | ✓ |
-| `regex: compared:\\s*\\n\\s*\\n?[-*+]\\s+\\[?Database` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ |
-| `images: https://docs.devart.com/images/schema-compare-for-sql-server/setting-…` | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✗ | ✓ |
-| `links: #select-a-scripts-folder` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ |
+| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `contains: The following types of data source can be compared:` | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ |
+| `contains: You can select a data source from a` | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ |
+| `regex: compared:\\s*\\n\\s*\\n?[-*+]\\s+\\[?Database` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✓ |
+| `images: https://docs.devart.com/images/schema-compare-for-sql-server/setting-…` | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ |
+| `links: #select-a-scripts-folder` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✓ |
 
-- `images: https://docs.devart.com/images/schema-compare-for-sql-server/setting-…` (C1, C6, C7, C9): no image with that src
-- `links: #select-a-scripts-folder` (C1, C2, C3, C4, C5, C6, C7, C9): no link to that href
+- `images: https://docs.devart.com/images/schema-compare-for-sql-server/setting-…` (C1, C6, C7, C9, C17): no image with that src
+- `links: #select-a-scripts-folder` (C1, C2, C3, C4, C5, C6, C7, C9, C11, C12, C13, C15, C17): no link to that href
 
 ### `xsql-helpstudio-iframe`
 
 discovery, reproducible; patterns: discovery-iframe.
 
-| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `discovery: min_pages 80` | · | · | · | · | · | · | · | · | · | · |
-| `discovery: must_include https://www.xsql.com/help/sql-server-comparison-bundle/0…` | · | · | · | · | · | · | · | · | · | · |
-| `discovery: must_include https://www.xsql.com/help/sql-server-comparison-bundle/s…` | · | · | · | · | · | · | · | · | · | · |
+| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `discovery: min_pages 80` | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| `discovery: must_include https://www.xsql.com/help/sql-server-comparison-bundle/0…` | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| `discovery: must_include https://www.xsql.com/help/sql-server-comparison-bundle/s…` | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 
 ### `pgmig-discovery`
 
 discovery, reproducible; patterns: discovery-redirect-base, discovery-sitemap-broken, http-404-masked.
 
-| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `diagnostics_for: https://pgmig.readthedocs.io/configuration/ http_404` | · | · | · | · | · | · | · | · | · | · |
-| `discovery: min_pages 4` | · | · | · | · | · | · | · | · | · | · |
-| `discovery: must_include https://pgmig.readthedocs.io/en/latest/configuration/` | · | · | · | · | · | · | · | · | · | · |
-| `discovery: must_include https://pgmig.readthedocs.io/en/latest/faq/` | · | · | · | · | · | · | · | · | · | · |
-| `discovery: must_include https://pgmig.readthedocs.io/en/latest/reference/api/` | · | · | · | · | · | · | · | · | · | · |
-| `discovery: must_exclude https://pgmig.readthedocs.io/configuration/` | · | · | · | · | · | · | · | · | · | · |
+| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `diagnostics_for: https://pgmig.readthedocs.io/configuration/ http_404` | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| `discovery: min_pages 4` | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| `discovery: must_include https://pgmig.readthedocs.io/en/latest/configuration/` | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| `discovery: must_include https://pgmig.readthedocs.io/en/latest/faq/` | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| `discovery: must_include https://pgmig.readthedocs.io/en/latest/reference/api/` | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| `discovery: must_exclude https://pgmig.readthedocs.io/configuration/` | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 
 ### `apgdiff-site-discovery`
 
 discovery, reproducible; patterns: discovery-asset-filter.
 
-| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `discovery: min_pages 15` | · | · | · | · | · | · | · | · | · | · |
-| `discovery: must_include https://www.apgdiff.com/supported_features.php` | · | · | · | · | · | · | · | · | · | · |
-| `discovery: must_include https://www.apgdiff.com/links.php` | · | · | · | · | · | · | · | · | · | · |
-| `discovery: must_include https://www.apgdiff.com/how_it_works.php` | · | · | · | · | · | · | · | · | · | · |
-| `discovery: must_exclude https://www.apgdiff.com/images/screenshot.png` | · | · | · | · | · | · | · | · | · | · |
-| `discovery: must_exclude https://www.apgdiff.com/css/styles.css` | · | · | · | · | · | · | · | · | · | · |
-| `discovery: must_exclude https://www.apgdiff.com/images/favicon.ico` | · | · | · | · | · | · | · | · | · | · |
+| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `discovery: min_pages 15` | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| `discovery: must_include https://www.apgdiff.com/supported_features.php` | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| `discovery: must_include https://www.apgdiff.com/links.php` | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| `discovery: must_include https://www.apgdiff.com/how_it_works.php` | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| `discovery: must_exclude https://www.apgdiff.com/images/screenshot.png` | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| `discovery: must_exclude https://www.apgdiff.com/css/styles.css` | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| `discovery: must_exclude https://www.apgdiff.com/images/favicon.ico` | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 
 ### `idera-sqlcomparison-404`
 
 diagnostic, reproducible; patterns: http-404-masked.
 
-| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `diagnostic: http_404` | · | · | · | · | · | · | · | · | · | · |
-| `no_content_from: Oops, we could not find that web page!` | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ |
+| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `diagnostic: http_404` | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| `no_content_from: Oops, we could not find that web page!` | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ |
 
 ### `idera-wiki-turnstile`
 
 diagnostic, reproducible; patterns: cloudflare-challenge.
 
-| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `diagnostic: cloudflare_challenge` | · | · | · | · | · | · | · | · | · | · |
-| `no_content_from: Just a moment` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `no_content_from: Enable JavaScript and cookies to continue` | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `diagnostic: cloudflare_challenge` | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| `no_content_from: Just a moment` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `no_content_from: Enable JavaScript and cookies to continue` | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
 
 ### `quest-support-apexsql-waf`
 
 diagnostic, changed; patterns: waf-challenge.
 
-| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `diagnostic: waf_challenge` | · | · | · | · | · | · | · | · | · | · |
+| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `diagnostic: waf_challenge` | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 
 ### `quest-toad-product-waf`
 
 diagnostic, changed; patterns: waf-challenge.
 
-| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `diagnostic: waf_challenge` | · | · | · | · | · | · | · | · | · | · |
+| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `diagnostic: waf_challenge` | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 
 ### `toadforsqlserver-waf`
 
 diagnostic, changed; patterns: waf-challenge, redirect-chain.
 
-| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `diagnostic: waf_challenge` | · | · | · | · | · | · | · | · | · | · |
+| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `diagnostic: waf_challenge` | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 
 ### `control-thebuild-retail-ddl`
 
 control, control; patterns: —.
 
-| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `contains: in PostgreSQL has been: shell out to` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `contains: have existed for a while. They work. They’re handy.` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `contains: And stop writing your own catalog walker. That problem is finally bei…` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `metadata: author` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | · | · | · |
-| `metadata: date_published` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | · | · | · |
-| `metadata: date_modified` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | · | · | · |
+| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `contains: in PostgreSQL has been: shell out to` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `contains: have existed for a while. They work. They’re handy.` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `contains: And stop writing your own catalog walker. That problem is finally bei…` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `metadata: author` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | · | · | · | ✓ | ✓ | ✓ | ✓ | ✗ | · | · | · |
+| `metadata: date_published` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | · | · | · | ✓ | ✓ | ✓ | ✓ | ✗ | · | · | · |
+| `metadata: date_modified` | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | · | · | · | ✗ | ✗ | ✗ | ✗ | ✗ | · | · | · |
 
-- `metadata: author` (C7): reported another value
-- `metadata: date_published` (C7): not reported
-- `metadata: date_modified` (C1, C2, C3, C4, C5, C6, C7): not reported
+- `metadata: author` (C7, C15): reported another value
+- `metadata: date_published` (C7, C15): not reported
+- `metadata: date_modified` (C1, C2, C3, C4, C5, C6, C7, C11, C12, C13, C14, C15): not reported
 
 ### `control-postgresql-pg-dump`
 
 control, control; patterns: strict-csp.
 
-| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `contains: export a PostgreSQL database as an SQL script or to other formats` | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ |
-| `contains: pg_dump is a utility for exporting a PostgreSQL database.` | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ |
-| `contains: --schema-only` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Assertion | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | C9 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `contains: export a PostgreSQL database as an SQL script or to other formats` | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ |
+| `contains: pg_dump is a utility for exporting a PostgreSQL database.` | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ |
+| `contains: --schema-only` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
