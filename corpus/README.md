@@ -40,7 +40,7 @@ Each `meta.json` record holds:
 - `status`, plus selected response headers: `server`, `cf-ray`, `cf-mitigated`, `x-amzn-waf-action`, `content-security-policy`, `location` and others;
 - `bytes` and `sha256`;
 - `error_kind` (`dns_error`, `connect_timeout`, `timeout`, `connect_error` or `robots_disallowed`) and `error`;
-- `wayback`: the closest Wayback Machine capture (`url`, `timestamp`, `status`) to the case's `incident_date`, or to now.
+- `wayback`: the closest Wayback Machine capture (`url`, `timestamp`, `status`) to the case's `incident.date`, or to now when it has none.
 
 ## Manifest format (`version: 1`)
 

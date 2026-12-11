@@ -136,6 +136,12 @@ def _wayback(url: str, timestamp: str | None) -> dict | None:
     }
 
 
+def _wayback_timestamp(case: dict) -> str | None:
+    """``YYYYMMDD`` of the case's incident, or None (closest capture to now)."""
+    date = case.get("incident", {}).get("date")
+    return str(date).replace("-", "") if date else None
+
+
 def _slug(url: str) -> str:
     return hashlib.sha256(url.encode()).hexdigest()[:12]
 
@@ -244,7 +250,7 @@ def _capture_case(client: httpx.Client, case: dict, *, force: bool, har: bool) -
         sys.stdout.write(f"[keep] {case['id']}\n")
         return
     dest.mkdir(parents=True, exist_ok=True)
-    wayback_ts = str(case.get("incident_date", "")).replace("-", "") or None
+    wayback_ts = _wayback_timestamp(case)
     meta = json.loads(meta_path.read_text()) if meta_path.exists() else {}
     if force or "page" not in meta:
         meta["page"] = capture_url(client, case["url"], dest / "page.html", wayback_ts)
