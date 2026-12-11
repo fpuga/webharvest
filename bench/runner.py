@@ -192,3 +192,47 @@ def run_live(
         for case in cases
         if case.kind != "discovery"
     ]
+
+
+class StaleCacheError(Exception):
+    """A cached ceiling output is not the one its record scored."""
+
+
+def rescore_live(
+    service_name: str,
+    records: list[dict],
+    cases: list[Case],
+    output_dir: Path = OUTPUT_DIR,
+) -> list[Outcome]:
+    """Score a ceiling's cached Markdown again with the current rules, offline.
+
+    The cache keeps the body only, so the service's metadata is lost: those
+    assertions become ``n/a``. Everything else in each record is kept.
+    """
+    config_dir = output_dir / f"{service_name}@live"
+    by_id = {case.id: case for case in cases}
+    outcomes = []
+    for record in records:
+        case = by_id[record["case"]]
+        markdown = (config_dir / f"{case.id}.md").read_text(encoding="utf-8")
+        if hashlib.sha256(markdown.encode()).hexdigest() != record["output_sha256"]:
+            raise StaleCacheError(
+                f"{config_dir.name}/{case.id}.md is not the output that was scored"
+            )
+        assertions = [
+            asdict(assertion)
+            for assertion in score(case.expect, Extraction(markdown=markdown), case.url)
+        ]
+        outcomes.append(
+            Outcome(
+                case.id,
+                record["config"],
+                Status(record["status"]),
+                record["reason"],
+                record["output_sha256"],
+                record["output_chars"],
+                assertions,
+                0.0,
+            )
+        )
+    return outcomes

@@ -1,4 +1,4 @@
-"""Benchmark runner: ``uv run python -m bench {run,report,verify}``.
+"""Benchmark runner: ``uv run python -m bench {run,report,verify,rescore-ceiling}``.
 
 The composition root of the benchmark: the only module that prints, builds the
 configs and writes the results files. See ``bench/README.md``.
@@ -22,6 +22,8 @@ from bench.model import ExtractorError, Status
 from bench.runner import (
     Config,
     Outcome,
+    StaleCacheError,
+    rescore_live,
     results_document,
     run,
     run_live,
@@ -120,6 +122,23 @@ def _ceilings(cases: list) -> dict:
     }
 
 
+def command_rescore_ceiling(args: argparse.Namespace) -> int:
+    """Re-score the cached ceiling Markdown with the current scorer: no network."""
+    ceilings = _load(CEILINGS)
+    if ceilings is None:
+        sys.exit(
+            f"{CEILINGS} is missing: run `uv run python -m bench run --live` first"
+        )
+    try:
+        outcomes = rescore_live(ceilings["service"], ceilings["results"], load_cases())
+    except (StaleCacheError, FileNotFoundError) as error:
+        sys.exit(f"{error}: run `uv run python -m bench run --live` instead")
+    ceilings["results"] = [outcome.record() for outcome in outcomes]
+    ceilings["rescored_on"] = datetime.now(UTC).date().isoformat()
+    CEILINGS.write_text(_dump(ceilings), encoding="utf-8")
+    return command_report(args)
+
+
 def command_report(_args: argparse.Namespace) -> int:
     results = _load(RESULTS)
     if results is None:
@@ -180,6 +199,11 @@ def _parser() -> argparse.ArgumentParser:
     commands.add_parser("report", help="regenerate bench/RESULTS.md").set_defaults(
         handler=command_report
     )
+
+    commands.add_parser(
+        "rescore-ceiling",
+        help="re-score the cached ceiling Markdown with the current scorer (no network)",
+    ).set_defaults(handler=command_rescore_ceiling)
 
     verify_parser = commands.add_parser(
         "verify", parents=[jobs], help="re-run offline and diff results.json"

@@ -24,6 +24,7 @@ Versions are pinned where each toolchain keeps them: `pyproject.toml`/`uv.lock` 
 uv run python -m bench run                    # every offline config × every case; writes results and RESULTS.md
 uv run python -m bench run --case ID --config ID   # a subset; prints failures, writes nothing
 uv run python -m bench run --live             # also the Jina Reader ceiling on the live URLs (network); not with --case/--config
+uv run python -m bench rescore-ceiling        # re-score the cached ceiling Markdown with the current scorer (no network)
 uv run python -m bench report                 # regenerate RESULTS.md from bench/results/*.json
 uv run python -m bench verify                 # re-run offline and diff results.json; exit 1 on any change
 ```
@@ -36,18 +37,18 @@ uv run python -m bench verify                 # re-run offline and diff results.
 - Each extractor gets the snapshot HTML and the capture's final URL, the base for relative links. `page.html` is decoded as a browser would, minus BOM sniffing: the `content-type` charset, else a `<meta charset>` near the start, else UTF-8; an unknown label is skipped, and undecodable bytes are replaced (`bench/corpus.py`). `rendered.html` is UTF-8.
 - The **pre-pass** (`bench/prepass.py`) is a rough prototype of the DOM pre-pass that v2 will own. It turns text-less markers into text (SVG labels, empty `role=img` labels, tick/cross icon-font classes outside buttons, marker cell classes like `td.checked`), gives lazy images their `src` over none or a `data:` placeholder, unhides `[hidden]` panels and inline `visibility: hidden` text, unwraps `<details>`, drops permalink anchors, makes `#anchor` links absolute on the page URL and replaces NBSP with spaces. It keeps the page's doctype, and adds none. Every local extractor is scored with and without it. The exact rules are in the module's docstrings and its tests.
 - `bench/scoring.py` implements the `expect` keys and matching rules of [`corpus/README.md`](../corpus/README.md), one function per key, with the Markdown syntax in `bench/markdown.py` and the matrix-row parser in `bench/rows.py`. It scores one assertion per expected item: `pass`, `fail` or `n/a`, for an output the subject cannot produce (rule in `corpus/README.md`). An extractor's `metadata` dict holds only the fields it can produce. The diagnostic and discovery keys become scorable once `webharvest` itself is a bench subject.
-- The **ceiling** (`--live`) sends each case URL, except the discovery cases, to Jina Reader (`r.jina.ai`, keyless, one request every 4 s, under its limit of 20 a minute) and scores the result against the same expectations. Live pages may have drifted from the snapshots. Remote services are a benchmark ceiling only, never part of the CLI; Firecrawl is not used (no account).
+- The **ceiling** (`--live`) sends each case URL, except the discovery cases, to Jina Reader (`r.jina.ai`, keyless, one request every 4 s, under its limit of 20 a minute) and scores the result against the same expectations. Live pages may have drifted from the snapshots. After a scorer change, `rescore-ceiling` scores the cached Markdown in `.cache/bench/output/jina-reader@live/` again, after checking each file against the `output_sha256` it was scored with, and records the date as `rescored_on`. The cache keeps the body only, so the service's metadata becomes `n/a`; `RESULTS.md` compares the ceiling on body assertions anyway. Remote services are a benchmark ceiling only, never part of the CLI; Firecrawl is not used (no account).
 - An extractor that fails is recorded as `error` and scored as empty output: a subprocess tool that exits non-zero, times out or prints unreadable output, or an in-process library that raises its own error type. Any other exception is a bench bug and stops the run. A case with nothing to extract (DNS failure, or the conditional `connect_timeout` case when the drop did not recur) is `skipped`.
 - **Timeouts.** A subprocess tool gets `TIMEOUT_S` (`bench/extractors/_subprocess.py`), far above the slowest page of a run (see `RESULTS.md`, "Runtime"). A timeout is not retried: it is an `error` whose reason says "timed out", and `verify` reports it as a change to look at, not as noise.
 
 ## Files
 
-| Path                            | Committed           | What                                                                    |
-| ------------------------------- | ------------------- | ----------------------------------------------------------------------- |
-| `results/results.json`          | yes                 | configs, corpus hashes and per-assertion outcomes: what `verify` checks |
-| `results/timings.json`          | yes                 | wall time per page; not verified                                        |
-| `results/ceilings.json`         | yes                 | Jina Reader on the live URLs, with the fetch date; not verified         |
-| `RESULTS.md`                    | yes                 | generated from the JSON files                                           |
-| `.cache/bench/output/<config>/` | **no** (gitignored) | extracted Markdown, one file per case                                   |
+| Path                            | Committed           | What                                                                          |
+| ------------------------------- | ------------------- | ----------------------------------------------------------------------------- |
+| `results/results.json`          | yes                 | configs, corpus hashes and per-assertion outcomes: what `verify` checks       |
+| `results/timings.json`          | yes                 | wall time per page; not verified                                              |
+| `results/ceilings.json`         | yes                 | Jina Reader on the live URLs, with the fetch and re-score dates; not verified |
+| `RESULTS.md`                    | yes                 | generated from the JSON files                                                 |
+| `.cache/bench/output/<config>/` | **no** (gitignored) | extracted Markdown, one file per case                                         |
 
 Extracted Markdown is third-party content and stays in `.cache/`. The results quote only manifest values and short structural facts (a code-block language, a reported date), never page text.
