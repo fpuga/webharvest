@@ -39,7 +39,7 @@ Each `meta.json` record holds:
 - `captured_at` (UTC), `user_agent` and `robots_allowed`;
 - `status`, plus selected response headers: `server`, `cf-ray`, `cf-mitigated`, `x-amzn-waf-action`, `content-security-policy`, `location` and others;
 - `bytes` and `sha256`;
-- `error_kind` (`dns_error`, `connect_timeout`, `timeout`, `connect_error` or `robots_disallowed`) and `error`;
+- `error_kind` (`dns_error`, `connect_timeout`, `timeout`, `connect_error`, `network_error` or `robots_disallowed`) and `error`. It classifies the capture's own failure; it is not a contract diagnostic code;
 - `wayback`: the closest Wayback Machine capture (`url`, `timestamp`, `status`) to the case's `incident.date`, or to now when it has none.
 
 ## Manifest format (`version: 1`)
@@ -106,7 +106,7 @@ Unquoted `yes`/`no` values are read as YAML booleans and mean the same. Marker w
 
 A row passes only if every column matches. An all-blank row therefore fails as soon as any value is `yes`.
 
-Diagnostic codes used here: `http_404`, `dns_error`, `waf_challenge` (AWS/CloudFront WAF: 403, or 202 + `x-amzn-waf-action: challenge`), `cloudflare_challenge` (`cf-mitigated: challenge`), `connect_timeout` and `image_evidence`. Final names follow the output contract (04).
+Diagnostic codes are the output contract's ("Diagnostic codes" in [ticket 04](../.scratch/harvester-v2/issues/04-output-contract.md); `webharvest --help` will own them). The cases use `http_error`, `dns_error`, `challenge`, `connect_timeout` and `image_evidence`. `challenge` covers every WAF or anti-bot block whatever the status, for example AWS WAF (403, or 202 with `x-amzn-waf-action: challenge`) and Cloudflare (`cf-mitigated: challenge`). The vendor goes in the contract's `detail`, which the corpus does not assert; each case's `notes` names it. The HTTP status of an `http_error` is not asserted either.
 
 ### Failure-pattern vocabulary
 

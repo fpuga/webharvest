@@ -156,7 +156,7 @@ class TestScorerValidation:
     def test_a_reproducible_case_without_a_failure_is_a_mismatch(self):
         assertions = [
             assertion("contains", "a", "pass"),
-            assertion("diagnostic", "http_404", "n/a"),
+            assertion("diagnostic", "http_error", "n/a"),
         ]
 
         assert self.verdict(assertions) == "**MISMATCH**: no failure"

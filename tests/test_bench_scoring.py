@@ -312,19 +312,19 @@ class TestMetadata:
 class TestDiagnostics:
     def test_not_applicable_for_plain_extractors(self):
         expect = {
-            "diagnostic": "http_404",
+            "diagnostic": "http_error",
             "diagnostics": ["image_evidence"],
-            "diagnostics_for": {"https://example.com/x/": "http_404"},
+            "diagnostics_for": {"https://example.com/x/": "http_error"},
             "discovery": {"min_pages": 2, "must_include": ["https://example.com/a"]},
         }
 
         assert {r[2] for r in outcomes(expect, md("body"))} == {NOT_APPLICABLE}
 
     def test_diagnostic_needs_the_code_and_no_content(self):
-        expect = {"diagnostic": "http_404"}
+        expect = {"diagnostic": "http_error"}
 
-        assert outcomes(expect, md("", diagnostics=("http_404",)))[0][2] == PASS
-        assert outcomes(expect, md("Oops", diagnostics=("http_404",)))[0][2] == FAIL
+        assert outcomes(expect, md("", diagnostics=("http_error",)))[0][2] == PASS
+        assert outcomes(expect, md("Oops", diagnostics=("http_error",)))[0][2] == FAIL
         assert outcomes(expect, md("", diagnostics=()))[0][2] == FAIL
 
     def test_diagnostics_alongside_content(self):
@@ -335,8 +335,8 @@ class TestDiagnostics:
         )
 
     def test_diagnostics_for_urls(self):
-        expect = {"diagnostics_for": {"https://example.com/x/": "http_404"}}
-        extraction = md("", url_diagnostics={"https://example.com/x/": ("http_404",)})
+        expect = {"diagnostics_for": {"https://example.com/x/": "http_error"}}
+        extraction = md("", url_diagnostics={"https://example.com/x/": ("http_error",)})
 
         assert outcomes(expect, extraction)[0][2] == PASS
 

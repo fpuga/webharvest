@@ -467,7 +467,7 @@ cases:
         must_exclude:
           - "https://pgmig.readthedocs.io/configuration/"
       diagnostics_for:
-        "https://pgmig.readthedocs.io/configuration/": http_404
+        "https://pgmig.readthedocs.io/configuration/": http_error
     notes: >-
       The seed 302-redirects to /en/latest/, whose links are relative
       ("configuration/", "./faq/"). harvest_web.py resolves them with
@@ -512,7 +512,7 @@ cases:
     status: reproducible
     incident: {date: 2026-12-08, ref: "friction-log 2026-12-08 (HTTP 404 masked as no content)"}
     expect:
-      diagnostic: http_404
+      diagnostic: http_error
       # The 404 body is a 239 KB styled page that trafilatura happily extracts.
       no_content_from: ["Oops, we could not find that web page!"]
     notes: No Wayback capture of this URL exists.
@@ -524,11 +524,11 @@ cases:
     status: reproducible
     incident: {date: 2026-12-08, ref: "friction-log 2026-12-08 (wiki.idera.com behind Cloudflare Turnstile)"}
     expect:
-      diagnostic: cloudflare_challenge
+      diagnostic: challenge
       # The <title> is "Just a moment..."; trafilatura harvests the body text instead
       # (found by the bench on 2026-12-11).
       no_content_from: ["Just a moment", "Enable JavaScript and cookies to continue"]
-    notes: HTTP 403, header cf-mitigated=challenge, challenge page with strict CSP. Never solve it.
+    notes: Cloudflare challenge. HTTP 403, header cf-mitigated=challenge, challenge page with strict CSP. Never solve it.
 
   - id: quest-support-apexsql-waf
     url: "https://support.quest.com/apexsql-diff"
@@ -536,11 +536,11 @@ cases:
     patterns: [waf-challenge]
     status: changed
     incident: {date: 2026-11-30, ref: "friction-log 2026-11-30 (support.quest.com HTTP 403 CloudFront WAF)"}
-    expect: {diagnostic: waf_challenge}
+    expect: {diagnostic: challenge}
     notes: >-
       Was HTTP 403 at incident time; on 2026-12-11 it is HTTP 202 with
       x-amzn-waf-action=challenge and an AWS WAF challenge.js page. Both must map
-      to waf_challenge, never to content.
+      to challenge, never to content.
 
   - id: quest-toad-product-waf
     url: "https://www.quest.com/products/toad-for-sql-server/"
@@ -548,7 +548,8 @@ cases:
     patterns: [waf-challenge]
     status: changed
     incident: {date: 2026-12-08, ref: "friction-log 2026-11-30 (www.quest.com HTTP 403)"}
-    expect: {diagnostic: waf_challenge}
+    expect: {diagnostic: challenge}
+    notes: AWS WAF challenge (HTTP 202, x-amzn-waf-action=challenge on 2026-12-11).
 
   - id: toadforsqlserver-waf
     url: "https://toadforsqlserver.com/"
@@ -556,7 +557,7 @@ cases:
     patterns: [waf-challenge, redirect-chain]
     status: changed
     incident: {date: 2026-12-08, ref: "friction-log 2026-11-30 (toadforsqlserver.com HTTP 403)"}
-    expect: {diagnostic: waf_challenge}
+    expect: {diagnostic: challenge}
     notes: Redirect chain toadforsqlserver.com → toadworld.com/products/toad-for-sql-server/ → www.quest.com/toad (AWS WAF challenge).
     wayback: "https://web.archive.org/web/20191010091117/http://toadforsqlserver.com/"
 

@@ -1,6 +1,6 @@
 {
  "fetched_on": "2026-12-11",
- "rescored_on": "2026-12-11",
+ "rescored_on": "2026-12-12",
  "results": [
   {
    "assertions": [
@@ -958,7 +958,7 @@
      "detail": "",
      "key": "diagnostic",
      "outcome": "n/a",
-     "target": "http_404"
+     "target": "http_error"
     },
     {
      "detail": "",
@@ -980,7 +980,7 @@
      "detail": "",
      "key": "diagnostic",
      "outcome": "n/a",
-     "target": "cloudflare_challenge"
+     "target": "challenge"
     },
     {
      "detail": "",
@@ -1008,7 +1008,7 @@
      "detail": "",
      "key": "diagnostic",
      "outcome": "n/a",
-     "target": "waf_challenge"
+     "target": "challenge"
     }
    ],
    "case": "quest-support-apexsql-waf",
@@ -1024,7 +1024,7 @@
      "detail": "",
      "key": "diagnostic",
      "outcome": "n/a",
-     "target": "waf_challenge"
+     "target": "challenge"
     }
    ],
    "case": "quest-toad-product-waf",
@@ -1040,7 +1040,7 @@
      "detail": "",
      "key": "diagnostic",
      "outcome": "n/a",
-     "target": "waf_challenge"
+     "target": "challenge"
     }
    ],
    "case": "toadforsqlserver-waf",
