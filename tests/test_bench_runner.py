@@ -1,14 +1,17 @@
 import hashlib
 import json
+import multiprocessing
 from dataclasses import dataclass, field
+from functools import partial
 from pathlib import Path
 
 import pytest
+from lxml import html as lxml_html
 
 from bench.corpus import Case
 from bench.model import Extraction, Page
 from bench.prepass import prepass
-from bench.runner import Config, StaleCacheError, rescore_live, run_one
+from bench.runner import Config, StaleCacheError, rescore_live, run, run_one
 
 
 pytestmark = pytest.mark.integration
@@ -112,3 +115,61 @@ class TestRescoreLive:
             rescore_live(
                 "jina-reader", [record], [case("blog", CEILING_EXPECT)], output_dir
             )
+
+
+SHARED_PARSER = lxml_html.HTMLParser(encoding="utf-8")
+"""Module-level, like ``bench/prepass.py``'s and readability-lxml's parsers."""
+
+
+@dataclass
+class SharedParserExtractor:
+    """Parses first with a parser every thread shares, then interns many unique names."""
+
+    name: str = "shared-parser"
+    family: str = "full-page"
+    command: str = "shared-parser"
+
+    def version(self) -> str:
+        return "1"
+
+    def extract(self, page: Page) -> Extraction:
+        lxml_html.document_fromstring(page.html.encode(), parser=SHARED_PARSER)
+        own = lxml_html.HTMLParser(encoding="utf-8")
+        for i in range(300):
+            tags = "".join(
+                f"<x{page.case_id}a{i}b{j} data-{page.case_id}-{i}-{j}='v'>t</x{page.case_id}a{i}b{j}>"
+                for j in range(30)
+            )
+            lxml_html.document_fromstring(f"<div>{tags}</div>".encode(), parser=own)
+        return Extraction(markdown="")
+
+
+def run_shared_parser_pool(root: Path) -> None:
+    """Run in a fresh process: the pool's threads have never used lxml."""
+    lxml_html.document_fromstring(b"<p>main</p>", parser=SHARED_PARSER)
+    ids = [f"c{n}" for n in range(8)]
+    for case_id in ids:
+        snapshot(root / "snapshots", case_id, "<p>page</p>")
+    run(
+        [Config(SharedParserExtractor(), prepass=None)],
+        [case(case_id, {}) for case_id in ids],
+        jobs=8,
+        run_task=partial(
+            run_one, output_dir=root / "output", snapshots=root / "snapshots"
+        ),
+    )
+
+
+class TestThreadPool:
+    def test_threads_whose_first_parser_is_shared_do_not_crash(self, tmp_path):
+        # Ticket 17: a thread adopts the libxml2 dictionary of the first parser it
+        # uses; with a shared parser that is another thread's, and the threads then
+        # corrupt it. A native abort kills the process, hence the child process.
+        child = multiprocessing.get_context("spawn").Process(
+            target=run_shared_parser_pool, args=(tmp_path,)
+        )
+        child.start()
+        child.join(timeout=60)
+        if child.is_alive():
+            child.kill()
+        assert child.exitcode == 0

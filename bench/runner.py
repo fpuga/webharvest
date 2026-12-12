@@ -15,6 +15,7 @@ from functools import partial
 from pathlib import Path
 
 import httpx
+from lxml import html as lxml_html
 
 from bench.corpus import (
     SNAPSHOTS,
@@ -136,13 +137,35 @@ def _outcome(
     )
 
 
-def run(configs: list[Config], cases: list[Case], *, jobs: int) -> list[Outcome]:
-    """Every config on every case it applies to, ordered by case then config."""
+def _own_lxml_dictionary() -> None:
+    """Give the calling pool thread its own libxml2 string dictionary.
+
+    lxml gives a thread, on its first parse, the dictionary of the parser it
+    parses with. A parser shared between threads (the pre-pass's, ``scope``'s,
+    readability-lxml's, trafilatura's) holds the dictionary of the last thread
+    that used it, so threads whose first parse is through it end up sharing one,
+    and libxml2 dictionaries are not thread-safe: glibc aborts with a corrupted
+    heap. A first parse through a fresh parser claims a new dictionary instead.
+    """
+    lxml_html.document_fromstring("<p></p>", parser=lxml_html.HTMLParser())
+
+
+def run(
+    configs: list[Config],
+    cases: list[Case],
+    *,
+    jobs: int,
+    run_task: Callable[[Config, Case], Outcome] = run_one,
+) -> list[Outcome]:
+    """Every config on every case it applies to, ordered by case then config.
+
+    ``run_task`` runs one config on one case: ``run_one`` with its directories.
+    """
     tasks = [
         (config, case) for case in cases for config in configs if _applies(config, case)
     ]
-    with ThreadPoolExecutor(max_workers=jobs) as pool:
-        return list(pool.map(lambda task: run_one(*task), tasks))
+    with ThreadPoolExecutor(max_workers=jobs, initializer=_own_lxml_dictionary) as pool:
+        return list(pool.map(lambda task: run_task(*task), tasks))
 
 
 def corpus_fingerprint(cases: Iterable[Case], configs: list[Config]) -> dict:
