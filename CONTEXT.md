@@ -5,3 +5,43 @@ Harvests web pages and documentation trees as faithful Markdown, and reports why
 ## Language
 
 The glossary is seeded by the output contract ([ticket 04](.scratch/harvester-v2/issues/04-output-contract.md)). Each entry has a bold term, a definition and an `_Avoid_:` list of synonyms.
+
+**Harvest**:
+One run of `webharvest page` or `webharvest crawl`: the URLs it was given or discovered, and the output directory it fills with Markdown files and a manifest.
+_Avoid_: scrape, crawl (for the whole run), job
+
+**Page**:
+One URL in a harvest and what was obtained from it: one outcome and, when it has content, one Markdown file.
+_Avoid_: document, article
+
+**Requested URL**:
+A URL the agent named: an argument of `page`, or the seed of `crawl`.
+_Avoid_: target
+
+**Discovered URL**:
+A URL a crawl found by itself, through a link, a sitemap or an iframe.
+_Avoid_: target, subpage
+
+**Manifest**:
+The machine-readable record of every page in a harvest, and the source of truth for their outcomes and diagnostics.
+_Avoid_: index, report
+
+**Outcome**:
+What happened to one URL in a harvest: `harvested` (content saved), `failed` (the site or the network prevented getting content) or `skipped` (webharvest chose not to process it).
+_Avoid_: status (reserved for the HTTP status), result
+
+**Diagnostic**:
+A coded, documented fact about one URL that its consumer must know: why it failed or was skipped, or what may be missing from its content. Has a stable code and a free-text detail. Not a log message.
+_Avoid_: error, warning, log
+
+**Render**:
+Loading a page in a headless browser and taking its DOM after its JavaScript has run.
+_Avoid_: headless fetch, browser mode
+
+**Escalation**:
+Moving from a static fetch to a render because the static HTML lacks the page's content.
+_Avoid_: fallback
+
+**Loss**:
+Content of the source that is missing from the Markdown of a page that has content.
+_Avoid_: dropped content, extraction gap

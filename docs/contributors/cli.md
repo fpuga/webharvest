@@ -29,7 +29,7 @@ The CLI is built with `argparse`. The entry point is `webharvest.cli:main(argv: 
 - stderr carries everything else: errors, notices and logs.
 - Errors are printed as `webharvest: error: <message>`, matching argparse's own style; logs as `webharvest: <level>: <message>`.
 
-The output format itself is pending the output contract ([ticket 04](../../.scratch/harvester-v2/issues/04-output-contract.md)).
+The output format is decided in the output contract ([ticket 04](../../.scratch/harvester-v2/issues/04-output-contract.md)) and not yet implemented; `--help` becomes its owner as the implementation slices land.
 
 ## Exit codes
 
@@ -41,4 +41,4 @@ Exit codes are values of `webharvest.exit_code.ExitCode`, never magic numbers:
 | 1    | `BUSINESS_ERROR` | The harvest failed for a reason outside webharvest.                             |
 | 2    | `ANOMALY`        | Invalid usage or configuration, or an internal error. argparse's errors exit 2. |
 
-The output contract completes the set (for example, success with warnings).
+The output contract ([ticket 04](../../.scratch/harvester-v2/issues/04-output-contract.md)) adds `3 PARTIAL`; it joins this table when the code implements it.
