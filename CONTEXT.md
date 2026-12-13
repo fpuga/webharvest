@@ -42,6 +42,10 @@ _Avoid_: headless fetch, browser mode
 Moving from a static fetch to a render because the static HTML lacks the page's content.
 _Avoid_: fallback
 
+**Main content**:
+The part of a page that webharvest converts to Markdown: the region the page marks as its main one, or the whole page when it marks none or the marked region holds too little of its text.
+_Avoid_: scope (reserved for crawl scope), boundary, article
+
 **Loss**:
 Content of the source that is missing from the Markdown of a page that has content.
 _Avoid_: dropped content, extraction gap

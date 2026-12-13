@@ -110,3 +110,13 @@ A recognised positive marker → `✓`, a recognised negative marker → `✗` (
 - `--download-images` downloads the images left in the extracted body to `<slug>.images/NN-<basename>` and rewrites the link to the local copy with the original URL as title: `![alt](a.images/01-x.png "https://…/x.png")`. A failed download keeps the absolute URL and adds `image_download_failed` (`detail`: how many and why); the page stays harvested. The manifest does not repeat the image mapping.
 - Inline `data:` images are **always** decoded to `<slug>.images/`, with or without the flag (no network cost, and base64 blobs would flood the Markdown), with the extension of their MIME type and no transcoding. Very large `data:` images are fog.
 - Documentation: `--help` (owner of the output format) documents the `<slug>.images/` folder, including the always-saved `data:` images; `skills/webharvest/SKILL.md` tells agents to copy `<slug>.images/` together with `<slug>.md`.
+
+## Comments
+
+**2026-12-13, inputs from [Choose the extraction strategy](06-extraction-strategy.md).** No decision here is reopened and 06 adds no flag or environment variable. It fills fields this contract already has; whoever writes `--help` takes these as input.
+
+- **Dates in ISO 8601.** `date_published` and `date_modified` are written as an ISO 8601 date-time with its offset when the source has one, else `YYYY-MM-DD`. A source value that does not parse as a date is not used (the field is omitted if no source has a valid one); human-readable dates are parsed only in unambiguous forms. Document the format in `--help`.
+- **`extractor`** (informative, not stable): the stages actually used, including whether the main content (`CONTEXT.md`) was the page's marked region or the whole body, and the converter with its version, e.g. `main(main)+markdownify 1.2.4` or `main(body)+markdownify 1.2.4`.
+- **`rendered` detail**: names the escalation signal that fired (`aria-busy`, `empty SPA root #app`, `near-empty main content`) besides the wait condition already agreed.
+- **`suspected_loss` detail**: the detector's signals and values, e.g. `text coverage 0.52; li 123→22`.
+- **Empty Markdown** converted from main content that has text is reported as `failed` with `no_content`; no new code.
