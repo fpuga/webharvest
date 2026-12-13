@@ -1,4 +1,4 @@
-"""Python extractors: trafilatura, readability-lxml → xberg, markitdown.
+"""Python extractors: trafilatura, readability-lxml → xberg, markitdown, and the scope converters.
 
 The versions in the ``bench`` dependency group run in-process. Another
 trafilatura version runs ``trafilatura_job.py`` in an isolated uv environment.
@@ -6,6 +6,7 @@ trafilatura version runs ``trafilatura_job.py`` in an isolated uv environment.
 
 import io
 import json
+import re
 import sys
 import warnings
 from collections.abc import Generator
@@ -17,6 +18,7 @@ from pathlib import Path
 from bench.extractors._frontmatter import split_frontmatter
 from bench.extractors._subprocess import read_json_object, run_tool
 from bench.model import Extraction, ExtractorError, Page
+from bench.scope import DESCRIPTION, scope
 
 
 with warnings.catch_warnings():
@@ -24,6 +26,8 @@ with warnings.catch_warnings():
     # SOCKS support on import.
     warnings.simplefilter("ignore")
     import html_to_markdown
+    import markdownify
+    from bs4 import BeautifulSoup, Tag
     from markitdown import MarkItDown, MarkItDownException, StreamInfo
     from readability import Document
     from readability.readability import Unparseable
@@ -174,3 +178,77 @@ class MarkItDownFullPage:
                 io.BytesIO(page.html.encode()), stream_info=info
             )
         return Extraction(markdown=result.markdown or "")
+
+
+CODE_LANGUAGE = re.compile(r"^(?:language|lang)-(.+)$")
+
+
+def code_language(pre: Tag) -> str:
+    """The language a ``<pre>`` declares: its own or its ``<code>``'s ``language-*`` class.
+
+    The HTML spec's convention for code, written by Prism, Hugo/Chroma and
+    highlight.js. ``""`` when the block declares none.
+    """
+    code = pre.find("code")
+    for element in (pre, code):
+        if element is None:
+            continue
+        for name in element.get("class") or []:
+            if match := CODE_LANGUAGE.match(name):
+                return match.group(1)
+    return ""
+
+
+@dataclass(frozen=True)
+class ScopeMarkdownify:
+    """The selector scope converted by markdownify, markitdown's HTML converter.
+
+    markitdown's options and cleanup (ATX headings; ``script`` and ``style``
+    removed) without its dependencies (magika, onnxruntime) or its subclass,
+    plus two public options (ticket 06): images in table cells are kept, and a
+    code block's language is read from its ``language-*`` class.
+    """
+
+    name: str = "scope-markdownify"
+    family: str = "boundary+converter"
+    command: str = (
+        f"{DESCRIPTION} → markdownify (ATX headings; script, style removed;"
+        " keep_inline_images_in=td,th; code_language_callback=language-*)"
+    )
+
+    def version(self) -> str:
+        return f"markdownify {version('markdownify')}"
+
+    def extract(self, page: Page) -> Extraction:
+        soup = BeautifulSoup(scope(page.html), "html.parser")
+        for element in soup(["script", "style"]):
+            element.extract()
+        # markdownify recurses over the DOM: a deeply nested page exceeds the limit.
+        with _library_errors("markdownify", RecursionError):
+            converter = markdownify.MarkdownConverter(
+                heading_style=markdownify.ATX,
+                keep_inline_images_in=["td", "th"],
+                code_language_callback=code_language,
+            )
+            markdown = converter.convert_soup(soup)
+        return Extraction(markdown=markdown.strip())
+
+
+@dataclass(frozen=True)
+class ScopeXberg:
+    """The selector scope converted by xberg html-to-markdown, a dependency-free Rust wheel."""
+
+    name: str = "scope-xberg"
+    family: str = "boundary+converter"
+    command: str = f"{DESCRIPTION} → html_to_markdown.convert(base_url)"
+
+    def version(self) -> str:
+        return f"html-to-markdown {version('html-to-markdown')}"
+
+    def extract(self, page: Page) -> Extraction:
+        options = html_to_markdown.ConversionOptions(
+            extract_metadata=False, base_url=page.url
+        )
+        with _library_errors("xberg", html_to_markdown.ConversionError):
+            markdown = html_to_markdown.convert(scope(page.html), options).content or ""
+        return Extraction(markdown=markdown)

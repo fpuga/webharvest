@@ -1,9 +1,9 @@
-"""The derived row of research 02: one tool for the body, others for the metadata.
+"""Derived rows: one tool for the body, another for the metadata.
 
-Body from the best boundary+converter config, author and published date from
+``BodyPlusMetadata`` is research 02's row: author and published date from
 trafilatura's metadata extractor, modified date from
-``htmldate.find_date(original_date=False)``: the probable shape of the
-ticket 06 strategy.
+``htmldate.find_date(original_date=False)``. ``BodyPlusDeclaredMetadata`` is
+ticket 06's: every field from what the page declares (``bench/metadata.py``).
 """
 
 from dataclasses import dataclass
@@ -12,6 +12,7 @@ from importlib.metadata import version
 import htmldate
 import trafilatura
 
+from bench.metadata import read_metadata
 from bench.model import Extraction, Extractor, ExtractorError, Page
 
 
@@ -53,3 +54,34 @@ class BodyPlusMetadata:
             "date_modified": modified or "",
         }
         return Extraction(markdown=body.markdown, metadata=metadata)
+
+
+@dataclass(frozen=True)
+class BodyPlusDeclaredMetadata:
+    """The body of ``body``, the metadata of ``bench/metadata.py``.
+
+    It reads the HTML the runner gives, pre-passed in a ``+pp`` config; the
+    pre-pass leaves JSON-LD, ``<meta>``, ``<time>`` and links with a path as
+    they are, so the result is the one on the original HTML.
+    """
+
+    body: Extractor
+    family: str = "derived"
+
+    @property
+    def name(self) -> str:
+        return f"{self.body.name}+meta"
+
+    @property
+    def command(self) -> str:
+        return (
+            f"body: {self.body.name}; author, date_published, date_modified: "
+            "bench/metadata.py (JSON-LD article, then <meta>, then byline/<time> in scope)"
+        )
+
+    def version(self) -> str:
+        return self.body.version()
+
+    def extract(self, page: Page) -> Extraction:
+        body = self.body.extract(page)
+        return Extraction(markdown=body.markdown, metadata=read_metadata(page.html))

@@ -1,12 +1,14 @@
 """The benchmarked configs: the shortlist of research 02, built here and only here."""
 
 from bench.corpus import RENDERED
-from bench.extractors.derived import BodyPlusMetadata
+from bench.extractors.derived import BodyPlusDeclaredMetadata, BodyPlusMetadata
 from bench.extractors.node import DEFUDDLE, READABILITY_TURNDOWN, Mdream
 from bench.extractors.python_libs import (
     HARVEST_WEB_FLAGS,
     MarkItDownFullPage,
     ReadabilityXberg,
+    ScopeMarkdownify,
+    ScopeXberg,
     Trafilatura,
 )
 from bench.extractors.rust import ScopeHtmd
@@ -52,6 +54,17 @@ plus defuddle, the best main-content extractor, one assertion behind mdream.
 """
 
 
+SCOPE_MARKDOWNIFY = ScopeMarkdownify()
+SCOPE_CONVERTERS = (SCOPE_MARKDOWNIFY, ScopeXberg())
+"""Converters that ship as Python packages, on htmd's scope (ticket 06).
+
+htmd ships only as a binary built with cargo, and markitdown pulls in magika and
+onnxruntime: these two would ship with webharvest's wheel. Measured with the
+pre-pass, on both inputs, like the 06 candidate. Last in the list, so the
+codes of the configs before them keep their meaning.
+"""
+
+
 def offline_configs() -> list[Config]:
     """Every config that runs from the snapshots, in report order."""
     return [
@@ -62,4 +75,10 @@ def offline_configs() -> list[Config]:
         *(Config(extractor, prepass=None, input=RENDERED) for extractor in HEADLESS),
         *(Config(extractor, prepass=prepass, input=RENDERED) for extractor in HEADLESS),
         Config(BodyPlusMetadata(body=SCOPE_HTMD), prepass=prepass),
+        *(Config(extractor, prepass=prepass) for extractor in SCOPE_CONVERTERS),
+        *(
+            Config(extractor, prepass=prepass, input=RENDERED)
+            for extractor in SCOPE_CONVERTERS
+        ),
+        Config(BodyPlusDeclaredMetadata(body=SCOPE_MARKDOWNIFY), prepass=prepass),
     ]

@@ -64,7 +64,7 @@
    "version": "readability-lxml 0.9, html-to-markdown 3.24.0"
   },
   {
-   "command": "scope(main, article, [role=main] | body) → htmd --ignored-tags head,script,style,noscript",
+   "command": "scope(main, article, [role=main] | body; body if < 10 % of its text) → htmd --ignored-tags head,script,style,noscript",
    "extractor": "scope-htmd",
    "family": "boundary+converter",
    "id": "scope-htmd@static",
@@ -136,7 +136,7 @@
    "version": "readability-lxml 0.9, html-to-markdown 3.24.0"
   },
   {
-   "command": "scope(main, article, [role=main] | body) → htmd --ignored-tags head,script,style,noscript",
+   "command": "scope(main, article, [role=main] | body; body if < 10 % of its text) → htmd --ignored-tags head,script,style,noscript",
    "extractor": "scope-htmd",
    "family": "boundary+converter",
    "id": "scope-htmd+pp@static",
@@ -163,7 +163,7 @@
    "version": "0.1.10"
   },
   {
-   "command": "scope(main, article, [role=main] | body) → htmd --ignored-tags head,script,style,noscript",
+   "command": "scope(main, article, [role=main] | body; body if < 10 % of its text) → htmd --ignored-tags head,script,style,noscript",
    "extractor": "scope-htmd",
    "family": "boundary+converter",
    "id": "scope-htmd@rendered",
@@ -190,7 +190,7 @@
    "version": "0.19.13"
   },
   {
-   "command": "scope(main, article, [role=main] | body) → htmd --ignored-tags head,script,style,noscript",
+   "command": "scope(main, article, [role=main] | body; body if < 10 % of its text) → htmd --ignored-tags head,script,style,noscript",
    "extractor": "scope-htmd",
    "family": "boundary+converter",
    "id": "scope-htmd+pp@rendered",
@@ -224,6 +224,51 @@
    "input": "static",
    "prepass": true,
    "version": "htmd-cli 0.5.6; trafilatura 2.4.0, htmldate 1.11.0"
+  },
+  {
+   "command": "scope(main, article, [role=main] | body; body if < 10 % of its text) → markdownify (ATX headings; script, style removed; keep_inline_images_in=td,th; code_language_callback=language-*)",
+   "extractor": "scope-markdownify",
+   "family": "boundary+converter",
+   "id": "scope-markdownify+pp@static",
+   "input": "static",
+   "prepass": true,
+   "version": "markdownify 1.2.4"
+  },
+  {
+   "command": "scope(main, article, [role=main] | body; body if < 10 % of its text) → html_to_markdown.convert(base_url)",
+   "extractor": "scope-xberg",
+   "family": "boundary+converter",
+   "id": "scope-xberg+pp@static",
+   "input": "static",
+   "prepass": true,
+   "version": "html-to-markdown 3.24.0"
+  },
+  {
+   "command": "scope(main, article, [role=main] | body; body if < 10 % of its text) → markdownify (ATX headings; script, style removed; keep_inline_images_in=td,th; code_language_callback=language-*)",
+   "extractor": "scope-markdownify",
+   "family": "boundary+converter",
+   "id": "scope-markdownify+pp@rendered",
+   "input": "rendered",
+   "prepass": true,
+   "version": "markdownify 1.2.4"
+  },
+  {
+   "command": "scope(main, article, [role=main] | body; body if < 10 % of its text) → html_to_markdown.convert(base_url)",
+   "extractor": "scope-xberg",
+   "family": "boundary+converter",
+   "id": "scope-xberg+pp@rendered",
+   "input": "rendered",
+   "prepass": true,
+   "version": "html-to-markdown 3.24.0"
+  },
+  {
+   "command": "body: scope-markdownify; author, date_published, date_modified: bench/metadata.py (JSON-LD article, then <meta>, then byline/<time> in scope)",
+   "extractor": "scope-markdownify+meta",
+   "family": "derived",
+   "id": "scope-markdownify+meta+pp@static",
+   "input": "static",
+   "prepass": true,
+   "version": "markdownify 1.2.4"
   }
  ],
  "corpus": {
@@ -1505,6 +1550,236 @@
      "detail": "",
      "key": "contains",
      "outcome": "pass",
+     "target": "Full list of features"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Backup files (both native SQL Server & Redgate SQL Backup Pro)"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Folders of SQL scripts (for source control)"
+    },
+    {
+     "detail": "",
+     "key": "rows",
+     "outcome": "pass",
+     "target": "Snapshots of the schema"
+    },
+    {
+     "detail": "",
+     "key": "rows",
+     "outcome": "pass",
+     "target": "Backup files (both native SQL Server"
+    },
+    {
+     "detail": "",
+     "key": "rows",
+     "outcome": "pass",
+     "target": "Folders of SQL scripts (for source control)"
+    }
+   ],
+   "case": "redgate-sql-compare-product",
+   "config": "scope-markdownify+pp@static",
+   "output_chars": 15027,
+   "output_sha256": "772bfdc240456504b28fb1adef2e0aff86d77579c6b0988ba6d909323ed8c818",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Full list of features"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Backup files (both native SQL Server & Redgate SQL Backup Pro)"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Folders of SQL scripts (for source control)"
+    },
+    {
+     "detail": "",
+     "key": "rows",
+     "outcome": "pass",
+     "target": "Snapshots of the schema"
+    },
+    {
+     "detail": "",
+     "key": "rows",
+     "outcome": "pass",
+     "target": "Backup files (both native SQL Server"
+    },
+    {
+     "detail": "",
+     "key": "rows",
+     "outcome": "pass",
+     "target": "Folders of SQL scripts (for source control)"
+    }
+   ],
+   "case": "redgate-sql-compare-product",
+   "config": "scope-xberg+pp@static",
+   "output_chars": 17128,
+   "output_sha256": "b46c88b4902e269184bdb63fe197fefb370b04442aaba756023ab16de498a8d7",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Full list of features"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Backup files (both native SQL Server & Redgate SQL Backup Pro)"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Folders of SQL scripts (for source control)"
+    },
+    {
+     "detail": "",
+     "key": "rows",
+     "outcome": "pass",
+     "target": "Snapshots of the schema"
+    },
+    {
+     "detail": "",
+     "key": "rows",
+     "outcome": "pass",
+     "target": "Backup files (both native SQL Server"
+    },
+    {
+     "detail": "",
+     "key": "rows",
+     "outcome": "pass",
+     "target": "Folders of SQL scripts (for source control)"
+    }
+   ],
+   "case": "redgate-sql-compare-product",
+   "config": "scope-markdownify+pp@rendered",
+   "output_chars": 15027,
+   "output_sha256": "0a6f95ab933af504c50cf6a2c01ddf2c38a8e213444cace006a112487267c70b",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Full list of features"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Backup files (both native SQL Server & Redgate SQL Backup Pro)"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Folders of SQL scripts (for source control)"
+    },
+    {
+     "detail": "",
+     "key": "rows",
+     "outcome": "pass",
+     "target": "Snapshots of the schema"
+    },
+    {
+     "detail": "",
+     "key": "rows",
+     "outcome": "pass",
+     "target": "Backup files (both native SQL Server"
+    },
+    {
+     "detail": "",
+     "key": "rows",
+     "outcome": "pass",
+     "target": "Folders of SQL scripts (for source control)"
+    }
+   ],
+   "case": "redgate-sql-compare-product",
+   "config": "scope-xberg+pp@rendered",
+   "output_chars": 17128,
+   "output_sha256": "3e99e7dcebe8b200952a3754c246a9fd71b6fbebaac11a1df438bc0f50bbb2df",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Full list of features"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Backup files (both native SQL Server & Redgate SQL Backup Pro)"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Folders of SQL scripts (for source control)"
+    },
+    {
+     "detail": "",
+     "key": "rows",
+     "outcome": "pass",
+     "target": "Snapshots of the schema"
+    },
+    {
+     "detail": "",
+     "key": "rows",
+     "outcome": "pass",
+     "target": "Backup files (both native SQL Server"
+    },
+    {
+     "detail": "",
+     "key": "rows",
+     "outcome": "pass",
+     "target": "Folders of SQL scripts (for source control)"
+    }
+   ],
+   "case": "redgate-sql-compare-product",
+   "config": "scope-markdownify+meta+pp@static",
+   "output_chars": 15027,
+   "output_sha256": "772bfdc240456504b28fb1adef2e0aff86d77579c6b0988ba6d909323ed8c818",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
      "target": "PostgreSQL schema comparison for faster, safer deployments"
     },
     {
@@ -2142,6 +2417,108 @@
    "config": "scope-htmd+meta+pp@static",
    "output_chars": 7725,
    "output_sha256": "b9a670afd1dee33ed20ccf33054b1a94823338ca23d44a90ea691fac42250fe7",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "PostgreSQL schema comparison for faster, safer deployments"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Auto-generates SQL scripts that handle object dependencies"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Supports PostgreSQL version 9 -latest"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "fail",
+     "target": "Ensure data security and compliance with monitoring and change traceability"
+    }
+   ],
+   "case": "redgate-pgcompare-product",
+   "config": "scope-markdownify+pp@static",
+   "output_chars": 7651,
+   "output_sha256": "6a81521336beb336d85c76ceea6b9ce0d1da4a6465fa916748c3e19fccd2e222",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "PostgreSQL schema comparison for faster, safer deployments"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Auto-generates SQL scripts that handle object dependencies"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Supports PostgreSQL version 9 -latest"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "fail",
+     "target": "Ensure data security and compliance with monitoring and change traceability"
+    }
+   ],
+   "case": "redgate-pgcompare-product",
+   "config": "scope-xberg+pp@static",
+   "output_chars": 7797,
+   "output_sha256": "6f3a5538c762fbe2b79021d1e122a999eb380d744085feab27b2b1ef4d2a6acb",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "PostgreSQL schema comparison for faster, safer deployments"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Auto-generates SQL scripts that handle object dependencies"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Supports PostgreSQL version 9 -latest"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "fail",
+     "target": "Ensure data security and compliance with monitoring and change traceability"
+    }
+   ],
+   "case": "redgate-pgcompare-product",
+   "config": "scope-markdownify+meta+pp@static",
+   "output_chars": 7651,
+   "output_sha256": "6a81521336beb336d85c76ceea6b9ce0d1da4a6465fa916748c3e19fccd2e222",
    "reason": null,
    "status": "ok"
   },
@@ -3001,6 +3378,176 @@
      "detail": "",
      "key": "contains",
      "outcome": "pass",
+     "target": "Subscription options"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "No. of user licenses"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "fail",
+     "target": "Loading price"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "fail",
+     "target": "\\d+/user/year"
+    }
+   ],
+   "case": "redgate-pgcompare-pricing",
+   "config": "scope-markdownify+pp@static",
+   "output_chars": 2579,
+   "output_sha256": "49ae17cb46f86f79aee17d843f88214cbab963278976797837dce7959c3b2381",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Subscription options"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "No. of user licenses"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "fail",
+     "target": "Loading price"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "fail",
+     "target": "\\d+/user/year"
+    }
+   ],
+   "case": "redgate-pgcompare-pricing",
+   "config": "scope-xberg+pp@static",
+   "output_chars": 2951,
+   "output_sha256": "7d0d668893ce1e89ba5f7daa8579658d06cdab6e92373e136b45a4f49e8740db",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Subscription options"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "No. of user licenses"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": "Loading price"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "pass",
+     "target": "\\d+/user/year"
+    }
+   ],
+   "case": "redgate-pgcompare-pricing",
+   "config": "scope-markdownify+pp@rendered",
+   "output_chars": 2489,
+   "output_sha256": "0c7a7bc388d88da12153d97be8a100a116acca8150493759888d2338d361e55e",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Subscription options"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "No. of user licenses"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": "Loading price"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "pass",
+     "target": "\\d+/user/year"
+    }
+   ],
+   "case": "redgate-pgcompare-pricing",
+   "config": "scope-xberg+pp@rendered",
+   "output_chars": 2825,
+   "output_sha256": "1a5451c98bf7adddd58d19a26e94e9facdee0e163bbda8701c9985e43d45a3c1",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Subscription options"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "No. of user licenses"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "fail",
+     "target": "Loading price"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "fail",
+     "target": "\\d+/user/year"
+    }
+   ],
+   "case": "redgate-pgcompare-pricing",
+   "config": "scope-markdownify+meta+pp@static",
+   "output_chars": 2579,
+   "output_sha256": "49ae17cb46f86f79aee17d843f88214cbab963278976797837dce7959c3b2381",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
      "target": "The table below shows which data types can be compared:"
     },
     {
@@ -3524,6 +4071,90 @@
    "config": "scope-htmd+meta+pp@static",
    "output_chars": 2370,
    "output_sha256": "46589fa38f7a67fac1584d4594ff059c19000960ee19a2cb118cfb23515f83cb",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "The table below shows which data types can be compared:"
+    },
+    {
+     "detail": "",
+     "key": "images",
+     "outcome": "pass",
+     "target": "https://documentation.red-gate.com/sdc/files/322737766/322737767/1/1765363299130/DataCompareAllowedDataConversions.png"
+    },
+    {
+     "detail": "",
+     "key": "diagnostics",
+     "outcome": "n/a",
+     "target": "image_evidence"
+    }
+   ],
+   "case": "redgate-sdc-data-types-png",
+   "config": "scope-markdownify+pp@static",
+   "output_chars": 2411,
+   "output_sha256": "46048bc71fbf8f40db9d6954bbfda83ebde68cc595a833acb990244919ab97d3",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "The table below shows which data types can be compared:"
+    },
+    {
+     "detail": "",
+     "key": "images",
+     "outcome": "pass",
+     "target": "https://documentation.red-gate.com/sdc/files/322737766/322737767/1/1765363299130/DataCompareAllowedDataConversions.png"
+    },
+    {
+     "detail": "",
+     "key": "diagnostics",
+     "outcome": "n/a",
+     "target": "image_evidence"
+    }
+   ],
+   "case": "redgate-sdc-data-types-png",
+   "config": "scope-xberg+pp@static",
+   "output_chars": 1775,
+   "output_sha256": "babc9c96072368e00bd16a240b73380c8304456b17d6f3d8352ba1c5484a7657",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "The table below shows which data types can be compared:"
+    },
+    {
+     "detail": "",
+     "key": "images",
+     "outcome": "pass",
+     "target": "https://documentation.red-gate.com/sdc/files/322737766/322737767/1/1765363299130/DataCompareAllowedDataConversions.png"
+    },
+    {
+     "detail": "",
+     "key": "diagnostics",
+     "outcome": "n/a",
+     "target": "image_evidence"
+    }
+   ],
+   "case": "redgate-sdc-data-types-png",
+   "config": "scope-markdownify+meta+pp@static",
+   "output_chars": 2411,
+   "output_sha256": "46048bc71fbf8f40db9d6954bbfda83ebde68cc595a833acb990244919ab97d3",
    "reason": null,
    "status": "ok"
   },
@@ -4374,6 +5005,176 @@
    "config": "scope-htmd+meta+pp@static",
    "output_chars": 16906,
    "output_sha256": "3e4401f4542a3a7634845f9a46a6579f7fbd5450ac7bd64134559a14042fed04",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Aborts the deployment if there are any deployment warnings at or above the warning level specified."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "sco /activateSerial:123-456-789012-ABCD"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "/abortonwarnings:<warning level>"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "/verbose"
+    }
+   ],
+   "case": "redgate-sco-command-line-switches",
+   "config": "scope-markdownify+pp@static",
+   "output_chars": 16487,
+   "output_sha256": "bf0b203f8c776081272de7e822cc74a1c8a7804526ab8e6d49ee78e1b4066ad2",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Aborts the deployment if there are any deployment warnings at or above the warning level specified."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "sco /activateSerial:123-456-789012-ABCD"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "/abortonwarnings:<warning level>"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "/verbose"
+    }
+   ],
+   "case": "redgate-sco-command-line-switches",
+   "config": "scope-xberg+pp@static",
+   "output_chars": 17232,
+   "output_sha256": "3d0ffef93fc5e11a79924298db1f2b0dd1ba10f120ea29162c6d8cc5109b0af7",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Aborts the deployment if there are any deployment warnings at or above the warning level specified."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "sco /activateSerial:123-456-789012-ABCD"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "/abortonwarnings:<warning level>"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "/verbose"
+    }
+   ],
+   "case": "redgate-sco-command-line-switches",
+   "config": "scope-markdownify+pp@rendered",
+   "output_chars": 22883,
+   "output_sha256": "752ceb442301975791de43cab5fbf02e23ccf632c0dd2d824a84ff86a44f8705",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Aborts the deployment if there are any deployment warnings at or above the warning level specified."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "sco /activateSerial:123-456-789012-ABCD"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "/abortonwarnings:<warning level>"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "/verbose"
+    }
+   ],
+   "case": "redgate-sco-command-line-switches",
+   "config": "scope-xberg+pp@rendered",
+   "output_chars": 22190,
+   "output_sha256": "482b454cb056b7a62a85cddfb126c40b8ab68c41c8508f60ac0d7f3760da9b92",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Aborts the deployment if there are any deployment warnings at or above the warning level specified."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "sco /activateSerial:123-456-789012-ABCD"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "/abortonwarnings:<warning level>"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "/verbose"
+    }
+   ],
+   "case": "redgate-sco-command-line-switches",
+   "config": "scope-markdownify+meta+pp@static",
+   "output_chars": 16487,
+   "output_sha256": "bf0b203f8c776081272de7e822cc74a1c8a7804526ab8e6d49ee78e1b4066ad2",
    "reason": null,
    "status": "ok"
   },
@@ -5256,6 +6057,144 @@
     {
      "detail": "",
      "key": "contains",
+     "outcome": "pass",
+     "target": "Connectivity to Servers and Clouds"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Data-tier application packages (DACPAC)"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Schedule tasks with the command-line interface (CLI)"
+    },
+    {
+     "detail": "",
+     "key": "rows",
+     "outcome": "pass",
+     "target": "SQL Server 2025"
+    },
+    {
+     "detail": "",
+     "key": "rows",
+     "outcome": "pass",
+     "target": "Data-tier application packages (DACPAC)"
+    },
+    {
+     "detail": "",
+     "key": "rows",
+     "outcome": "pass",
+     "target": "Schedule tasks with the command-line interface (CLI)"
+    }
+   ],
+   "case": "devart-sql-schemacompare-editions",
+   "config": "scope-markdownify+pp@static",
+   "output_chars": 13284,
+   "output_sha256": "d864eecbacd1030c13bb1e5ec881a0d3fd9a39d44c5442f99e75dbde0d7ab1be",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Connectivity to Servers and Clouds"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Data-tier application packages (DACPAC)"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Schedule tasks with the command-line interface (CLI)"
+    },
+    {
+     "detail": "",
+     "key": "rows",
+     "outcome": "pass",
+     "target": "SQL Server 2025"
+    },
+    {
+     "detail": "",
+     "key": "rows",
+     "outcome": "pass",
+     "target": "Data-tier application packages (DACPAC)"
+    },
+    {
+     "detail": "",
+     "key": "rows",
+     "outcome": "pass",
+     "target": "Schedule tasks with the command-line interface (CLI)"
+    }
+   ],
+   "case": "devart-sql-schemacompare-editions",
+   "config": "scope-xberg+pp@static",
+   "output_chars": 14023,
+   "output_sha256": "afb889adaa9fdaf24b141bfa1ab30fd1551c1f6505461d594ddc90d7bb600922",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Connectivity to Servers and Clouds"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Data-tier application packages (DACPAC)"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Schedule tasks with the command-line interface (CLI)"
+    },
+    {
+     "detail": "",
+     "key": "rows",
+     "outcome": "pass",
+     "target": "SQL Server 2025"
+    },
+    {
+     "detail": "",
+     "key": "rows",
+     "outcome": "pass",
+     "target": "Data-tier application packages (DACPAC)"
+    },
+    {
+     "detail": "",
+     "key": "rows",
+     "outcome": "pass",
+     "target": "Schedule tasks with the command-line interface (CLI)"
+    }
+   ],
+   "case": "devart-sql-schemacompare-editions",
+   "config": "scope-markdownify+meta+pp@static",
+   "output_chars": 13284,
+   "output_sha256": "d864eecbacd1030c13bb1e5ec881a0d3fd9a39d44c5442f99e75dbde0d7ab1be",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
      "outcome": "fail",
      "target": "Basic features edition"
     },
@@ -5956,6 +6895,146 @@
     {
      "detail": "",
      "key": "contains",
+     "outcome": "fail",
+     "target": "Basic features edition"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Full-featured edition"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Price does not include taxes"
+    }
+   ],
+   "case": "devart-sql-schemacompare-ordering",
+   "config": "scope-markdownify+pp@static",
+   "output_chars": 1682,
+   "output_sha256": "c1427fefdbdd1d2f0e1edf6cc5a0bf979d6095044834dae5baaa7b765360322d",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Basic features edition"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Full-featured edition"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Price does not include taxes"
+    }
+   ],
+   "case": "devart-sql-schemacompare-ordering",
+   "config": "scope-xberg+pp@static",
+   "output_chars": 2117,
+   "output_sha256": "ba9b1f7c321cb240182b8c579951e7ae5401710f913a36c208950418655a6799",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Basic features edition"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Full-featured edition"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Price does not include taxes"
+    }
+   ],
+   "case": "devart-sql-schemacompare-ordering",
+   "config": "scope-markdownify+pp@rendered",
+   "output_chars": 2891,
+   "output_sha256": "f5db0191b97f64b5781098da965b19d3a4ebb0b93244feb436cdb3eb2a335cf1",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Basic features edition"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Full-featured edition"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Price does not include taxes"
+    }
+   ],
+   "case": "devart-sql-schemacompare-ordering",
+   "config": "scope-xberg+pp@rendered",
+   "output_chars": 3862,
+   "output_sha256": "b2dda26e09201ec7c17eb4fb7f2d8a4adc5e23ad26f8f24f6f4a3e4c9ffefcdc",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Basic features edition"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Full-featured edition"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Price does not include taxes"
+    }
+   ],
+   "case": "devart-sql-schemacompare-ordering",
+   "config": "scope-markdownify+meta+pp@static",
+   "output_chars": 1682,
+   "output_sha256": "c1427fefdbdd1d2f0e1edf6cc5a0bf979d6095044834dae5baaa7b765360322d",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
      "outcome": "pass",
      "target": "has no configuration file"
     },
@@ -6594,6 +7673,108 @@
    "config": "scope-htmd+meta+pp@static",
    "output_chars": 10258,
    "output_sha256": "19dcce300aa9d0895f6a03ac6638ff7f8ac993038800e481e7da96f16d5bb76b",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "has no configuration file"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Exit codes"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Show help for any command."
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "pass",
+     "target": "\\]\\(https://pgmig\\.readthedocs\\.io/?#"
+    }
+   ],
+   "case": "pgmig-configuration",
+   "config": "scope-markdownify+pp@static",
+   "output_chars": 5575,
+   "output_sha256": "5d07e51c74987fcd4120ad19f6c60fc387674dae05e209b9f732f70a649c4239",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "has no configuration file"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Exit codes"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Show help for any command."
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "pass",
+     "target": "\\]\\(https://pgmig\\.readthedocs\\.io/?#"
+    }
+   ],
+   "case": "pgmig-configuration",
+   "config": "scope-xberg+pp@static",
+   "output_chars": 6522,
+   "output_sha256": "a96eb304f866f8c1f50aed0fb024f0b555507427767971b8984b4a879664895e",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "has no configuration file"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Exit codes"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Show help for any command."
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "pass",
+     "target": "\\]\\(https://pgmig\\.readthedocs\\.io/?#"
+    }
+   ],
+   "case": "pgmig-configuration",
+   "config": "scope-markdownify+meta+pp@static",
+   "output_chars": 5575,
+   "output_sha256": "5d07e51c74987fcd4120ad19f6c60fc387674dae05e209b9f732f70a649c4239",
    "reason": null,
    "status": "ok"
   },
@@ -7363,6 +8544,126 @@
      "detail": "",
      "key": "contains",
      "outcome": "pass",
+     "target": "Synchronous equivalent of"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "PgmigDbIdleTimeoutError"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "PgmigUnsupportedError"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "The database is in a state that pgmig does not yet support."
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "pass",
+     "target": "\\]\\(https://pgmig\\.readthedocs\\.io/?#"
+    }
+   ],
+   "case": "pgmig-reference-api",
+   "config": "scope-markdownify+pp@static",
+   "output_chars": 6096,
+   "output_sha256": "5584688714c7ade32ada8fd9cb317ab42c285f40a0dac298757017f63c803773",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Synchronous equivalent of"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "PgmigDbIdleTimeoutError"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "PgmigUnsupportedError"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "The database is in a state that pgmig does not yet support."
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "pass",
+     "target": "\\]\\(https://pgmig\\.readthedocs\\.io/?#"
+    }
+   ],
+   "case": "pgmig-reference-api",
+   "config": "scope-xberg+pp@static",
+   "output_chars": 8565,
+   "output_sha256": "6a223730fb4d973128621020cdc62d9bc27bd46bec87808addff0cd6c065b69d",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Synchronous equivalent of"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "PgmigDbIdleTimeoutError"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "PgmigUnsupportedError"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "The database is in a state that pgmig does not yet support."
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "pass",
+     "target": "\\]\\(https://pgmig\\.readthedocs\\.io/?#"
+    }
+   ],
+   "case": "pgmig-reference-api",
+   "config": "scope-markdownify+meta+pp@static",
+   "output_chars": 6096,
+   "output_sha256": "5584688714c7ade32ada8fd9cb317ab42c285f40a0dac298757017f63c803773",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
      "target": "Which build should I install?"
     },
     {
@@ -7886,6 +9187,90 @@
    "config": "scope-htmd+meta+pp@static",
    "output_chars": 3876,
    "output_sha256": "3b2b6bec27fc05a189e7319f4434077f77178b656eb47675c55c6d8ba50f9c17",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Which build should I install?"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Do I need libpq installed?"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Internal benchmarks showed it about 10% faster than asyncpg."
+    }
+   ],
+   "case": "pgmig-faq",
+   "config": "scope-markdownify+pp@static",
+   "output_chars": 2951,
+   "output_sha256": "8a30fc61acaa7570b6a4716e720dd3b260214a7048219a7eaf08753fb9b2f25a",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Which build should I install?"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Do I need libpq installed?"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Internal benchmarks showed it about 10% faster than asyncpg."
+    }
+   ],
+   "case": "pgmig-faq",
+   "config": "scope-xberg+pp@static",
+   "output_chars": 2693,
+   "output_sha256": "19370b4e4375e0e58bb03be78e111e15959f5f14344ba67c1581314d7e32aed5",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Which build should I install?"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Do I need libpq installed?"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Internal benchmarks showed it about 10% faster than asyncpg."
+    }
+   ],
+   "case": "pgmig-faq",
+   "config": "scope-markdownify+meta+pp@static",
+   "output_chars": 2951,
+   "output_sha256": "8a30fc61acaa7570b6a4716e720dd3b260214a7048219a7eaf08753fb9b2f25a",
    "reason": null,
    "status": "ok"
   },
@@ -8532,6 +9917,108 @@
    "config": "scope-htmd+meta+pp@static",
    "output_chars": 19478,
    "output_sha256": "f05af0511e311ed37f3ff66ab762e0f81d087457a2be568fc524095322af55d3",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Problems or missing feature?"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Added support for GENERATED COLUMN"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Fixed issue on DATA COMPARE when key fields name contains uppercase letters"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Added support for COMMENT ON statement for all objects"
+    }
+   ],
+   "case": "pgdiff-ghpages-trailing",
+   "config": "scope-markdownify+pp@static",
+   "output_chars": 19416,
+   "output_sha256": "a64c6aaa8b5038a6c8fb4b7432ebd460ab8fac0621474c5c818c3a053a7c8048",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Problems or missing feature?"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Added support for GENERATED COLUMN"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Fixed issue on DATA COMPARE when key fields name contains uppercase letters"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Added support for COMMENT ON statement for all objects"
+    }
+   ],
+   "case": "pgdiff-ghpages-trailing",
+   "config": "scope-xberg+pp@static",
+   "output_chars": 19314,
+   "output_sha256": "f847a7de569806af458773857014b75f137f33e9c1a08b91c635554e3771cae3",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Problems or missing feature?"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Added support for GENERATED COLUMN"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Fixed issue on DATA COMPARE when key fields name contains uppercase letters"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Added support for COMMENT ON statement for all objects"
+    }
+   ],
+   "case": "pgdiff-ghpages-trailing",
+   "config": "scope-markdownify+meta+pp@static",
+   "output_chars": 19416,
+   "output_sha256": "a64c6aaa8b5038a6c8fb4b7432ebd460ab8fac0621474c5c818c3a053a7c8048",
    "reason": null,
    "status": "ok"
   },
@@ -9415,6 +10902,144 @@
      "detail": "",
      "key": "contains",
      "outcome": "pass",
+     "target": "32-bit version"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Line charts"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Candlestick charts"
+    },
+    {
+     "detail": "",
+     "key": "rows",
+     "outcome": "pass",
+     "target": "64-bit version"
+    },
+    {
+     "detail": "",
+     "key": "rows",
+     "outcome": "pass",
+     "target": "Line charts"
+    },
+    {
+     "detail": "",
+     "key": "rows",
+     "outcome": "pass",
+     "target": "Support for SQL queries that contain parameters (SQL Templates)"
+    }
+   ],
+   "case": "altova-databasespy-editions",
+   "config": "scope-markdownify+pp@static",
+   "output_chars": 18397,
+   "output_sha256": "53d7b6cefab014d5bb19afe0eba1f96333a922e3aabf16282c06956ce3725fd5",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "32-bit version"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Line charts"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Candlestick charts"
+    },
+    {
+     "detail": "",
+     "key": "rows",
+     "outcome": "pass",
+     "target": "64-bit version"
+    },
+    {
+     "detail": "",
+     "key": "rows",
+     "outcome": "pass",
+     "target": "Line charts"
+    },
+    {
+     "detail": "",
+     "key": "rows",
+     "outcome": "pass",
+     "target": "Support for SQL queries that contain parameters (SQL Templates)"
+    }
+   ],
+   "case": "altova-databasespy-editions",
+   "config": "scope-xberg+pp@static",
+   "output_chars": 25741,
+   "output_sha256": "8ffe7df55f2720ac84ca6e191a4541fbffc0f1377643fac00373ca3efe985811",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "32-bit version"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Line charts"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Candlestick charts"
+    },
+    {
+     "detail": "",
+     "key": "rows",
+     "outcome": "pass",
+     "target": "64-bit version"
+    },
+    {
+     "detail": "",
+     "key": "rows",
+     "outcome": "pass",
+     "target": "Line charts"
+    },
+    {
+     "detail": "",
+     "key": "rows",
+     "outcome": "pass",
+     "target": "Support for SQL queries that contain parameters (SQL Templates)"
+    }
+   ],
+   "case": "altova-databasespy-editions",
+   "config": "scope-markdownify+meta+pp@static",
+   "output_chars": 18397,
+   "output_sha256": "53d7b6cefab014d5bb19afe0eba1f96333a922e3aabf16282c06956ce3725fd5",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
      "target": "Version 2027 of Altova DatabaseSpy was announced on October 29, 2026."
     },
     {
@@ -10280,6 +11905,144 @@
    "config": "scope-htmd+meta+pp@static",
    "output_chars": 59731,
    "output_sha256": "8db0d30d9b0934011cc070a30544d7e657f270498a47cda24ef0fe2d9413da8f",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Version 2027 of Altova DatabaseSpy was announced on October 29, 2026."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "2026r2 (May 27, 2026)"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "2025r2 (March 25, 2025)"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Support for PostgreSQL 17"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Undo support for projects"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Support for Teradata 16"
+    }
+   ],
+   "case": "altova-databasespy-whatsnew",
+   "config": "scope-markdownify+pp@static",
+   "output_chars": 39805,
+   "output_sha256": "56efeee471cef4fa42f3d9585e14cb58dd07ebdd91d052cad1e8e3649b80b460",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Version 2027 of Altova DatabaseSpy was announced on October 29, 2026."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "2026r2 (May 27, 2026)"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "2025r2 (March 25, 2025)"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Support for PostgreSQL 17"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Undo support for projects"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Support for Teradata 16"
+    }
+   ],
+   "case": "altova-databasespy-whatsnew",
+   "config": "scope-xberg+pp@static",
+   "output_chars": 66975,
+   "output_sha256": "1a8f8cafd095d25f484bbc6527cf149f245f8c328b4939c28a475bef057a42bd",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Version 2027 of Altova DatabaseSpy was announced on October 29, 2026."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "2026r2 (May 27, 2026)"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "2025r2 (March 25, 2025)"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Support for PostgreSQL 17"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Undo support for projects"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Support for Teradata 16"
+    }
+   ],
+   "case": "altova-databasespy-whatsnew",
+   "config": "scope-markdownify+meta+pp@static",
+   "output_chars": 39805,
+   "output_sha256": "56efeee471cef4fa42f3d9585e14cb58dd07ebdd91d052cad1e8e3649b80b460",
    "reason": null,
    "status": "ok"
   },
@@ -11162,6 +12925,144 @@
     {
      "detail": "",
      "key": "contains",
+     "outcome": "pass",
+     "target": "Native or natively compressed database backup"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Create rollback script"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Differential snapshot"
+    },
+    {
+     "detail": "",
+     "key": "rows",
+     "outcome": "pass",
+     "target": "Native or natively compressed database backup"
+    },
+    {
+     "detail": "",
+     "key": "rows",
+     "outcome": "pass",
+     "target": "Create rollback script"
+    },
+    {
+     "detail": "",
+     "key": "rows",
+     "outcome": "pass",
+     "target": "Comparison and synchronization of edge constraints"
+    }
+   ],
+   "case": "apexsql-diff-product-wayback",
+   "config": "scope-markdownify+pp@static",
+   "output_chars": 30427,
+   "output_sha256": "84d3245f36e9fe3b10ed988dc419bb3a9c33ec970490f098a5d12b6f688c7efa",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Native or natively compressed database backup"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Create rollback script"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Differential snapshot"
+    },
+    {
+     "detail": "row not found",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Native or natively compressed database backup"
+    },
+    {
+     "detail": "row not found",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Create rollback script"
+    },
+    {
+     "detail": "row not found",
+     "key": "rows",
+     "outcome": "fail",
+     "target": "Comparison and synchronization of edge constraints"
+    }
+   ],
+   "case": "apexsql-diff-product-wayback",
+   "config": "scope-xberg+pp@static",
+   "output_chars": 0,
+   "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Native or natively compressed database backup"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Create rollback script"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Differential snapshot"
+    },
+    {
+     "detail": "",
+     "key": "rows",
+     "outcome": "pass",
+     "target": "Native or natively compressed database backup"
+    },
+    {
+     "detail": "",
+     "key": "rows",
+     "outcome": "pass",
+     "target": "Create rollback script"
+    },
+    {
+     "detail": "",
+     "key": "rows",
+     "outcome": "pass",
+     "target": "Comparison and synchronization of edge constraints"
+    }
+   ],
+   "case": "apexsql-diff-product-wayback",
+   "config": "scope-markdownify+meta+pp@static",
+   "output_chars": 30427,
+   "output_sha256": "84d3245f36e9fe3b10ed988dc419bb3a9c33ec970490f098a5d12b6f688c7efa",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
      "outcome": "fail",
      "target": "IgnoreWithNoCheck [iwnc]"
     },
@@ -11800,6 +13701,108 @@
    "config": "scope-htmd+meta+pp@static",
    "output_chars": 43813,
    "output_sha256": "1f3f7d32780d30137ffbdf7ae5106df929d7a192b40a6c53ff99adf361b34a86",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "IgnoreWithNoCheck [iwnc]"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "UseDropAndCreateTables [udct]"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "/ignore_table_attributes:ico ifd ifc"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "/struct_sync_options:iddo ith sud"
+    }
+   ],
+   "case": "apexsql-kb-cli-switches-wayback",
+   "config": "scope-markdownify+pp@static",
+   "output_chars": 42959,
+   "output_sha256": "47011d77b95af04ba03d6c7738320d2c90a1769d767a16dcbca2c110a30ac187",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "IgnoreWithNoCheck [iwnc]"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "UseDropAndCreateTables [udct]"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "/ignore_table_attributes:ico ifd ifc"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "/struct_sync_options:iddo ith sud"
+    }
+   ],
+   "case": "apexsql-kb-cli-switches-wayback",
+   "config": "scope-xberg+pp@static",
+   "output_chars": 52705,
+   "output_sha256": "c59740dc95d4dfcef94a1827541613048ed5e1f3bb30ecf910677158f5f9f1a6",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "IgnoreWithNoCheck [iwnc]"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "UseDropAndCreateTables [udct]"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "/ignore_table_attributes:ico ifd ifc"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "/struct_sync_options:iddo ith sud"
+    }
+   ],
+   "case": "apexsql-kb-cli-switches-wayback",
+   "config": "scope-markdownify+meta+pp@static",
+   "output_chars": 42959,
+   "output_sha256": "47011d77b95af04ba03d6c7738320d2c90a1769d767a16dcbca2c110a30ac187",
    "reason": null,
    "status": "ok"
   },
@@ -12959,6 +14962,236 @@
      "detail": "",
      "key": "contains",
      "outcome": "pass",
+     "target": "Getting started with"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Showing changes"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Today we are releasing the"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": "https://planetscale.com#"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "author"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "date_published"
+    }
+   ],
+   "case": "planetscale-schemadiff-blog",
+   "config": "scope-markdownify+pp@static",
+   "output_chars": 4246,
+   "output_sha256": "856d332b811e46e1f2d11f8b544fe9b6a334d9b62530c8f245e223f4bef843aa",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Getting started with"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Showing changes"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Today we are releasing the"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": "https://planetscale.com#"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "author"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "date_published"
+    }
+   ],
+   "case": "planetscale-schemadiff-blog",
+   "config": "scope-xberg+pp@static",
+   "output_chars": 4546,
+   "output_sha256": "6390ed125c7bd310ceb4b9cb6d0cc328978ec9302a6a8c199e8618b889755026",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Getting started with"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Showing changes"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Today we are releasing the"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": "https://planetscale.com#"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "author"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "date_published"
+    }
+   ],
+   "case": "planetscale-schemadiff-blog",
+   "config": "scope-markdownify+pp@rendered",
+   "output_chars": 4246,
+   "output_sha256": "856d332b811e46e1f2d11f8b544fe9b6a334d9b62530c8f245e223f4bef843aa",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Getting started with"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Showing changes"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Today we are releasing the"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": "https://planetscale.com#"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "author"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "date_published"
+    }
+   ],
+   "case": "planetscale-schemadiff-blog",
+   "config": "scope-xberg+pp@rendered",
+   "output_chars": 4546,
+   "output_sha256": "6390ed125c7bd310ceb4b9cb6d0cc328978ec9302a6a8c199e8618b889755026",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Getting started with"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Showing changes"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Today we are releasing the"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": "https://planetscale.com#"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "author"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "date_published"
+    }
+   ],
+   "case": "planetscale-schemadiff-blog",
+   "config": "scope-markdownify+meta+pp@static",
+   "output_chars": 4246,
+   "output_sha256": "856d332b811e46e1f2d11f8b544fe9b6a334d9b62530c8f245e223f4bef843aa",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
      "target": "This is a series of articles about database version control and database-as-code (GitOps)"
     },
     {
@@ -13596,6 +15829,108 @@
    "config": "scope-htmd+meta+pp@static",
    "output_chars": 12130,
    "output_sha256": "b7a1a5ababa4158b058559a9abae9842b36ca1d232f19423bc94df05deed6a7b",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "This is a series of articles about database version control and database-as-code (GitOps)"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "author"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "date_published"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "date_modified"
+    }
+   ],
+   "case": "bytebase-state-vs-migration-blog",
+   "config": "scope-markdownify+pp@static",
+   "output_chars": 12101,
+   "output_sha256": "498c9e01761c8d9455b2916d0b416f45451a9aed669a7507fc99994afed33421",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "This is a series of articles about database version control and database-as-code (GitOps)"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "author"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "date_published"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "date_modified"
+    }
+   ],
+   "case": "bytebase-state-vs-migration-blog",
+   "config": "scope-xberg+pp@static",
+   "output_chars": 12841,
+   "output_sha256": "7d8403ed8fc6f80bfe34b8503001ca040a5e76b3e0ff197513bb25b09d2316e7",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "This is a series of articles about database version control and database-as-code (GitOps)"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "author"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "date_published"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "date_modified"
+    }
+   ],
+   "case": "bytebase-state-vs-migration-blog",
+   "config": "scope-markdownify+meta+pp@static",
+   "output_chars": 12101,
+   "output_sha256": "498c9e01761c8d9455b2916d0b416f45451a9aed669a7507fc99994afed33421",
    "reason": null,
    "status": "ok"
   },
@@ -14356,6 +16691,126 @@
    "config": "scope-htmd+meta+pp@static",
    "output_chars": 6317,
    "output_sha256": "10ba59c4baaf321672b1d8e5689dbe96860333eecd77317c91ceab6936e035c2",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "is a schema-migration safety parameter that happens to apply to every lock in the system."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "one to three seconds for DDL is the conventional range"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "author"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "date_published"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "date_modified"
+    }
+   ],
+   "case": "thebuild-gucs-lock-timeout",
+   "config": "scope-markdownify+pp@static",
+   "output_chars": 6308,
+   "output_sha256": "e0a885f907344e53fe8b8060dea261ee25899343e8d1edc78dbde6e8a3e5fd5a",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "is a schema-migration safety parameter that happens to apply to every lock in the system."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "one to three seconds for DDL is the conventional range"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "author"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "date_published"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "date_modified"
+    }
+   ],
+   "case": "thebuild-gucs-lock-timeout",
+   "config": "scope-xberg+pp@static",
+   "output_chars": 6194,
+   "output_sha256": "f42562dbb65555c0e7aecc886d49880b03e7123668def06a5827014dd1b83d1d",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "is a schema-migration safety parameter that happens to apply to every lock in the system."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "one to three seconds for DDL is the conventional range"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "author"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "date_published"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "date_modified"
+    }
+   ],
+   "case": "thebuild-gucs-lock-timeout",
+   "config": "scope-markdownify+meta+pp@static",
+   "output_chars": 6308,
+   "output_sha256": "e0a885f907344e53fe8b8060dea261ee25899343e8d1edc78dbde6e8a3e5fd5a",
    "reason": null,
    "status": "ok"
   },
@@ -15238,6 +17693,144 @@
     {
      "detail": "",
      "key": "not_contains",
+     "outcome": "pass",
+     "target": " "
+    },
+    {
+     "detail": "",
+     "key": "images",
+     "outcome": "pass",
+     "target": "https://enterprisecraftsmanship.com/images/2015/2015-08-18-2.png"
+    },
+    {
+     "detail": "",
+     "key": "images",
+     "outcome": "pass",
+     "target": "https://enterprisecraftsmanship.com/images/2015/2015-08-18-3.png"
+    },
+    {
+     "detail": "",
+     "key": "images",
+     "outcome": "pass",
+     "target": "https://enterprisecraftsmanship.com/images/2015/2015-08-18-1.png"
+    },
+    {
+     "detail": "",
+     "key": "code_blocks",
+     "outcome": "pass",
+     "target": "public class CreateUserTable : Migration"
+    },
+    {
+     "detail": "",
+     "key": "code_blocks",
+     "outcome": "pass",
+     "target": "-- Pre-execution script"
+    }
+   ],
+   "case": "enterprisecraftsmanship-state-vs-migration",
+   "config": "scope-markdownify+pp@static",
+   "output_chars": 9750,
+   "output_sha256": "b27b7f58124b6ad61a65807ef2c5669be1fba856461b4e985fab16a255cd879b",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": " "
+    },
+    {
+     "detail": "",
+     "key": "images",
+     "outcome": "pass",
+     "target": "https://enterprisecraftsmanship.com/images/2015/2015-08-18-2.png"
+    },
+    {
+     "detail": "",
+     "key": "images",
+     "outcome": "pass",
+     "target": "https://enterprisecraftsmanship.com/images/2015/2015-08-18-3.png"
+    },
+    {
+     "detail": "",
+     "key": "images",
+     "outcome": "pass",
+     "target": "https://enterprisecraftsmanship.com/images/2015/2015-08-18-1.png"
+    },
+    {
+     "detail": "",
+     "key": "code_blocks",
+     "outcome": "pass",
+     "target": "public class CreateUserTable : Migration"
+    },
+    {
+     "detail": "",
+     "key": "code_blocks",
+     "outcome": "pass",
+     "target": "-- Pre-execution script"
+    }
+   ],
+   "case": "enterprisecraftsmanship-state-vs-migration",
+   "config": "scope-xberg+pp@static",
+   "output_chars": 9928,
+   "output_sha256": "4d06b59a20693525b5fa12798026150f3073453d5525b4246ff5b5b255f54a96",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": " "
+    },
+    {
+     "detail": "",
+     "key": "images",
+     "outcome": "pass",
+     "target": "https://enterprisecraftsmanship.com/images/2015/2015-08-18-2.png"
+    },
+    {
+     "detail": "",
+     "key": "images",
+     "outcome": "pass",
+     "target": "https://enterprisecraftsmanship.com/images/2015/2015-08-18-3.png"
+    },
+    {
+     "detail": "",
+     "key": "images",
+     "outcome": "pass",
+     "target": "https://enterprisecraftsmanship.com/images/2015/2015-08-18-1.png"
+    },
+    {
+     "detail": "",
+     "key": "code_blocks",
+     "outcome": "pass",
+     "target": "public class CreateUserTable : Migration"
+    },
+    {
+     "detail": "",
+     "key": "code_blocks",
+     "outcome": "pass",
+     "target": "-- Pre-execution script"
+    }
+   ],
+   "case": "enterprisecraftsmanship-state-vs-migration",
+   "config": "scope-markdownify+meta+pp@static",
+   "output_chars": 9750,
+   "output_sha256": "b27b7f58124b6ad61a65807ef2c5669be1fba856461b4e985fab16a255cd879b",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "not_contains",
      "outcome": "fail",
      "target": " "
     },
@@ -15997,6 +18590,126 @@
    "assertions": [
     {
      "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": " "
+    },
+    {
+     "detail": "",
+     "key": "images",
+     "outcome": "pass",
+     "target": "https://postgres.ai/assets/blog/20210923/lock-conflicts-table.png?2"
+    },
+    {
+     "detail": "",
+     "key": "code_blocks",
+     "outcome": "pass",
+     "target": "create table test as select 1 as i;"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "author"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "date_published"
+    }
+   ],
+   "case": "postgresai-lock-timeout",
+   "config": "scope-markdownify+pp@static",
+   "output_chars": 34338,
+   "output_sha256": "c31cef79f5499241fd1e2b959dfaa684f1aea27d37a47443c235f66dde8d8908",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": " "
+    },
+    {
+     "detail": "",
+     "key": "images",
+     "outcome": "pass",
+     "target": "https://postgres.ai/assets/blog/20210923/lock-conflicts-table.png?2"
+    },
+    {
+     "detail": "",
+     "key": "code_blocks",
+     "outcome": "pass",
+     "target": "create table test as select 1 as i;"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "author"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "date_published"
+    }
+   ],
+   "case": "postgresai-lock-timeout",
+   "config": "scope-xberg+pp@static",
+   "output_chars": 33957,
+   "output_sha256": "235c0770cc26bc09e0594de31c319f768726e0f3aecbc5f3cd1e112b2896eacf",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": " "
+    },
+    {
+     "detail": "",
+     "key": "images",
+     "outcome": "pass",
+     "target": "https://postgres.ai/assets/blog/20210923/lock-conflicts-table.png?2"
+    },
+    {
+     "detail": "",
+     "key": "code_blocks",
+     "outcome": "pass",
+     "target": "create table test as select 1 as i;"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "author"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "date_published"
+    }
+   ],
+   "case": "postgresai-lock-timeout",
+   "config": "scope-markdownify+meta+pp@static",
+   "output_chars": 34338,
+   "output_sha256": "c31cef79f5499241fd1e2b959dfaa684f1aea27d37a47443c235f66dde8d8908",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
      "key": "contains",
      "outcome": "fail",
      "target": "Miroslav Šulc"
@@ -16644,6 +19357,108 @@
     {
      "detail": "",
      "key": "contains",
+     "outcome": "pass",
+     "target": "Miroslav Šulc"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Peter Eisentraut"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "14 February 2011"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "pass",
+     "target": "https://pyrseas.wordpress.com/2011/02/18/sql-database-version-control-%e2%80%93-depesz-versioning/"
+    }
+   ],
+   "case": "pyrseas-apgdiff-comments",
+   "config": "scope-markdownify+pp@static",
+   "output_chars": 21126,
+   "output_sha256": "71a97fcbda31ece10fabdbc44004fe972e932fc7ae69b598973f22671b6b5e43",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Miroslav Šulc"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Peter Eisentraut"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "14 February 2011"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "pass",
+     "target": "https://pyrseas.wordpress.com/2011/02/18/sql-database-version-control-%e2%80%93-depesz-versioning/"
+    }
+   ],
+   "case": "pyrseas-apgdiff-comments",
+   "config": "scope-xberg+pp@static",
+   "output_chars": 21029,
+   "output_sha256": "74c54b1699c51edafd89e8d754f423bc95eedec25fb5c32ee02779d930d2d4e0",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Miroslav Šulc"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Peter Eisentraut"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "14 February 2011"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "pass",
+     "target": "https://pyrseas.wordpress.com/2011/02/18/sql-database-version-control-%e2%80%93-depesz-versioning/"
+    }
+   ],
+   "case": "pyrseas-apgdiff-comments",
+   "config": "scope-markdownify+meta+pp@static",
+   "output_chars": 21126,
+   "output_sha256": "71a97fcbda31ece10fabdbc44004fe972e932fc7ae69b598973f22671b6b5e43",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
      "outcome": "fail",
      "target": "WHEN lock_not_available"
     },
@@ -17062,6 +19877,72 @@
     {
      "detail": "",
      "key": "contains",
+     "outcome": "pass",
+     "target": "WHEN lock_not_available"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "ALTER TABLE mytablechild_01 NO INHERIT mytableparent;"
+    }
+   ],
+   "case": "depesz-short-alter-table-comments",
+   "config": "scope-markdownify+pp@static",
+   "output_chars": 14394,
+   "output_sha256": "22346ae53e8ed040f8978a04f374cb31ac0e44203f6a0331d08a7a4cb9c9f72b",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "WHEN lock_not_available"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "ALTER TABLE mytablechild_01 NO INHERIT mytableparent;"
+    }
+   ],
+   "case": "depesz-short-alter-table-comments",
+   "config": "scope-xberg+pp@static",
+   "output_chars": 13934,
+   "output_sha256": "81d9b1c829f3f4c0ee374fc751f4bea4b0d685c1c1a888be6bd43c55d9d48286",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "WHEN lock_not_available"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "ALTER TABLE mytablechild_01 NO INHERIT mytableparent;"
+    }
+   ],
+   "case": "depesz-short-alter-table-comments",
+   "config": "scope-markdownify+meta+pp@static",
+   "output_chars": 14394,
+   "output_sha256": "22346ae53e8ed040f8978a04f374cb31ac0e44203f6a0331d08a7a4cb9c9f72b",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
      "outcome": "fail",
      "target": "Commercial offerings can differentiate schemas between databases in an elegant and efficient manner."
     },
@@ -17300,13 +20181,13 @@
     {
      "detail": "",
      "key": "contains",
-     "outcome": "fail",
+     "outcome": "pass",
      "target": "Commercial offerings can differentiate schemas between databases in an elegant and efficient manner."
     },
     {
      "detail": "",
      "key": "contains",
-     "outcome": "fail",
+     "outcome": "pass",
      "target": "Regarding open source solutions, there are a number of projects capable of diffing PostgreSQL database schemas."
     },
     {
@@ -17324,8 +20205,8 @@
    ],
    "case": "percona-diffing-postgresql-schema",
    "config": "scope-htmd@static",
-   "output_chars": 1101,
-   "output_sha256": "6c2b070bbfab15b124a44697f785dc56f45e378b841dca6c935758ee4bcd72bb",
+   "output_chars": 21977,
+   "output_sha256": "43c906a179c06f912cf09396015af94913da63d5da8ae850ae75b4140cf89b8a",
    "reason": null,
    "status": "ok"
   },
@@ -17572,13 +20453,13 @@
     {
      "detail": "",
      "key": "contains",
-     "outcome": "fail",
+     "outcome": "pass",
      "target": "Commercial offerings can differentiate schemas between databases in an elegant and efficient manner."
     },
     {
      "detail": "",
      "key": "contains",
-     "outcome": "fail",
+     "outcome": "pass",
      "target": "Regarding open source solutions, there are a number of projects capable of diffing PostgreSQL database schemas."
     },
     {
@@ -17596,8 +20477,8 @@
    ],
    "case": "percona-diffing-postgresql-schema",
    "config": "scope-htmd+pp@static",
-   "output_chars": 1101,
-   "output_sha256": "6c2b070bbfab15b124a44697f785dc56f45e378b841dca6c935758ee4bcd72bb",
+   "output_chars": 21951,
+   "output_sha256": "89ffbd6b5d6e7e3cfe2dcd2e1b46c8fd65d541e71e90d6315617f6ecb12a3cd4",
    "reason": null,
    "status": "ok"
   },
@@ -17674,13 +20555,13 @@
     {
      "detail": "",
      "key": "contains",
-     "outcome": "fail",
+     "outcome": "pass",
      "target": "Commercial offerings can differentiate schemas between databases in an elegant and efficient manner."
     },
     {
      "detail": "",
      "key": "contains",
-     "outcome": "fail",
+     "outcome": "pass",
      "target": "Regarding open source solutions, there are a number of projects capable of diffing PostgreSQL database schemas."
     },
     {
@@ -17698,8 +20579,110 @@
    ],
    "case": "percona-diffing-postgresql-schema",
    "config": "scope-htmd+meta+pp@static",
-   "output_chars": 1101,
-   "output_sha256": "6c2b070bbfab15b124a44697f785dc56f45e378b841dca6c935758ee4bcd72bb",
+   "output_chars": 21951,
+   "output_sha256": "89ffbd6b5d6e7e3cfe2dcd2e1b46c8fd65d541e71e90d6315617f6ecb12a3cd4",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Commercial offerings can differentiate schemas between databases in an elegant and efficient manner."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Regarding open source solutions, there are a number of projects capable of diffing PostgreSQL database schemas."
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "pass",
+     "target": "^\\| 1 2 3"
+    },
+    {
+     "detail": "no fenced block contains it",
+     "key": "code_blocks",
+     "outcome": "fail",
+     "target": "apgdiff --ignore-start-with"
+    }
+   ],
+   "case": "percona-diffing-postgresql-schema",
+   "config": "scope-markdownify+pp@static",
+   "output_chars": 21154,
+   "output_sha256": "10d727b6b271dc021c66c7b4cbe7934d94de6fd0dbf8155a258e612d06bb10fa",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Commercial offerings can differentiate schemas between databases in an elegant and efficient manner."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Regarding open source solutions, there are a number of projects capable of diffing PostgreSQL database schemas."
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "fail",
+     "target": "^\\| 1 2 3"
+    },
+    {
+     "detail": "no fenced block contains it",
+     "key": "code_blocks",
+     "outcome": "fail",
+     "target": "apgdiff --ignore-start-with"
+    }
+   ],
+   "case": "percona-diffing-postgresql-schema",
+   "config": "scope-xberg+pp@static",
+   "output_chars": 24638,
+   "output_sha256": "948ffca6dbb1cf9846dcb4544ed6bd8026373917ee87904922389a314338b486",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Commercial offerings can differentiate schemas between databases in an elegant and efficient manner."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Regarding open source solutions, there are a number of projects capable of diffing PostgreSQL database schemas."
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "pass",
+     "target": "^\\| 1 2 3"
+    },
+    {
+     "detail": "no fenced block contains it",
+     "key": "code_blocks",
+     "outcome": "fail",
+     "target": "apgdiff --ignore-start-with"
+    }
+   ],
+   "case": "percona-diffing-postgresql-schema",
+   "config": "scope-markdownify+meta+pp@static",
+   "output_chars": 21154,
+   "output_sha256": "10d727b6b271dc021c66c7b4cbe7934d94de6fd0dbf8155a258e612d06bb10fa",
    "reason": null,
    "status": "ok"
   },
@@ -18460,6 +21443,126 @@
    "config": "scope-htmd+meta+pp@static",
    "output_chars": 3641,
    "output_sha256": "c309928049eada6664346138279b292f13c49e1d4badf2d14c5c1467b8083f37",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "old project page at"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Useful PostgreSQL schema diff tool"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "fail",
+     "target": "If you found the product useful, you may like to donate us some amount."
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "pass",
+     "target": "https://sourceforge.net/projects/apgdiff/"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "pass",
+     "target": "http://pyrseas.wordpress.com/2011/02/14/sql-database-version-control-apgdiff/"
+    }
+   ],
+   "case": "apgdiff-links-list",
+   "config": "scope-markdownify+pp@static",
+   "output_chars": 3573,
+   "output_sha256": "ce820328568126d1bcaeed65d755071c0dcd226d31527406cbff2c199965aace",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "old project page at"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Useful PostgreSQL schema diff tool"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "fail",
+     "target": "If you found the product useful, you may like to donate us some amount."
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "pass",
+     "target": "https://sourceforge.net/projects/apgdiff/"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "pass",
+     "target": "http://pyrseas.wordpress.com/2011/02/14/sql-database-version-control-apgdiff/"
+    }
+   ],
+   "case": "apgdiff-links-list",
+   "config": "scope-xberg+pp@static",
+   "output_chars": 4025,
+   "output_sha256": "e7f9578b6da5882e885c485505f17b24f9d1a306c7acf0d78c60c92ed83c2d6a",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "old project page at"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Useful PostgreSQL schema diff tool"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "fail",
+     "target": "If you found the product useful, you may like to donate us some amount."
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "pass",
+     "target": "https://sourceforge.net/projects/apgdiff/"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "pass",
+     "target": "http://pyrseas.wordpress.com/2011/02/14/sql-database-version-control-apgdiff/"
+    }
+   ],
+   "case": "apgdiff-links-list",
+   "config": "scope-markdownify+meta+pp@static",
+   "output_chars": 3573,
+   "output_sha256": "ce820328568126d1bcaeed65d755071c0dcd226d31527406cbff2c199965aace",
    "reason": null,
    "status": "ok"
   },
@@ -19319,6 +22422,176 @@
      "detail": "",
      "key": "discovery",
      "outcome": "n/a",
+     "target": "min_pages 30"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://documentation.red-gate.com/sdc/troubleshooting/unexpected-behavior-technical-questions/which-data-types-can-be-compared"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://documentation.red-gate.com/sdc/using-the-command-line/command-line-syntax/exit-codes-used-in-the-command-line"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://documentation.red-gate.com/sdc/getting-started/requirements"
+    }
+   ],
+   "case": "redgate-sdc-docs-discovery",
+   "config": "scope-markdownify+pp@static",
+   "output_chars": 2421,
+   "output_sha256": "605b5e398b38f51415488a3886cec3401034e94c9c24773f8f7d999b33a972c9",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "min_pages 30"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://documentation.red-gate.com/sdc/troubleshooting/unexpected-behavior-technical-questions/which-data-types-can-be-compared"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://documentation.red-gate.com/sdc/using-the-command-line/command-line-syntax/exit-codes-used-in-the-command-line"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://documentation.red-gate.com/sdc/getting-started/requirements"
+    }
+   ],
+   "case": "redgate-sdc-docs-discovery",
+   "config": "scope-xberg+pp@static",
+   "output_chars": 1751,
+   "output_sha256": "b4740f4426cb642902d0cf6393d0ac0401bf513b2981518979c71e43eaabe932",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "min_pages 30"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://documentation.red-gate.com/sdc/troubleshooting/unexpected-behavior-technical-questions/which-data-types-can-be-compared"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://documentation.red-gate.com/sdc/using-the-command-line/command-line-syntax/exit-codes-used-in-the-command-line"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://documentation.red-gate.com/sdc/getting-started/requirements"
+    }
+   ],
+   "case": "redgate-sdc-docs-discovery",
+   "config": "scope-markdownify+pp@rendered",
+   "output_chars": 3967,
+   "output_sha256": "b42383a9264301c247d33818487453c11c0cad9666f055d0f8cf725078e6d8c5",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "min_pages 30"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://documentation.red-gate.com/sdc/troubleshooting/unexpected-behavior-technical-questions/which-data-types-can-be-compared"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://documentation.red-gate.com/sdc/using-the-command-line/command-line-syntax/exit-codes-used-in-the-command-line"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://documentation.red-gate.com/sdc/getting-started/requirements"
+    }
+   ],
+   "case": "redgate-sdc-docs-discovery",
+   "config": "scope-xberg+pp@rendered",
+   "output_chars": 2396,
+   "output_sha256": "988035442d83982eb8903b8cde327c8cc46ec41390e0a58ce223a9d6fa547110",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "min_pages 30"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://documentation.red-gate.com/sdc/troubleshooting/unexpected-behavior-technical-questions/which-data-types-can-be-compared"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://documentation.red-gate.com/sdc/using-the-command-line/command-line-syntax/exit-codes-used-in-the-command-line"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://documentation.red-gate.com/sdc/getting-started/requirements"
+    }
+   ],
+   "case": "redgate-sdc-docs-discovery",
+   "config": "scope-markdownify+meta+pp@static",
+   "output_chars": 2421,
+   "output_sha256": "605b5e398b38f51415488a3886cec3401034e94c9c24773f8f7d999b33a972c9",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
      "target": "min_pages 60"
     },
     {
@@ -19954,6 +23227,108 @@
    ],
    "case": "devart-docs-discovery",
    "config": "scope-htmd+meta+pp@static",
+   "output_chars": 1273,
+   "output_sha256": "a276dbc1d2fe3266dd623696a6be9ca25eafc3dc09479468c407d4ff84680726",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "min_pages 60"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://docs.devart.com/schema-compare-for-sql-server/comparing-schemas/setting-data-sources.html"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://docs.devart.com/schema-compare-for-sql-server/using-the-command-line/exit-codes-used-in-the-command-line.html"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://docs.devart.com/schema-compare-for-sql-server/using-the-command-line/options-used-in-the-command-line.html"
+    }
+   ],
+   "case": "devart-docs-discovery",
+   "config": "scope-markdownify+pp@static",
+   "output_chars": 1273,
+   "output_sha256": "a276dbc1d2fe3266dd623696a6be9ca25eafc3dc09479468c407d4ff84680726",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "min_pages 60"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://docs.devart.com/schema-compare-for-sql-server/comparing-schemas/setting-data-sources.html"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://docs.devart.com/schema-compare-for-sql-server/using-the-command-line/exit-codes-used-in-the-command-line.html"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://docs.devart.com/schema-compare-for-sql-server/using-the-command-line/options-used-in-the-command-line.html"
+    }
+   ],
+   "case": "devart-docs-discovery",
+   "config": "scope-xberg+pp@static",
+   "output_chars": 1412,
+   "output_sha256": "a3be0d7a166519735ff277bf8b3b942cc8390d8d6a0882f07474591d2f7b30d1",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "min_pages 60"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://docs.devart.com/schema-compare-for-sql-server/comparing-schemas/setting-data-sources.html"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://docs.devart.com/schema-compare-for-sql-server/using-the-command-line/exit-codes-used-in-the-command-line.html"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://docs.devart.com/schema-compare-for-sql-server/using-the-command-line/options-used-in-the-command-line.html"
+    }
+   ],
+   "case": "devart-docs-discovery",
+   "config": "scope-markdownify+meta+pp@static",
    "output_chars": 1273,
    "output_sha256": "a276dbc1d2fe3266dd623696a6be9ca25eafc3dc09479468c407d4ff84680726",
    "reason": null,
@@ -20723,6 +24098,126 @@
    "assertions": [
     {
      "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "The following types of data source can be compared:"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "You can select a data source from a"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "pass",
+     "target": "compared:\\s*\\n\\s*\\n?[-*+]\\s+\\[?Database"
+    },
+    {
+     "detail": "",
+     "key": "images",
+     "outcome": "pass",
+     "target": "https://docs.devart.com/images/schema-compare-for-sql-server/setting-sources.png"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "pass",
+     "target": "#select-a-scripts-folder"
+    }
+   ],
+   "case": "devart-docs-setting-data-sources",
+   "config": "scope-markdownify+pp@static",
+   "output_chars": 8260,
+   "output_sha256": "300d1a3b1478933b2a757cf74d37c4a28f929d363e2e2365b30fd6c9e0ffe795",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "The following types of data source can be compared:"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "You can select a data source from a"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "pass",
+     "target": "compared:\\s*\\n\\s*\\n?[-*+]\\s+\\[?Database"
+    },
+    {
+     "detail": "",
+     "key": "images",
+     "outcome": "pass",
+     "target": "https://docs.devart.com/images/schema-compare-for-sql-server/setting-sources.png"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "pass",
+     "target": "#select-a-scripts-folder"
+    }
+   ],
+   "case": "devart-docs-setting-data-sources",
+   "config": "scope-xberg+pp@static",
+   "output_chars": 8942,
+   "output_sha256": "c2f6db8639b244b914c714f7d5b036d0c23b9e6a51316c4ac6944b397f73d6a4",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "The following types of data source can be compared:"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "You can select a data source from a"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "pass",
+     "target": "compared:\\s*\\n\\s*\\n?[-*+]\\s+\\[?Database"
+    },
+    {
+     "detail": "",
+     "key": "images",
+     "outcome": "pass",
+     "target": "https://docs.devart.com/images/schema-compare-for-sql-server/setting-sources.png"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "pass",
+     "target": "#select-a-scripts-folder"
+    }
+   ],
+   "case": "devart-docs-setting-data-sources",
+   "config": "scope-markdownify+meta+pp@static",
+   "output_chars": 8260,
+   "output_sha256": "300d1a3b1478933b2a757cf74d37c4a28f929d363e2e2365b30fd6c9e0ffe795",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
      "key": "discovery",
      "outcome": "n/a",
      "target": "min_pages 80"
@@ -21246,6 +24741,90 @@
    ],
    "case": "xsql-helpstudio-iframe",
    "config": "scope-htmd+meta+pp@static",
+   "output_chars": 0,
+   "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "min_pages 80"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://www.xsql.com/help/sql-server-comparison-bundle/01_schema_cmd_wz_overview.html"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://www.xsql.com/help/sql-server-comparison-bundle/schema_comparison_options.html"
+    }
+   ],
+   "case": "xsql-helpstudio-iframe",
+   "config": "scope-markdownify+pp@static",
+   "output_chars": 0,
+   "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "min_pages 80"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://www.xsql.com/help/sql-server-comparison-bundle/01_schema_cmd_wz_overview.html"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://www.xsql.com/help/sql-server-comparison-bundle/schema_comparison_options.html"
+    }
+   ],
+   "case": "xsql-helpstudio-iframe",
+   "config": "scope-xberg+pp@static",
+   "output_chars": 77,
+   "output_sha256": "c85e6ff8ac34fefa37e919063d780ef6ec3d47f7a031b0726f02ce38870b97e6",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "min_pages 80"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://www.xsql.com/help/sql-server-comparison-bundle/01_schema_cmd_wz_overview.html"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://www.xsql.com/help/sql-server-comparison-bundle/schema_comparison_options.html"
+    }
+   ],
+   "case": "xsql-helpstudio-iframe",
+   "config": "scope-markdownify+meta+pp@static",
    "output_chars": 0,
    "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "reason": null,
@@ -22122,6 +25701,144 @@
    "config": "scope-htmd+meta+pp@static",
    "output_chars": 3034,
    "output_sha256": "2cd3bfd13b16dc379f31ad9bf509b25c2a05db94f5fde3ef686467b17c1ab9bf",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostics_for",
+     "outcome": "n/a",
+     "target": "https://pgmig.readthedocs.io/configuration/ http_error"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "min_pages 4"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://pgmig.readthedocs.io/en/latest/configuration/"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://pgmig.readthedocs.io/en/latest/faq/"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://pgmig.readthedocs.io/en/latest/reference/api/"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_exclude https://pgmig.readthedocs.io/configuration/"
+    }
+   ],
+   "case": "pgmig-discovery",
+   "config": "scope-markdownify+pp@static",
+   "output_chars": 2985,
+   "output_sha256": "6b2285e400c326bbb2685d1cc9acb4bc2a4e845fb1ad50afc97785b7d2af827c",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostics_for",
+     "outcome": "n/a",
+     "target": "https://pgmig.readthedocs.io/configuration/ http_error"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "min_pages 4"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://pgmig.readthedocs.io/en/latest/configuration/"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://pgmig.readthedocs.io/en/latest/faq/"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://pgmig.readthedocs.io/en/latest/reference/api/"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_exclude https://pgmig.readthedocs.io/configuration/"
+    }
+   ],
+   "case": "pgmig-discovery",
+   "config": "scope-xberg+pp@static",
+   "output_chars": 2574,
+   "output_sha256": "706c7c2fec31cf8843d1c5a33b05e57960929477a6c883d642081da2c6cdabb9",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostics_for",
+     "outcome": "n/a",
+     "target": "https://pgmig.readthedocs.io/configuration/ http_error"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "min_pages 4"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://pgmig.readthedocs.io/en/latest/configuration/"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://pgmig.readthedocs.io/en/latest/faq/"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://pgmig.readthedocs.io/en/latest/reference/api/"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_exclude https://pgmig.readthedocs.io/configuration/"
+    }
+   ],
+   "case": "pgmig-discovery",
+   "config": "scope-markdownify+meta+pp@static",
+   "output_chars": 2985,
+   "output_sha256": "6b2285e400c326bbb2685d1cc9acb4bc2a4e845fb1ad50afc97785b7d2af827c",
    "reason": null,
    "status": "ok"
   },
@@ -23114,6 +26831,162 @@
    "status": "ok"
   },
   {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "min_pages 15"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://www.apgdiff.com/supported_features.php"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://www.apgdiff.com/links.php"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://www.apgdiff.com/how_it_works.php"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_exclude https://www.apgdiff.com/images/screenshot.png"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_exclude https://www.apgdiff.com/css/styles.css"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_exclude https://www.apgdiff.com/images/favicon.ico"
+    }
+   ],
+   "case": "apgdiff-site-discovery",
+   "config": "scope-markdownify+pp@static",
+   "output_chars": 4251,
+   "output_sha256": "58f18abfea3c5b63c5b03f0efcc675261d1785d2ea86cd6cc9355dde4e56c44c",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "min_pages 15"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://www.apgdiff.com/supported_features.php"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://www.apgdiff.com/links.php"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://www.apgdiff.com/how_it_works.php"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_exclude https://www.apgdiff.com/images/screenshot.png"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_exclude https://www.apgdiff.com/css/styles.css"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_exclude https://www.apgdiff.com/images/favicon.ico"
+    }
+   ],
+   "case": "apgdiff-site-discovery",
+   "config": "scope-xberg+pp@static",
+   "output_chars": 4918,
+   "output_sha256": "c54e2c1acee384c06ecd37b70470716ab9debeb479d2d364107e70ddfcb96ca5",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "min_pages 15"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://www.apgdiff.com/supported_features.php"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://www.apgdiff.com/links.php"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_include https://www.apgdiff.com/how_it_works.php"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_exclude https://www.apgdiff.com/images/screenshot.png"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_exclude https://www.apgdiff.com/css/styles.css"
+    },
+    {
+     "detail": "",
+     "key": "discovery",
+     "outcome": "n/a",
+     "target": "must_exclude https://www.apgdiff.com/images/favicon.ico"
+    }
+   ],
+   "case": "apgdiff-site-discovery",
+   "config": "scope-markdownify+meta+pp@static",
+   "output_chars": 4251,
+   "output_sha256": "58f18abfea3c5b63c5b03f0efcc675261d1785d2ea86cd6cc9355dde4e56c44c",
+   "reason": null,
+   "status": "ok"
+  },
+  {
    "assertions": [],
    "case": "pgkit-dns",
    "config": "harvest_web@static",
@@ -23279,6 +27152,33 @@
    "assertions": [],
    "case": "pgkit-dns",
    "config": "scope-htmd+meta+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "no response body (dns_error)",
+   "status": "skipped"
+  },
+  {
+   "assertions": [],
+   "case": "pgkit-dns",
+   "config": "scope-markdownify+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "no response body (dns_error)",
+   "status": "skipped"
+  },
+  {
+   "assertions": [],
+   "case": "pgkit-dns",
+   "config": "scope-xberg+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "no response body (dns_error)",
+   "status": "skipped"
+  },
+  {
+   "assertions": [],
+   "case": "pgkit-dns",
+   "config": "scope-markdownify+meta+pp@static",
    "output_chars": null,
    "output_sha256": null,
    "reason": "no response body (dns_error)",
@@ -23708,6 +27608,72 @@
      "detail": "",
      "key": "diagnostic",
      "outcome": "n/a",
+     "target": "http_error"
+    },
+    {
+     "detail": "",
+     "key": "no_content_from",
+     "outcome": "fail",
+     "target": "Oops, we could not find that web page!"
+    }
+   ],
+   "case": "idera-sqlcomparison-404",
+   "config": "scope-markdownify+pp@static",
+   "output_chars": 17232,
+   "output_sha256": "c38a23ffa636e039e06e9dcdea37880ac478f2f5ad81641d57248fc009275db3",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "http_error"
+    },
+    {
+     "detail": "",
+     "key": "no_content_from",
+     "outcome": "fail",
+     "target": "Oops, we could not find that web page!"
+    }
+   ],
+   "case": "idera-sqlcomparison-404",
+   "config": "scope-xberg+pp@static",
+   "output_chars": 1938,
+   "output_sha256": "b8d9530ef10d2cfe5a02e4d6c437bca4ca35d245bb604f3b38ce9afe853c4257",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "http_error"
+    },
+    {
+     "detail": "",
+     "key": "no_content_from",
+     "outcome": "fail",
+     "target": "Oops, we could not find that web page!"
+    }
+   ],
+   "case": "idera-sqlcomparison-404",
+   "config": "scope-markdownify+meta+pp@static",
+   "output_chars": 17232,
+   "output_sha256": "c38a23ffa636e039e06e9dcdea37880ac478f2f5ad81641d57248fc009275db3",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
      "target": "challenge"
     },
     {
@@ -24241,6 +28207,90 @@
      "key": "diagnostic",
      "outcome": "n/a",
      "target": "challenge"
+    },
+    {
+     "detail": "",
+     "key": "no_content_from",
+     "outcome": "pass",
+     "target": "Just a moment"
+    },
+    {
+     "detail": "",
+     "key": "no_content_from",
+     "outcome": "fail",
+     "target": "Enable JavaScript and cookies to continue"
+    }
+   ],
+   "case": "idera-wiki-turnstile",
+   "config": "scope-markdownify+pp@static",
+   "output_chars": 41,
+   "output_sha256": "9fea79acb501af6f155bbcbdf68d8793cf904139a6b297609bdece09d5308124",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "challenge"
+    },
+    {
+     "detail": "",
+     "key": "no_content_from",
+     "outcome": "pass",
+     "target": "Just a moment"
+    },
+    {
+     "detail": "",
+     "key": "no_content_from",
+     "outcome": "pass",
+     "target": "Enable JavaScript and cookies to continue"
+    }
+   ],
+   "case": "idera-wiki-turnstile",
+   "config": "scope-xberg+pp@static",
+   "output_chars": 0,
+   "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "challenge"
+    },
+    {
+     "detail": "",
+     "key": "no_content_from",
+     "outcome": "pass",
+     "target": "Just a moment"
+    },
+    {
+     "detail": "",
+     "key": "no_content_from",
+     "outcome": "fail",
+     "target": "Enable JavaScript and cookies to continue"
+    }
+   ],
+   "case": "idera-wiki-turnstile",
+   "config": "scope-markdownify+meta+pp@static",
+   "output_chars": 41,
+   "output_sha256": "9fea79acb501af6f155bbcbdf68d8793cf904139a6b297609bdece09d5308124",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "challenge"
     }
    ],
    "case": "quest-support-apexsql-waf",
@@ -24547,6 +28597,54 @@
      "target": "challenge"
     }
    ],
+   "case": "quest-support-apexsql-waf",
+   "config": "scope-markdownify+pp@static",
+   "output_chars": 160,
+   "output_sha256": "257c182be3c6ec8244cf573fca10cc4c8b5492d76be3ea4f79083fef8e0244aa",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "challenge"
+    }
+   ],
+   "case": "quest-support-apexsql-waf",
+   "config": "scope-xberg+pp@static",
+   "output_chars": 0,
+   "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "challenge"
+    }
+   ],
+   "case": "quest-support-apexsql-waf",
+   "config": "scope-markdownify+meta+pp@static",
+   "output_chars": 160,
+   "output_sha256": "257c182be3c6ec8244cf573fca10cc4c8b5492d76be3ea4f79083fef8e0244aa",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "challenge"
+    }
+   ],
    "case": "quest-toad-product-waf",
    "config": "harvest_web@static",
    "output_chars": 157,
@@ -24851,6 +28949,54 @@
      "target": "challenge"
     }
    ],
+   "case": "quest-toad-product-waf",
+   "config": "scope-markdownify+pp@static",
+   "output_chars": 160,
+   "output_sha256": "257c182be3c6ec8244cf573fca10cc4c8b5492d76be3ea4f79083fef8e0244aa",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "challenge"
+    }
+   ],
+   "case": "quest-toad-product-waf",
+   "config": "scope-xberg+pp@static",
+   "output_chars": 0,
+   "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "challenge"
+    }
+   ],
+   "case": "quest-toad-product-waf",
+   "config": "scope-markdownify+meta+pp@static",
+   "output_chars": 160,
+   "output_sha256": "257c182be3c6ec8244cf573fca10cc4c8b5492d76be3ea4f79083fef8e0244aa",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "challenge"
+    }
+   ],
    "case": "toadforsqlserver-waf",
    "config": "harvest_web@static",
    "output_chars": 157,
@@ -25147,6 +29293,54 @@
    "status": "ok"
   },
   {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "challenge"
+    }
+   ],
+   "case": "toadforsqlserver-waf",
+   "config": "scope-markdownify+pp@static",
+   "output_chars": 160,
+   "output_sha256": "257c182be3c6ec8244cf573fca10cc4c8b5492d76be3ea4f79083fef8e0244aa",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "challenge"
+    }
+   ],
+   "case": "toadforsqlserver-waf",
+   "config": "scope-xberg+pp@static",
+   "output_chars": 0,
+   "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "challenge"
+    }
+   ],
+   "case": "toadforsqlserver-waf",
+   "config": "scope-markdownify+meta+pp@static",
+   "output_chars": 160,
+   "output_sha256": "257c182be3c6ec8244cf573fca10cc4c8b5492d76be3ea4f79083fef8e0244aa",
+   "reason": null,
+   "status": "ok"
+  },
+  {
    "assertions": [],
    "case": "diffypick-tcp-drop",
    "config": "harvest_web@static",
@@ -25312,6 +29506,33 @@
    "assertions": [],
    "case": "diffypick-tcp-drop",
    "config": "scope-htmd+meta+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "conditional: the connect timeout did not recur at capture",
+   "status": "skipped"
+  },
+  {
+   "assertions": [],
+   "case": "diffypick-tcp-drop",
+   "config": "scope-markdownify+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "conditional: the connect timeout did not recur at capture",
+   "status": "skipped"
+  },
+  {
+   "assertions": [],
+   "case": "diffypick-tcp-drop",
+   "config": "scope-xberg+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "conditional: the connect timeout did not recur at capture",
+   "status": "skipped"
+  },
+  {
+   "assertions": [],
+   "case": "diffypick-tcp-drop",
+   "config": "scope-markdownify+meta+pp@static",
    "output_chars": null,
    "output_sha256": null,
    "reason": "conditional: the connect timeout did not recur at capture",
@@ -26197,6 +30418,144 @@
      "detail": "",
      "key": "contains",
      "outcome": "pass",
+     "target": "in PostgreSQL has been: shell out to"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "have existed for a while. They work. They’re handy."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "And stop writing your own catalog walker. That problem is finally being solved."
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "author"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "date_published"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "date_modified"
+    }
+   ],
+   "case": "control-thebuild-retail-ddl",
+   "config": "scope-markdownify+pp@static",
+   "output_chars": 3617,
+   "output_sha256": "72dad93abe010b2e331f4333ab42c6bbd5a520ee6794b5b3c452425309118db7",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "in PostgreSQL has been: shell out to"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "have existed for a while. They work. They’re handy."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "And stop writing your own catalog walker. That problem is finally being solved."
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "author"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "date_published"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "date_modified"
+    }
+   ],
+   "case": "control-thebuild-retail-ddl",
+   "config": "scope-xberg+pp@static",
+   "output_chars": 3553,
+   "output_sha256": "52d0dec715da88e42e744b9a0ca854371001639220d7033758da6514575aa1c3",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "in PostgreSQL has been: shell out to"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "have existed for a while. They work. They’re handy."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "And stop writing your own catalog walker. That problem is finally being solved."
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "author"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "date_published"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "date_modified"
+    }
+   ],
+   "case": "control-thebuild-retail-ddl",
+   "config": "scope-markdownify+meta+pp@static",
+   "output_chars": 3617,
+   "output_sha256": "72dad93abe010b2e331f4333ab42c6bbd5a520ee6794b5b3c452425309118db7",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
      "target": "export a PostgreSQL database as an SQL script or to other formats"
     },
     {
@@ -26720,6 +31079,90 @@
    "config": "scope-htmd+meta+pp@static",
    "output_chars": 49341,
    "output_sha256": "36ac29c4839a5b53998efe9d08682c5128f0a917eb85f239a58e6774c9d4f498",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "export a PostgreSQL database as an SQL script or to other formats"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "pg_dump is a utility for exporting a PostgreSQL database."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "--schema-only"
+    }
+   ],
+   "case": "control-postgresql-pg-dump",
+   "config": "scope-markdownify+pp@static",
+   "output_chars": 49114,
+   "output_sha256": "97fd5309ff3b19a5ef6444ae5d47e06b8b73e3fdb0a91814a15e5319ddc17b6e",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "export a PostgreSQL database as an SQL script or to other formats"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "pg_dump is a utility for exporting a PostgreSQL database."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "--schema-only"
+    }
+   ],
+   "case": "control-postgresql-pg-dump",
+   "config": "scope-xberg+pp@static",
+   "output_chars": 51203,
+   "output_sha256": "a55a1db9ba50754a7525e5278f616c064a69f1e603579d2901c783e20350ca16",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "export a PostgreSQL database as an SQL script or to other formats"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "pg_dump is a utility for exporting a PostgreSQL database."
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "--schema-only"
+    }
+   ],
+   "case": "control-postgresql-pg-dump",
+   "config": "scope-markdownify+meta+pp@static",
+   "output_chars": 49114,
+   "output_sha256": "97fd5309ff3b19a5ef6444ae5d47e06b8b73e3fdb0a91814a15e5319ddc17b6e",
    "reason": null,
    "status": "ok"
   }
