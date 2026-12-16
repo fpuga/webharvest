@@ -3,7 +3,8 @@
 Usage:
     uv run corpus/capture.py [CASE_ID ...] [--har] [--force]
 
-Its dependencies are in the `bench` dependency group of pyproject.toml.
+It runs in the project's environment: it imports webharvest's browser headers,
+and its own dependencies are in the `bench` dependency group of pyproject.toml.
 
 For each case in corpus/manifest.yaml (or only the given ids) this fetches the
 case URL plus its `extra_urls` with a normal browser User-Agent, honouring

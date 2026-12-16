@@ -1,4 +1,4 @@
-"""Fixture loaders and builders shared by the tests."""
+"""Shared by the tests: fixture loaders, ``Response`` builders and raw-socket servers."""
 
 import contextlib
 import socket
@@ -21,6 +21,19 @@ def load_fixture(pattern: str, name: str) -> str:
     return (FIXTURES / pattern / name).read_text(encoding="utf-8")
 
 
+def http_response(
+    url: str, body: bytes, *, status: int = 200, headers: dict[str, str] | None = None
+) -> Response:
+    """A ``Response`` with exactly ``headers``, as a server answering ``url`` sends it.
+
+    For a body that is not HTML, or one without ``Content-Type``. For a redirected
+    one, ``dataclasses.replace`` its ``final_url``.
+    """
+    return Response(
+        url=url, final_url=url, status=status, headers=headers or {}, body=body
+    )
+
+
 def html_response(
     url: str,
     html: str = "<html><body><main><p>Content</p></main></body></html>",
@@ -28,16 +41,12 @@ def html_response(
     status: int = 200,
     headers: dict[str, str] | None = None,
 ) -> Response:
-    """A ``Response`` with an HTML body, as a server answering ``url`` sends it.
-
-    For a redirected one, ``dataclasses.replace`` its ``final_url``.
-    """
-    return Response(
-        url=url,
-        final_url=url,
+    """An ``http_response`` with an HTML body, typed ``text/html`` unless ``headers`` say."""
+    return http_response(
+        url,
+        html.encode(),
         status=status,
         headers={"content-type": "text/html; charset=utf-8", **(headers or {})},
-        body=html.encode(),
     )
 
 
@@ -73,9 +82,17 @@ def hanging_up_server() -> Iterator[str]:
 
         thread = threading.Thread(target=hang_up, daemon=True)
         thread.start()
-        yield _url(server)
-        server.shutdown(socket.SHUT_RDWR)
+        try:
+            yield _url(server)
+        finally:
+            server.shutdown(socket.SHUT_RDWR)
     thread.join()
+
+
+def closed_port_url() -> str:
+    """The URL of a local port nobody listens on: a connect is refused."""
+    with socket.create_server(("127.0.0.1", 0)) as server:
+        return _url(server)
 
 
 def _url(server: socket.socket) -> str:
@@ -88,7 +105,8 @@ def unanswered_connect_server() -> Iterator[str]:
     """The URL of a server whose connection queue is full: a connect never completes.
 
     Linux drops the SYN of a connection that does not fit in a listening
-    socket's backlog, so the client waits as it would for an unreachable host.
+    socket's backlog, so the client waits as it would for an unreachable host
+    (probed on Linux 6.14, 2026-12-16; other systems may refuse instead).
     """
     with socket.create_server(("127.0.0.1", 0), backlog=0) as server:
         queued = [socket.socket() for _ in range(QUEUE_FILLERS)]

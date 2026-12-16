@@ -15,6 +15,9 @@ CHALLENGE_HEADERS = {"x-amzn-waf-action": "AWS WAF", "cf-mitigated": "Cloudflare
 """Header a challenge sets, mapped to the vendor that sets it."""
 HTML_MEDIA_TYPES = {"text/html", "application/xhtml+xml"}
 """What the pipeline processes. A response without ``Content-Type`` is let through."""
+PDF_MEDIA_TYPE = "application/pdf"
+PDF_SIGNATURE = b"%PDF-"
+"""How a PDF starts, for those served as ``application/octet-stream`` or untyped."""
 
 
 def gate(response: Response) -> tuple[Diagnostic, ...]:
@@ -28,15 +31,14 @@ def gate(response: Response) -> tuple[Diagnostic, ...]:
             return (Diagnostic(Code.CHALLENGE, f"{vendor} ({header}: {value})"),)
     if response.status >= FIRST_ERROR_STATUS:
         return (Diagnostic(Code.HTTP_ERROR, _http_error_detail(response)),)
-    media_type = _media_type(response)
+    media_type = response.media_type
+    if media_type == PDF_MEDIA_TYPE or response.body.startswith(PDF_SIGNATURE):
+        return (Diagnostic(Code.UNSUPPORTED_CONTENT_TYPE, "PDF, not processed"),)
     if media_type and media_type not in HTML_MEDIA_TYPES:
-        name = "PDF" if media_type == "application/pdf" else media_type
-        return (Diagnostic(Code.UNSUPPORTED_CONTENT_TYPE, f"{name}, not processed"),)
+        return (
+            Diagnostic(Code.UNSUPPORTED_CONTENT_TYPE, f"{media_type}, not processed"),
+        )
     return ()
-
-
-def _media_type(response: Response) -> str:
-    return response.headers.get("content-type", "").partition(";")[0].strip().lower()
 
 
 def _http_error_detail(response: Response) -> str:

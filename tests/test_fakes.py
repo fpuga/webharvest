@@ -5,7 +5,7 @@ import re
 import pytest
 
 from tests.fakes import FakeFetcher
-from tests.helpers import html_response
+from tests.helpers import html_response, http_response
 from webharvest.diagnostics import Code, Diagnostic
 from webharvest.fetch import FetchError
 
@@ -54,18 +54,19 @@ def test_a_fake_site_serves_its_pages_and_has_no_robots_or_sitemap(
     assert fake_fetcher.fetch("https://docs.example/sitemap.xml").status == 404
 
 
-def test_a_fake_site_serves_the_robots_and_sitemap_it_is_given(
+def test_a_fake_site_under_a_path_keeps_robots_and_sitemap_at_the_host_root(
     fake_fetcher: FakeFetcher,
 ):
-    robots = html_response(
+    robots = http_response(
         "https://docs.example/robots.txt",
-        "User-agent: *\nDisallow: /private/",
+        b"User-agent: *\nDisallow: /private/",
         headers={"content-type": "text/plain"},
     )
 
     fake_fetcher.site(
-        "https://docs.example/", {"": "<p>Home</p>", "robots.txt": robots}
+        "https://docs.example/en/", {"": "<p>Home</p>", "/robots.txt": robots}
     )
 
+    assert fake_fetcher.fetch("https://docs.example/en/").body == b"<p>Home</p>"
     assert fake_fetcher.fetch("https://docs.example/robots.txt") is robots
     assert fake_fetcher.fetch("https://docs.example/sitemap.xml").status == 404

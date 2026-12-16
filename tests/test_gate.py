@@ -1,8 +1,7 @@
 import pytest
 
-from tests.helpers import challenge_response, html_response
+from tests.helpers import challenge_response, html_response, http_response
 from webharvest.diagnostics import Code, Diagnostic
-from webharvest.fetch import Response
 from webharvest.gate import gate
 
 
@@ -17,7 +16,7 @@ def test_an_html_page_passes_the_gate():
     ("status", "reason"),
     [(404, "Not Found"), (403, "Forbidden"), (500, "Internal Server Error")],
 )
-def test_an_error_status_is_an_http_error_with_its_reason(status, reason):
+def test_an_error_status_is_an_http_error_with_its_reason(status: int, reason: str):
     response = html_response("https://example.org/", status=status)
 
     assert gate(response) == (Diagnostic(Code.HTTP_ERROR, reason),)
@@ -79,7 +78,7 @@ def test_a_pdf_is_not_processed():
 @pytest.mark.parametrize(
     "content_type", ["image/png", "application/json", "text/plain"]
 )
-def test_a_body_that_is_not_html_is_not_processed(content_type):
+def test_a_body_that_is_not_html_is_not_processed(content_type: str):
     response = html_response(
         "https://example.org/x", headers={"content-type": f"{content_type}; q=1"}
     )
@@ -93,7 +92,7 @@ def test_a_body_that_is_not_html_is_not_processed(content_type):
     "content_type",
     ["text/html;charset=utf-8", "Text/HTML; charset=UTF-8", "application/xhtml+xml"],
 )
-def test_html_and_xhtml_pass_the_gate(content_type):
+def test_html_and_xhtml_pass_the_gate(content_type: str):
     response = html_response(
         "https://example.org/", headers={"content-type": content_type}
     )
@@ -103,13 +102,7 @@ def test_html_and_xhtml_pass_the_gate(content_type):
 
 def test_a_body_without_content_type_passes_the_gate():
     # Browsers sniff it; a body that is not HTML ends in no_content later.
-    response = Response(
-        url="https://example.org/",
-        final_url="https://example.org/",
-        status=200,
-        headers={},
-        body=b"<p>Content</p>",
-    )
+    response = http_response("https://example.org/", b"<p>Content</p>")
 
     assert gate(response) == ()
 
@@ -122,3 +115,18 @@ def test_an_error_status_wins_over_the_content_type():
     )
 
     assert gate(response) == (Diagnostic(Code.HTTP_ERROR, "Not Found"),)
+
+
+@pytest.mark.parametrize("headers", [{"content-type": "application/octet-stream"}, {}])
+def test_a_pdf_is_recognised_by_its_signature_when_its_type_does_not_say(
+    headers: dict[str, str],
+):
+    response = http_response(
+        "https://bucket.example/manual",
+        b"%PDF-1.7\n%\xe2\xe3\xcf\xd3\n1 0 obj",
+        headers=headers,
+    )
+
+    assert gate(response) == (
+        Diagnostic(Code.UNSUPPORTED_CONTENT_TYPE, "PDF, not processed"),
+    )

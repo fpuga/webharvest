@@ -2,8 +2,8 @@
 
 A response is returned whatever its status: deciding what a 4xx/5xx or a
 challenge means is the gate's job (``webharvest.gate``). Only a fetch that got no
-response raises, with the diagnostic that says why. ``HttpxFetcher`` is the only
-module that imports httpx (ruff ``TID251``).
+response raises, with the diagnostic that says why. This is the only module
+that imports httpx (``ruff.toml``).
 """
 
 import socket
@@ -17,7 +17,8 @@ import httpx
 from webharvest.diagnostics import Code, Diagnostic
 
 
-# Fixed until the access options are decided (ticket 20).
+# The user agent, the headers and the timeouts are fixed until the access options
+# are decided (ticket 20). The CLI does not pass the timeouts; the tests shorten them.
 USER_AGENT = (
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
@@ -42,8 +43,13 @@ class Response:
     """The URL that answered, after redirects."""
     status: int
     headers: Mapping[str, str]
-    """Header names in lower case."""
+    """Header names in lower case; a repeated header's values joined with ``, ``."""
     body: bytes
+
+    @property
+    def media_type(self) -> str:
+        """The ``Content-Type`` without its parameters, in lower case; ``""`` without one."""
+        return self.headers.get("content-type", "").partition(";")[0].strip().lower()
 
 
 class FetchError(Exception):
@@ -61,7 +67,7 @@ class Fetcher(Protocol):
 
 
 class HttpxFetcher:
-    """A ``Fetcher`` over one ``httpx.Client``; use it as a context manager."""
+    """A ``Fetcher`` over one ``httpx.Client``, open inside its ``with`` block only."""
 
     def __init__(
         self,
@@ -70,19 +76,27 @@ class HttpxFetcher:
         read_timeout: float = READ_TIMEOUT_S,
     ) -> None:
         self._timeout = httpx.Timeout(read_timeout, connect=connect_timeout)
+        self._client: httpx.Client | None = None
+
+    def __enter__(self) -> Self:
         self._client = httpx.Client(
             headers=BROWSER_HEADERS, follow_redirects=True, timeout=self._timeout
         )
-
-    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, *exc_info: object) -> None:
-        self._client.close()
+        self._open_client.close()
+        self._client = None
+
+    @property
+    def _open_client(self) -> httpx.Client:
+        if self._client is None:
+            raise RuntimeError("HttpxFetcher is used outside its with block")
+        return self._client
 
     def fetch(self, url: str) -> Response:
         try:
-            response = self._client.get(url)
+            response = self._open_client.get(url)
         except httpx.HTTPError as error:
             raise FetchError(self._diagnostic(error)) from error
         return Response(
@@ -124,7 +138,12 @@ def _network_diagnostic(error: httpx.HTTPError) -> Diagnostic:
 
 
 def _root_cause(error: BaseException) -> BaseException:
-    """The low-level error under httpx's: httpcore keeps it as context, not cause."""
+    """The low-level error under httpx's (``socket.gaierror``, ``ssl.SSLError``…).
+
+    Follows ``__context__`` even where a traceback would not: httpcore's pool
+    re-raises with ``from None`` (httpcore 1.0.9), which keeps the low-level
+    error only as context.
+    """
     while (inner := error.__cause__ or error.__context__) is not None:
         error = inner
     return error

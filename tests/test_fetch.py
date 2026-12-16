@@ -1,11 +1,12 @@
-import socket
+import sys
 import time
+from collections.abc import Iterator
 
 import pytest
 from pytest_httpserver import HTTPServer
 from werkzeug import Request, Response as WerkzeugResponse
 
-from tests.helpers import hanging_up_server, unanswered_connect_server
+from tests.helpers import closed_port_url, hanging_up_server, unanswered_connect_server
 from webharvest.diagnostics import Code, Diagnostic
 from webharvest.fetch import FetchError, HttpxFetcher
 
@@ -14,12 +15,14 @@ pytestmark = pytest.mark.integration
 
 
 @pytest.fixture
-def fetcher():
+def fetcher() -> Iterator[HttpxFetcher]:
     with HttpxFetcher() as fetcher:
         yield fetcher
 
 
-def test_fetch_returns_what_the_server_answered(httpserver: HTTPServer, fetcher):
+def test_fetch_returns_what_the_server_answered(
+    httpserver: HTTPServer, fetcher: HttpxFetcher
+):
     httpserver.expect_request("/page").respond_with_data(
         "<p>Hello</p>", content_type="text/html; charset=utf-8"
     )
@@ -34,7 +37,9 @@ def test_fetch_returns_what_the_server_answered(httpserver: HTTPServer, fetcher)
     assert response.body == b"<p>Hello</p>"
 
 
-def test_fetch_follows_redirects_to_the_final_url(httpserver: HTTPServer, fetcher):
+def test_fetch_follows_redirects_to_the_final_url(
+    httpserver: HTTPServer, fetcher: HttpxFetcher
+):
     # pgmig (ticket 03): links must resolve against the URL after the redirect.
     httpserver.expect_request("/").respond_with_data(
         "", status=302, headers={"Location": "/en/latest/"}
@@ -48,7 +53,7 @@ def test_fetch_follows_redirects_to_the_final_url(httpserver: HTTPServer, fetche
     assert response.status == 200
 
 
-def test_an_error_status_is_a_response(httpserver: HTTPServer, fetcher):
+def test_an_error_status_is_a_response(httpserver: HTTPServer, fetcher: HttpxFetcher):
     httpserver.expect_request("/missing").respond_with_data(
         "<h1>Oops, we could not find that web page!</h1>", status=404
     )
@@ -59,7 +64,7 @@ def test_an_error_status_is_a_response(httpserver: HTTPServer, fetcher):
     assert response.body == b"<h1>Oops, we could not find that web page!</h1>"
 
 
-def test_header_names_are_in_lower_case(httpserver: HTTPServer, fetcher):
+def test_header_names_are_in_lower_case(httpserver: HTTPServer, fetcher: HttpxFetcher):
     httpserver.expect_request("/").respond_with_data(
         "", status=202, headers={"X-Amzn-Waf-Action": "challenge"}
     )
@@ -69,7 +74,9 @@ def test_header_names_are_in_lower_case(httpserver: HTTPServer, fetcher):
     assert response.headers["x-amzn-waf-action"] == "challenge"
 
 
-def test_fetch_presents_itself_as_a_browser(httpserver: HTTPServer, fetcher):
+def test_fetch_presents_itself_as_a_browser(
+    httpserver: HTTPServer, fetcher: HttpxFetcher
+):
     httpserver.expect_request("/").respond_with_data("<p>Hi</p>")
 
     fetcher.fetch(httpserver.url_for("/"))
@@ -80,8 +87,8 @@ def test_fetch_presents_itself_as_a_browser(httpserver: HTTPServer, fetcher):
     assert request.headers["Accept"].startswith("text/html")
 
 
-def test_an_unresolvable_host_is_a_dns_error(fetcher):
-    # .invalid never resolves (RFC 6761), online or offline.
+def test_an_unresolvable_host_is_a_dns_error(fetcher: HttpxFetcher):
+    # .invalid never resolves (RFC 6761); offline is unverified, see testing.md.
     with pytest.raises(FetchError) as caught:
         fetcher.fetch("https://webharvest-test.invalid/")
 
@@ -89,7 +96,7 @@ def test_an_unresolvable_host_is_a_dns_error(fetcher):
     assert caught.value.diagnostic.detail
 
 
-def test_a_server_that_hangs_up_is_a_connection_error(fetcher):
+def test_a_server_that_hangs_up_is_a_connection_error(fetcher: HttpxFetcher):
     with hanging_up_server() as url, pytest.raises(FetchError) as caught:
         fetcher.fetch(url)
 
@@ -98,6 +105,9 @@ def test_a_server_that_hangs_up_is_a_connection_error(fetcher):
     )
 
 
+@pytest.mark.skipif(
+    sys.platform != "linux", reason="relies on Linux dropping SYNs past the backlog"
+)
 def test_a_connection_that_is_never_accepted_is_a_connect_timeout():
     with (
         unanswered_connect_server() as url,
@@ -128,7 +138,9 @@ def test_a_server_slower_than_the_read_timeout_is_a_read_timeout(
     )
 
 
-def test_a_failed_tls_handshake_is_a_tls_error(httpserver: HTTPServer, fetcher):
+def test_a_failed_tls_handshake_is_a_tls_error(
+    httpserver: HTTPServer, fetcher: HttpxFetcher
+):
     # The server speaks plain HTTP, so the TLS handshake cannot succeed.
     https_url = httpserver.url_for("/").replace("http://", "https://", 1)
 
@@ -139,19 +151,17 @@ def test_a_failed_tls_handshake_is_a_tls_error(httpserver: HTTPServer, fetcher):
     assert "SSL" in caught.value.diagnostic.detail
 
 
-def test_a_refused_connection_is_a_connection_error(fetcher):
-    with socket.create_server(("127.0.0.1", 0)) as server:
-        port = server.getsockname()[1]
-    # Nobody listens on the port any more.
-
+def test_a_refused_connection_is_a_connection_error(fetcher: HttpxFetcher):
     with pytest.raises(FetchError) as caught:
-        fetcher.fetch(f"http://127.0.0.1:{port}/")
+        fetcher.fetch(closed_port_url())
 
     assert caught.value.diagnostic.code == Code.CONNECTION_ERROR
     assert "refused" in caught.value.diagnostic.detail
 
 
-def test_a_redirect_loop_is_a_connection_error(httpserver: HTTPServer, fetcher):
+def test_a_redirect_loop_is_a_connection_error(
+    httpserver: HTTPServer, fetcher: HttpxFetcher
+):
     httpserver.expect_request("/loop").respond_with_data(
         "", status=302, headers={"Location": "/loop"}
     )
@@ -162,3 +172,13 @@ def test_a_redirect_loop_is_a_connection_error(httpserver: HTTPServer, fetcher):
     assert caught.value.diagnostic == Diagnostic(
         Code.CONNECTION_ERROR, "Exceeded maximum allowed redirects."
     )
+
+
+def test_fetch_outside_the_with_block_is_refused():
+    closed = HttpxFetcher()
+    with closed:
+        pass
+
+    for fetcher in (HttpxFetcher(), closed):
+        with pytest.raises(RuntimeError, match="outside its with block"):
+            fetcher.fetch("http://127.0.0.1/")

@@ -6,7 +6,7 @@ This repository follows a local-first testing strategy designed for fast feedbac
 
 - `unit`: Pure logic tests with no I/O.
 - `cli`: Tests that call `webharvest.cli.main([...])` directly and check the returned exit code and the output captured with `capsys`. No runner.
-- `integration`: Real adapters against local resources: a local HTTP server (`pytest-httpserver`'s `httpserver` fixture), the raw-socket servers in `tests/helpers.py`, the filesystem, subprocess extractors, the local Chrome.
+- `integration`: Real adapters against local resources: a local HTTP server (see [Network tests](#network-tests)), the filesystem, subprocess extractors, the local Chrome.
 - `network`: Live internet. Opt-in only.
 
 ## Markers
@@ -27,7 +27,7 @@ The layout is flat while the package is flat:
 - `tests/test_<module>_<topic>.py` holds tests of the same module that need a slower tier than the rest, such as `tests/test_dom_threads.py` (`integration`: it spawns a process).
 - `tests/test_bench_<module>.py` tests `bench/<module>.py`.
 - `tests/fakes.py`: in-memory fakes for the Protocol ports, which record their calls, such as `FakeFetcher`. Their own promises are tested in `tests/test_fakes.py`.
-- `tests/helpers.py`: fixture loaders, value builders (`load_fixture(pattern, name)`, `html_response`, `challenge_response`) and the raw-socket servers for network failures.
+- `tests/helpers.py`: fixture loaders, value builders (`load_fixture(pattern, name)`, `http_response`, `html_response`, `challenge_response`) and the raw-socket helpers for network failures.
 - `tests/fixtures/<pattern>/*.html`: minimal, hand-reduced HTML per failure pattern. Never full third-party pages.
 - `tests/conftest.py` holds only the tier hook and shared fixtures, among them one per fake.
 
@@ -60,15 +60,14 @@ Use the script entrypoint from the repository root:
 
 - Opt-in only: `tests/conftest.py` skips `network` tests unless `RUN_NETWORK_TESTS=1`, and the default run excludes them (`-m "not network"`).
 - They do not count towards coverage.
-- Everything that can run offline must. HTTP behaviour (statuses, redirects, headers, slow responses) is tested against `pytest-httpserver`, a real local server independent of the HTTP client. Failures below HTTP use the raw-socket servers in `tests/helpers.py`: one that hangs up without answering (`connection_error`) and one whose connection queue is full (`connect_timeout`, Linux). A TLS failure is an `https://` request to the plain-HTTP `httpserver`, and a DNS failure a `.invalid` host (RFC 6761), which fails online and offline.
+- Everything that can run offline must. HTTP behaviour (statuses, redirects, headers, slow responses) is tested against `pytest-httpserver`, a real local server independent of the HTTP client. Failures below HTTP use the raw-socket helpers in `tests/helpers.py`, whose docstrings say what each one provokes. A TLS failure is an `https://` request to the plain-HTTP `httpserver`, and a DNS failure a `.invalid` host, which RFC 6761 reserves so that it never resolves (verified online on 2026-12-16; offline the resolver fails differently, but it still fails as DNS **(unverified)**).
 - A `network` test is only for what no local server can show, such as a real site's behaviour. Probes of real sites made while working on a ticket are recorded in its Answer instead.
 
 ## Fakes and mocks
 
 - Code that uses a port is tested with that port's fake from `tests/fakes.py`, through its fixture (`fake_fetcher`, `fake_converter`). A fake returns what the test programmed and records `calls`.
 - A fake fails the test (`pytest.fail`) when it is asked for something nobody programmed, such as a URL `FakeFetcher` has no answer for. That is not an exception the code under test can catch.
-- `FakeFetcher.site(root, pages)` programs a whole site; `robots.txt` and `sitemap.xml` answer 404 unless `pages` has them.
-- Never `unittest.mock` a port: use its fake. `monkeypatch` only for what is not a port, such as an environment variable. `pytest-mock` is not a dependency.
+- Never `unittest.mock` a port: use its fake. `monkeypatch` or `pytest-mock` only for what is not a port, such as an environment variable.
 - The real adapter of a port is tested in `integration` against a real local resource.
 
 ## Headless browser tests

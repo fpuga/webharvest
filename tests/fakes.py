@@ -49,10 +49,11 @@ class FakeFetcher:
         self.answers[url] = FetchError(Diagnostic(code, detail))
 
     def site(self, root: str, pages: Mapping[str, str | Response]) -> None:
-        """Answer the pages of a site, by path relative to ``root``.
+        """Answer the pages of a site, each at ``urljoin(root, path)``.
 
-        A ``str`` is served as an HTML page. ``robots.txt`` and ``sitemap.xml``
-        answer 404 unless ``pages`` has them.
+        A ``str`` is served as an HTML page. ``/robots.txt`` and ``/sitemap.xml``,
+        at the root of the host whatever the path of ``root``, answer 404 unless
+        ``pages`` has them: give them with their leading ``/``.
         """
         for path in SITE_FILES:
             self.respond(html_response(urljoin(root, path), NOT_FOUND, status=404))
