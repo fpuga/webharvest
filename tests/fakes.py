@@ -11,6 +11,7 @@ from urllib.parse import urljoin
 import pytest
 
 from tests.helpers import html_response
+from webharvest.convert import ConversionError
 from webharvest.diagnostics import Code, Diagnostic
 from webharvest.fetch import FetchError, Response
 
@@ -27,9 +28,16 @@ class FakeConverter:
     markdown: str = "converted"
     label: str = "fake 1.0"
     calls: list[str] = field(default_factory=list)
+    error: ConversionError | None = None
+
+    def fail(self, message: str) -> None:
+        """Raise ``ConversionError(message)`` on every conversion from now on."""
+        self.error = ConversionError(message)
 
     def convert(self, html: str) -> str:
         self.calls.append(html)
+        if self.error is not None:
+            raise self.error
         return self.markdown
 
 
@@ -37,7 +45,9 @@ class FakeConverter:
 class FakeFetcher:
     """A ``Fetcher`` that answers only the URLs a test programmed."""
 
-    answers: dict[str, Response | FetchError] = field(default_factory=dict)
+    answers: dict[str, Response | FetchError | KeyboardInterrupt] = field(
+        default_factory=dict
+    )
     calls: list[str] = field(default_factory=list)
 
     def respond(self, response: Response) -> None:
@@ -47,6 +57,10 @@ class FakeFetcher:
     def fail(self, url: str, code: Code, detail: str = "fake failure") -> None:
         """Answer ``url`` with a ``FetchError``: no response at all."""
         self.answers[url] = FetchError(Diagnostic(code, detail))
+
+    def interrupt(self, url: str) -> None:
+        """Raise ``KeyboardInterrupt`` when ``url`` is fetched, as Ctrl+C would."""
+        self.answers[url] = KeyboardInterrupt()
 
     def site(self, root: str, pages: Mapping[str, str | Response]) -> None:
         """Answer the pages of a site, each at ``urljoin(root, path)``.
@@ -69,6 +83,6 @@ class FakeFetcher:
             # Not an exception the code under test could catch: the test fails.
             pytest.fail(f"FakeFetcher: no answer programmed for {url}")
         answer = self.answers[url]
-        if isinstance(answer, FetchError):
+        if isinstance(answer, FetchError | KeyboardInterrupt):
             raise answer
         return answer

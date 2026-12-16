@@ -4,6 +4,7 @@ import argparse
 import logging
 import os
 import sys
+from pathlib import Path
 
 from webharvest import __version__
 from webharvest.config import (
@@ -13,7 +14,11 @@ from webharvest.config import (
     ConfigError,
     resolve_settings,
 )
-from webharvest.exit_code import ExitCode
+from webharvest.exit_code import ExitCode, exit_code_for
+from webharvest.fetch import HttpxFetcher
+from webharvest.harvest import HarvestRequest, InvalidRequestError, harvest
+from webharvest.output import MANIFEST, OutputDirError
+from webharvest.summary import MAX_PAGE_LINES, summary
 
 
 logger = logging.getLogger("webharvest")
@@ -23,11 +28,21 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
         settings = resolve_settings(log_level=args.log_level, environ=os.environ)
-    except ConfigError as e:
+        request = HarvestRequest(urls=tuple(args.urls), out_dir=args.out_dir)
+    except (ConfigError, InvalidRequestError) as e:
         return _fail(str(e), ExitCode.ANOMALY)
     _configure_logging(settings.log_level)
     logger.debug("settings: %s", settings)
-    return ExitCode.SUCCESS
+    try:
+        with HttpxFetcher() as fetcher:
+            report = harvest(request, fetcher=fetcher, renderer=None)
+    except OutputDirError as e:
+        return _fail(str(e), ExitCode.ANOMALY)
+    except KeyboardInterrupt:
+        manifest = request.out_dir / MANIFEST
+        return _fail(f"interrupted; {manifest} holds the pages done", ExitCode.ANOMALY)
+    print(summary(report))
+    return exit_code_for(report.records)
 
 
 def _fail(message: str, code: ExitCode) -> int:
@@ -59,14 +74,88 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--version", action="version", version=f"%(prog)s {__version__}"
     )
-    parser.add_argument(
+    # Options shared by every subcommand go after it: `webharvest page --log-level …`.
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument(
         "--log-level",
         choices=LOG_LEVELS,
         metavar="LEVEL",
         help=f"verbosity of webharvest's own logs on stderr: {', '.join(LOG_LEVELS)}",
     )
+    commands = parser.add_subparsers(dest="command", metavar="COMMAND", required=True)
+    page = commands.add_parser(
+        "page",
+        parents=[common],
+        help="harvest the given URLs, without following links",
+        description="Harvest each URL given, without following its links.",
+        epilog=_PAGE_EPILOG,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    page.add_argument(
+        "urls", nargs="+", metavar="URL", help="an http or https URL to harvest"
+    )
+    page.add_argument(
+        "--out-dir",
+        type=Path,
+        required=True,
+        metavar="DIR",
+        help="where to write the Markdown files and manifest.json (created if missing)",
+    )
     return parser
 
+
+_OUTPUT = f"""\
+output, in --out-dir DIR:
+  manifest.json  the record of the harvest, rewritten after each page:
+      {{"run": {{"webharvest_version", "command", "started_at"}},
+       "pages": [{{"url", "final_url", "origin", "outcome", "http_status",
+                  "file", "diagnostics": [{{"code", "detail"}}]}}]}}
+    url          as requested, before redirects
+    final_url    the URL that answered, after redirects; null without a response
+    origin       requested
+    outcome      harvested: content saved in "file"
+                 failed: the site or the network prevented getting content
+                 skipped: webharvest chose not to process the page
+    http_status  null without an HTTP response
+    file         the page's Markdown file in DIR; null unless harvested
+    diagnostics  coded facts about the page; "detail" is free text
+  <slug>.md      one per harvested page: a YAML frontmatter, then the Markdown of
+                 the page's main content. <slug> is final_url's host, path and
+                 query in lower case, other characters as "-", with "-2", "-3"…
+                 when taken. Frontmatter fields, in order: url, final_url,
+                 http_status, fetched_at (UTC, ISO 8601), extractor (the stages
+                 used; informative, not stable), diagnostics (the codes),
+                 webharvest_version. A field that was not found is omitted.
+  The body of an error status or a challenge is never saved as content.
+
+stdout: a summary, one line per page: failed, then harvested with diagnostics,
+then harvested, then skipped. At most {MAX_PAGE_LINES} page lines, failed and requested
+pages first; discovered URLs skipped for the same reason share a line. The
+last line gives the totals and the manifest's path.
+stderr: webharvest's errors and logs only.
+
+diagnostics (code, outcome, meaning):
+  dns_error                 failed   the host name does not resolve
+  connect_timeout           failed   no connection within the time limit
+  read_timeout              failed   the server stopped sending data
+  connection_error          failed   refused, reset, closed, a redirect loop…
+  tls_error                 failed   the TLS handshake or certificate failed
+  http_error                failed   a 4xx/5xx status, in http_status; detail has
+                                     the reason and Retry-After when sent
+  challenge                 failed   a WAF or anti-bot block, whatever the status;
+                                     detail names the vendor
+  no_content                failed   no text could be extracted from the page
+  unsupported_content_type  skipped  not HTML (a PDF says "PDF, not processed")
+
+exit codes:
+  {ExitCode.SUCCESS}  every requested URL harvested, and no discovered URL failed
+  {ExitCode.BUSINESS_ERROR}  no page harvested
+  {ExitCode.ANOMALY}  invalid usage or configuration, an internal error, DIR not
+     writable, or an interruption (manifest.json keeps the pages done)
+  {ExitCode.PARTIAL}  some page harvested, but a requested URL was not, or a
+     discovered URL failed"""
+
+_PAGE_EPILOG = _OUTPUT
 
 _EPILOG = f"""\
 Logs only debug webharvest itself; they go to stderr as
@@ -75,5 +164,7 @@ Logs only debug webharvest itself; they go to stderr as
 configuration (flag > WEBHARVEST_* environment variable > default):
   --log-level LEVEL   {LOG_LEVEL_ENV}   default: {DEFAULT_LOG_LEVEL}
 
-exit codes: {ExitCode.SUCCESS} success, {ExitCode.BUSINESS_ERROR} harvest failed, \
-{ExitCode.ANOMALY} usage or configuration error."""
+Options shared by the commands go after the command:
+  webharvest page --log-level debug URL --out-dir DIR
+
+{_OUTPUT}"""

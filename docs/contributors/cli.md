@@ -13,6 +13,7 @@ The CLI is built with `argparse`. The entry point is `webharvest.cli:main(argv: 
 
 ## CLI parameters
 
+- Each command is an argparse subcommand (`webharvest page`). Options shared by every command are declared once in a parent parser and go after the command (`webharvest page --log-level debug …`); only `--version` and `--help` go before it.
 - Long option names only, no short flags (`-v` is ambiguous between `--verbose` and `--version`). argparse's own `-h` is the exception.
 - The variable name equals the option name: `--log-level` is `args.log_level`, with no remapping.
 - Modeling the parameters:
@@ -29,7 +30,7 @@ The CLI is built with `argparse`. The entry point is `webharvest.cli:main(argv: 
 - stderr carries everything else: errors, notices and logs.
 - Errors are printed as `webharvest: error: <message>`, matching argparse's own style; logs as `webharvest: <level>: <message>`.
 
-The output format is decided in the output contract ([ticket 04](../../.scratch/harvester-v2/issues/04-output-contract.md)) and not yet implemented; `--help` becomes its owner as the implementation slices land.
+The output format comes from the output contract ([ticket 04](../../.scratch/harvester-v2/issues/04-output-contract.md)); `--help` owns it (the output directory, the summary, the diagnostic codes), and each implementation slice documents there what it adds. `summary(report)` builds stdout and `cli.py` prints it.
 
 ## Exit codes
 
@@ -40,5 +41,6 @@ Exit codes are values of `webharvest.exit_code.ExitCode`, never magic numbers:
 | 0    | `SUCCESS`        | Success.                                                                        |
 | 1    | `BUSINESS_ERROR` | The harvest failed for a reason outside webharvest.                             |
 | 2    | `ANOMALY`        | Invalid usage or configuration, or an internal error. argparse's errors exit 2. |
+| 3    | `PARTIAL`        | Some page harvested, but not all that the run had to harvest.                   |
 
-The output contract ([ticket 04](../../.scratch/harvester-v2/issues/04-output-contract.md)) adds `3 PARTIAL`; it joins this table when the code implements it.
+What decides 0, 1 and 3 for a harvest is `exit_code_for(records)` in `webharvest.exit_code`; `--help` documents the rule for agents.

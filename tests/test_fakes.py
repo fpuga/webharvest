@@ -4,8 +4,9 @@ import re
 
 import pytest
 
-from tests.fakes import FakeFetcher
+from tests.fakes import FakeConverter, FakeFetcher
 from tests.helpers import html_response, http_response
+from webharvest.convert import ConversionError
 from webharvest.diagnostics import Code, Diagnostic
 from webharvest.fetch import FetchError
 
@@ -18,6 +19,14 @@ def test_the_fake_fetcher_returns_the_programmed_response(fake_fetcher: FakeFetc
     fake_fetcher.respond(response)
 
     assert fake_fetcher.fetch("https://example.org/") is response
+    assert fake_fetcher.calls == ["https://example.org/"]
+
+
+def test_the_fake_fetcher_interrupts_on_the_programmed_url(fake_fetcher: FakeFetcher):
+    fake_fetcher.interrupt("https://example.org/")
+
+    with pytest.raises(KeyboardInterrupt):
+        fake_fetcher.fetch("https://example.org/")
     assert fake_fetcher.calls == ["https://example.org/"]
 
 
@@ -70,3 +79,11 @@ def test_a_fake_site_under_a_path_keeps_robots_and_sitemap_at_the_host_root(
     assert fake_fetcher.fetch("https://docs.example/en/").body == b"<p>Home</p>"
     assert fake_fetcher.fetch("https://docs.example/robots.txt") is robots
     assert fake_fetcher.fetch("https://docs.example/sitemap.xml").status == 404
+
+
+def test_the_fake_converter_raises_once_told_to_fail(fake_converter: FakeConverter):
+    fake_converter.fail("too deep")
+
+    with pytest.raises(ConversionError, match="too deep"):
+        fake_converter.convert("<p>Hi</p>")
+    assert fake_converter.calls == ["<p>Hi</p>"]

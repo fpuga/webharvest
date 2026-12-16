@@ -4,13 +4,15 @@ A pure pipeline of explicitly configured stages, so the bench can build
 variants with ``dataclasses.replace(DEFAULT_EXTRACTOR, …)`` and measure them.
 The order of the stages inside ``extract`` is load-bearing: they share one
 mutable tree. Still to come: the metadata reader, before the pre-pass; body
-images, after the main content; the loss detector, on the final Markdown.
+images, after the main content; the loss detector, on the final Markdown, which
+will own the ``no_content`` check (ticket 28).
 """
 
 from collections.abc import Callable
 from dataclasses import dataclass
 
 from webharvest.convert import Converter, Markdownify
+from webharvest.diagnostics import Code, Diagnostic
 from webharvest.dom import Dom, serialise_elements
 from webharvest.main_content import DEFAULT_MAIN_CONTENT, MainContent
 
@@ -32,6 +34,8 @@ class Extraction:
     Informative, not stable: ``main(main)`` when the main content was the page's
     marked region, ``main(body)`` when it was the whole body.
     """
+    diagnostics: tuple[Diagnostic, ...]
+    """What the stages report about the content; ``no_content`` when there is none."""
 
 
 @dataclass(frozen=True)
@@ -52,8 +56,16 @@ class Extractor:
             markdown = markdown_step(markdown)
         region = "main" if selection.marked else "body"
         return Extraction(
-            markdown=markdown, extractor=f"main({region})+{self.converter.label}"
+            markdown=markdown,
+            extractor=f"main({region})+{self.converter.label}",
+            diagnostics=_no_content(markdown),
         )
+
+
+def _no_content(markdown: str) -> tuple[Diagnostic, ...]:
+    if markdown.strip():
+        return ()
+    return (Diagnostic(Code.NO_CONTENT, "the main content gave no Markdown"),)
 
 
 DEFAULT_EXTRACTOR = Extractor(

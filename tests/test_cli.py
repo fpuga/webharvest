@@ -1,7 +1,9 @@
+import json
 import tomllib
 from pathlib import Path
 
 import pytest
+from pytest_httpserver import HTTPServer
 
 from webharvest import cli
 from webharvest.exit_code import ExitCode
@@ -10,11 +12,32 @@ from webharvest.exit_code import ExitCode
 pytestmark = pytest.mark.cli
 
 PYPROJECT = Path(__file__).parents[1] / "pyproject.toml"
+PAGE = "<html><body><main><h1>Intro</h1><p>Hello.</p></main></body></html>"
 
 
 @pytest.fixture(autouse=True)
 def env(monkeypatch):
     monkeypatch.delenv("WEBHARVEST_LOG_LEVEL", raising=False)
+
+
+@pytest.fixture
+def site(httpserver: HTTPServer) -> HTTPServer:
+    """A local site with an HTML page at ``/intro`` and a 404 at ``/missing``."""
+    httpserver.expect_request("/intro").respond_with_data(
+        PAGE, content_type="text/html; charset=utf-8"
+    )
+    httpserver.expect_request("/missing").respond_with_data(
+        "<h1>Not Found</h1>", status=404, content_type="text/html"
+    )
+    return httpserver
+
+
+def page(out_dir: Path, *urls: str, options: tuple[str, ...] = ()) -> int:
+    return cli.main(["page", *options, *urls, "--out-dir", str(out_dir)])
+
+
+def manifest(out_dir: Path) -> dict:
+    return json.loads((out_dir / "manifest.json").read_text(encoding="utf-8"))
 
 
 def test_version_prints_the_pyproject_version(capsys):
@@ -27,48 +50,171 @@ def test_version_prints_the_pyproject_version(capsys):
     assert capsys.readouterr().out == f"webharvest {expected}\n"
 
 
-def test_log_level_flag_shows_debug_logs_on_stderr(capsys):
-    assert cli.main(["--log-level", "debug"]) == 0
-    err = capsys.readouterr().err
-    assert err.startswith("webharvest: debug: ")
+class TestPage:
+    def test_harvests_the_page_and_prints_the_summary(self, site, tmp_path, capsys):
+        url = site.url_for("/intro")
 
+        assert page(tmp_path, url) == ExitCode.SUCCESS
 
-def test_log_level_env_var_shows_debug_logs_on_stderr(monkeypatch, capsys):
-    monkeypatch.setenv("WEBHARVEST_LOG_LEVEL", "debug")
-    assert cli.main([]) == 0
-    assert capsys.readouterr().err.startswith("webharvest: debug: ")
+        [record] = manifest(tmp_path)["pages"]
+        assert record["outcome"] == "harvested"
+        assert (
+            (tmp_path / record["file"])
+            .read_text(encoding="utf-8")
+            .endswith("# Intro\n\nHello.\n")
+        )
+        assert capsys.readouterr().out.splitlines() == [
+            f"harvested  {record['file']}  {url}",
+            f"1 harvested, 0 failed, 0 skipped. Manifest: {tmp_path / 'manifest.json'}",
+        ]
 
+    def test_exits_1_when_no_page_is_harvested(self, site, tmp_path, capsys):
+        url = site.url_for("/missing")
 
-def test_default_log_level_keeps_stderr_quiet(capsys):
-    assert cli.main([]) == 0
-    assert capsys.readouterr().err == ""
+        assert page(tmp_path, url) == ExitCode.BUSINESS_ERROR
 
+        out = capsys.readouterr().out
+        assert f"failed     {url}  http_error (Not Found)" in out
 
-def test_invalid_log_level_env_var_is_a_configuration_error(monkeypatch, capsys):
-    monkeypatch.setenv("WEBHARVEST_LOG_LEVEL", "loud")
-    assert cli.main([]) == 2
-    assert capsys.readouterr().err == (
-        "webharvest: error: invalid WEBHARVEST_LOG_LEVEL 'loud':"
-        " expected one of debug, info, warning, error\n"
+    def test_exits_3_when_a_requested_url_is_not_harvested(self, site, tmp_path):
+        urls = (site.url_for("/intro"), site.url_for("/missing"))
+
+        assert page(tmp_path, *urls) == ExitCode.PARTIAL
+
+    def test_a_network_failure_is_a_failed_page(self, tmp_path, capsys):
+        url = "http://webharvest-test.invalid/"
+
+        assert page(tmp_path, url) == ExitCode.BUSINESS_ERROR
+
+        assert capsys.readouterr().out.startswith(f"failed     {url}  dns_error (")
+
+    def test_an_invalid_url_exits_2_before_any_work(self, site, tmp_path, capsys):
+        out_dir = tmp_path / "out"
+
+        code = page(out_dir, site.url_for("/intro"), "ftp://example.com/file")
+
+        assert code == ExitCode.ANOMALY
+        assert capsys.readouterr().err == (
+            "webharvest: error: invalid URL 'ftp://example.com/file':"
+            " not an http or https URL\n"
+        )
+        assert not out_dir.exists()
+        assert site.log == []
+
+    def test_an_output_directory_that_cannot_be_created_exits_2(
+        self, site, tmp_path, capsys
+    ):
+        (tmp_path / "file").write_text("", encoding="utf-8")
+
+        code = page(tmp_path / "file" / "out", site.url_for("/intro"))
+
+        assert code == ExitCode.ANOMALY
+        assert capsys.readouterr().err.startswith("webharvest: error: cannot create ")
+        assert site.log == []
+
+    def test_an_interruption_exits_2_and_points_to_the_manifest(
+        self, tmp_path, capsys, monkeypatch
+    ):
+        def interrupted(*_args: object, **_kwargs: object) -> None:
+            raise KeyboardInterrupt
+
+        monkeypatch.setattr(cli, "harvest", interrupted)
+
+        assert page(tmp_path, "https://example.com/") == ExitCode.ANOMALY
+
+        assert capsys.readouterr().err == (
+            f"webharvest: error: interrupted; {tmp_path / 'manifest.json'}"
+            " holds the pages done\n"
+        )
+
+    @pytest.mark.parametrize(
+        "argv",
+        [[], ["page", "https://example.com/"], ["page", "--out-dir", "out"]],
+        ids=["no command", "no --out-dir", "no URL"],
     )
+    def test_missing_arguments_are_usage_errors(self, argv, capsys):
+        with pytest.raises(SystemExit) as exc:
+            cli.main(argv)
+
+        assert exc.value.code == ExitCode.ANOMALY
+        assert "error:" in capsys.readouterr().err
 
 
-def _help(capsys) -> str:
+class TestLogLevel:
+    def test_the_flag_shows_debug_logs_on_stderr(self, site, tmp_path, capsys):
+        options = ("--log-level", "debug")
+
+        assert page(tmp_path, site.url_for("/intro"), options=options) == 0
+
+        assert capsys.readouterr().err.startswith("webharvest: debug: ")
+
+    def test_the_env_var_shows_debug_logs_on_stderr(
+        self, site, tmp_path, monkeypatch, capsys
+    ):
+        monkeypatch.setenv("WEBHARVEST_LOG_LEVEL", "debug")
+
+        assert page(tmp_path, site.url_for("/intro")) == 0
+
+        assert capsys.readouterr().err.startswith("webharvest: debug: ")
+
+    def test_the_default_keeps_stderr_quiet(self, site, tmp_path, capsys):
+        assert page(tmp_path, site.url_for("/intro")) == 0
+
+        assert capsys.readouterr().err == ""
+
+    def test_an_invalid_env_var_is_a_configuration_error(
+        self, site, tmp_path, monkeypatch, capsys
+    ):
+        monkeypatch.setenv("WEBHARVEST_LOG_LEVEL", "loud")
+
+        assert page(tmp_path, site.url_for("/intro")) == 2
+
+        assert capsys.readouterr().err == (
+            "webharvest: error: invalid WEBHARVEST_LOG_LEVEL 'loud':"
+            " expected one of debug, info, warning, error\n"
+        )
+        assert site.log == []
+
+
+def _help(capsys, *command: str) -> str:
     with pytest.raises(SystemExit) as exc:
-        cli.main(["--help"])
+        cli.main([*command, "--help"])
     assert exc.value.code == 0
     return capsys.readouterr().out
 
 
-def test_help_documents_configuration_precedence(capsys):
-    out = _help(capsys)
-    assert "flag > WEBHARVEST_* environment variable > default" in out
-    assert "--log-level LEVEL" in out
-    assert "WEBHARVEST_LOG_LEVEL" in out
-    assert "default: warning" in out
+class TestHelp:
+    def test_documents_configuration_precedence(self, capsys):
+        out = _help(capsys)
+        assert "flag > WEBHARVEST_* environment variable > default" in out
+        assert "--log-level LEVEL" in out
+        assert "WEBHARVEST_LOG_LEVEL" in out
+        assert "default: warning" in out
 
+    @pytest.mark.parametrize("command", [(), ("page",)])
+    def test_documents_every_exit_code(self, capsys, command):
+        exit_codes = _help(capsys, *command).split("exit codes:")[1]
+        for code in ExitCode:
+            assert f"  {code.value}  " in exit_codes, code.name
 
-def test_help_documents_every_exit_code(capsys):
-    exit_codes = _help(capsys).split("exit codes:")[1]
-    for code in ExitCode:
-        assert f"{code.value} " in exit_codes, code.name
+    @pytest.mark.parametrize("command", [(), ("page",)])
+    def test_documents_the_diagnostics_page_reports(self, capsys, command):
+        diagnostics = _help(capsys, *command).split("\ndiagnostics (")[1]
+        for code in (
+            "dns_error",
+            "connect_timeout",
+            "read_timeout",
+            "connection_error",
+            "tls_error",
+            "http_error",
+            "challenge",
+            "no_content",
+            "unsupported_content_type",
+        ):
+            assert f"  {code}  " in diagnostics, code
+
+    @pytest.mark.parametrize("command", [(), ("page",)])
+    def test_documents_the_output_directory(self, capsys, command):
+        out = _help(capsys, *command)
+        for name in ("manifest.json", "<slug>.md", "final_url", "fetched_at"):
+            assert name in out, name

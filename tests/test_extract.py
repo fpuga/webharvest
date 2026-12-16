@@ -3,6 +3,7 @@ from importlib.metadata import version
 import pytest
 
 from webharvest.convert import Converter
+from webharvest.diagnostics import Code
 from webharvest.dom import Dom, parse
 from webharvest.extract import DEFAULT_EXTRACTOR, DomStep, Extractor, MarkdownStep
 from webharvest.main_content import DEFAULT_MAIN_CONTENT
@@ -77,6 +78,29 @@ class TestExtract:
         assert extractor(fake_converter).extract(page).extractor == (
             "main(body)+fake 1.0"
         )
+
+    def test_markdown_with_text_has_no_diagnostic(self, fake_converter):
+        fake_converter.markdown = "# Title"
+
+        assert extractor(fake_converter).extract(parse(PAGE, URL)).diagnostics == ()
+
+    @pytest.mark.parametrize("markdown", ["", " \n\t"])
+    def test_empty_markdown_is_no_content(self, fake_converter, markdown):
+        fake_converter.markdown = markdown
+
+        extraction = extractor(fake_converter).extract(parse(PAGE, URL))
+
+        assert [d.code for d in extraction.diagnostics] == [Code.NO_CONTENT]
+
+    def test_no_content_is_judged_after_the_post_processing(self, fake_converter):
+        fake_converter.markdown = "# Title"
+        steps = (lambda _: "",)
+
+        extraction = extractor(fake_converter, postprocess=steps).extract(
+            parse(PAGE, URL)
+        )
+
+        assert [d.code for d in extraction.diagnostics] == [Code.NO_CONTENT]
 
 
 class TestDefaultExtractor:

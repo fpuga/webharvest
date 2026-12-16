@@ -5,7 +5,7 @@ This repository follows a local-first testing strategy designed for fast feedbac
 ## Test tiers
 
 - `unit`: Pure logic tests with no I/O.
-- `cli`: Tests that call `webharvest.cli.main([...])` directly and check the returned exit code and the output captured with `capsys`. No runner.
+- `cli`: Tests that call `webharvest.cli.main([...])` directly and check the returned exit code and the output captured with `capsys`. No runner. `cli.py` builds the real adapters, so a command that fetches is served by `pytest-httpserver` and writes to `tmp_path`; what it orchestrates is tested through `harvest` instead (see [Fakes and mocks](#fakes-and-mocks)).
 - `integration`: Real adapters against local resources: a local HTTP server (see [Network tests](#network-tests)), the filesystem, subprocess extractors, the local Chrome.
 - `network`: Live internet. Opt-in only.
 
@@ -66,6 +66,7 @@ Use the script entrypoint from the repository root:
 ## Fakes and mocks
 
 - Code that uses a port is tested with that port's fake from `tests/fakes.py`, through its fixture (`fake_fetcher`, `fake_converter`). A fake returns what the test programmed and records `calls`.
+- What happens to a page (fetch, gate, extraction, output, manifest) is tested through the `harvest` seam, with `fake_fetcher` and `tmp_path` (`tests/test_harvest.py`, `integration` because it writes files). `harvest` takes no extractor (ticket 06, §10): a test that needs another one, such as a converter that fails, replaces `webharvest.harvest.DEFAULT_EXTRACTOR` with `monkeypatch`, built from a fake.
 - A fake fails the test (`pytest.fail`) when it is asked for something nobody programmed, such as a URL `FakeFetcher` has no answer for. That is not an exception the code under test can catch.
 - Never `unittest.mock` a port: use its fake. `monkeypatch` or `pytest-mock` only for what is not a port, such as an environment variable.
 - The real adapter of a port is tested in `integration` against a real local resource.
