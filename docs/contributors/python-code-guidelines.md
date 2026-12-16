@@ -33,7 +33,7 @@ The package version also has a single source: `version` in `pyproject.toml`, bum
   - Move to a layered layout past about three subcommands, or when a module grows past about 400 lines (an `extractors/` package first).
 - **Seams & Dependency Injection**:
   - Abstract external I/O (HTTP, subprocess extractors, the headless browser, the filesystem) behind `typing.Protocol` ports.
-  - Third-party clients stay behind their port: `httpx` is imported only by the module that implements the `Fetcher` port.
+  - Third-party clients stay behind their port: `httpx` is imported only by `webharvest.fetch`, which implements the `Fetcher` port. ruff `TID251` bans it elsewhere in `src/` (`ruff.toml`).
   - HTML is parsed only by `webharvest.dom.parse`, which keeps one lxml parser per thread (a parser shared between threads corrupts lxml, [ticket 17](../../.scratch/harvester-v2/issues/17-bench-lxml-thread-crash.md)). ruff `TID251` bans lxml's parsers and parse functions elsewhere in `src/` (`ruff.toml`). bs4 parses with `"html.parser"` only.
   - Instantiate concrete adapters exclusively at composition roots (`cli.py`, the benchmark, tests).
 - **Plain data**: use frozen `dataclasses` for settings and domain values.

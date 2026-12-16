@@ -1,10 +1,23 @@
-"""In-memory fakes for the Protocol seams of webharvest.
+"""In-memory fakes for the ports of webharvest (ADR 0001).
 
-Each fake records its calls and arrives with the slice that adds its seam
-(for example a ``FakeFetcher`` for the ``Fetcher`` Protocol).
+Each fake returns what the test programmed and records its ``calls``. The fakes
+are exposed as fixtures in ``tests/conftest.py``.
 """
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
+from urllib.parse import urljoin
+
+import pytest
+
+from tests.helpers import html_response
+from webharvest.diagnostics import Code, Diagnostic
+from webharvest.fetch import FetchError, Response
+
+
+SITE_FILES = ("/robots.txt", "/sitemap.xml")
+"""What a crawl asks every site for, besides its pages."""
+NOT_FOUND = "<html><body><h1>Not Found</h1></body></html>"
 
 
 @dataclass
@@ -18,3 +31,43 @@ class FakeConverter:
     def convert(self, html: str) -> str:
         self.calls.append(html)
         return self.markdown
+
+
+@dataclass
+class FakeFetcher:
+    """A ``Fetcher`` that answers only the URLs a test programmed."""
+
+    answers: dict[str, Response | FetchError] = field(default_factory=dict)
+    calls: list[str] = field(default_factory=list)
+
+    def respond(self, response: Response) -> None:
+        """Answer ``response.url`` with ``response``."""
+        self.answers[response.url] = response
+
+    def fail(self, url: str, code: Code, detail: str = "fake failure") -> None:
+        """Answer ``url`` with a ``FetchError``: no response at all."""
+        self.answers[url] = FetchError(Diagnostic(code, detail))
+
+    def site(self, root: str, pages: Mapping[str, str | Response]) -> None:
+        """Answer the pages of a site, by path relative to ``root``.
+
+        A ``str`` is served as an HTML page. ``robots.txt`` and ``sitemap.xml``
+        answer 404 unless ``pages`` has them.
+        """
+        for path in SITE_FILES:
+            self.respond(html_response(urljoin(root, path), NOT_FOUND, status=404))
+        for path, page in pages.items():
+            url = urljoin(root, path)
+            self.respond(
+                page if isinstance(page, Response) else html_response(url, page)
+            )
+
+    def fetch(self, url: str) -> Response:
+        self.calls.append(url)
+        if url not in self.answers:
+            # Not an exception the code under test could catch: the test fails.
+            pytest.fail(f"FakeFetcher: no answer programmed for {url}")
+        answer = self.answers[url]
+        if isinstance(answer, FetchError):
+            raise answer
+        return answer

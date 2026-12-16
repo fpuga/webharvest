@@ -18,7 +18,7 @@ uv run corpus/capture.py ID [ID ...] --force   # recapture some cases
 uv run --with playwright corpus/capture.py --har   # + HAR and rendered DOM for `har: true` cases
 ```
 
-- Sends a normal desktop-Chrome User-Agent and browser `Accept` headers.
+- Sends webharvest's own browser headers (`BROWSER_HEADERS` in `src/webharvest/fetch.py`): a normal desktop-Chrome User-Agent and browser `Accept` headers.
 - Checks `robots.txt` per host and records the result. A disallowed URL is not fetched; its `meta.json` records `error_kind: robots_disallowed`.
 - Waits 5 s between requests to the same host and 2 s between Wayback availability lookups.
 - Never evades a challenge. A 403/202 challenge page is saved as is, because it _is_ the expected diagnostic.

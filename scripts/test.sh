@@ -34,7 +34,7 @@ if [[ "${RUN_NETWORK_TESTS:-0}" == "1" ]]; then
 fi
 use_cov=1
 # Ratchet: only ever raise it (docs/contributors/testing.md)
-cov_threshold=92
+cov_threshold=94
 pytest_args=()
 
 while [[ "${#}" -gt 0 ]]; do

@@ -1,0 +1,71 @@
+"""The fakes' own promises, which the tests of the slices that use them rely on."""
+
+import re
+
+import pytest
+
+from tests.fakes import FakeFetcher
+from tests.helpers import html_response
+from webharvest.diagnostics import Code, Diagnostic
+from webharvest.fetch import FetchError
+
+
+pytestmark = pytest.mark.unit
+
+
+def test_the_fake_fetcher_returns_the_programmed_response(fake_fetcher: FakeFetcher):
+    response = html_response("https://example.org/", "<p>Hi</p>")
+    fake_fetcher.respond(response)
+
+    assert fake_fetcher.fetch("https://example.org/") is response
+    assert fake_fetcher.calls == ["https://example.org/"]
+
+
+def test_an_unprogrammed_url_fails_the_test(fake_fetcher: FakeFetcher):
+    with pytest.raises(
+        pytest.fail.Exception, match=re.escape("https://example.org/other")
+    ):
+        fake_fetcher.fetch("https://example.org/other")
+
+
+def test_the_fake_fetcher_raises_the_programmed_failure(fake_fetcher: FakeFetcher):
+    fake_fetcher.fail(
+        "https://gone.example/", Code.DNS_ERROR, "Name or service not known"
+    )
+
+    with pytest.raises(FetchError) as caught:
+        fake_fetcher.fetch("https://gone.example/")
+
+    assert caught.value.diagnostic == Diagnostic(
+        Code.DNS_ERROR, "Name or service not known"
+    )
+
+
+def test_a_fake_site_serves_its_pages_and_has_no_robots_or_sitemap(
+    fake_fetcher: FakeFetcher,
+):
+    fake_fetcher.site(
+        "https://docs.example/", {"": "<p>Home</p>", "guide/": "<p>Guide</p>"}
+    )
+
+    assert fake_fetcher.fetch("https://docs.example/").body == b"<p>Home</p>"
+    assert fake_fetcher.fetch("https://docs.example/guide/").status == 200
+    assert fake_fetcher.fetch("https://docs.example/robots.txt").status == 404
+    assert fake_fetcher.fetch("https://docs.example/sitemap.xml").status == 404
+
+
+def test_a_fake_site_serves_the_robots_and_sitemap_it_is_given(
+    fake_fetcher: FakeFetcher,
+):
+    robots = html_response(
+        "https://docs.example/robots.txt",
+        "User-agent: *\nDisallow: /private/",
+        headers={"content-type": "text/plain"},
+    )
+
+    fake_fetcher.site(
+        "https://docs.example/", {"": "<p>Home</p>", "robots.txt": robots}
+    )
+
+    assert fake_fetcher.fetch("https://docs.example/robots.txt") is robots
+    assert fake_fetcher.fetch("https://docs.example/sitemap.xml").status == 404

@@ -2,7 +2,7 @@ import os
 
 import pytest
 
-from tests.fakes import FakeConverter
+from tests.fakes import FakeConverter, FakeFetcher
 
 
 TIERS = ("unit", "cli", "integration", "network")
@@ -43,3 +43,8 @@ def _tiers_of(item: pytest.Item) -> list[str]:
 @pytest.fixture
 def fake_converter() -> FakeConverter:
     return FakeConverter()
+
+
+@pytest.fixture
+def fake_fetcher() -> FakeFetcher:
+    return FakeFetcher()

@@ -30,6 +30,8 @@ known-first-party = ["webharvest"]
 # (ticket 17, ADR 0001). The bench, the corpus and the tests are outside the rule.
 "!src/**" = ["TID251"]
 "src/webharvest/dom.py" = ["TID251"]
+# webharvest.fetch is the only module that imports httpx: the Fetcher port's adapter.
+"src/webharvest/fetch.py" = ["TID251"]
 
 [lint.flake8-tidy-imports.banned-api]
 "lxml.html.HTMLParser".msg = "parse with webharvest.dom.parse, which keeps one parser per thread"
@@ -50,3 +52,4 @@ known-first-party = ["webharvest"]
 "lxml.etree.HTML".msg = "parse with webharvest.dom.parse"
 "lxml.etree.XML".msg = "parse with webharvest.dom.parse"
 "lxml.etree.parse".msg = "parse with webharvest.dom.parse"
+"httpx".msg = "fetch through the webharvest.fetch.Fetcher port; only webharvest.fetch imports httpx"
