@@ -66,7 +66,7 @@ All development commands MUST be run from the top-level directory.
 
 - `./scripts/install.sh`: Install Python, the virtualenv, the node tools and the pre-commit hooks, and link `~/.claude/skills/webharvest` to `skills/webharvest`.
 - `./scripts/format.sh`: Format new and modified files. Outputs the files being reformatted. Use `--quiet` to get a short message instead of the list of files.
-- `./scripts/lint.sh`: Lint and type check the new and modified files (ruff, ty, shellcheck, markdownlint). `--all` for the whole repository.
+- `./scripts/lint.sh`: Run the static checks on the new and modified files. `--all` for the whole repository.
 - `./scripts/test.sh`: Run the default test suite with the coverage gate. `--network` runs only the live-internet tier.
 - `./scripts/clean.sh`: Remove build artifacts. `--all` also removes caches, `node_modules` and `.venv`, never `corpus/snapshots/`.
 - `uv run corpus/capture.py`: Capture the corpus snapshots (see `corpus/README.md`).
@@ -77,7 +77,7 @@ All development commands MUST be run from the top-level directory.
 **Remember:** Prioritize clarity and maintainability over cleverness. This is your core directive.
 
 - Python code guidelines: `@docs/contributors/python-code-guidelines.md`
-- The package as it is (seam, per-page flow, ports, module map): read `docs/contributors/architecture.md` before adding a module, a port or a stage, and update it in the same commit.
+- The package as it is (seam, per-page flow, ports, module map): read `docs/contributors/architecture.md` before adding a module, a port or a stage.
 - Testing strategy: `@docs/contributors/testing.md`
 - CLI interface rules: `@docs/contributors/cli.md`
 - All code, comments, docstrings and documentation must be in English.
@@ -99,7 +99,7 @@ All development commands MUST be run from the top-level directory.
   - Owners: `--help` for flags, environment variables, exit codes and output format; `skills/webharvest/SKILL.md` for when and how agents use it; `docs/contributors/` for how to work here, and `docs/contributors/architecture.md` for the package's current structure (`docs/adr/` keeps the decisions as dated); `corpus/README.md` for the corpus; `bench/README.md` for the benchmark; the config files (`pyproject.toml`, `package.json`, `scripts/`…) for versions and numeric parameters.
   - **Link, don't copy.** Don't repeat versions, thresholds or other parameters outside their owner: explain the idea and point to the file. Deliberate stamps (the skill's `webharvest-version`) and dated facts are not copies.
   - **Progressive disclosure.** `AGENTS.md` says _when_ to read each file; detailed rules live only in that file.
-  - When a change alters documented behaviour, update the owner in the same commit.
+  - When a change alters a documented fact, update its owner in the same commit.
   - `.scratch/`, `docs/adr/` and commit messages are dated records: their values are snapshots. Don't update them.
 - **Be proactive.** Suggest documentation, methodologies, skills and tools that would make the work easier.
 - **Ask clarifying questions.** Ask questions that help the user make decisions based on their actual use cases, and that build a shared understanding between the user and the agent.

@@ -32,9 +32,6 @@ known-first-party = ["webharvest"]
 "src/webharvest/dom.py" = ["TID251"]
 # webharvest.fetch is the only module that imports httpx: the Fetcher port's adapter.
 "src/webharvest/fetch.py" = ["TID251"]
-# Adapters over the network or a process are built only in a composition root
-# (docs/contributors/python-code-guidelines.md). cli.py, the one in src/, imports
-# them with a `noqa` on that line, so the other bans still apply to it.
 
 [lint.flake8-tidy-imports.banned-api]
 "lxml.html.HTMLParser".msg = "parse with webharvest.dom.parse, which keeps one parser per thread"
@@ -56,4 +53,7 @@ known-first-party = ["webharvest"]
 "lxml.etree.XML".msg = "parse with webharvest.dom.parse"
 "lxml.etree.parse".msg = "parse with webharvest.dom.parse"
 "httpx".msg = "fetch through the webharvest.fetch.Fetcher port; only webharvest.fetch imports httpx"
+# Adapters over the network or a process are built only in a composition root
+# (docs/contributors/python-code-guidelines.md). cli.py, the one in src/, imports
+# them with a `noqa` on that line, not a per-file ignore, so the other bans still apply to it.
 "webharvest.fetch.HttpxFetcher".msg = "receive a Fetcher; only a composition root (cli.py) builds HttpxFetcher"

@@ -11,13 +11,13 @@ This repository follows a local-first testing strategy designed for fast feedbac
 
 ## Markers
 
-The tiers are pytest markers declared in `pytest.ini`. Each test has exactly one of them. A file whose tests share a tier declares it once, after the imports:
+The tiers are pytest markers declared in `pytest.ini`. Each test has exactly one of them, and every file has one tier, declared once after the imports:
 
 ```python
 pytestmark = pytest.mark.unit
 ```
 
-Every file has one tier, declared once. Tests are grouped by the module they test and, within it, by topic. When a module's tests need two tiers, they are split by topic so that each file keeps one, whichever tier is the larger. The file is named after its topic (`test_dom_threads.py`, `test_output_slug.py`), never after its tier: only the marker sets the tier, never the name or the folder of a file. `tests/conftest.py` stops the run with a usage error that lists every test with no tier or with more than one (tested in `tests/test_conftest.py`).
+Tests are grouped by the module they test and, within it, by topic. When a module's tests need two tiers, they are split by topic so that each file keeps one, whichever tier is the larger. The file is named after its topic (`test_dom_threads.py`, `test_output_slug.py`), never after its tier: only the marker sets the tier, never the name or the folder of a file. `tests/conftest.py` stops the run with a usage error that lists every test with no tier or with more than one (tested in `tests/test_conftest.py`).
 
 ## Layout of `tests/`
 

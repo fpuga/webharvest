@@ -29,15 +29,15 @@ The package version also has a single source: `version` in `pyproject.toml`, bum
 
 - **Flat modules with one dependency rule**:
   - `cli.py` is the package's composition root and the only module that reads configuration (flags and `WEBHARVEST_*` environment variables), prints, builds the adapters over the network and processes (see below), and maps exceptions to exit codes.
-  - Every other module receives its dependencies and never prints.
+  - Every other module never prints, and receives its network and process adapters from its caller (see Seams & Dependency Injection below).
   - Move to subpackages past about three subcommands, or when a module grows past about 400 lines. The first candidate is named in [ADR 0001](../adr/0001-package-seams.md#module-map-flat); the current modules are in [architecture](architecture.md).
 - **Seams & Dependency Injection**:
-  - Network and process I/O (HTTP, the headless browser, external converters) sits behind `typing.Protocol` ports, and so does storing images, whose adapter downloads through the `Fetcher`. The ports are listed in [architecture](architecture.md#ports).
+  - Network and process I/O (HTTP, the headless browser, external converters) sits behind `typing.Protocol` ports. The ports that exist are listed in [architecture](architecture.md#ports).
   - The filesystem and the clock have no port ([ADR 0001](../adr/0001-package-seams.md#ports)): filesystem code is tested with `tmp_path`, and `sleep` and `monotonic` are passed in as functions.
   - Third-party clients stay behind their port: `httpx` is imported only by `webharvest.fetch`, which implements the `Fetcher` port. ruff `TID251` bans it elsewhere in `src/` (`ruff.toml`).
   - HTML is parsed only by `webharvest.dom.parse`, which keeps one lxml parser per thread (a parser shared between threads corrupts lxml, [ticket 17](../../.scratch/harvester-v2/issues/17-bench-lxml-thread-crash.md)). ruff `TID251` bans lxml's parsers and parse functions elsewhere in `src/` (`ruff.toml`). bs4 parses with `"html.parser"` only.
   - **Build what varies at a composition root** (`cli.py`, the benchmark, the tests): every adapter over the network or a process, which a caller chooses or replaces with a fake. ruff `TID251` bans importing `HttpxFetcher` elsewhere in `src/`; `cli.py` imports it with a `noqa` on that line (`ruff.toml`).
-  - **A module may build what it alone determines**: objects over the filesystem, or composed of ports it was given. `harvest` builds `OutputDir` from the request's `out_dir`, and `OutputDir` will build each page's `DirectoryImageSink` from the page's slug and the `Fetcher` `harvest` received. A module never builds an adapter over a third-party client.
+  - **A module may build what it alone determines**: objects over the filesystem, or composed of ports it was given, such as `harvest` building `OutputDir` from the request's `out_dir`. A module never builds an adapter over a third-party client.
 - **Plain data**: use frozen `dataclasses` for settings and domain values.
 - **Configuration**: no configuration file. The precedence is flag > `WEBHARVEST_*` environment variable > default, resolved into a frozen `Settings` in `config.py` from the values `cli.py` passes in, and documented in `--help`. A file (`~/.config/webharvest/config.toml`, read with `tomllib`) is only justified by credentials or per-host profiles; secrets then come from a `*_cmd` command, never from flags.
 - **Dev tools outside the wheel**: `bench/` and `corpus/` import `webharvest` so they measure the real package. Their dependencies are in the `bench` dependency group.

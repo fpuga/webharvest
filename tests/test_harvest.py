@@ -224,10 +224,10 @@ class TestSeveralUrls:
         fake_fetcher.site(ROOT, {"/b": PAGE, "/a": PAGE})
         fake_fetcher.fail(urls[2], Code.CONNECTION_ERROR)
 
-        report = run(fake_fetcher, tmp_path, *urls)
+        returned = run(fake_fetcher, tmp_path, *urls)
 
         assert [record["url"] for record in pages(tmp_path)] == urls
-        assert [record.outcome for record in report.records] == [
+        assert [record.outcome for record in returned.records] == [
             Outcome.HARVESTED,
             Outcome.HARVESTED,
             Outcome.FAILED,

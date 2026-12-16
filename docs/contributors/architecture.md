@@ -2,7 +2,7 @@
 
 The package as it is today: its seam, what happens to a page, its ports and its modules. Why it has this shape is in [ADR 0001](../adr/0001-package-seams.md), which records the design as decided on 2026-12-16, including the parts not built yet. The rules for writing code inside this shape are in [Python code guidelines](python-code-guidelines.md#architecture--layering).
 
-This document describes only what exists in `src/webharvest/`. A change that adds a module, a port or a stage, or that changes the seam or the per-page flow, updates it in the same commit. `./scripts/lint.sh` fails when the [module map](#module-map) and `src/webharvest/` disagree.
+This document describes only what exists in `src/webharvest/`. `./scripts/lint.sh` checks the [module map](#module-map) against it.
 
 ## The seam
 
@@ -34,7 +34,7 @@ harvest(request: HarvestRequest, *, fetcher: Fetcher, renderer: None) -> Manifes
 | `Fetcher` (`fetch.py`)     | `fetch(url) -> Response`; raises `FetchError` without a response | `HttpxFetcher`; `FakeFetcher` (tests)                                                 |
 | `Converter` (`convert.py`) | `convert(html) -> str` and `label`; raises `ConversionError`     | `Markdownify`; `FakeConverter` (tests); bench `SubprocessConverter` (`HTMD`), `Xberg` |
 
-The filesystem and the clock have no port. A change that would need a second kind of output, such as stdout, an archive or an in-memory directory for the bench, is the trigger to make `OutputDir` a port that `cli.py` builds and passes in (decided in [ticket 37](../../.scratch/harvester-v2/issues/37-code-docs-coherence.md)).
+Which I/O gets a port, and who builds each adapter, is in [Python code guidelines](python-code-guidelines.md#architecture--layering). A change that would need a second kind of output, such as stdout, an archive or an in-memory directory for the bench, is the trigger to make `OutputDir` a port that `cli.py` builds and passes in (decided in [ticket 37](../../.scratch/harvester-v2/issues/37-code-docs-coherence.md)).
 
 ## Module map
 
