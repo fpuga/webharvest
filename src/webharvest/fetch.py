@@ -26,6 +26,8 @@ USER_AGENT = (
 CONNECT_TIMEOUT_S = 10.0
 READ_TIMEOUT_S = 30.0
 """Longest wait for each read of the response, not for the whole of it."""
+FETCHABLE_SCHEMES = ("http", "https")
+MAX_PORT = 65535
 BROWSER_HEADERS = {
     "User-Agent": USER_AGENT,
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
@@ -50,6 +52,29 @@ class Response:
     def media_type(self) -> str:
         """The ``Content-Type`` without its parameters, in lower case; ``""`` without one."""
         return self.headers.get("content-type", "").partition(";")[0].strip().lower()
+
+
+def url_problem(url: str) -> str | None:
+    """Why ``url`` cannot be fetched, or ``None`` when it can.
+
+    Parsed by httpx's own parser, the one ``HttpxFetcher`` uses, so that a URL
+    checked here never fails as malformed inside a fetch: httpx rejects those
+    with ``httpx.InvalidURL``, or idna's errors for a bad international host,
+    neither of them an ``httpx.HTTPError``. The fetcher would also report an
+    unsupported scheme as a ``connection_error``.
+    """
+    try:
+        parsed = httpx.URL(url)
+        host = parsed.host  # decoded on access: where idna raises
+    except (httpx.InvalidURL, ValueError) as error:  # idna's errors are ValueErrors
+        return str(error)
+    if parsed.scheme not in FETCHABLE_SCHEMES:
+        return "not an http or https URL"
+    if not host:
+        return "no host"
+    if parsed.port is not None and parsed.port > MAX_PORT:
+        return f"port {parsed.port} out of range"
+    return None
 
 
 class FetchError(Exception):

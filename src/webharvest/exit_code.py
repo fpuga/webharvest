@@ -1,4 +1,7 @@
-"""Exit codes of ``webharvest``, and the rule that picks one for a harvest (ticket 04)."""
+"""Exit codes of ``webharvest``, and the rule that picks one for a harvest (ticket 04).
+
+What each code means is documented in ``--help`` (``cli.py``), its only owner.
+"""
 
 from collections.abc import Sequence
 from enum import IntEnum
@@ -8,12 +11,9 @@ from webharvest.manifest import Origin, Outcome, PageRecord
 
 class ExitCode(IntEnum):
     SUCCESS = 0
-    # The harvest failed for a reason outside webharvest (remote refusal, network).
     BUSINESS_ERROR = 1
-    # Invalid usage or configuration, an internal error, an output directory that
-    # cannot be written, or an interruption. argparse also exits 2.
     ANOMALY = 2
-    # Some page harvested, but a requested URL was not, or a discovered URL failed.
+    """Also argparse's own value for a usage error."""
     PARTIAL = 3
 
 

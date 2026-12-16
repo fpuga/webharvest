@@ -10,19 +10,19 @@ from pathlib import Path
 
 from webharvest import __version__
 from webharvest.convert import ConversionError
-from webharvest.crawl import Frontier, QueuedUrl, url_problem
+from webharvest.crawl import Frontier, QueuedUrl
 from webharvest.decode import decode
 from webharvest.diagnostics import Code, Diagnostic
 from webharvest.dom import parse
 from webharvest.extract import DEFAULT_EXTRACTOR, Extraction
-from webharvest.fetch import Fetcher, FetchError, Response
+from webharvest.fetch import Fetcher, FetchError, Response, url_problem
 from webharvest.gate import gate
 from webharvest.manifest import Outcome, PageRecord, RunInfo
 from webharvest.output import Frontmatter, OutputDir
 
 
 COMMAND = "page"
-SKIPPING_CODES = {Code.UNSUPPORTED_CONTENT_TYPE}
+SKIPPING_CODES = frozenset({Code.UNSUPPORTED_CONTENT_TYPE})
 """Gate diagnostics that skip a page; every other one fails it."""
 
 
@@ -89,10 +89,10 @@ def _harvest_page(queued: QueuedUrl, fetcher: Fetcher, out: OutputDir) -> PageRe
     diagnostics = extraction.diagnostics
     if any(diagnostic.code is Code.NO_CONTENT for diagnostic in diagnostics):
         return _record(queued, response, Outcome.FAILED, diagnostics)
-    file = out.write_page(
-        _frontmatter(queued, response, extraction, fetched_at), extraction.markdown
-    )
     record = _record(queued, response, Outcome.HARVESTED, diagnostics)
+    file = out.write_page(
+        _frontmatter(record, extraction, fetched_at), extraction.markdown
+    )
     return replace(record, file=file)
 
 
@@ -138,12 +138,10 @@ def _record(
 
 
 def _frontmatter(
-    queued: QueuedUrl, response: Response, extraction: Extraction, fetched_at: datetime
+    record: PageRecord, extraction: Extraction, fetched_at: datetime
 ) -> Frontmatter:
     return Frontmatter(
-        url=queued.url,
-        final_url=response.final_url,
-        http_status=response.status,
+        page=record,
         fetched_at=fetched_at,
         # Filled by the metadata reader (ticket 26).
         title=None,
@@ -152,7 +150,6 @@ def _frontmatter(
         date_modified=None,
         language=None,
         extractor=extraction.extractor,
-        diagnostics=tuple(diagnostic.code for diagnostic in extraction.diagnostics),
         webharvest_version=__version__,
     )
 

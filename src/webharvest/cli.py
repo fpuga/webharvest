@@ -3,7 +3,11 @@
 import argparse
 import logging
 import os
+import signal
 import sys
+import traceback
+from collections.abc import Generator
+from contextlib import contextmanager
 from pathlib import Path
 
 from webharvest import __version__
@@ -17,7 +21,7 @@ from webharvest.config import (
 from webharvest.exit_code import ExitCode, exit_code_for
 from webharvest.fetch import HttpxFetcher
 from webharvest.harvest import HarvestRequest, InvalidRequestError, harvest
-from webharvest.output import MANIFEST, OutputDirError
+from webharvest.output import OutputDirError, manifest_path
 from webharvest.summary import MAX_PAGE_LINES, summary
 
 
@@ -33,16 +37,47 @@ def main(argv: list[str] | None = None) -> int:
         return _fail(str(e), ExitCode.ANOMALY)
     _configure_logging(settings.log_level)
     logger.debug("settings: %s", settings)
+    return _run(request)
+
+
+def _run(request: HarvestRequest) -> int:
+    """Harvest ``request``, print the summary and return the exit code.
+
+    Anything but a known error is a bug: its traceback goes to stderr and the
+    exit code is ``ANOMALY``, as the output contract wants for internal errors.
+    """
     try:
-        with HttpxFetcher() as fetcher:
+        with _terminate_interrupts(), HttpxFetcher() as fetcher:
             report = harvest(request, fetcher=fetcher, renderer=None)
     except OutputDirError as e:
         return _fail(str(e), ExitCode.ANOMALY)
     except KeyboardInterrupt:
-        manifest = request.out_dir / MANIFEST
-        return _fail(f"interrupted; {manifest} holds the pages done", ExitCode.ANOMALY)
+        return _fail(_interrupted(manifest_path(request.out_dir)), ExitCode.ANOMALY)
+    except Exception as e:  # noqa: BLE001 - reported with its traceback
+        traceback.print_exc()
+        return _fail(f"internal error, a bug in webharvest: {e}", ExitCode.ANOMALY)
     print(summary(report))
     return exit_code_for(report.records)
+
+
+@contextmanager
+def _terminate_interrupts() -> Generator[None]:
+    """Make SIGTERM interrupt as Ctrl+C does, so that it exits 2 with the manifest.
+
+    SIGTERM is what a harness sends when an agent's command times out; Python
+    would otherwise die at once, with no message and exit code 143.
+    """
+    previous = signal.signal(signal.SIGTERM, signal.default_int_handler)
+    try:
+        yield
+    finally:
+        signal.signal(signal.SIGTERM, previous)
+
+
+def _interrupted(manifest: Path) -> str:
+    if not manifest.exists():
+        return "interrupted before any page was harvested"
+    return f"interrupted; {manifest} holds the pages done"
 
 
 def _fail(message: str, code: ExitCode) -> int:
@@ -151,20 +186,24 @@ exit codes:
   {ExitCode.SUCCESS}  every requested URL harvested, and no discovered URL failed
   {ExitCode.BUSINESS_ERROR}  no page harvested
   {ExitCode.ANOMALY}  invalid usage or configuration, an internal error, DIR not
-     writable, or an interruption (manifest.json keeps the pages done)
+     writable, or an interruption by Ctrl+C (SIGINT) or SIGTERM
+     (manifest.json keeps the pages done)
   {ExitCode.PARTIAL}  some page harvested, but a requested URL was not, or a
      discovered URL failed"""
 
-_PAGE_EPILOG = _OUTPUT
-
-_EPILOG = f"""\
-Logs only debug webharvest itself; they go to stderr as
-`webharvest: <level>: <message>`.
-
+_CONFIGURATION = f"""\
 configuration (flag > WEBHARVEST_* environment variable > default):
   --log-level LEVEL   {LOG_LEVEL_ENV}   default: {DEFAULT_LOG_LEVEL}
+Logs only debug webharvest itself; they go to stderr as
+`webharvest: <level>: <message>`."""
 
+_PAGE_EPILOG = f"""\
+{_CONFIGURATION}
+
+{_OUTPUT}"""
+
+_EPILOG = f"""\
 Options shared by the commands go after the command:
   webharvest page --log-level debug URL --out-dir DIR
 
-{_OUTPUT}"""
+{_PAGE_EPILOG}"""

@@ -1,4 +1,5 @@
 import json
+import signal
 import tomllib
 from pathlib import Path
 
@@ -7,6 +8,7 @@ from pytest_httpserver import HTTPServer
 
 from webharvest import cli
 from webharvest.exit_code import ExitCode
+from webharvest.harvest import harvest
 
 
 pytestmark = pytest.mark.cli
@@ -113,6 +115,29 @@ class TestPage:
         assert site.log == []
 
     def test_an_interruption_exits_2_and_points_to_the_manifest(
+        self, site, tmp_path, capsys, monkeypatch
+    ):
+        def interrupted_after_the_first_manifest(request, **adapters):
+            harvest(request, **adapters)
+            raise KeyboardInterrupt
+
+        monkeypatch.setattr(cli, "harvest", interrupted_after_the_first_manifest)
+
+        assert page(tmp_path, site.url_for("/intro")) == ExitCode.ANOMALY
+
+        assert capsys.readouterr().err == (
+            f"webharvest: error: interrupted; {tmp_path / 'manifest.json'}"
+            " holds the pages done\n"
+        )
+
+    def test_sigterm_is_handled_only_while_harvesting(self, site, tmp_path):
+        before = signal.getsignal(signal.SIGTERM)
+
+        page(tmp_path, site.url_for("/intro"))
+
+        assert signal.getsignal(signal.SIGTERM) is before
+
+    def test_an_interruption_before_the_manifest_says_so(
         self, tmp_path, capsys, monkeypatch
     ):
         def interrupted(*_args: object, **_kwargs: object) -> None:
@@ -123,8 +148,24 @@ class TestPage:
         assert page(tmp_path, "https://example.com/") == ExitCode.ANOMALY
 
         assert capsys.readouterr().err == (
-            f"webharvest: error: interrupted; {tmp_path / 'manifest.json'}"
-            " holds the pages done\n"
+            "webharvest: error: interrupted before any page was harvested\n"
+        )
+
+    def test_an_internal_error_exits_2_with_its_traceback(
+        self, tmp_path, capsys, monkeypatch
+    ):
+        def broken(*_args: object, **_kwargs: object) -> None:
+            raise RuntimeError("a bug")
+
+        monkeypatch.setattr(cli, "harvest", broken)
+
+        assert page(tmp_path, "https://example.com/") == ExitCode.ANOMALY
+
+        err = capsys.readouterr().err
+        assert err.startswith("Traceback (most recent call last):")
+        assert err.endswith(
+            "RuntimeError: a bug\n"
+            "webharvest: error: internal error, a bug in webharvest: a bug\n"
         )
 
     @pytest.mark.parametrize(
@@ -184,8 +225,9 @@ def _help(capsys, *command: str) -> str:
 
 
 class TestHelp:
-    def test_documents_configuration_precedence(self, capsys):
-        out = _help(capsys)
+    @pytest.mark.parametrize("command", [(), ("page",)])
+    def test_documents_configuration_precedence(self, capsys, command):
+        out = _help(capsys, *command)
         assert "flag > WEBHARVEST_* environment variable > default" in out
         assert "--log-level LEVEL" in out
         assert "WEBHARVEST_LOG_LEVEL" in out

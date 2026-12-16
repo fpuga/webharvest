@@ -7,14 +7,8 @@ loads the requested URLs with discovery off.
 from collections import deque
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
-from urllib.parse import urlsplit
 
 from webharvest.manifest import Origin
-
-
-FETCHABLE_SCHEMES = ("http", "https")
-FIRST_PRINTABLE = 0x20
-DELETE = 0x7F
 
 
 @dataclass(frozen=True)
@@ -41,24 +35,3 @@ class Frontier:
             return
         self._seen.add(url)
         self._queue.append(QueuedUrl(url, origin))
-
-
-def url_problem(url: str) -> str | None:
-    """Why ``url`` cannot be fetched, or ``None`` when it can.
-
-    The fetcher reports an unsupported scheme as a ``connection_error``, and
-    httpx rejects some malformed URLs with an exception of its own: both are
-    checked here, before any fetch.
-    """
-    if any(ord(char) < FIRST_PRINTABLE or ord(char) == DELETE for char in url):
-        return "it contains a control character"
-    try:
-        parts = urlsplit(url)
-        _ = parts.port  # raises on a port that is not a number in 0-65535
-    except ValueError as error:
-        return str(error)
-    if parts.scheme not in FETCHABLE_SCHEMES:
-        return "not an http or https URL"
-    if not parts.hostname:
-        return "no host"
-    return None

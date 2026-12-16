@@ -24377,8 +24377,8 @@
    ],
    "case": "xsql-helpstudio-iframe",
    "config": "readability-turndown@static",
-   "output_chars": 39,
-   "output_sha256": "a08c4aefb22d28480f3d291d4a7c13b3a5ccd88259b748089dc62550bafb465e",
+   "output_chars": 0,
+   "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "reason": null,
    "status": "ok"
   },

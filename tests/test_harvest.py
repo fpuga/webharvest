@@ -317,11 +317,13 @@ class TestRequest:
             ("example.com/page", "not an http or https URL"),
             ("http://", "no host"),
             ("https:///path", "no host"),
-            ("http://[::1/", "Invalid IPv6 URL"),
-            ("http://example.com:99999/", "Port out of range"),
-            ("http://example.com:abc/", "Port could not be cast"),
-            ("http://exa\tmple.com/", "control character"),
-            ("http://example.com/\n", "control character"),
+            ("http://[::1/", "Invalid port"),
+            ("http://example.com:99999/", "port 99999 out of range"),
+            ("http://example.com:abc/", "Invalid port"),
+            ("http://exa\tmple.com/", "non-printable"),
+            ("http://example.com/\n", "non-printable"),
+            # httpx's IDNA check raises idna's own error, not httpx.InvalidURL.
+            ("http://xn--/", "Malformed A-label"),
         ],
     )
     def test_a_url_that_cannot_be_fetched_is_refused(self, tmp_path, url, problem):

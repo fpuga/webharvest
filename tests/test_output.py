@@ -1,20 +1,33 @@
 import dataclasses
+import os
+import stat
+from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
 import yaml
 
+from webharvest.diagnostics import Code, Diagnostic
+from webharvest.manifest import Origin, Outcome, PageRecord, RunInfo
 from webharvest.output import Frontmatter, OutputDir, OutputDirError, slug
 
 
 pytestmark = pytest.mark.integration
 
 URL = "https://example.com/post"
-FRONTMATTER = Frontmatter(
+RUN = RunInfo("0.1.0", "page", datetime(2026, 12, 16, tzinfo=UTC))
+PAGE = PageRecord(
     url=URL,
     final_url=URL,
+    origin=Origin.REQUESTED,
+    outcome=Outcome.HARVESTED,
     http_status=200,
+    file=None,
+    diagnostics=(),
+)
+FRONTMATTER = Frontmatter(
+    page=PAGE,
     fetched_at=datetime(2026, 12, 16, 9, 30, 5, 123, tzinfo=UTC),
     title=None,
     author=None,
@@ -22,7 +35,6 @@ FRONTMATTER = Frontmatter(
     date_modified=None,
     language=None,
     extractor="main(main)+markdownify 1.2.4",
-    diagnostics=(),
     webharvest_version="0.1.0",
 )
 
@@ -39,9 +51,12 @@ def fields_of(text: str) -> dict:
 
 class TestWritePage:
     def test_fields_are_in_the_contracts_order_and_missing_ones_omitted(self, tmp_path):
-        frontmatter = dataclasses.replace(
-            FRONTMATTER, title="Post", diagnostics=("suspected_loss", "rendered")
+        diagnostics = (
+            Diagnostic(Code.SUSPECTED_LOSS, "a list is missing"),
+            Diagnostic(Code.RENDERED, "aria-busy"),
         )
+        page = dataclasses.replace(PAGE, diagnostics=diagnostics)
+        frontmatter = dataclasses.replace(FRONTMATTER, page=page, title="Post")
 
         assert written(tmp_path, frontmatter) == (
             "---\n"
@@ -95,6 +110,40 @@ class TestWritePage:
                 out.write_page(FRONTMATTER, "# Post")
         finally:
             out.path.chmod(0o700)
+
+
+class TestFiles:
+    @pytest.fixture
+    def umask_022(self) -> Iterator[None]:
+        previous = os.umask(0o022)
+        try:
+            yield
+        finally:
+            os.umask(previous)
+
+    @pytest.mark.usefixtures("umask_022")
+    def test_files_get_the_permissions_of_the_umask(self, tmp_path):
+        out = OutputDir(tmp_path)
+        name = out.write_page(FRONTMATTER, "# Post")
+        out.write_manifest([], RUN)
+
+        modes = {
+            path.name: stat.S_IMODE(path.stat().st_mode) for path in tmp_path.iterdir()
+        }
+
+        assert modes == {name: 0o644, "manifest.json": 0o644}
+
+    def test_an_interrupted_write_leaves_no_temporary_file(self, tmp_path, monkeypatch):
+        out = OutputDir(tmp_path)
+
+        def interrupted(*_args: object) -> None:
+            raise KeyboardInterrupt
+
+        monkeypatch.setattr(Path, "replace", interrupted)
+        with pytest.raises(KeyboardInterrupt):
+            out.write_manifest([], RUN)
+
+        assert list(tmp_path.iterdir()) == []
 
 
 class TestSlug:

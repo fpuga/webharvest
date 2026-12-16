@@ -50,7 +50,7 @@ The package version also has a single source: `version` in `pyproject.toml`, bum
 
 - **Catch Specific Exceptions**: Catch precise exception types; never use bare `except:` or swallow unexpected errors.
 - **Translate at the adapter boundary**: an adapter turns low-level exceptions into its own typed errors with a user-ready message (`raise … from None` when the cause adds nothing).
-- **The CLI catches only known types** and maps them to an `ExitCode`. Anything else propagates as a traceback, because it is a bug.
+- **The CLI catches only known types** and maps them to an `ExitCode`. Anything else is a bug: the CLI prints its traceback to stderr and exits `ANOMALY`, which the output contract gives internal errors, instead of Python's 1, which an agent would read as `BUSINESS_ERROR`.
 - **Resource Management**: ALWAYS use context managers (`with` statements) for file handles, connections, and external resources.
 
 ## Design & Testing

@@ -20,6 +20,7 @@ The CLI is built with `argparse`. The entry point is `webharvest.cli:main(argv: 
   - If a command has more than two required parameters, use options for all of them.
   - If a command has one or two required parameters, and other, less important parameters, use positional arguments for the required ones and options for the others.
   - If all parameters are optional, use options for all.
+  - An exception decided by the output contract ([ticket 04](../../.scratch/harvester-v2/issues/04-output-contract.md)): `--out-dir` is a required option, not a positional.
 - Every option that can also come from the environment has a `WEBHARVEST_<OPTION>` variable. The precedence is flag > environment variable > default, documented in `--help`.
 - Secrets are never accepted as flags.
 - Validation that needs no network runs before any network work, so `--help` or a wrong option never triggers I/O.
@@ -34,13 +35,4 @@ The output format comes from the output contract ([ticket 04](../../.scratch/har
 
 ## Exit codes
 
-Exit codes are values of `webharvest.exit_code.ExitCode`, never magic numbers:
-
-| Code | Name             | Meaning                                                                         |
-| ---- | ---------------- | ------------------------------------------------------------------------------- |
-| 0    | `SUCCESS`        | Success.                                                                        |
-| 1    | `BUSINESS_ERROR` | The harvest failed for a reason outside webharvest.                             |
-| 2    | `ANOMALY`        | Invalid usage or configuration, or an internal error. argparse's errors exit 2. |
-| 3    | `PARTIAL`        | Some page harvested, but not all that the run had to harvest.                   |
-
-What decides 0, 1 and 3 for a harvest is `exit_code_for(records)` in `webharvest.exit_code`; `--help` documents the rule for agents.
+Exit codes are values of `webharvest.exit_code.ExitCode`, never magic numbers. What each one means, and the rule that picks 0, 1 or 3 for a harvest (`exit_code_for(records)`), are documented only in `--help`. A new error path takes the code whose meaning there fits it; if none fits, that is a change to the output contract.

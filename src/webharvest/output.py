@@ -6,9 +6,8 @@ The layout is the output contract's (ticket 04): ``DIR/manifest.json`` and a fla
 
 import json
 import re
-import tempfile
 from collections.abc import Sequence
-from dataclasses import dataclass, fields
+from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -18,6 +17,7 @@ from webharvest.manifest import PageRecord, RunInfo, manifest_json, timestamp
 
 MANIFEST = "manifest.json"
 PAGE_SUFFIX = ".md"
+TEMPORARY_SUFFIX = ".tmp"
 SLUG_MAX_CHARS = 100
 """Room for a readable host and path, far below a file system's 255-byte limit."""
 NOT_IN_SLUG = re.compile(r"[^a-z0-9.]+")
@@ -29,14 +29,14 @@ class OutputDirError(Exception):
 
 @dataclass(frozen=True)
 class Frontmatter:
-    """The YAML block at the top of a page's Markdown file, in its field order.
+    """The YAML block at the top of a page's Markdown file.
 
-    A field that is ``None`` was not found and is omitted from the file.
+    It repeats part of the page's manifest record (URLs, status, diagnostic
+    codes) and adds what only the file has. A field that is ``None`` was not
+    found and is omitted from the file.
     """
 
-    url: str
-    final_url: str
-    http_status: int
+    page: PageRecord
     fetched_at: datetime
     title: str | None
     author: str | None
@@ -44,9 +44,30 @@ class Frontmatter:
     date_modified: str | None
     language: str | None
     extractor: str
-    diagnostics: tuple[str, ...]
-    """Codes only; the manifest has their details."""
     webharvest_version: str
+
+    def entries(self) -> tuple[tuple[str, object], ...]:
+        """The fields as the file writes them: name and value, in the contract's order.
+
+        Diagnostics are codes only; the manifest has their details.
+        """
+        return (
+            ("url", self.page.url),
+            ("final_url", self.page.final_url),
+            ("http_status", self.page.http_status),
+            ("fetched_at", self.fetched_at),
+            ("title", self.title),
+            ("author", self.author),
+            ("date_published", self.date_published),
+            ("date_modified", self.date_modified),
+            ("language", self.language),
+            ("extractor", self.extractor),
+            (
+                "diagnostics",
+                tuple(diagnostic.code for diagnostic in self.page.diagnostics),
+            ),
+            ("webharvest_version", self.webharvest_version),
+        )
 
 
 class OutputDir:
@@ -62,11 +83,15 @@ class OutputDir:
 
     @property
     def manifest_path(self) -> Path:
-        return self.path / MANIFEST
+        return manifest_path(self.path)
 
     def write_page(self, frontmatter: Frontmatter, markdown: str) -> str:
-        """Write the page and return its file name, unique in this harvest."""
-        name = self._unique_slug(frontmatter.final_url) + PAGE_SUFFIX
+        """Write the page and return its file name, unique in this harvest.
+
+        The name is the slug of the page's final URL: the address of its content.
+        """
+        page = frontmatter.page
+        name = self._unique_slug(page.final_url or page.url) + PAGE_SUFFIX
         text = f"{_yaml(frontmatter)}\n{markdown.strip()}\n"
         self._write(self.path / name, text)
         return name
@@ -85,15 +110,26 @@ class OutputDir:
         return candidate
 
     def _write(self, target: Path, text: str) -> None:
-        """Write to a temporary file beside ``target``, then rename it over ``target``."""
+        """Write a temporary file beside ``target``, then rename it over ``target``.
+
+        Opened as any file, so it gets the permissions of the umask; removed if
+        the write fails or is interrupted.
+        """
+        temporary = target.with_name(f".{target.name}{TEMPORARY_SUFFIX}")
         try:
-            with tempfile.NamedTemporaryFile(
-                "w", encoding="utf-8", dir=self.path, delete=False, suffix=".tmp"
-            ) as file:
-                file.write(text)
-            Path(file.name).replace(target)
+            temporary.write_text(text, encoding="utf-8")
+            temporary.replace(target)
         except OSError as error:
+            temporary.unlink(missing_ok=True)
             raise OutputDirError(f"cannot write {target}: {error.strerror}") from None
+        except BaseException:
+            temporary.unlink(missing_ok=True)
+            raise
+
+
+def manifest_path(directory: Path) -> Path:
+    """Where the manifest of a harvest into ``directory`` is."""
+    return directory / MANIFEST
 
 
 def slug(url: str) -> str:
@@ -114,11 +150,11 @@ def _yaml(frontmatter: Frontmatter) -> str:
     scalars, so a URL or a title never needs escaping rules of its own.
     """
     lines = ["---"]
-    for field in fields(frontmatter):
-        value = getattr(frontmatter, field.name)
-        if value is None:
-            continue
-        lines.append(f"{field.name}: {_yaml_value(value)}")
+    lines.extend(
+        f"{name}: {_yaml_value(value)}"
+        for name, value in frontmatter.entries()
+        if value is not None
+    )
     lines.append("---")
     return "\n".join(lines) + "\n"
 
@@ -127,5 +163,5 @@ def _yaml_value(value: object) -> str:
     if isinstance(value, datetime):
         return json.dumps(timestamp(value))
     if isinstance(value, tuple):
-        return "[" + ", ".join(json.dumps(item) for item in value) + "]"
+        return "[" + ", ".join(_yaml_value(item) for item in value) + "]"
     return json.dumps(value, ensure_ascii=False)

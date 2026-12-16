@@ -6,8 +6,8 @@ the manifest's path. The manifest stays the record.
 """
 
 from collections import Counter
-from dataclasses import dataclass
-from itertools import groupby
+from dataclasses import dataclass, replace
+from enum import IntEnum
 
 from webharvest.diagnostics import Diagnostic
 from webharvest.harvest import HarvestReport
@@ -20,25 +20,43 @@ DETAIL_MAX_CHARS = 60
 OUTCOME_WIDTH = len(Outcome.HARVESTED)
 
 
+class _Section(IntEnum):
+    """Where a line is printed."""
+
+    FAILED = 0
+    HARVESTED_WITH_DIAGNOSTICS = 1
+    HARVESTED = 2
+    SKIPPED = 3
+
+
+class _CapPriority(IntEnum):
+    """Which lines the cap keeps first: lower first."""
+
+    FAILED = 0
+    REQUESTED = 1
+    OTHER = 2
+
+
 @dataclass(frozen=True)
 class _Line:
     text: str
-    group: int
-    """Where it is printed: failed, harvested with diagnostics, clean, skipped."""
-    priority: int
-    """What the cap keeps first: failed, then requested, then the rest."""
+    section: _Section
+    cap_priority: _CapPriority
     pages: int
+    """How many pages the line stands for: more than one for collapsed skips."""
     position: int
+    """Of its (first) page in the manifest."""
 
 
 def summary(report: HarvestReport) -> str:
     """The summary of ``report``, one line per page plus the totals; no final newline."""
     lines = _page_lines(report.records)
-    kept = sorted(lines, key=lambda line: (line.priority, line.position))[
+    kept = sorted(lines, key=lambda line: (line.cap_priority, line.position))[
         :MAX_PAGE_LINES
     ]
     output = [
-        line.text for line in sorted(kept, key=lambda line: (line.group, line.position))
+        line.text
+        for line in sorted(kept, key=lambda line: (line.section, line.position))
     ]
     if omitted := sum(line.pages for line in lines) - sum(line.pages for line in kept):
         output.append(f"… {omitted} more pages in the manifest")
@@ -48,26 +66,25 @@ def summary(report: HarvestReport) -> str:
 
 def _page_lines(records: tuple[PageRecord, ...]) -> list[_Line]:
     """One line per page, except discovered URLs skipped for the same reason."""
-    lines = [
-        _Line(_text(record), _group(record), _priority(record), 1, position)
-        for position, record in enumerate(records)
-        if not _collapsible(record)
-    ]
-    collapsible = [
-        (position, record)
-        for position, record in enumerate(records)
-        if _collapsible(record)
-    ]
-    by_reason = sorted(collapsible, key=lambda item: _reason(item[1]))
-    for reason, group in groupby(by_reason, key=lambda item: _reason(item[1])):
-        members = list(group)
-        position, first = min(members, key=lambda item: item[0])
-        text = (
-            _text(first)
-            if len(members) == 1
-            else _row(Outcome.SKIPPED, f"{len(members)} discovered URLs", reason)
-        )
-        lines.append(_Line(text, _group(first), 2, len(members), position))
+    lines: list[_Line] = []
+    skips: dict[str, list[tuple[int, PageRecord]]] = {}
+    for position, record in enumerate(records):
+        if _collapsible(record):
+            reason = _diagnostic_text(record.diagnostics)
+            skips.setdefault(reason, []).append((position, record))
+        else:
+            lines.append(_page_line(record, position))
+    for reason, members in skips.items():
+        position, first = members[0]
+        line = _page_line(first, position)
+        if len(members) > 1:
+            where = f"{len(members)} discovered URLs"
+            line = replace(
+                line,
+                text=_format_row(Outcome.SKIPPED, where, reason),
+                pages=len(members),
+            )
+        lines.append(line)
     return lines
 
 
@@ -75,21 +92,26 @@ def _collapsible(record: PageRecord) -> bool:
     return record.outcome is Outcome.SKIPPED and record.origin is not Origin.REQUESTED
 
 
-def _reason(record: PageRecord) -> str:
-    return _diagnostics(record.diagnostics)
+def _page_line(record: PageRecord, position: int) -> _Line:
+    """The line for ``record`` alone, with where it is printed and its priority."""
+    return _Line(
+        _page_row(record), _section(record), _cap_priority(record), 1, position
+    )
 
 
-def _text(record: PageRecord) -> str:
+def _page_row(record: PageRecord) -> str:
+    """The text of the line for ``record`` alone."""
     where = f"{record.file}  {record.url}" if record.file else record.url
-    return _row(record.outcome, where, _diagnostics(record.diagnostics))
+    return _format_row(record.outcome, where, _diagnostic_text(record.diagnostics))
 
 
-def _row(outcome: Outcome, where: str, diagnostics: str) -> str:
+def _format_row(outcome: Outcome, where: str, diagnostics: str) -> str:
+    """One line's columns: outcome, where (file and URL, or a count), diagnostics."""
     row = f"{outcome:<{OUTCOME_WIDTH}}  {where}"
     return f"{row}  {diagnostics}" if diagnostics else row
 
 
-def _diagnostics(diagnostics: tuple[Diagnostic, ...]) -> str:
+def _diagnostic_text(diagnostics: tuple[Diagnostic, ...]) -> str:
     return "; ".join(
         f"{diagnostic.code} ({_shorten(diagnostic.detail)})"
         if diagnostic.detail
@@ -104,18 +126,24 @@ def _shorten(detail: str) -> str:
     return detail[: DETAIL_MAX_CHARS - 1] + "…"
 
 
-def _group(record: PageRecord) -> int:
+def _section(record: PageRecord) -> _Section:
     if record.outcome is Outcome.FAILED:
-        return 0
-    if record.outcome is Outcome.HARVESTED:
-        return 1 if record.diagnostics else 2
-    return 3
+        return _Section.FAILED
+    if record.outcome is Outcome.SKIPPED:
+        return _Section.SKIPPED
+    if record.diagnostics:
+        return _Section.HARVESTED_WITH_DIAGNOSTICS
+    return _Section.HARVESTED
 
 
-def _priority(record: PageRecord) -> int:
+def _cap_priority(record: PageRecord) -> _CapPriority:
     if record.outcome is Outcome.FAILED:
-        return 0
-    return 1 if record.origin is Origin.REQUESTED else 2
+        return _CapPriority.FAILED
+    return (
+        _CapPriority.REQUESTED
+        if record.origin is Origin.REQUESTED
+        else _CapPriority.OTHER
+    )
 
 
 def _totals(report: HarvestReport) -> str:

@@ -15,7 +15,7 @@ class TestHtml:
             "text/html; charset=ISO-8859-1",
             'text/html; charset="ISO-8859-1"',
             "text/html; charset='iso-8859-1'; boundary=x",
-            "text/html;Charset=latin-1",
+            "text/html;Charset=latin1",
         ],
     )
     def test_the_header_charset_decodes_the_page(self, content_type):
@@ -59,3 +59,52 @@ class TestHtml:
 
     def test_undecodable_bytes_are_replaced(self):
         assert "\ufffd" in decode(b"<p>\xff</p>", "text/html; charset=utf-8")
+
+
+class TestWhatwgLabels:
+    """Labels mean what the WHATWG Encoding standard says, as in a browser."""
+
+    @pytest.mark.parametrize("label", ["iso-8859-1", "latin1", "us-ascii"])
+    def test_latin1_and_ascii_labels_decode_as_windows_1252(self, label):
+        body = "<p>“quoted”</p>".encode("cp1252")
+
+        assert "“quoted”" in decode(body, f"text/html; charset={label}")
+
+    @pytest.mark.parametrize("label", ["base64", "rot13", "utf-7", "cp037"])
+    def test_a_label_outside_the_standard_falls_back_to_utf8(self, label):
+        body = f"<p>{CAFE}</p>".encode()
+
+        assert CAFE in decode(body, f"text/html; charset={label}")
+
+    def test_a_utf16_header_label_is_honoured(self):
+        body = f"<p>{CAFE}</p>".encode("utf-16-le")
+
+        assert CAFE in decode(body, "text/html; charset=utf-16")
+
+    @pytest.mark.parametrize("label", ["utf-16", "utf-16le", "utf-16be"])
+    def test_a_utf16_meta_means_utf8(self, label):
+        body = f'<meta charset="{label}"><p>{CAFE}</p>'.encode()
+
+        assert CAFE in decode(body, "text/html")
+
+    def test_an_x_user_defined_meta_means_windows_1252(self):
+        body = '<meta charset="x-user-defined"><p>“quoted”</p>'.encode("cp1252")
+
+        assert "“quoted”" in decode(body, "text/html")
+
+
+class TestByteOrderMark:
+    def test_a_utf8_bom_wins_over_the_header_and_is_removed(self):
+        body = b"\xef\xbb\xbf" + f"<p>{CAFE}</p>".encode()
+
+        text = decode(body, "text/html; charset=windows-1252")
+
+        assert text == f"<p>{CAFE}</p>"
+
+    @pytest.mark.parametrize(
+        ("bom", "codec"), [(b"\xff\xfe", "utf-16-le"), (b"\xfe\xff", "utf-16-be")]
+    )
+    def test_a_utf16_bom_wins_over_the_meta(self, bom, codec):
+        body = bom + f'<meta charset="windows-1252"><p>{CAFE}</p>'.encode(codec)
+
+        assert CAFE in decode(body, "text/html")
