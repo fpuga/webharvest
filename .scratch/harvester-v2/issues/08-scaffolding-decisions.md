@@ -33,3 +33,10 @@ The scaffolding slice ([Scaffold the package](11-scaffold-package.md)) follows t
 16. **Logging:** library modules use `logging.getLogger(__name__)` and never print; `cli.py` attaches one stderr handler, format `webharvest: <level>: <message>`. `--log-level {debug,info,warning,error}`, default `warning`, plus `WEBHARVEST_LOG_LEVEL`. Long options only, no `-v` counter. **Logs are not diagnostics:** per-page diagnostics are output data per the output contract; logs only debug webharvest itself.
 
 Follow-ups created: [Choose the project license](10-project-license.md), [Scaffold the package](11-scaffold-package.md), [Design the package seams](12-package-seams.md); [Output contract](04-output-contract.md) now also seeds `CONTEXT.md`.
+
+## Comments
+
+**2026-12-16, from [Design the package seams](12-package-seams.md).**
+
+- #2: the provisional module list is replaced by the flat map of [ADR 0001](../../../docs/adr/0001-package-seams.md). The first subpackage candidate is the pipeline cluster, as `webharvest/extract/` rather than `extractors/`.
+- #15 amended with the human's approval: integration tests use `pytest-httpserver` (a real local server, still independent of the client) plus a raw-socket helper for connection drops and connect timeouts, instead of a hand-written `ThreadingHTTPServer`. Applied in [slice 23](23-fetch-and-gate.md).

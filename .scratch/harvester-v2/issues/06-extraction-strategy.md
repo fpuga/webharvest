@@ -142,3 +142,7 @@ The human expects to re-measure with new library versions and more pages. v2 bui
 - [04](04-output-contract.md), comment: what goes in `extractor`, the `rendered` and `suspected_loss` details, ISO 8601 dates, and `no_content` for empty Markdown.
 - [07](07-upstream-triage.md), comment: new upstream candidates, and #1187/#1221 already filed.
 - [12](12-package-seams.md), comment: the stages and their order, the Markdown post-processing slot, the detector's place, and the bench requirement.
+
+## Comments
+
+**2026-12-16, from [Design the package seams](12-package-seams.md).** §8 refined with the human's approval: the loss detector compares the converter's input with the **final** Markdown, after the post-processing slot of §3 step 7, not with the converter's raw output. With post-processing empty in v2, nothing measured here changes. The detector also emits `no_content`. Seams in [ADR 0001](../../../docs/adr/0001-package-seams.md).

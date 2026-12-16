@@ -1,6 +1,6 @@
 # Architecture decision records
 
-Decisions that are hard to reverse, one file each: `NNNN-short-slug.md`, numbered from `0001`. None yet.
+Decisions that are hard to reverse, one file each: `NNNN-short-slug.md`, numbered from `0001`.
 
 Write one when a decision is hard to reverse, surprising without its context, and the result of a real trade-off. Smaller decisions live in the ticket that took them, under `.scratch/`.
 

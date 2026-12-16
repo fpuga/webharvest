@@ -1,0 +1,19 @@
+# Crawl and discovery
+
+Type: task (AFK)
+Status: open
+Blocked by: 30, 19
+Label: wayfinder:task
+
+## Question
+
+Add `webharvest crawl` and generic discovery.
+
+Read first: `.scratch/harvester-v2/map.md`, [ADR 0001](../../../docs/adr/0001-package-seams.md) (module map, ports, naming convention) and the Answer of [Design the package seams](12-package-seams.md); [Crawl scope, order and discovery options](19-crawl-scope.md) (the values); [Output contract](04-output-contract.md) (`origin`, `max_pages_reached`, exit codes for discovered URLs); the `discovery` cases of `corpus/manifest.yaml`.
+
+Scope:
+
+- `crawl.py`: `Frontier` (normalisation, de-duplication, `CrawlScope`, the requested vs. discovered origin, `max_pages_reached`) and `CrawlScope` with ticket 19's fields.
+- `discover.py`: `links(dom)` (`<a href>` → `link`, `<iframe>`/`<frame src>` → `iframe`) resolved against `dom.base_url`; `sitemap_urls(body)`; sitemaps from `/sitemap.xml` and the `Sitemap:` lines of `robots.txt`.
+- `harvest`: discovery reads the `Dom` (the rendered one when there was a render) before `extract`.
+- `cli.py`: the `crawl` subcommand and ticket 19's options.
