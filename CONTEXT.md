@@ -14,6 +14,10 @@ _Avoid_: scrape, crawl (for the whole run), job
 One URL in a harvest and what was obtained from it: one outcome and, when it has content, one Markdown file.
 _Avoid_: document, article
 
+**Text page**:
+A page whose response is plain text or Markdown, kept as it was served instead of extracted from HTML.
+_Avoid_: raw page, passthrough (reserved for the `extractor` label), plain page
+
 **Requested URL**:
 A URL the agent named: an argument of `page`, or the seed of `crawl`.
 _Avoid_: target

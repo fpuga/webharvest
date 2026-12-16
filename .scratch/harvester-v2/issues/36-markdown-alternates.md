@@ -1,0 +1,27 @@
+# Markdown alternates
+
+Type: grilling
+Status: open
+Blocked by: 35
+Label: wayfinder:grilling
+
+## Question
+
+> Opened on 2026-12-16 by the human, from [Plain-text and Markdown responses](34-plain-text-markdown.md) (Answer, decisions 7 and 10): when a site offers its own Markdown version of a page (`llms.txt`, a `.md` twin, "copy as Markdown", as Claude Code's documentation does), webharvest should give that path more weight.
+
+Should `harvest` prefer the Markdown alternate a site advertises over extracting its HTML, and should `crawl` discover pages from `llms.txt` and other Markdown?
+
+Read first: `.scratch/harvester-v2/map.md`; the Answer of [34](34-plain-text-markdown.md) ("Facts checked", decisions 6, 7 and 9); [ADR 0001](../../../docs/adr/0001-package-seams.md) ("Per page, in `harvest`", discovery reads the `Dom`); [Output contract](04-output-contract.md) (`origin`, frontmatter, diagnostics); [Crawl scope, order and discovery options](19-crawl-scope.md) and [Crawl and discovery](31-crawl-discovery.md).
+
+Facts from 34 (2026-12-16, one GET each): `code.claude.com/docs`, `platform.claude.com/docs` and `vercel.com/docs` advertise `<link rel="alternate" type="text/markdown">`, serve `URL.md` and answer `Accept: text/markdown` with Markdown; `docs.astral.sh/uv` only links `…/index.md` from its `llms.txt`. `HttpxFetcher` sends a browser `Accept`. Claude's Markdown carries MDX components (`<HomePage>`).
+
+Questions to settle:
+
+1. **Which mechanisms:** `<link rel=alternate type=text/markdown>` (free: the `Dom` is already parsed), the `URL.md` twin (a guess, an extra request, 404s), `Accept: text/markdown` negotiation (changes every request's headers), `llms.txt` at the site root.
+2. **When:** always in `page` and `crawl`, only in `crawl`, or behind a flag; and whether the HTML is still fetched first (gate, robots, challenge on the real page).
+3. **Fidelity:** is the site's Markdown the same content as its HTML? MDX components, missing sections, stale twins. Does the bench measure alternates against the HTML extraction before trusting them?
+4. **Reporting:** `extractor` (`passthrough(text/markdown)`), `url` vs `final_url` vs the alternate's URL, a new diagnostic or not, `origin`.
+5. **Crawl:** discovering links in text pages (`[text](url)`, autolinks; regex or markdown-it-py), `llms.txt` as a sitemap-like source, how it meets 19's scope (Vercel's `/docs/llms.txt` redirects to `/llms.txt`), de-duplicating a page and its twin.
+6. **Contract and slice:** flags or none (06 §10, no knobs), `--help`, and where it lands (31, a slice of its own, or after v2).
+
+Done when the Answer fixes the mechanisms, when they apply, how they are reported, and the slice that implements them (or rules it out of v2's scope with a revisit trigger), and the map's Decisions so far has a line for it.

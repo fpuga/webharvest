@@ -1,7 +1,7 @@
 # Plain-text and Markdown responses
 
 Type: grilling
-Status: open
+Status: resolved
 Blocked by: 23
 Label: wayfinder:grilling
 
@@ -36,3 +36,55 @@ Questions to settle:
 7. **Where it lands:** in [24](24-page-end-to-end.md) (if decided before it starts), or a slice of its own after 24.
 
 Done when the Answer fixes the supported types, the output for them and the slice that implements it, and the map's Decisions so far has a line for it.
+
+## Answer
+
+Resolved on 2026-12-16 in a grilling + domain-modeling session with the human, with `/codebase-design` for the flow. Nothing was implemented: the work is [Text pages](35-text-pages.md). Preferring a site's own Markdown over its HTML is a new grilling ticket, [Markdown alternates](36-markdown-alternates.md). "Text page" was added to `CONTEXT.md`. No ADR: every point is reversible, and ADR 0001 stays as dated (the change to its "Per page, in `harvest`" flow is recorded here, approved by the human).
+
+### Facts checked (one GET per URL, 2026-12-16, curl with a browser UA)
+
+| URL | `Content-Type` | Body |
+| --- | --- | --- |
+| `raw.githubusercontent.com/astral-sh/uv/main/README.md`, `CHANGELOG.md` | `text/plain; charset=utf-8` | Markdown |
+| `gitlab.com/gitlab-org/gitlab/-/raw/master/README.md` | `text/plain; charset=utf-8` | Markdown |
+| `llms.txt` of `docs.astral.sh/uv`, `docs.anthropic.com` (→ `platform.claude.com/docs`), `svelte.dev`, `vercel.com/docs` (→ `vercel.com/llms.txt`) | `text/plain; charset=utf-8` | Markdown, starting with `# H1` |
+| `hono.dev/llms-full.txt` | `text/plain; charset=utf-8` | Markdown, 419 KB |
+| `docs.claude.com/en/docs/intro.md` (→ `platform.claude.com/docs/en/home.md`) | `text/markdown; charset=utf-8` | Markdown with its **own YAML frontmatter** (`title`, `url`, `description`) and MDX components (`<HomePage>`) |
+| `www.postgresql.org/robots.txt` | `text/plain; charset=UTF-8` | noise |
+| `github.com/astral-sh/uv/blob/main/README.md` | `text/html` | already processed |
+| `alembic.sqlalchemy.org/en/latest/_sources/tutorial.rst` (Sphinx "Show source") | `text/prs.fallenstein.rst` | reST; skipped as unsupported |
+
+- **Markdown is mostly served as `text/plain`**; only the `.md` twin declared `text/markdown`.
+- **Relative links** (grep of link destinations): uv README 3 of 47 (`./STYLE.md#…`, `LICENSE-APACHE`, `LICENSE-MIT`), 5 images, all absolute; GitLab README 3 (`LICENSE`, `doc/install/requirements.md`, `CONTRIBUTING.md`), no images; pg-diff `gh-pages` README, uv `llms.txt` and Claude's `.md` twin 0.
+- **`llms.txt` files link to `.md` twins**: uv → `…/getting-started/installation/index.md` (`text/markdown`), Vercel → `vercel.com/docs.md`, Claude → `…/en/home.md`; Svelte to `llms-small/medium/full.txt`.
+- **How sites advertise a Markdown alternate** (input for 36): `code.claude.com/docs/en/overview`, `platform.claude.com/docs/en/home` and `vercel.com/docs` have `<link rel="alternate" type="text/markdown">`, answer `URL.md` with `text/markdown`, and answer `Accept: text/markdown` with `text/markdown`. `docs.astral.sh/uv/…/installation/` has none of the three (`.md` suffix 404, negotiation gives HTML). `HttpxFetcher` sends a browser `Accept`, so it never negotiates Markdown today.
+- **Friction log** (`database-diff-tools/meta/friction-log.md`): twice (pgmig, pg-diff) the agent fell back to the repo's `.md` files because the HTML harvest lost content.
+- **Nothing released**: no git tags, version `0.1.0`, `page` not wired yet (ticket 24 open).
+- **(unverified)**: Sphinx's default "Show source" suffix `.rst.txt` served as `text/plain` (Alembic serves `.rst` with its own type).
+
+### Decisions
+
+1. **Types.** `text/plain`, `text/markdown` and `text/x-markdown` are harvested, by media type alone; no URL-suffix rule (the suffix does not tell content from noise: `robots.txt` ends in `.txt`). In `page`, the agent's request is the filter.
+   - **Revisit when**, in real runs (friction log or an agent's report): a harvested `text/plain` page turns out to be noise or not readable text that misleads the agent or floods the output (a log, a CSV, a data dump, HTML labelled `text/plain`); or an agent falls back to `curl` for another textual type that is skipped (`application/json`, `text/x-rst`, `text/csv`, `application/xml`).
+2. **Decoding and normalisation.** The header's charset, else a BOM (UTF-8/UTF-16), else UTF-8 with `errors="replace"`: the same shared decoding stage as HTML, without the `<meta>` prescan. Then only: strip the BOM, `\r\n`/`\r` → `\n`, end with exactly one newline. Nothing else is rewritten.
+3. **Binary body.** A text-typed body with a NUL byte in its first bytes is `skipped` with `unsupported_content_type`, `detail` `<media type>, binary body, not processed` (old servers' `DefaultType text/plain`). The `%PDF-` check runs first and still says `PDF, not processed`.
+4. **The document's own frontmatter.** When the body starts with a `---` line closed by a `---` or `...` line, that block is wrapped in a fenced ` ```yaml ` block at the top of the body, so the file has one frontmatter (ours) and the source's stays visible. Rejected: concatenation (the block turns into a setext heading), merging (clashes with our `url`, pollutes a closed field set), stripping (loses information).
+5. **Frontmatter and stages.**
+   - `extractor`: `passthrough(<media type>)`, e.g. `passthrough(text/plain)` (informative, not stable, per 04).
+   - Always: `url`, `final_url`, `http_status`, `fetched_at`, `extractor`, `diagnostics`, `webharvest_version`.
+   - `title`: the `title` key of the document's own frontmatter, else the first line when it is an ATX `# …` heading; omitted otherwise. `author`, `date_published`, `date_modified` and `language` are omitted (no reading of other sites' YAML keys, nor `Last-Modified`).
+   - `no_content` (`failed`) when the normalised body is empty or whitespace, also when it held only its own frontmatter.
+   - Never on this path: pre-pass, main content, converter, loss detector, escalation, render (**also with `--render always`**: the gate decides on the real HTTP response, ADR 0001), `suspected_loss`, `image_evidence`, `rendered`, `render_unavailable`.
+6. **Links and images: as served.** Relative links stay relative to `final_url` (verified to resolve for raw files); `--download-images` does not apply and `data:` images are not extracted. Rejected: rewriting destinations to absolute (needs a Markdown parser, changes bytes) and the `ImageSink` path.
+   - **Revisit when** an agent loses an image or a relative link of a text page in a real run.
+7. **Crawl.**
+   - A text page is a **leaf**: no links are discovered from Markdown or `llms.txt` in v2. The agent can `page …/llms.txt`, read it, then `page URL…`. Markdown link discovery moves to [Markdown alternates](36-markdown-alternates.md).
+   - **One rule**: a discovered URL that turns out to be a text page is harvested like a requested one, if it is in scope (ticket 19). Known noise (Sphinx sources) is covered by decision 1's trigger, and 19 may exclude paths.
+8. **Contract.** Nothing is released, so the slice adds to the contract with no `BREAKING CHANGE:` footer. `--help` says that text and Markdown pages are kept as served, that their links are relative to `final_url`, and that `--download-images` does not apply to them.
+9. **Flow** (amends ADR 0001's "Per page, in `harvest`", approved by the human):
+   - `gate.py` adds `TEXT_MEDIA_TYPES` to what it lets through, plus the binary-body rule; its interface (`gate(response) -> tuple[Diagnostic, ...]`) is unchanged.
+   - Decoding is one shared function over the response's bytes (moved into `src/` by ticket 24); the text path skips the `<meta>` prescan and honours the BOM.
+   - New pure module `passthrough.py`: `passthrough(text, media_type) -> Extraction` (normalisation, frontmatter fencing, `title`, `no_content`). It passes the deletion test: without it that logic lands in `harvest`.
+   - In `harvest`, after the gate, `media_type` picks the path: a text type → `passthrough` → write; otherwise the HTML path as in the ADR. No `Dom`, discovery or render for text pages. Wayback (32) picks the path by the capture's type.
+10. **Agents.** `skills/webharvest/SKILL.md` tells agents to try `page <site>/llms.txt` or a page's `.md` twin first on documentation sites (in slice 35).
+11. **Where it lands.** A new slice, [Text pages](35-text-pages.md) (task AFK), blocked by 24 (it needs `OutputDir`, the frontmatter writer and the decoding stage). [Markdown alternates](36-markdown-alternates.md) (grilling) is blocked by 35.

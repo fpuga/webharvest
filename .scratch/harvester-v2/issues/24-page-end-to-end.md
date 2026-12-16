@@ -20,3 +20,7 @@ Scope:
 - Tests through the `harvest` seam with `FakeFetcher` and `tmp_path`; `cli` tier for the CLI.
 
 Flags and environment variables beyond 04's are out of scope.
+
+## Comments
+
+**2026-12-16, input from [Plain-text and Markdown responses](34-plain-text-markdown.md).** No scope added to 24: text pages are [slice 35](35-text-pages.md), blocked by this one. Two things 24 builds will be reused there, so keep them shaped for it: the decoding stage (35 calls it for text without the `<meta>` prescan and with BOM detection), and the `harvest` step after the gate (35 adds a branch by `media_type` before `parse`). The gate stays as 23 left it until 35.
