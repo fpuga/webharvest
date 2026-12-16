@@ -2,7 +2,7 @@
 
 Type: task (AFK)
 Status: open
-Blocked by: 22
+Blocked by: 22, 37
 Label: wayfinder:task
 
 ## Question
