@@ -64,7 +64,7 @@
    "version": "readability-lxml 0.9, html-to-markdown 3.24.0"
   },
   {
-   "command": "scope(main, article, [role=main] | body; body if < 10 % of its text) → htmd --ignored-tags head,script,style,noscript",
+   "command": "webharvest: MainContent(selectors=('//main', '//article', \"//*[@role='main']\"), min_text_share=0.1) → SubprocessConverter(tool='htmd-cli', arguments=('--ignored-tags', 'head,script,style,noscript'))",
    "extractor": "scope-htmd",
    "family": "boundary+converter",
    "id": "scope-htmd@static",
@@ -136,7 +136,7 @@
    "version": "readability-lxml 0.9, html-to-markdown 3.24.0"
   },
   {
-   "command": "scope(main, article, [role=main] | body; body if < 10 % of its text) → htmd --ignored-tags head,script,style,noscript",
+   "command": "webharvest: MainContent(selectors=('//main', '//article', \"//*[@role='main']\"), min_text_share=0.1) → SubprocessConverter(tool='htmd-cli', arguments=('--ignored-tags', 'head,script,style,noscript'))",
    "extractor": "scope-htmd",
    "family": "boundary+converter",
    "id": "scope-htmd+pp@static",
@@ -163,7 +163,7 @@
    "version": "0.1.10"
   },
   {
-   "command": "scope(main, article, [role=main] | body; body if < 10 % of its text) → htmd --ignored-tags head,script,style,noscript",
+   "command": "webharvest: MainContent(selectors=('//main', '//article', \"//*[@role='main']\"), min_text_share=0.1) → SubprocessConverter(tool='htmd-cli', arguments=('--ignored-tags', 'head,script,style,noscript'))",
    "extractor": "scope-htmd",
    "family": "boundary+converter",
    "id": "scope-htmd@rendered",
@@ -190,7 +190,7 @@
    "version": "0.19.13"
   },
   {
-   "command": "scope(main, article, [role=main] | body; body if < 10 % of its text) → htmd --ignored-tags head,script,style,noscript",
+   "command": "webharvest: MainContent(selectors=('//main', '//article', \"//*[@role='main']\"), min_text_share=0.1) → SubprocessConverter(tool='htmd-cli', arguments=('--ignored-tags', 'head,script,style,noscript'))",
    "extractor": "scope-htmd",
    "family": "boundary+converter",
    "id": "scope-htmd+pp@rendered",
@@ -226,7 +226,7 @@
    "version": "htmd-cli 0.5.6; trafilatura 2.4.0, htmldate 1.11.0"
   },
   {
-   "command": "scope(main, article, [role=main] | body; body if < 10 % of its text) → markdownify (ATX headings; script, style removed; keep_inline_images_in=td,th; code_language_callback=language-*)",
+   "command": "webharvest: MainContent(selectors=('//main', '//article', \"//*[@role='main']\"), min_text_share=0.1) → Markdownify(heading_style='atx', keep_inline_images_in=('td', 'th'))",
    "extractor": "scope-markdownify",
    "family": "boundary+converter",
    "id": "scope-markdownify+pp@static",
@@ -235,7 +235,7 @@
    "version": "markdownify 1.2.4"
   },
   {
-   "command": "scope(main, article, [role=main] | body; body if < 10 % of its text) → html_to_markdown.convert(base_url)",
+   "command": "webharvest: MainContent(selectors=('//main', '//article', \"//*[@role='main']\"), min_text_share=0.1) → Xberg()",
    "extractor": "scope-xberg",
    "family": "boundary+converter",
    "id": "scope-xberg+pp@static",
@@ -244,7 +244,7 @@
    "version": "html-to-markdown 3.24.0"
   },
   {
-   "command": "scope(main, article, [role=main] | body; body if < 10 % of its text) → markdownify (ATX headings; script, style removed; keep_inline_images_in=td,th; code_language_callback=language-*)",
+   "command": "webharvest: MainContent(selectors=('//main', '//article', \"//*[@role='main']\"), min_text_share=0.1) → Markdownify(heading_style='atx', keep_inline_images_in=('td', 'th'))",
    "extractor": "scope-markdownify",
    "family": "boundary+converter",
    "id": "scope-markdownify+pp@rendered",
@@ -253,7 +253,7 @@
    "version": "markdownify 1.2.4"
   },
   {
-   "command": "scope(main, article, [role=main] | body; body if < 10 % of its text) → html_to_markdown.convert(base_url)",
+   "command": "webharvest: MainContent(selectors=('//main', '//article', \"//*[@role='main']\"), min_text_share=0.1) → Xberg()",
    "extractor": "scope-xberg",
    "family": "boundary+converter",
    "id": "scope-xberg+pp@rendered",
@@ -1631,8 +1631,8 @@
    ],
    "case": "redgate-sql-compare-product",
    "config": "scope-xberg+pp@static",
-   "output_chars": 17128,
-   "output_sha256": "b46c88b4902e269184bdb63fe197fefb370b04442aaba756023ab16de498a8d7",
+   "output_chars": 16596,
+   "output_sha256": "1f0553f674d8f63b4e14648ed2429b4f5dbedbc29330f6ae1f3d62a7cda6caa4",
    "reason": null,
    "status": "ok"
   },
@@ -1723,8 +1723,8 @@
    ],
    "case": "redgate-sql-compare-product",
    "config": "scope-xberg+pp@rendered",
-   "output_chars": 17128,
-   "output_sha256": "3e99e7dcebe8b200952a3754c246a9fd71b6fbebaac11a1df438bc0f50bbb2df",
+   "output_chars": 16596,
+   "output_sha256": "e9176dd3fbd00c49add94a6d39439db1bcd78b367f9e048fef4ff8375b923267",
    "reason": null,
    "status": "ok"
   },
@@ -2483,8 +2483,8 @@
    ],
    "case": "redgate-pgcompare-product",
    "config": "scope-xberg+pp@static",
-   "output_chars": 7797,
-   "output_sha256": "6f3a5538c762fbe2b79021d1e122a999eb380d744085feab27b2b1ef4d2a6acb",
+   "output_chars": 7389,
+   "output_sha256": "5768429cd15a6218a0698c144c796546dc78da426951ab50e46dbaca06b2a1d8",
    "reason": null,
    "status": "ok"
   },
@@ -3435,8 +3435,8 @@
    ],
    "case": "redgate-pgcompare-pricing",
    "config": "scope-xberg+pp@static",
-   "output_chars": 2951,
-   "output_sha256": "7d0d668893ce1e89ba5f7daa8579658d06cdab6e92373e136b45a4f49e8740db",
+   "output_chars": 2711,
+   "output_sha256": "8f16b625f6003327c066e4554d9317ac6923b62a01a40b5edb3170fc3b4b5be4",
    "reason": null,
    "status": "ok"
   },
@@ -3503,8 +3503,8 @@
    ],
    "case": "redgate-pgcompare-pricing",
    "config": "scope-xberg+pp@rendered",
-   "output_chars": 2825,
-   "output_sha256": "1a5451c98bf7adddd58d19a26e94e9facdee0e163bbda8701c9985e43d45a3c1",
+   "output_chars": 2585,
+   "output_sha256": "91b318a8cfa3eaa297c20301622312d3ea972568418f7598b01461e55e551cb1",
    "reason": null,
    "status": "ok"
   },
@@ -4125,8 +4125,8 @@
    ],
    "case": "redgate-sdc-data-types-png",
    "config": "scope-xberg+pp@static",
-   "output_chars": 1775,
-   "output_sha256": "babc9c96072368e00bd16a240b73380c8304456b17d6f3d8352ba1c5484a7657",
+   "output_chars": 1605,
+   "output_sha256": "94fa9030a44d5a56f88a580f97842d60af29f995eb3c3d6d8f05905a24fb93be",
    "reason": null,
    "status": "ok"
   },
@@ -5071,8 +5071,8 @@
    ],
    "case": "redgate-sco-command-line-switches",
    "config": "scope-xberg+pp@static",
-   "output_chars": 17232,
-   "output_sha256": "3d0ffef93fc5e11a79924298db1f2b0dd1ba10f120ea29162c6d8cc5109b0af7",
+   "output_chars": 16920,
+   "output_sha256": "44ecc112d798a64243a726c1968cf51fddcab584fb9fe324e6b52c16e019f004",
    "reason": null,
    "status": "ok"
   },
@@ -5139,8 +5139,8 @@
    ],
    "case": "redgate-sco-command-line-switches",
    "config": "scope-xberg+pp@rendered",
-   "output_chars": 22190,
-   "output_sha256": "482b454cb056b7a62a85cddfb126c40b8ab68c41c8508f60ac0d7f3760da9b92",
+   "output_chars": 21810,
+   "output_sha256": "2b81519538b79c6770b7086773c6d183d6933451c87a88c0f66dc5e277743e2b",
    "reason": null,
    "status": "ok"
   },
@@ -6139,8 +6139,8 @@
    ],
    "case": "devart-sql-schemacompare-editions",
    "config": "scope-xberg+pp@static",
-   "output_chars": 14023,
-   "output_sha256": "afb889adaa9fdaf24b141bfa1ab30fd1551c1f6505461d594ddc90d7bb600922",
+   "output_chars": 13509,
+   "output_sha256": "dd4a46467cf040557b36af465b62cbe00a15c0c46effd0085bfa8089a4fdceb1",
    "reason": null,
    "status": "ok"
   },
@@ -6941,8 +6941,8 @@
    ],
    "case": "devart-sql-schemacompare-ordering",
    "config": "scope-xberg+pp@static",
-   "output_chars": 2117,
-   "output_sha256": "ba9b1f7c321cb240182b8c579951e7ae5401710f913a36c208950418655a6799",
+   "output_chars": 1892,
+   "output_sha256": "20494de80b8a82a51ccf4b31fb012cf2f13a7366bad94af193d1e86fd152c401",
    "reason": null,
    "status": "ok"
   },
@@ -6997,8 +6997,8 @@
    ],
    "case": "devart-sql-schemacompare-ordering",
    "config": "scope-xberg+pp@rendered",
-   "output_chars": 3862,
-   "output_sha256": "b2dda26e09201ec7c17eb4fb7f2d8a4adc5e23ad26f8f24f6f4a3e4c9ffefcdc",
+   "output_chars": 3571,
+   "output_sha256": "06d27fe3424813364aa69fdae40b8fb70717bdbfd34f201a588fb2277242299b",
    "reason": null,
    "status": "ok"
   },
@@ -7739,8 +7739,8 @@
    ],
    "case": "pgmig-configuration",
    "config": "scope-xberg+pp@static",
-   "output_chars": 6522,
-   "output_sha256": "a96eb304f866f8c1f50aed0fb024f0b555507427767971b8984b4a879664895e",
+   "output_chars": 6378,
+   "output_sha256": "d8a0f1356eb2656497ba0174bfb4133e9a1a2b4f8ef61bd1458e6d1850645b83",
    "reason": null,
    "status": "ok"
   },
@@ -8613,8 +8613,8 @@
    ],
    "case": "pgmig-reference-api",
    "config": "scope-xberg+pp@static",
-   "output_chars": 8565,
-   "output_sha256": "6a223730fb4d973128621020cdc62d9bc27bd46bec87808addff0cd6c065b69d",
+   "output_chars": 8106,
+   "output_sha256": "aa4f44f8602c6009ed00b10e10764ebf1d9e4cc41007b517234d0aa480bd095f",
    "reason": null,
    "status": "ok"
   },
@@ -10983,8 +10983,8 @@
    ],
    "case": "altova-databasespy-editions",
    "config": "scope-xberg+pp@static",
-   "output_chars": 25741,
-   "output_sha256": "8ffe7df55f2720ac84ca6e191a4541fbffc0f1377643fac00373ca3efe985811",
+   "output_chars": 20030,
+   "output_sha256": "b245b87c6ba6fa8eaeb11b13cbea0b486adc08786017d4bfb2c63063ad9e341c",
    "reason": null,
    "status": "ok"
   },
@@ -11995,8 +11995,8 @@
    ],
    "case": "altova-databasespy-whatsnew",
    "config": "scope-xberg+pp@static",
-   "output_chars": 66975,
-   "output_sha256": "1a8f8cafd095d25f484bbc6527cf149f245f8c328b4939c28a475bef057a42bd",
+   "output_chars": 49692,
+   "output_sha256": "9b5e48f52b650a09cb763421e166b4d61e1c1e8fed974b52b416b6b664905826",
    "reason": null,
    "status": "ok"
   },
@@ -13767,8 +13767,8 @@
    ],
    "case": "apexsql-kb-cli-switches-wayback",
    "config": "scope-xberg+pp@static",
-   "output_chars": 52705,
-   "output_sha256": "c59740dc95d4dfcef94a1827541613048ed5e1f3bb30ecf910677158f5f9f1a6",
+   "output_chars": 51555,
+   "output_sha256": "bc78cdf9819d96569360a5c298febb3eea19c836670eb9497cf9b791c5e0e503",
    "reason": null,
    "status": "ok"
   },
@@ -15043,8 +15043,8 @@
    ],
    "case": "planetscale-schemadiff-blog",
    "config": "scope-xberg+pp@static",
-   "output_chars": 4546,
-   "output_sha256": "6390ed125c7bd310ceb4b9cb6d0cc328978ec9302a6a8c199e8618b889755026",
+   "output_chars": 4247,
+   "output_sha256": "70ca16e5d9c69d6a61fa0459ab41f16f3a97545540dfb2adc94735a5ac02be65",
    "reason": null,
    "status": "ok"
   },
@@ -15135,8 +15135,8 @@
    ],
    "case": "planetscale-schemadiff-blog",
    "config": "scope-xberg+pp@rendered",
-   "output_chars": 4546,
-   "output_sha256": "6390ed125c7bd310ceb4b9cb6d0cc328978ec9302a6a8c199e8618b889755026",
+   "output_chars": 4247,
+   "output_sha256": "70ca16e5d9c69d6a61fa0459ab41f16f3a97545540dfb2adc94735a5ac02be65",
    "reason": null,
    "status": "ok"
   },
@@ -15895,8 +15895,8 @@
    ],
    "case": "bytebase-state-vs-migration-blog",
    "config": "scope-xberg+pp@static",
-   "output_chars": 12841,
-   "output_sha256": "7d8403ed8fc6f80bfe34b8503001ca040a5e76b3e0ff197513bb25b09d2316e7",
+   "output_chars": 12697,
+   "output_sha256": "c747cf0562db5e1c274e14da064fb46a4b8bd9d4833241879e6758b74a2c3fec",
    "reason": null,
    "status": "ok"
   },
@@ -16769,8 +16769,8 @@
    ],
    "case": "thebuild-gucs-lock-timeout",
    "config": "scope-xberg+pp@static",
-   "output_chars": 6194,
-   "output_sha256": "f42562dbb65555c0e7aecc886d49880b03e7123668def06a5827014dd1b83d1d",
+   "output_chars": 6074,
+   "output_sha256": "b3be3e09b2cc5f48afafca10f793dc48d7b363e227dfdf498aade534fb1a0323",
    "reason": null,
    "status": "ok"
   },
@@ -17775,8 +17775,8 @@
    ],
    "case": "enterprisecraftsmanship-state-vs-migration",
    "config": "scope-xberg+pp@static",
-   "output_chars": 9928,
-   "output_sha256": "4d06b59a20693525b5fa12798026150f3073453d5525b4246ff5b5b255f54a96",
+   "output_chars": 9543,
+   "output_sha256": "6728de0d3ce6258896cee194c25d1007194f76b44c31852ab64227c77e8d5a30",
    "reason": null,
    "status": "ok"
   },
@@ -18661,8 +18661,8 @@
    ],
    "case": "postgresai-lock-timeout",
    "config": "scope-xberg+pp@static",
-   "output_chars": 33957,
-   "output_sha256": "235c0770cc26bc09e0594de31c319f768726e0f3aecbc5f3cd1e112b2896eacf",
+   "output_chars": 33729,
+   "output_sha256": "22c98ee5a79b4cfddda98815e0835e10258ca44f7c4a5df0844edcafef7b10f6",
    "reason": null,
    "status": "ok"
   },
@@ -20647,8 +20647,8 @@
    ],
    "case": "percona-diffing-postgresql-schema",
    "config": "scope-xberg+pp@static",
-   "output_chars": 24638,
-   "output_sha256": "948ffca6dbb1cf9846dcb4544ed6bd8026373917ee87904922389a314338b486",
+   "output_chars": 24431,
+   "output_sha256": "7af53ee43e604e82c35ae8ef4c88e18eaa252ab6bec3a3b7e0be2f18c82ce943",
    "reason": null,
    "status": "ok"
   },
@@ -21521,8 +21521,8 @@
    ],
    "case": "apgdiff-links-list",
    "config": "scope-xberg+pp@static",
-   "output_chars": 4025,
-   "output_sha256": "e7f9578b6da5882e885c485505f17b24f9d1a306c7acf0d78c60c92ed83c2d6a",
+   "output_chars": 3521,
+   "output_sha256": "c35c715e8d53eb1e9aca5af0d183fc48e5460a2cb86ed6bf48a7414a5701d049",
    "reason": null,
    "status": "ok"
   },
@@ -22479,8 +22479,8 @@
    ],
    "case": "redgate-sdc-docs-discovery",
    "config": "scope-xberg+pp@static",
-   "output_chars": 1751,
-   "output_sha256": "b4740f4426cb642902d0cf6393d0ac0401bf513b2981518979c71e43eaabe932",
+   "output_chars": 1615,
+   "output_sha256": "b523f759ab5d34f89dbd6d47350f6d5a9a93833b46bbaa868f7d4141846dd702",
    "reason": null,
    "status": "ok"
   },
@@ -22547,8 +22547,8 @@
    ],
    "case": "redgate-sdc-docs-discovery",
    "config": "scope-xberg+pp@rendered",
-   "output_chars": 2396,
-   "output_sha256": "988035442d83982eb8903b8cde327c8cc46ec41390e0a58ce223a9d6fa547110",
+   "output_chars": 2226,
+   "output_sha256": "8460d0ee4d548d84ed9101323c1162ae369fedd32146c1d6b56fd40f555dc99a",
    "reason": null,
    "status": "ok"
   },
@@ -23295,8 +23295,8 @@
    ],
    "case": "devart-docs-discovery",
    "config": "scope-xberg+pp@static",
-   "output_chars": 1412,
-   "output_sha256": "a3be0d7a166519735ff277bf8b3b942cc8390d8d6a0882f07474591d2f7b30d1",
+   "output_chars": 1274,
+   "output_sha256": "eb2cb3713c189291f5e7b4600e2157ca031afe9f40d5e01e2d996c507fc5abd0",
    "reason": null,
    "status": "ok"
   },
@@ -24169,8 +24169,8 @@
    ],
    "case": "devart-docs-setting-data-sources",
    "config": "scope-xberg+pp@static",
-   "output_chars": 8942,
-   "output_sha256": "c2f6db8639b244b914c714f7d5b036d0c23b9e6a51316c4ac6944b397f73d6a4",
+   "output_chars": 8275,
+   "output_sha256": "cd3427a4b750df604ee4cc0d827d82d48a9bde4d9ff7be322c6b17f6f50f14c7",
    "reason": null,
    "status": "ok"
   },
@@ -24797,8 +24797,8 @@
    ],
    "case": "xsql-helpstudio-iframe",
    "config": "scope-xberg+pp@static",
-   "output_chars": 77,
-   "output_sha256": "c85e6ff8ac34fefa37e919063d780ef6ec3d47f7a031b0726f02ce38870b97e6",
+   "output_chars": 22,
+   "output_sha256": "ce3c9fd4c58ef22c2e154c25b362d433e4e74db9ce0442d54a2f5a7aff133a51",
    "reason": null,
    "status": "ok"
   },
@@ -25791,8 +25791,8 @@
    ],
    "case": "pgmig-discovery",
    "config": "scope-xberg+pp@static",
-   "output_chars": 2574,
-   "output_sha256": "706c7c2fec31cf8843d1c5a33b05e57960929477a6c883d642081da2c6cdabb9",
+   "output_chars": 2457,
+   "output_sha256": "032905a0aa138d1e91e4252e376cbe66d62b1d33eacba823717f4d9e0d548349",
    "reason": null,
    "status": "ok"
   },
@@ -26929,8 +26929,8 @@
    ],
    "case": "apgdiff-site-discovery",
    "config": "scope-xberg+pp@static",
-   "output_chars": 4918,
-   "output_sha256": "c54e2c1acee384c06ecd37b70470716ab9debeb479d2d364107e70ddfcb96ca5",
+   "output_chars": 4198,
+   "output_sha256": "8e61a0ae44fc5bf62bb1efb18ebcf0038f4ee7773da8c3e5d822dcb49d541d5a",
    "reason": null,
    "status": "ok"
   },
@@ -27641,8 +27641,8 @@
    ],
    "case": "idera-sqlcomparison-404",
    "config": "scope-xberg+pp@static",
-   "output_chars": 1938,
-   "output_sha256": "b8d9530ef10d2cfe5a02e4d6c437bca4ca35d245bb604f3b38ce9afe853c4257",
+   "output_chars": 1489,
+   "output_sha256": "70ab351c56874f5a4cf917b309e7700b1406d6f4a23925cdaf3b9b681ddbc020",
    "reason": null,
    "status": "ok"
   },
@@ -30499,8 +30499,8 @@
    ],
    "case": "control-thebuild-retail-ddl",
    "config": "scope-xberg+pp@static",
-   "output_chars": 3553,
-   "output_sha256": "52d0dec715da88e42e744b9a0ca854371001639220d7033758da6514575aa1c3",
+   "output_chars": 3453,
+   "output_sha256": "ce933f894ca4e1ccf53bdf73ed9f657433109a1b2a431c0ef006fc0181ed37c4",
    "reason": null,
    "status": "ok"
   },
@@ -31133,8 +31133,8 @@
    ],
    "case": "control-postgresql-pg-dump",
    "config": "scope-xberg+pp@static",
-   "output_chars": 51203,
-   "output_sha256": "a55a1db9ba50754a7525e5278f616c064a69f1e603579d2901c783e20350ca16",
+   "output_chars": 48427,
+   "output_sha256": "145a85fb7eee6094a44ad6bd8e4b35a13a34de99bcfe8fc8db057f0be64c7ed4",
    "reason": null,
    "status": "ok"
   },

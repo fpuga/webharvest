@@ -18,7 +18,7 @@ Corpus: `corpus/manifest.yaml` sha256 `9e51f6d485c8`, 39 cases, 37 with a respon
 | C5 | `defuddle@static` | main-content | 0.19.13 | defuddle parse --markdown --json (Defuddle(linkedom document, final_url)) |
 | C6 | `readability-turndown@static` | boundary+converter | @mozilla/readability 0.6.0, turndown 7.2.5, @joplin/turndown-plugin-gfm 1.0.71, jsdom 29.1.1 | Readability(JSDOM(html, final_url)).parse() → turndown + @joplin gfm (atx, fenced) |
 | C7 | `readability-lxml-xberg@static` | boundary+converter | readability-lxml 0.9, html-to-markdown 3.24.0 | readability.Document(html, url).summary(html_partial=True) → html_to_markdown.convert(base_url) |
-| C8 | `scope-htmd@static` | boundary+converter | htmd-cli 0.5.6 | scope(main, article, [role=main] \| body; body if < 10 % of its text) → htmd --ignored-tags head,script,style,noscript |
+| C8 | `scope-htmd@static` | boundary+converter | htmd-cli 0.5.6 | webharvest: MainContent(selectors=('//main', '//article', "//*[@role='main']"), min_text_share=0.1) → SubprocessConverter(tool='htmd-cli', arguments=('--ignored-tags', 'head,script,style,noscript')) |
 | C9 | `mdream-minimal@static` | full-page | 2.2.1 | mdream --origin <final_url> --preset minimal |
 | C10 | `markitdown@static` | full-page | 0.1.10 | markitdown (convert_stream, .html) |
 | C11 | `trafilatura+pp@static` | main-content | 2.4.0 | trafilatura --markdown --with-metadata --formatting --images --links (extract(url=final_url)) |
@@ -26,20 +26,20 @@ Corpus: `corpus/manifest.yaml` sha256 `9e51f6d485c8`, 39 cases, 37 with a respon
 | C13 | `defuddle+pp@static` | main-content | 0.19.13 | defuddle parse --markdown --json (Defuddle(linkedom document, final_url)) |
 | C14 | `readability-turndown+pp@static` | boundary+converter | @mozilla/readability 0.6.0, turndown 7.2.5, @joplin/turndown-plugin-gfm 1.0.71, jsdom 29.1.1 | Readability(JSDOM(html, final_url)).parse() → turndown + @joplin gfm (atx, fenced) |
 | C15 | `readability-lxml-xberg+pp@static` | boundary+converter | readability-lxml 0.9, html-to-markdown 3.24.0 | readability.Document(html, url).summary(html_partial=True) → html_to_markdown.convert(base_url) |
-| C16 | `scope-htmd+pp@static` | boundary+converter | htmd-cli 0.5.6 | scope(main, article, [role=main] \| body; body if < 10 % of its text) → htmd --ignored-tags head,script,style,noscript |
+| C16 | `scope-htmd+pp@static` | boundary+converter | htmd-cli 0.5.6 | webharvest: MainContent(selectors=('//main', '//article', "//*[@role='main']"), min_text_share=0.1) → SubprocessConverter(tool='htmd-cli', arguments=('--ignored-tags', 'head,script,style,noscript')) |
 | C17 | `mdream-minimal+pp@static` | full-page | 2.2.1 | mdream --origin <final_url> --preset minimal |
 | C18 | `markitdown+pp@static` | full-page | 0.1.10 | markitdown (convert_stream, .html) |
-| C19 | `scope-htmd@rendered` | boundary+converter | htmd-cli 0.5.6 | scope(main, article, [role=main] \| body; body if < 10 % of its text) → htmd --ignored-tags head,script,style,noscript |
+| C19 | `scope-htmd@rendered` | boundary+converter | htmd-cli 0.5.6 | webharvest: MainContent(selectors=('//main', '//article', "//*[@role='main']"), min_text_share=0.1) → SubprocessConverter(tool='htmd-cli', arguments=('--ignored-tags', 'head,script,style,noscript')) |
 | C20 | `mdream-minimal@rendered` | full-page | 2.2.1 | mdream --origin <final_url> --preset minimal |
 | C21 | `defuddle@rendered` | main-content | 0.19.13 | defuddle parse --markdown --json (Defuddle(linkedom document, final_url)) |
-| C22 | `scope-htmd+pp@rendered` | boundary+converter | htmd-cli 0.5.6 | scope(main, article, [role=main] \| body; body if < 10 % of its text) → htmd --ignored-tags head,script,style,noscript |
+| C22 | `scope-htmd+pp@rendered` | boundary+converter | htmd-cli 0.5.6 | webharvest: MainContent(selectors=('//main', '//article', "//*[@role='main']"), min_text_share=0.1) → SubprocessConverter(tool='htmd-cli', arguments=('--ignored-tags', 'head,script,style,noscript')) |
 | C23 | `mdream-minimal+pp@rendered` | full-page | 2.2.1 | mdream --origin <final_url> --preset minimal |
 | C24 | `defuddle+pp@rendered` | main-content | 0.19.13 | defuddle parse --markdown --json (Defuddle(linkedom document, final_url)) |
 | C25 | `scope-htmd+meta+pp@static` | derived | htmd-cli 0.5.6; trafilatura 2.4.0, htmldate 1.11.0 | body: scope-htmd; author, date_published: trafilatura.extract_metadata; date_modified: htmldate.find_date(original_date=False) |
-| C26 | `scope-markdownify+pp@static` | boundary+converter | markdownify 1.2.4 | scope(main, article, [role=main] \| body; body if < 10 % of its text) → markdownify (ATX headings; script, style removed; keep_inline_images_in=td,th; code_language_callback=language-*) |
-| C27 | `scope-xberg+pp@static` | boundary+converter | html-to-markdown 3.24.0 | scope(main, article, [role=main] \| body; body if < 10 % of its text) → html_to_markdown.convert(base_url) |
-| C28 | `scope-markdownify+pp@rendered` | boundary+converter | markdownify 1.2.4 | scope(main, article, [role=main] \| body; body if < 10 % of its text) → markdownify (ATX headings; script, style removed; keep_inline_images_in=td,th; code_language_callback=language-*) |
-| C29 | `scope-xberg+pp@rendered` | boundary+converter | html-to-markdown 3.24.0 | scope(main, article, [role=main] \| body; body if < 10 % of its text) → html_to_markdown.convert(base_url) |
+| C26 | `scope-markdownify+pp@static` | boundary+converter | markdownify 1.2.4 | webharvest: MainContent(selectors=('//main', '//article', "//*[@role='main']"), min_text_share=0.1) → Markdownify(heading_style='atx', keep_inline_images_in=('td', 'th')) |
+| C27 | `scope-xberg+pp@static` | boundary+converter | html-to-markdown 3.24.0 | webharvest: MainContent(selectors=('//main', '//article', "//*[@role='main']"), min_text_share=0.1) → Xberg() |
+| C28 | `scope-markdownify+pp@rendered` | boundary+converter | markdownify 1.2.4 | webharvest: MainContent(selectors=('//main', '//article', "//*[@role='main']"), min_text_share=0.1) → Markdownify(heading_style='atx', keep_inline_images_in=('td', 'th')) |
+| C29 | `scope-xberg+pp@rendered` | boundary+converter | html-to-markdown 3.24.0 | webharvest: MainContent(selectors=('//main', '//article', "//*[@role='main']"), min_text_share=0.1) → Xberg() |
 | C30 | `scope-markdownify+meta+pp@static` | derived | markdownify 1.2.4 | body: scope-markdownify; author, date_published, date_modified: bench/metadata.py (JSON-LD article, then <meta>, then byline/<time> in scope) |
 
 ## Totals

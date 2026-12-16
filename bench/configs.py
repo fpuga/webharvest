@@ -1,19 +1,22 @@
 """The benchmarked configs: the shortlist of research 02, built here and only here."""
 
+from dataclasses import replace
+
 from bench.corpus import RENDERED
 from bench.extractors.derived import BodyPlusDeclaredMetadata, BodyPlusMetadata
 from bench.extractors.node import DEFUDDLE, READABILITY_TURNDOWN, Mdream
+from bench.extractors.pipeline import ExtractorSubject
 from bench.extractors.python_libs import (
     HARVEST_WEB_FLAGS,
     MarkItDownFullPage,
     ReadabilityXberg,
-    ScopeMarkdownify,
-    ScopeXberg,
     Trafilatura,
+    Xberg,
 )
-from bench.extractors.rust import ScopeHtmd
+from bench.extractors.rust import HTMD
 from bench.prepass import prepass
 from bench.runner import Config
+from webharvest.extract import DEFAULT_EXTRACTOR
 
 
 FULL_FLAGS = {"formatting": True, "links": True, "images": True}
@@ -32,7 +35,10 @@ TRAFILATURA_RECALL = Trafilatura(
 )
 
 
-SCOPE_HTMD = ScopeHtmd()
+PIPELINE_HTMD = ExtractorSubject(
+    "scope-htmd", replace(DEFAULT_EXTRACTOR, converter=HTMD)
+)
+"""webharvest's pipeline with htmd as its converter (the ``scope-*`` ids predate "main content")."""
 MDREAM = Mdream()
 LOCAL_EXTRACTORS = (
     TRAFILATURA,
@@ -40,13 +46,13 @@ LOCAL_EXTRACTORS = (
     DEFUDDLE,
     READABILITY_TURNDOWN,
     ReadabilityXberg(),
-    SCOPE_HTMD,
+    PIPELINE_HTMD,
     MDREAM,
     MarkItDownFullPage(),
 )
 """Rows 1-7 of the research 02 shortlist."""
 
-HEADLESS = (SCOPE_HTMD, MDREAM, DEFUDDLE)
+HEADLESS = (PIPELINE_HTMD, MDREAM, DEFUDDLE)
 """Row 8, on the saved rendered DOM of the `har: true` cases, with and without the pre-pass.
 
 The two best static configs of rows 1-6 in the 2026-12-11 run (bench/RESULTS.md),
@@ -54,9 +60,12 @@ plus defuddle, the best main-content extractor, one assertion behind mdream.
 """
 
 
-SCOPE_MARKDOWNIFY = ScopeMarkdownify()
-SCOPE_CONVERTERS = (SCOPE_MARKDOWNIFY, ScopeXberg())
-"""Converters that ship as Python packages, on htmd's scope (ticket 06).
+PIPELINE_MARKDOWNIFY = ExtractorSubject("scope-markdownify", DEFAULT_EXTRACTOR)
+PIPELINE_PYTHON_CONVERTERS = (
+    PIPELINE_MARKDOWNIFY,
+    ExtractorSubject("scope-xberg", replace(DEFAULT_EXTRACTOR, converter=Xberg())),
+)
+"""Converters that ship as Python packages, on the same main content as htmd (ticket 06).
 
 htmd ships only as a binary built with cargo, and markitdown pulls in magika and
 onnxruntime: these two would ship with webharvest's wheel. Measured with the
@@ -70,15 +79,15 @@ def offline_configs() -> list[Config]:
     return [
         Config(HARVEST_WEB, prepass=None),
         Config(TRAFILATURA_2_3_1, prepass=None),
-        *(Config(extractor, prepass=None) for extractor in LOCAL_EXTRACTORS),
-        *(Config(extractor, prepass=prepass) for extractor in LOCAL_EXTRACTORS),
-        *(Config(extractor, prepass=None, input=RENDERED) for extractor in HEADLESS),
-        *(Config(extractor, prepass=prepass, input=RENDERED) for extractor in HEADLESS),
-        Config(BodyPlusMetadata(body=SCOPE_HTMD), prepass=prepass),
-        *(Config(extractor, prepass=prepass) for extractor in SCOPE_CONVERTERS),
+        *(Config(subject, prepass=None) for subject in LOCAL_EXTRACTORS),
+        *(Config(subject, prepass=prepass) for subject in LOCAL_EXTRACTORS),
+        *(Config(subject, prepass=None, input=RENDERED) for subject in HEADLESS),
+        *(Config(subject, prepass=prepass, input=RENDERED) for subject in HEADLESS),
+        Config(BodyPlusMetadata(body=PIPELINE_HTMD), prepass=prepass),
+        *(Config(subject, prepass=prepass) for subject in PIPELINE_PYTHON_CONVERTERS),
         *(
-            Config(extractor, prepass=prepass, input=RENDERED)
-            for extractor in SCOPE_CONVERTERS
+            Config(subject, prepass=prepass, input=RENDERED)
+            for subject in PIPELINE_PYTHON_CONVERTERS
         ),
-        Config(BodyPlusDeclaredMetadata(body=SCOPE_MARKDOWNIFY), prepass=prepass),
+        Config(BodyPlusDeclaredMetadata(body=PIPELINE_MARKDOWNIFY), prepass=prepass),
     ]

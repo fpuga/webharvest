@@ -1,6 +1,6 @@
 """Run configs over corpus cases and score them.
 
-A config is an extractor, with or without the DOM pre-pass, on one input (the
+A config is a subject, with or without the DOM pre-pass, on one input (the
 static ``page.html`` or the headless ``rendered.html``). Extracted Markdown is
 third-party content: it goes to the gitignored ``OUTPUT_DIR`` only. The results
 keep scores, hashes and sizes, and quote nothing but manifest values.
@@ -27,7 +27,7 @@ from bench.corpus import (
     manifest_sha256,
 )
 from bench.extractors.remote import JinaReader
-from bench.model import Extraction, Extractor, ExtractorError, Page, Status
+from bench.model import Extraction, ExtractorError, Page, Status, Subject
 from bench.scoring import score
 
 
@@ -41,22 +41,23 @@ Prepass = Callable[[str, str], str]
 
 @dataclass(frozen=True)
 class Config:
-    extractor: Extractor
+    subject: Subject
     prepass: Prepass | None
     input: str = STATIC
 
     @property
     def id(self) -> str:
-        return f"{self.extractor.name}{'+pp' if self.prepass else ''}@{self.input}"
+        return f"{self.subject.name}{'+pp' if self.prepass else ''}@{self.input}"
 
     def describe(self) -> dict:
+        """The config as the results keep it; ``extractor`` is the subject's name."""
         return {
-            "extractor": self.extractor.name,
-            "family": self.extractor.family,
-            "version": self.extractor.version(),
+            "extractor": self.subject.name,
+            "family": self.subject.family,
+            "version": self.subject.version(),
             "prepass": self.prepass is not None,
             "input": self.input,
-            "command": self.extractor.command,
+            "command": self.subject.command,
         }
 
 
@@ -97,9 +98,9 @@ def run_one(
 
     def extract() -> Extraction:
         if config.prepass is None:
-            return config.extractor.extract(page)
+            return config.subject.extract(page)
         html = config.prepass(page.html, page.url)
-        return config.extractor.extract(Page(page.case_id, page.url, html))
+        return config.subject.extract(Page(page.case_id, page.url, html))
 
     return _outcome(case, page.url, extract, output_dir / config.id)
 
@@ -141,7 +142,7 @@ def _own_lxml_dictionary() -> None:
     """Give the calling pool thread its own libxml2 string dictionary.
 
     lxml gives a thread, on its first parse, the dictionary of the parser it
-    parses with. A parser shared between threads (the pre-pass's, ``scope``'s,
+    parses with. A parser shared between threads (the pre-pass's,
     readability-lxml's, trafilatura's) holds the dictionary of the last thread
     that used it, so threads whose first parse is through it end up sharing one,
     and libxml2 dictionaries are not thread-safe: glibc aborts with a corrupted

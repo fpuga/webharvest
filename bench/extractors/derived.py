@@ -13,12 +13,12 @@ import htmldate
 import trafilatura
 
 from bench.metadata import read_metadata
-from bench.model import Extraction, Extractor, ExtractorError, Page
+from bench.model import Extraction, ExtractorError, Page, Subject
 
 
 @dataclass(frozen=True)
 class BodyPlusMetadata:
-    body: Extractor
+    body: Subject
     family: str = "derived"
 
     @property
@@ -65,7 +65,7 @@ class BodyPlusDeclaredMetadata:
     they are, so the result is the one on the original HTML.
     """
 
-    body: Extractor
+    body: Subject
     family: str = "derived"
 
     @property
@@ -84,4 +84,6 @@ class BodyPlusDeclaredMetadata:
 
     def extract(self, page: Page) -> Extraction:
         body = self.body.extract(page)
-        return Extraction(markdown=body.markdown, metadata=read_metadata(page.html))
+        return Extraction(
+            markdown=body.markdown, metadata=read_metadata(page.html, page.url)
+        )

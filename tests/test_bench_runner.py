@@ -20,7 +20,7 @@ PAGE_URL = "https://example.com/challenge"
 
 
 @dataclass
-class EchoExtractor:
+class EchoSubject:
     """Returns the HTML it was given as the Markdown body, and records it."""
 
     name: str = "echo"
@@ -52,8 +52,8 @@ class TestEmptySnapshot:
     def test_empty_body_is_scored_with_the_pre_pass(self, tmp_path):
         # An AWS WAF 202 challenge may have an empty body.
         snapshot(tmp_path / "snapshots", "waf", "")
-        extractor = EchoExtractor()
-        config = Config(extractor, prepass=prepass)
+        subject = EchoSubject()
+        config = Config(subject, prepass=prepass)
 
         outcome = run_one(
             config,
@@ -64,7 +64,7 @@ class TestEmptySnapshot:
 
         assert (outcome.status, outcome.output_chars) == ("ok", 0)
         assert [a["outcome"] for a in outcome.assertions] == ["pass"]
-        assert extractor.seen[0].html == ""
+        assert subject.seen[0].html == ""
 
 
 def ceiling_record(case_id: str, markdown: str, assertions: list[dict]) -> dict:
@@ -122,7 +122,7 @@ SHARED_PARSER = lxml_html.HTMLParser(encoding="utf-8")
 
 
 @dataclass
-class SharedParserExtractor:
+class SharedParserSubject:
     """Parses first with a parser every thread shares, then interns many unique names."""
 
     name: str = "shared-parser"
@@ -151,7 +151,7 @@ def run_shared_parser_pool(root: Path) -> None:
     for case_id in ids:
         snapshot(root / "snapshots", case_id, "<p>page</p>")
     run(
-        [Config(SharedParserExtractor(), prepass=None)],
+        [Config(SharedParserSubject(), prepass=None)],
         [case(case_id, {}) for case_id in ids],
         jobs=8,
         run_task=partial(

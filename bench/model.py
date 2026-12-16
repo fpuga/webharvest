@@ -1,4 +1,4 @@
-"""Plain data shared by the benchmark: what an extractor reads and what it returns."""
+"""Plain data shared by the benchmark: what a subject reads and what it returns."""
 
 from dataclasses import dataclass
 from enum import StrEnum
@@ -7,7 +7,7 @@ from typing import Protocol
 
 @dataclass(frozen=True)
 class Page:
-    """One input to an extractor."""
+    """One input to a subject."""
 
     case_id: str
     url: str
@@ -50,11 +50,11 @@ class Status(StrEnum):
 
 
 class ExtractorError(Exception):
-    """An extractor crashed, timed out or printed something unreadable."""
+    """A subject's tool crashed, timed out or printed something unreadable."""
 
 
-class Extractor(Protocol):
-    """An HTML-to-Markdown extractor under benchmark."""
+class Subject(Protocol):
+    """What the benchmark measures: an HTML-to-Markdown extractor, or webharvest's pipeline."""
 
     @property
     def name(self) -> str: ...

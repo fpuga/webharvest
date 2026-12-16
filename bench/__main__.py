@@ -62,7 +62,7 @@ def _check_tools(configs: list[Config]) -> None:
     """Exit before running if a config's tool is missing (its version is unreadable)."""
     for config in configs:
         try:
-            config.extractor.version()
+            config.subject.version()
         except ExtractorError as error:
             sys.exit(f"{config.id}: {error}")
 

@@ -1,19 +1,20 @@
 """Metadata reader prototype: author and dates from what the page declares (ticket 06).
 
 For each field the first source that has it wins: JSON-LD of an article node,
-then ``<meta>`` (or ``itemprop``) tags, then the page itself inside the
-selector scope. ``date_modified`` is never guessed from the page: a page that
+then ``<meta>`` (or ``itemprop``) tags, then the page itself inside
+webharvest's main content. ``date_modified`` is never guessed from the page: a page that
 does not declare it has none. The real reader is built in the implementation
 slices, from the original DOM.
 """
 
 import json
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from urllib.parse import urlsplit
 
 from lxml import html as lxml_html
 
-from bench.scope import scope
+from webharvest.dom import parse
+from webharvest.main_content import DEFAULT_MAIN_CONTENT
 
 
 ARTICLE_TYPES = frozenset(
@@ -26,7 +27,6 @@ ARTICLE_TYPES = frozenset(
         "Report",
     }
 )
-UTF8_PARSER = lxml_html.HTMLParser(encoding="utf-8")
 META_AUTHOR = ("//meta[@name='author']", "//meta[@property='article:author']")
 META_PUBLISHED = (
     "//meta[@property='article:published_time']",
@@ -39,23 +39,24 @@ META_MODIFIED = (
 )
 
 
-def read_metadata(html: str) -> dict[str, str]:
-    """``author``, ``date_published`` and ``date_modified``; ``""`` when not found."""
-    try:
-        tree = lxml_html.document_fromstring(html.encode(), parser=UTF8_PARSER)
-    except lxml_html.etree.ParserError:
-        return {"author": "", "date_published": "", "date_modified": ""}
+def read_metadata(html: str, url: str) -> dict[str, str]:
+    """``author``, ``date_published`` and ``date_modified``; ``""`` when not found.
+
+    ``url`` is the page's final URL, as for ``webharvest.dom.parse``.
+    """
+    dom = parse(html, url)
+    tree = dom.root
     articles = list(_article_nodes(tree))
-    in_scope = _scope_tree(html)
+    main_content = DEFAULT_MAIN_CONTENT.select(dom).elements
     author = (
         _json_ld(articles, "author", _names)
         or _meta(tree, META_AUTHOR, url_allowed=False)
-        or _byline(in_scope)
+        or _byline(main_content)
     )
     published = (
         _json_ld(articles, "datePublished", _text)
         or _meta(tree, META_PUBLISHED)
-        or _first_time(in_scope)
+        or _first_time(main_content)
     )
     modified = _json_ld(articles, "dateModified", _text) or _meta(tree, META_MODIFIED)
     return {"author": author, "date_published": published, "date_modified": modified}
@@ -140,22 +141,13 @@ def _meta(
     return ""
 
 
-def _scope_tree(html: str) -> lxml_html.HtmlElement | None:
-    fragment = scope(html)
-    if not fragment:
-        return None
-    return lxml_html.fragment_fromstring(fragment, create_parent="div")
-
-
-def _byline(in_scope: lxml_html.HtmlElement | None) -> str:
+def _byline(main_content: tuple[lxml_html.HtmlElement, ...]) -> str:
     """The text of the first ``rel=author`` link, or link to an ``/author/`` path."""
-    if in_scope is None:
-        return ""
-    for link in in_scope.xpath(".//a[@href]"):
-        name = " ".join(link.text_content().split())
-        if name and _is_author_link(link):
-            return name
-    return ""
+    return _first_value(main_content, ".//a[@href]", _author_name)
+
+
+def _author_name(link: lxml_html.HtmlElement) -> str:
+    return " ".join(link.text_content().split()) if _is_author_link(link) else ""
 
 
 def _is_author_link(link: lxml_html.HtmlElement) -> bool:
@@ -163,10 +155,22 @@ def _is_author_link(link: lxml_html.HtmlElement) -> bool:
     return "author" in rel or "/author/" in urlsplit(link.get("href", "")).path
 
 
-def _first_time(in_scope: lxml_html.HtmlElement | None) -> str:
-    if in_scope is None:
-        return ""
-    for element in in_scope.xpath(".//time[@datetime]"):
-        if value := element.get("datetime", "").strip():
-            return value
+def _first_time(main_content: tuple[lxml_html.HtmlElement, ...]) -> str:
+    return _first_value(
+        main_content,
+        ".//time[@datetime]",
+        lambda time: time.get("datetime", "").strip(),
+    )
+
+
+def _first_value(
+    elements: tuple[lxml_html.HtmlElement, ...],
+    path: str,
+    read: Callable[[lxml_html.HtmlElement], str],
+) -> str:
+    """The first non-empty ``read`` of what ``path`` finds in ``elements``, in order."""
+    for element in elements:
+        for found in element.xpath(path):
+            if value := read(found):
+                return value
     return ""
