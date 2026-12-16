@@ -156,3 +156,7 @@ Resolved on 2026-12-16, AFK, test-first through the public interfaces (`/tdd`), 
 - `docs/contributors/testing.md` gained a "Fakes and mocks" section. It also says `pytest-mock` is not a dependency, and that probes of real sites go in a ticket's Answer, not in `network` tests.
 - The coverage gate in `scripts/test.sh` went from 92 % to 94 %.
 - The `Response.headers` docstring says how repeated headers are joined.
+
+## Comments
+
+**2026-12-16, the human:** the contract question of choice 10 (`text/plain` and `text/markdown` skipped) goes to its own ticket: [Plain-text and Markdown responses](34-plain-text-markdown.md).
