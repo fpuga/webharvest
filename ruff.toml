@@ -25,3 +25,28 @@ known-first-party = ["webharvest"]
 [lint.extend-per-file-ignores]
 # A CLI prints its results
 "src/webharvest/cli.py" = ["T201"]
+
+# webharvest.dom is the only module that parses HTML: one lxml parser per thread
+# (ticket 17, ADR 0001). The bench, the corpus and the tests are outside the rule.
+"!src/**" = ["TID251"]
+"src/webharvest/dom.py" = ["TID251"]
+
+[lint.flake8-tidy-imports.banned-api]
+"lxml.html.HTMLParser".msg = "parse with webharvest.dom.parse, which keeps one parser per thread"
+"lxml.html.XHTMLParser".msg = "parse with webharvest.dom.parse, which keeps one parser per thread"
+"lxml.html.html_parser".msg = "parse with webharvest.dom.parse: a parser shared between threads corrupts lxml"
+"lxml.html.xhtml_parser".msg = "parse with webharvest.dom.parse: a parser shared between threads corrupts lxml"
+"lxml.html.fromstring".msg = "parse with webharvest.dom.parse"
+"lxml.html.document_fromstring".msg = "parse with webharvest.dom.parse"
+"lxml.html.fragment_fromstring".msg = "parse with webharvest.dom.parse"
+"lxml.html.fragments_fromstring".msg = "parse with webharvest.dom.parse"
+"lxml.html.parse".msg = "parse with webharvest.dom.parse"
+"lxml.etree.HTMLParser".msg = "parse with webharvest.dom.parse, which keeps one parser per thread"
+"lxml.etree.XMLParser".msg = "parse with webharvest.dom.parse, which keeps one parser per thread"
+"lxml.etree.HTMLPullParser".msg = "parse with webharvest.dom.parse, which keeps one parser per thread"
+"lxml.etree.XMLPullParser".msg = "parse with webharvest.dom.parse, which keeps one parser per thread"
+"lxml.etree.fromstring".msg = "parse with webharvest.dom.parse"
+"lxml.etree.fromstringlist".msg = "parse with webharvest.dom.parse"
+"lxml.etree.HTML".msg = "parse with webharvest.dom.parse"
+"lxml.etree.XML".msg = "parse with webharvest.dom.parse"
+"lxml.etree.parse".msg = "parse with webharvest.dom.parse"

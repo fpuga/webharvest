@@ -17,13 +17,14 @@ The tiers are pytest markers declared in `pytest.ini`. Each test has exactly one
 pytestmark = pytest.mark.unit
 ```
 
-A file that mixes tiers marks each test instead. Neither the name nor the folder of a file sets its tier. `tests/conftest.py` stops the run with a usage error that lists every test with no tier or with more than one (tested in `tests/test_conftest.py`).
+Prefer one tier per file: when a module's tests need two tiers, the slower ones go in their own file (see the layout below). A file that mixes tiers marks each test instead. Neither the name nor the folder of a file sets its tier. `tests/conftest.py` stops the run with a usage error that lists every test with no tier or with more than one (tested in `tests/test_conftest.py`).
 
 ## Layout of `tests/`
 
 The layout is flat while the package is flat:
 
 - `tests/test_<module>.py` tests `src/webharvest/<module>.py`. CLI behaviour goes in `tests/test_cli.py`.
+- `tests/test_<module>_<topic>.py` holds tests of the same module that need a slower tier than the rest, such as `tests/test_dom_threads.py` (`integration`: it spawns a process).
 - `tests/test_bench_<module>.py` tests `bench/<module>.py`.
 - `tests/fakes.py`: in-memory fakes for the Protocol ports, which record their calls.
 - `tests/helpers.py`: fixture loaders and builders, such as `load_fixture(pattern, name)`.

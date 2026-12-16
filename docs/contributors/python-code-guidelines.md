@@ -34,6 +34,7 @@ The package version also has a single source: `version` in `pyproject.toml`, bum
 - **Seams & Dependency Injection**:
   - Abstract external I/O (HTTP, subprocess extractors, the headless browser, the filesystem) behind `typing.Protocol` ports.
   - Third-party clients stay behind their port: `httpx` is imported only by the module that implements the `Fetcher` port.
+  - HTML is parsed only by `webharvest.dom.parse`, which keeps one lxml parser per thread (a parser shared between threads corrupts lxml, [ticket 17](../../.scratch/harvester-v2/issues/17-bench-lxml-thread-crash.md)). ruff `TID251` bans lxml's parsers and parse functions elsewhere in `src/` (`ruff.toml`). bs4 parses with `"html.parser"` only.
   - Instantiate concrete adapters exclusively at composition roots (`cli.py`, the benchmark, tests).
 - **Plain data**: use frozen `dataclasses` for settings and domain values.
 - **Configuration**: no configuration file. The precedence is flag > `WEBHARVEST_*` environment variable > default, resolved into a frozen `Settings` in `config.py` from the values `cli.py` passes in, and documented in `--help`. A file (`~/.config/webharvest/config.toml`, read with `tomllib`) is only justified by credentials or per-host profiles; secrets then come from a `*_cmd` command, never from flags.

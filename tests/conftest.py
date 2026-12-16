@@ -2,6 +2,8 @@ import os
 
 import pytest
 
+from tests.fakes import FakeConverter
+
 
 TIERS = ("unit", "cli", "integration", "network")
 RUN_NETWORK_TESTS = "RUN_NETWORK_TESTS"
@@ -36,3 +38,8 @@ def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
 
 def _tiers_of(item: pytest.Item) -> list[str]:
     return sorted({mark.name for mark in item.iter_markers() if mark.name in TIERS})
+
+
+@pytest.fixture
+def fake_converter() -> FakeConverter:
+    return FakeConverter()

@@ -1,0 +1,111 @@
+from importlib.metadata import version
+
+import pytest
+
+from webharvest.convert import Converter
+from webharvest.dom import Dom, parse
+from webharvest.extract import DEFAULT_EXTRACTOR, DomStep, Extractor, MarkdownStep
+from webharvest.main_content import DEFAULT_MAIN_CONTENT
+
+
+pytestmark = pytest.mark.unit
+
+URL = "https://example.com/post"
+MARKDOWNIFY = f"markdownify {version('markdownify')}"
+PAGE = "<html><body><nav>Menu</nav><main><h1>Title</h1></main></body></html>"
+
+
+def extractor(
+    converter: Converter,
+    *,
+    prepass: tuple[DomStep, ...] = (),
+    postprocess: tuple[MarkdownStep, ...] = (),
+) -> Extractor:
+    return Extractor(
+        prepass=prepass,
+        main_content=DEFAULT_MAIN_CONTENT,
+        converter=converter,
+        postprocess=postprocess,
+    )
+
+
+class TestExtract:
+    def test_the_converter_gets_the_main_content_html(self, fake_converter):
+        extractor(fake_converter).extract(parse(PAGE, URL))
+
+        assert fake_converter.calls == ["<main><h1>Title</h1></main>"]
+
+    def test_the_markdown_is_the_converters(self, fake_converter):
+        fake_converter.markdown = "# Title"
+
+        extraction = extractor(fake_converter).extract(parse(PAGE, URL))
+
+        assert extraction.markdown == "# Title"
+
+    def test_the_pre_pass_steps_change_the_tree_in_order_first(self, fake_converter):
+        def rename(dom: Dom) -> None:
+            dom.root.find(".//h1").text = "Renamed"
+
+        def shout(dom: Dom) -> None:
+            heading = dom.root.find(".//h1")
+            heading.text = heading.text.upper()
+
+        extractor(fake_converter, prepass=(rename, shout)).extract(parse(PAGE, URL))
+
+        assert fake_converter.calls == ["<main><h1>RENAMED</h1></main>"]
+
+    def test_the_post_processing_steps_run_in_order_last(self, fake_converter):
+        fake_converter.markdown = "# Title"
+        steps = (lambda md: md + "\n\nend", lambda md: md.replace("end", "END"))
+
+        extraction = extractor(fake_converter, postprocess=steps).extract(
+            parse(PAGE, URL)
+        )
+
+        assert extraction.markdown == "# Title\n\nEND"
+
+    def test_the_label_names_the_marked_region_and_the_converter(self, fake_converter):
+        extraction = extractor(fake_converter).extract(parse(PAGE, URL))
+
+        assert extraction.extractor == "main(main)+fake 1.0"
+
+    def test_the_label_names_the_body_when_there_is_no_marked_region(
+        self, fake_converter
+    ):
+        page = parse("<html><body><p>Text</p></body></html>", URL)
+
+        assert extractor(fake_converter).extract(page).extractor == (
+            "main(body)+fake 1.0"
+        )
+
+
+class TestDefaultExtractor:
+    def test_converts_the_marked_region_with_markdownify(self):
+        extraction = DEFAULT_EXTRACTOR.extract(parse(PAGE, URL))
+
+        assert extraction.markdown == "# Title"
+        assert extraction.extractor == f"main(main)+{MARKDOWNIFY}"
+
+    @pytest.mark.parametrize("tag", ["article", "section role='main'"])
+    def test_an_article_or_role_main_is_a_marked_region(self, tag):
+        page = f"<body><nav>Menu</nav><{tag}><p>Post</p></{tag.split()[0]}></body>"
+
+        extraction = DEFAULT_EXTRACTOR.extract(parse(page, URL))
+
+        assert extraction.markdown == "Post"
+
+    def test_related_post_cards_are_not_the_main_content(self):
+        # Percona (ticket 06): the only articles are cards under 10 % of the text.
+        cards = "".join(f"<article><a>Related {n}</a></article>" for n in range(3))
+        page = f"<body><p>{'Post text. ' * 40}</p>{cards}</body>"
+
+        extraction = DEFAULT_EXTRACTOR.extract(parse(page, URL))
+
+        assert extraction.markdown.startswith("Post text.")
+        assert extraction.extractor == f"main(body)+{MARKDOWNIFY}"
+
+    def test_an_empty_page_gives_empty_markdown(self):
+        assert DEFAULT_EXTRACTOR.extract(parse("", URL)).markdown == ""
+
+    def test_has_no_pre_pass_or_post_processing_yet(self):
+        assert (DEFAULT_EXTRACTOR.prepass, DEFAULT_EXTRACTOR.postprocess) == ((), ())
