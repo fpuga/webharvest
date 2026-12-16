@@ -23,7 +23,8 @@ show_help() {
     cat << EOF
 Usage: $0 [OPTIONS]
 
-Lint and type check files in the repository using ruff, ty, shellcheck, and markdownlint.
+Lint and type check files in the repository using ruff, ty, shellcheck, and markdownlint,
+and check the module map of docs/contributors/architecture.md against src/webharvest/ (always).
 By default, only git new (untracked), modified and staged files are linted.
 
 OPTIONS:
@@ -167,6 +168,27 @@ if [[ "${EXIT_CODE}" == 2 ]]; then
     echo "${COLOR_RED}ERROR: MARKDOWNLINT exited with code ${EXIT_CODE}.${COLOR_RESET}" >&2
     exit 2
 fi
+
+# --- MODULE MAP ---
+# Always runs, on the whole package: a module added in src/ must appear in the
+# module map of docs/contributors/architecture.md, and a module removed must leave it.
+# The map lists one `module.py` per table row; the package is flat (ADR 0001).
+
+ARCHITECTURE_DOC="docs/contributors/architecture.md"
+EXIT_CODE=0
+# shellcheck disable=SC2016 # the backticks are Markdown, not a command
+DOCUMENTED_MODULES=$(
+    awk '/^## Module map/ { in_map = 1; next } /^## / { in_map = 0 } in_map' "${ARCHITECTURE_DOC}" \
+        | sed -nE 's/^\| `([a-z0-9_]+\.py)`.*/\1/p' | sort
+)
+PACKAGE_MODULES=$(find src/webharvest -maxdepth 1 -name '*.py' ! -name '__init__.py' -printf '%f\n' | sort)
+if ! diff <(echo "${DOCUMENTED_MODULES}") <(echo "${PACKAGE_MODULES}") > /dev/null; then
+    EXIT_CODE=1
+    echo "${COLOR_RED}The module map in ${ARCHITECTURE_DOC} and src/webharvest/ disagree:${COLOR_RESET}" >&2
+    comm -23 <(echo "${DOCUMENTED_MODULES}") <(echo "${PACKAGE_MODULES}") | sed 's/^/  only in the map: /' >&2
+    comm -13 <(echo "${DOCUMENTED_MODULES}") <(echo "${PACKAGE_MODULES}") | sed 's/^/  only in src: /' >&2
+fi
+echo "MODULE_MAP:${EXIT_CODE}" >> "${TMP_EXIT_CODES}"
 
 # ==============================================================================
 # PROCESS OUTPUTS

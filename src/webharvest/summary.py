@@ -8,10 +8,10 @@ the manifest's path. The manifest stays the record.
 from collections import Counter
 from dataclasses import dataclass, replace
 from enum import IntEnum
+from pathlib import Path
 
 from webharvest.diagnostics import Diagnostic
-from webharvest.harvest import HarvestReport
-from webharvest.manifest import Origin, Outcome, PageRecord
+from webharvest.manifest import Manifest, Origin, Outcome, PageRecord
 
 
 MAX_PAGE_LINES = 50
@@ -48,9 +48,12 @@ class _Line:
     """Of its (first) page in the manifest."""
 
 
-def summary(report: HarvestReport) -> str:
-    """The summary of ``report``, one line per page plus the totals; no final newline."""
-    lines = _page_lines(report.records)
+def summary(manifest: Manifest, manifest_path: Path) -> str:
+    """The summary of ``manifest``, one line per page plus the totals; no final newline.
+
+    ``manifest_path`` is where the manifest was written, for the totals' line.
+    """
+    lines = _page_lines(manifest.records)
     kept = sorted(lines, key=lambda line: (line.cap_priority, line.position))[
         :MAX_PAGE_LINES
     ]
@@ -60,7 +63,7 @@ def summary(report: HarvestReport) -> str:
     ]
     if omitted := sum(line.pages for line in lines) - sum(line.pages for line in kept):
         output.append(f"… {omitted} more pages in the manifest")
-    output.append(_totals(report))
+    output.append(_totals(manifest, manifest_path))
     return "\n".join(output)
 
 
@@ -146,9 +149,9 @@ def _cap_priority(record: PageRecord) -> _CapPriority:
     )
 
 
-def _totals(report: HarvestReport) -> str:
-    counts = Counter(record.outcome for record in report.records)
+def _totals(manifest: Manifest, manifest_path: Path) -> str:
+    counts = Counter(record.outcome for record in manifest.records)
     return (
         f"{counts[Outcome.HARVESTED]} harvested, {counts[Outcome.FAILED]} failed,"
-        f" {counts[Outcome.SKIPPED]} skipped. Manifest: {report.manifest}"
+        f" {counts[Outcome.SKIPPED]} skipped. Manifest: {manifest_path}"
     )

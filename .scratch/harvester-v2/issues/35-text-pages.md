@@ -21,3 +21,7 @@ Scope:
 - `skills/webharvest/SKILL.md`: on documentation sites, try `page <site>/llms.txt` or the page's `.md` twin first.
 - Tests: `gate` and `passthrough` unit tests (each rule, the frontmatter fence and its non-matches, CRLF, BOM, UTF-16, binary); through the `harvest` seam with `FakeFetcher` and `tmp_path` (requested text page harvested; `--render always` does not render it; empty body → `no_content`).
 - If `crawl` (31) already exists: a discovered text page in scope is harvested and is a leaf. Otherwise leave a note for 31.
+
+## Comments
+
+**2026-12-16, from [ticket 37](37-code-docs-coherence.md).** ADR 0001 is not amended: `passthrough.py` and the media-type branch after the gate ([ticket 34](34-plain-text-markdown.md), decision 9) go into `docs/contributors/architecture.md` (per-page flow, module map) in this slice's commit. `./scripts/lint.sh` fails until `passthrough.py` is in the module map.

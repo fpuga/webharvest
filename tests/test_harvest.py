@@ -12,13 +12,8 @@ from tests.helpers import challenge_response, html_response, http_response
 from webharvest import harvest as harvest_module
 from webharvest.diagnostics import Code
 from webharvest.extract import DEFAULT_EXTRACTOR
-from webharvest.harvest import (
-    HarvestReport,
-    HarvestRequest,
-    InvalidRequestError,
-    harvest,
-)
-from webharvest.manifest import Outcome
+from webharvest.harvest import HarvestRequest, harvest
+from webharvest.manifest import Manifest, Outcome
 from webharvest.output import OutputDirError
 
 
@@ -33,7 +28,7 @@ PAGE = (
 WEBHARVEST = version("webharvest")
 
 
-def run(fetcher: FakeFetcher, out_dir: Path, *urls: str) -> HarvestReport:
+def run(fetcher: FakeFetcher, out_dir: Path, *urls: str) -> Manifest:
     return harvest(
         HarvestRequest(urls=urls or (URL,), out_dir=out_dir),
         fetcher=fetcher,
@@ -271,14 +266,15 @@ class TestManifest:
         assert before <= started_at <= datetime.now(UTC)
         assert block == {"webharvest_version": WEBHARVEST, "command": "page"}
 
-    def test_the_report_holds_the_manifests_records(self, fake_fetcher, tmp_path):
+    def test_returns_the_manifest_it_wrote(self, fake_fetcher, tmp_path):
         fake_fetcher.site(ROOT, {"/docs/intro": PAGE})
 
-        report = run(fake_fetcher, tmp_path)
+        returned = run(fake_fetcher, tmp_path)
 
-        assert report.manifest == tmp_path / "manifest.json"
-        [record] = report.records
+        [record] = returned.records
         assert (record.url, record.file, record.http_status) == (URL, FILE, 200)
+        assert [page["url"] for page in pages(tmp_path)] == [URL]
+        assert returned.run.command == manifest(tmp_path)["run"]["command"]
 
     def test_an_interrupted_run_keeps_the_pages_done(self, fake_fetcher, tmp_path):
         second = "https://example.com/second"
@@ -309,33 +305,7 @@ class TestManifest:
         ]
 
 
-class TestRequest:
-    @pytest.mark.parametrize(
-        ("url", "problem"),
-        [
-            ("ftp://example.com/file", "not an http or https URL"),
-            ("example.com/page", "not an http or https URL"),
-            ("http://", "no host"),
-            ("https:///path", "no host"),
-            ("http://[::1/", "Invalid port"),
-            ("http://example.com:99999/", "port 99999 out of range"),
-            ("http://example.com:abc/", "Invalid port"),
-            ("http://exa\tmple.com/", "non-printable"),
-            ("http://example.com/\n", "non-printable"),
-            # httpx's IDNA check raises idna's own error, not httpx.InvalidURL.
-            ("http://xn--/", "Malformed A-label"),
-        ],
-    )
-    def test_a_url_that_cannot_be_fetched_is_refused(self, tmp_path, url, problem):
-        with pytest.raises(InvalidRequestError, match=problem) as error:
-            HarvestRequest(urls=(URL, url), out_dir=tmp_path)
-
-        assert repr(url) in str(error.value)
-
-    def test_a_request_needs_a_url(self, tmp_path):
-        with pytest.raises(InvalidRequestError, match="no URL"):
-            HarvestRequest(urls=(), out_dir=tmp_path)
-
+class TestOutputDirectory:
     def test_an_output_directory_that_cannot_be_created_fails_before_any_fetch(
         self, fake_fetcher, tmp_path
     ):

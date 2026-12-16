@@ -17,7 +17,7 @@ from webharvest.dom import parse
 from webharvest.extract import DEFAULT_EXTRACTOR, Extraction
 from webharvest.fetch import Fetcher, FetchError, Response, url_problem
 from webharvest.gate import gate
-from webharvest.manifest import Outcome, PageRecord, RunInfo
+from webharvest.manifest import Manifest, Outcome, PageRecord, RunInfo
 from webharvest.output import Frontmatter, OutputDir
 
 
@@ -45,23 +45,14 @@ class HarvestRequest:
                 raise InvalidRequestError(f"invalid URL {url!r}: {problem}")
 
 
-@dataclass(frozen=True)
-class HarvestReport:
-    """The manifest's content: one record per page, in the order they were visited."""
-
-    records: tuple[PageRecord, ...]
-    run: RunInfo
-    manifest: Path
-
-
 def harvest(
     request: HarvestRequest,
     *,
     fetcher: Fetcher,
     # Ticket 29 widens this to ``Renderer | None``; until then no page is rendered.
     renderer: None,
-) -> HarvestReport:
-    """Harvest ``request``'s URLs into its output directory.
+) -> Manifest:
+    """Harvest ``request``'s URLs into its output directory; return its manifest.
 
     Raises ``OutputDirError`` when the directory cannot be written, before any
     fetch if it cannot be created.
@@ -69,12 +60,13 @@ def harvest(
     del renderer
     out = OutputDir(request.out_dir)
     run = RunInfo(webharvest_version=__version__, command=COMMAND, started_at=_now())
-    records: list[PageRecord] = []
-    out.write_manifest(records, run)
+    manifest = Manifest(records=(), run=run)
+    out.write_manifest(manifest)
     for queued in Frontier(request.urls):
-        records.append(_harvest_page(queued, fetcher, out))
-        out.write_manifest(records, run)
-    return HarvestReport(tuple(records), run, out.manifest_path)
+        page = _harvest_page(queued, fetcher, out)
+        manifest = replace(manifest, records=(*manifest.records, page))
+        out.write_manifest(manifest)
+    return manifest
 
 
 def _harvest_page(queued: QueuedUrl, fetcher: Fetcher, out: OutputDir) -> PageRecord:

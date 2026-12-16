@@ -5,7 +5,6 @@ and the stdout summary repeat parts of it.
 """
 
 import json
-from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from enum import StrEnum
@@ -60,15 +59,29 @@ class RunInfo:
     started_at: datetime
 
 
-def manifest_json(records: Sequence[PageRecord], run: RunInfo) -> str:
+@dataclass(frozen=True)
+class Manifest:
+    """The record of every page in a harvest: what ``manifest.json`` holds.
+
+    Its content only: where it is written is the output directory's business
+    (``webharvest.output.manifest_path``).
+    """
+
+    records: tuple[PageRecord, ...]
+    """One per page, in the order they were visited."""
+    run: RunInfo
+
+
+def manifest_json(manifest: Manifest) -> str:
     """The content of ``manifest.json``: the run block, then one record per page."""
+    run = manifest.run
     document = {
         "run": {
             "webharvest_version": run.webharvest_version,
             "command": run.command,
             "started_at": timestamp(run.started_at),
         },
-        "pages": [_record_json(record) for record in records],
+        "pages": [_record_json(record) for record in manifest.records],
     }
     return json.dumps(document, ensure_ascii=False, indent=2) + "\n"
 

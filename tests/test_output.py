@@ -9,8 +9,8 @@ import pytest
 import yaml
 
 from webharvest.diagnostics import Code, Diagnostic
-from webharvest.manifest import Origin, Outcome, PageRecord, RunInfo
-from webharvest.output import Frontmatter, OutputDir, OutputDirError, slug
+from webharvest.manifest import Manifest, Origin, Outcome, PageRecord, RunInfo
+from webharvest.output import Frontmatter, OutputDir, OutputDirError
 
 
 pytestmark = pytest.mark.integration
@@ -125,7 +125,7 @@ class TestFiles:
     def test_files_get_the_permissions_of_the_umask(self, tmp_path):
         out = OutputDir(tmp_path)
         name = out.write_page(FRONTMATTER, "# Post")
-        out.write_manifest([], RUN)
+        out.write_manifest(Manifest((), RUN))
 
         modes = {
             path.name: stat.S_IMODE(path.stat().st_mode) for path in tmp_path.iterdir()
@@ -141,36 +141,6 @@ class TestFiles:
 
         monkeypatch.setattr(Path, "replace", interrupted)
         with pytest.raises(KeyboardInterrupt):
-            out.write_manifest([], RUN)
+            out.write_manifest(Manifest((), RUN))
 
         assert list(tmp_path.iterdir()) == []
-
-
-class TestSlug:
-    @pytest.mark.parametrize(
-        ("url", "expected"),
-        [
-            ("https://example.com/", "example.com"),
-            ("https://example.com", "example.com"),
-            ("https://Example.com/Docs/Intro/", "example.com-docs-intro"),
-            ("https://example.com/a/index.html", "example.com-a-index.html"),
-            (
-                "https://example.com/search?q=a+b&page=2",
-                "example.com-search-q-a-b-page-2",
-            ),
-            ("https://example.com/page#section", "example.com-page"),
-            ("http://localhost:8000/a", "localhost-a"),
-            ("https://example.com/caf%C3%A9/ñ", "example.com-caf-c3-a9"),
-        ],
-    )
-    def test_names_the_host_path_and_query(self, url, expected):
-        assert slug(url) == expected
-
-    def test_is_cut_to_100_characters_without_a_trailing_dash(self):
-        url = "https://example.com/" + "word-" * 40
-
-        name = slug(url)
-
-        assert len(name) <= 100
-        assert name.startswith("example.com-word-word")
-        assert not name.endswith("-")

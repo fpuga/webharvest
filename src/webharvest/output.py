@@ -6,13 +6,12 @@ The layout is the output contract's (ticket 04): ``DIR/manifest.json`` and a fla
 
 import json
 import re
-from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from webharvest.manifest import PageRecord, RunInfo, manifest_json, timestamp
+from webharvest.manifest import Manifest, PageRecord, manifest_json, timestamp
 
 
 MANIFEST = "manifest.json"
@@ -96,9 +95,9 @@ class OutputDir:
         self._write(self.path / name, text)
         return name
 
-    def write_manifest(self, records: Sequence[PageRecord], run: RunInfo) -> None:
+    def write_manifest(self, manifest: Manifest) -> None:
         """Replace ``manifest.json`` at once: a reader never sees half of it."""
-        self._write(self.manifest_path, manifest_json(records, run))
+        self._write(self.manifest_path, manifest_json(manifest))
 
     def _unique_slug(self, url: str) -> str:
         base = slug(url)

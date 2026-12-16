@@ -19,3 +19,7 @@ Scope:
 - Bench: `KeepSources`. Tests: `FakeImageSink`; `DirectoryImageSink` with `tmp_path` and `FakeFetcher`.
 
 Very large `data:` images stay in the map's fog.
+
+## Comments
+
+**2026-12-16, from [ticket 37](37-code-docs-coherence.md).** `OutputDir` may build each page's `DirectoryImageSink` (a module may build what it alone determines; `docs/contributors/python-code-guidelines.md`). The sink downloads through the `Fetcher` `harvest` received and never builds its own HTTP client. Update `docs/contributors/architecture.md` (ports table, module map if `images.py` is new) in the same commit. Design question to weigh when adding code to `output.py`: `slug` and the frontmatter's YAML are pure inside an I/O module (their tests are in `tests/test_output_slug.py`, `unit`); if the module keeps growing, consider whether that pure part is a module of its own.

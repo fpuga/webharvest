@@ -14,7 +14,7 @@ webharvest replaces `scripts/harvest_web.py` in `~/development/try/llm-wiki/data
 
 ## Repository Structure
 
-- `src/webharvest/`. The package: `cli.py` (the only module that reads configuration, prints, builds adapters and maps exceptions to exit codes), `config.py`, `exit_code.py`. The module set grows with the implementation slices.
+- `src/webharvest/`. The package: `cli.py` (the only module that reads configuration, prints, builds the network and process adapters, and maps exceptions to exit codes) and the modules listed in `docs/contributors/architecture.md`.
 - `tests/`. Flat `test_<module>.py` files, `fakes.py`, `helpers.py` and `fixtures/<pattern>/*.html`. See `docs/contributors/testing.md`.
 - `corpus/`. Benchmark corpus: committed `manifest.yaml` and `capture.py`; gitignored `snapshots/`. See `corpus/README.md`.
 - `bench/`. Benchmark runner that scores extractors against `corpus/`. Like `corpus/`, a dev tool outside the wheel. See `bench/README.md`.
@@ -77,6 +77,7 @@ All development commands MUST be run from the top-level directory.
 **Remember:** Prioritize clarity and maintainability over cleverness. This is your core directive.
 
 - Python code guidelines: `@docs/contributors/python-code-guidelines.md`
+- The package as it is (seam, per-page flow, ports, module map): read `docs/contributors/architecture.md` before adding a module, a port or a stage, and update it in the same commit.
 - Testing strategy: `@docs/contributors/testing.md`
 - CLI interface rules: `@docs/contributors/cli.md`
 - All code, comments, docstrings and documentation must be in English.
@@ -95,7 +96,7 @@ All development commands MUST be run from the top-level directory.
 
 - **Verify before documenting.** Don't accept claims at face value, whether they come from the user or from older documents; check them first. In the documentation, state how each fact was verified, or mark it **(unverified)**.
 - **One topic, one owner.** Each fact lives in one file; everything else links to it.
-  - Owners: `--help` for flags, environment variables, exit codes and output format; `skills/webharvest/SKILL.md` for when and how agents use it; `docs/contributors/` for how to work here; `corpus/README.md` for the corpus; `bench/README.md` for the benchmark; the config files (`pyproject.toml`, `package.json`, `scripts/`…) for versions and numeric parameters.
+  - Owners: `--help` for flags, environment variables, exit codes and output format; `skills/webharvest/SKILL.md` for when and how agents use it; `docs/contributors/` for how to work here, and `docs/contributors/architecture.md` for the package's current structure (`docs/adr/` keeps the decisions as dated); `corpus/README.md` for the corpus; `bench/README.md` for the benchmark; the config files (`pyproject.toml`, `package.json`, `scripts/`…) for versions and numeric parameters.
   - **Link, don't copy.** Don't repeat versions, thresholds or other parameters outside their owner: explain the idea and point to the file. Deliberate stamps (the skill's `webharvest-version`) and dated facts are not copies.
   - **Progressive disclosure.** `AGENTS.md` says _when_ to read each file; detailed rules live only in that file.
   - When a change alters documented behaviour, update the owner in the same commit.

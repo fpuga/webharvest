@@ -17,14 +17,14 @@ The tiers are pytest markers declared in `pytest.ini`. Each test has exactly one
 pytestmark = pytest.mark.unit
 ```
 
-Prefer one tier per file: when a module's tests need two tiers, the slower ones go in their own file (see the layout below). A file that mixes tiers marks each test instead. Neither the name nor the folder of a file sets its tier. `tests/conftest.py` stops the run with a usage error that lists every test with no tier or with more than one (tested in `tests/test_conftest.py`).
+Every file has one tier, declared once. Tests are grouped by the module they test and, within it, by topic. When a module's tests need two tiers, they are split by topic so that each file keeps one, whichever tier is the larger. The file is named after its topic (`test_dom_threads.py`, `test_output_slug.py`), never after its tier: only the marker sets the tier, never the name or the folder of a file. `tests/conftest.py` stops the run with a usage error that lists every test with no tier or with more than one (tested in `tests/test_conftest.py`).
 
 ## Layout of `tests/`
 
-The layout is flat while the package is flat:
+`tests/` mirrors `src/webharvest/`: flat while the package is flat, and a folder of the same name for each subpackage when one appears (`webharvest/extract/prepass.py` → `tests/extract/test_prepass.py`). There are no folders per tier.
 
 - `tests/test_<module>.py` tests `src/webharvest/<module>.py`. CLI behaviour goes in `tests/test_cli.py`.
-- `tests/test_<module>_<topic>.py` holds tests of the same module that need a slower tier than the rest, such as `tests/test_dom_threads.py` (`integration`: it spawns a process).
+- `tests/test_<module>_<topic>.py` holds the tests of one topic of the same module that need another tier than the rest, such as `tests/test_dom_threads.py` (`integration`: it spawns a process, while `test_dom.py` is `unit`) or `tests/test_output_slug.py` (`unit`: slugs are pure, while `test_output.py` writes files).
 - `tests/test_bench_<module>.py` tests `bench/<module>.py`.
 - `tests/fakes.py`: in-memory fakes for the Protocol ports, which record their calls, such as `FakeFetcher`. Their own promises are tested in `tests/test_fakes.py`.
 - `tests/helpers.py`: fixture loaders, value builders (`load_fixture(pattern, name)`, `http_response`, `html_response`, `challenge_response`) and the raw-socket helpers for network failures.

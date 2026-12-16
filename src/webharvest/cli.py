@@ -19,7 +19,7 @@ from webharvest.config import (
     resolve_settings,
 )
 from webharvest.exit_code import ExitCode, exit_code_for
-from webharvest.fetch import HttpxFetcher
+from webharvest.fetch import HttpxFetcher  # noqa: TID251 - the composition root
 from webharvest.harvest import HarvestRequest, InvalidRequestError, harvest
 from webharvest.output import OutputDirError, manifest_path
 from webharvest.summary import MAX_PAGE_LINES, summary
@@ -48,7 +48,7 @@ def _run(request: HarvestRequest) -> int:
     """
     try:
         with _terminate_interrupts(), HttpxFetcher() as fetcher:
-            report = harvest(request, fetcher=fetcher, renderer=None)
+            manifest = harvest(request, fetcher=fetcher, renderer=None)
     except OutputDirError as e:
         return _fail(str(e), ExitCode.ANOMALY)
     except KeyboardInterrupt:
@@ -56,8 +56,8 @@ def _run(request: HarvestRequest) -> int:
     except Exception as e:  # noqa: BLE001 - reported with its traceback
         traceback.print_exc()
         return _fail(f"internal error, a bug in webharvest: {e}", ExitCode.ANOMALY)
-    print(summary(report))
-    return exit_code_for(report.records)
+    print(summary(manifest, manifest_path(request.out_dir)))
+    return exit_code_for(manifest.records)
 
 
 @contextmanager

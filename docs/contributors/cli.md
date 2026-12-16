@@ -31,7 +31,7 @@ The CLI is built with `argparse`. The entry point is `webharvest.cli:main(argv: 
 - stderr carries everything else: errors, notices and logs.
 - Errors are printed as `webharvest: error: <message>`, matching argparse's own style; logs as `webharvest: <level>: <message>`.
 
-The output format comes from the output contract ([ticket 04](../../.scratch/harvester-v2/issues/04-output-contract.md)); `--help` owns it (the output directory, the summary, the diagnostic codes), and each implementation slice documents there what it adds. `summary(report)` builds stdout and `cli.py` prints it.
+The output format comes from the output contract ([ticket 04](../../.scratch/harvester-v2/issues/04-output-contract.md)); `--help` owns it (the output directory, the summary, the diagnostic codes), and each implementation slice documents there what it adds. `summary(manifest, manifest_path)` builds stdout and `cli.py` prints it.
 
 ## Exit codes
 

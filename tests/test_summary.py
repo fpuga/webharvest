@@ -4,8 +4,7 @@ from pathlib import Path
 import pytest
 
 from webharvest.diagnostics import Code, Diagnostic
-from webharvest.harvest import HarvestReport
-from webharvest.manifest import Origin, Outcome, PageRecord, RunInfo
+from webharvest.manifest import Manifest, Origin, Outcome, PageRecord, RunInfo
 from webharvest.summary import MAX_PAGE_LINES, summary
 
 
@@ -37,7 +36,7 @@ def record(
 
 
 def lines(*records: PageRecord) -> list[str]:
-    return summary(HarvestReport(records, RUN, MANIFEST)).splitlines()
+    return summary(Manifest(records, RUN), MANIFEST).splitlines()
 
 
 def test_one_line_per_page_with_its_file_url_and_diagnostics():

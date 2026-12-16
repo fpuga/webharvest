@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted, 2026-12-16 ([ticket 12](../../.scratch/harvester-v2/issues/12-package-seams.md), grilling with the human).
+Accepted, 2026-12-16 ([ticket 12](../../.scratch/harvester-v2/issues/12-package-seams.md), grilling with the human). The module map, the per-page flow and the signatures below are the design as decided on that date; the package as it is today is in [architecture](../contributors/architecture.md) ([ticket 37](../../.scratch/harvester-v2/issues/37-code-docs-coherence.md)).
 
 ## Context
 

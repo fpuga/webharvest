@@ -20,3 +20,7 @@ Scope:
 - `cli.py`: `--render auto|always|never`, `WEBHARVEST_RENDER`, `WEBHARVEST_CHROME`; `always` without Chrome exits 2 before any network work.
 - Tests: `FakeRenderer`; `ChromeRenderer` in `integration` against `pytest-httpserver`, skipped with a reason when Chrome is missing.
 - Bench: `SnapshotRenderer` (serves `rendered.html`).
+
+## Comments
+
+**2026-12-16, from [ticket 37](37-code-docs-coherence.md).** `ChromeRenderer` is an adapter over a process: only `cli.py` builds it. Add `webharvest.render.ChromeRenderer` to ruff's `TID251` bans as `HttpxFetcher` is (`ruff.toml`), with the `noqa` on `cli.py`'s import line, and update `docs/contributors/architecture.md` (seam signature, per-page flow, ports table, module map) in the same commit.
