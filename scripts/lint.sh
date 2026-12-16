@@ -62,6 +62,30 @@ while [[ $# -gt 0 ]]; do
 done
 
 # ==============================================================================
+# PROCESS OUTPUTS
+# ==============================================================================
+
+# Prints the tools that failed and ends the run with lint's exit code.
+report_results() {
+    local HAS_LINT_ERRORS=false TOOL EXIT_CODE
+
+    while IFS=: read -r TOOL EXIT_CODE; do
+        if [[ "${EXIT_CODE}" != "0" ]]; then
+            HAS_LINT_ERRORS=true
+            echo "${COLOR_ORANGE}${TOOL} exited with code ${EXIT_CODE}.${COLOR_RESET}" >&2
+        fi
+    done < "${TMP_EXIT_CODES}"
+
+    if [[ "${HAS_LINT_ERRORS}" == true ]]; then
+        echo "${COLOR_RED}Linting failed. Found violations.${COLOR_RESET}"
+        exit 1
+    else
+        echo "${COLOR_GREEN}Linting passed! All clean.${COLOR_RESET}"
+        exit 0
+    fi
+}
+
+# ==============================================================================
 # EXECUTION
 # ==============================================================================
 
@@ -76,6 +100,28 @@ if [[ "${PRETTY}" == true ]]; then
     COLOR_ORANGE="$(tput setaf 3)"
     COLOR_RESET="$(tput sgr0)"
 fi
+
+# --- MODULE MAP ---
+# Always runs, on the whole package, before an empty change list ends the run: a module
+# added in src/ must appear in the module map of docs/contributors/architecture.md, and a
+# module removed must leave it, even when the only change is a deletion or a docs/ edit.
+# The map lists one `module.py` per table row; the package is flat (ADR 0001).
+
+ARCHITECTURE_DOC="docs/contributors/architecture.md"
+EXIT_CODE=0
+# shellcheck disable=SC2016 # the backticks are Markdown, not a command
+DOCUMENTED_MODULES=$(
+    awk '/^## Module map/ { in_map = 1; next } /^## / { in_map = 0 } in_map' "${ARCHITECTURE_DOC}" \
+        | sed -nE 's/^\| `([a-z0-9_]+\.py)`.*/\1/p' | sort
+)
+PACKAGE_MODULES=$(find src/webharvest -maxdepth 1 -name '*.py' ! -name '__init__.py' -printf '%f\n' | sort)
+if ! diff <(echo "${DOCUMENTED_MODULES}") <(echo "${PACKAGE_MODULES}") > /dev/null; then
+    EXIT_CODE=1
+    echo "${COLOR_RED}The module map in ${ARCHITECTURE_DOC} and src/webharvest/ disagree:${COLOR_RESET}" >&2
+    comm -23 <(echo "${DOCUMENTED_MODULES}") <(echo "${PACKAGE_MODULES}") | sed 's/^/  only in the map: /' >&2
+    comm -13 <(echo "${DOCUMENTED_MODULES}") <(echo "${PACKAGE_MODULES}") | sed 's/^/  only in src: /' >&2
+fi
+echo "MODULE_MAP:${EXIT_CODE}" >> "${TMP_EXIT_CODES}"
 
 if [[ "${SCOPE}" != "all" ]]; then
     # shellcheck disable=SC2312
@@ -93,11 +139,11 @@ if [[ "${SCOPE}" != "all" ]]; then
                 }
                 print path
             }
-        ' | grep -v '^docs/'
+        ' | { grep -v '^docs/' || true; }
     )
     if [[ -z "${CHANGED_FILES}" ]]; then
         echo "${COLOR_GREEN}No changed files to lint.${COLOR_RESET}"
-        exit 0
+        report_results
     fi
 fi
 
@@ -169,45 +215,4 @@ if [[ "${EXIT_CODE}" == 2 ]]; then
     exit 2
 fi
 
-# --- MODULE MAP ---
-# Always runs, on the whole package: a module added in src/ must appear in the
-# module map of docs/contributors/architecture.md, and a module removed must leave it.
-# The map lists one `module.py` per table row; the package is flat (ADR 0001).
-
-ARCHITECTURE_DOC="docs/contributors/architecture.md"
-EXIT_CODE=0
-# shellcheck disable=SC2016 # the backticks are Markdown, not a command
-DOCUMENTED_MODULES=$(
-    awk '/^## Module map/ { in_map = 1; next } /^## / { in_map = 0 } in_map' "${ARCHITECTURE_DOC}" \
-        | sed -nE 's/^\| `([a-z0-9_]+\.py)`.*/\1/p' | sort
-)
-PACKAGE_MODULES=$(find src/webharvest -maxdepth 1 -name '*.py' ! -name '__init__.py' -printf '%f\n' | sort)
-if ! diff <(echo "${DOCUMENTED_MODULES}") <(echo "${PACKAGE_MODULES}") > /dev/null; then
-    EXIT_CODE=1
-    echo "${COLOR_RED}The module map in ${ARCHITECTURE_DOC} and src/webharvest/ disagree:${COLOR_RESET}" >&2
-    comm -23 <(echo "${DOCUMENTED_MODULES}") <(echo "${PACKAGE_MODULES}") | sed 's/^/  only in the map: /' >&2
-    comm -13 <(echo "${DOCUMENTED_MODULES}") <(echo "${PACKAGE_MODULES}") | sed 's/^/  only in src: /' >&2
-fi
-echo "MODULE_MAP:${EXIT_CODE}" >> "${TMP_EXIT_CODES}"
-
-# ==============================================================================
-# PROCESS OUTPUTS
-# ==============================================================================
-
-HAS_LINT_ERRORS=false
-
-# Check exit codes
-while IFS=: read -r TOOL EXIT_CODE; do
-    if [[ "${EXIT_CODE}" != "0" ]]; then
-        HAS_LINT_ERRORS=true
-        echo "${COLOR_ORANGE}${TOOL} exited with code ${EXIT_CODE}.${COLOR_RESET}" >&2
-    fi
-done < "${TMP_EXIT_CODES}"
-
-if [[ "${HAS_LINT_ERRORS}" == true ]]; then
-    echo "${COLOR_RED}Linting failed. Found violations.${COLOR_RESET}"
-    exit 1
-else
-    echo "${COLOR_GREEN}Linting passed! All clean.${COLOR_RESET}"
-    exit 0
-fi
+report_results
