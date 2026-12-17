@@ -261,6 +261,26 @@ class TestFailedAndSkippedPages:
             {"code": "no_content", "detail": "markdownify: too deep"}
         ]
 
+    def test_a_page_with_suspected_loss_is_harvested_with_it(
+        self, fake_fetcher, fake_converter, tmp_path, monkeypatch
+    ):
+        fake_converter.markdown = "Alpha\nBravo\nCharlie"
+        extractor = dataclasses.replace(DEFAULT_EXTRACTOR, converter=fake_converter)
+        monkeypatch.setattr(harvest_module, "DEFAULT_EXTRACTOR", extractor)
+        fake_fetcher.respond(
+            html_response(
+                URL,
+                "<main><ul><li>Alpha</li><li>Bravo</li><li>Charlie</li></ul></main>",
+            )
+        )
+
+        run(fake_fetcher, tmp_path)
+
+        [record] = pages(tmp_path)
+        assert (record["outcome"], record["file"]) == ("harvested", FILE)
+        assert record["diagnostics"] == [{"code": "suspected_loss", "detail": "li 3→0"}]
+        assert frontmatter(tmp_path / FILE)["diagnostics"] == ["suspected_loss"]
+
 
 IMAGES = "example.com-docs-intro.images"
 PNG = b"\x89PNG\r\n\x1a\n"

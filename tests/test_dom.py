@@ -1,6 +1,13 @@
 import pytest
 
-from webharvest.dom import parse, serialise, serialise_elements, visible_text
+from webharvest.dom import (
+    parse,
+    parse_fragment,
+    serialise,
+    serialise_elements,
+    visible_strings,
+    visible_text,
+)
 
 
 pytestmark = pytest.mark.unit
@@ -130,3 +137,33 @@ class TestVisibleText:
         )
 
         assert visible_text(dom.root) == "Text"
+
+
+class TestVisibleStrings:
+    def test_each_text_a_reader_sees_apart_in_document_order(self):
+        dom = parse("<body><td>Foo</td><td>Bar</td><p>Hello <b>big</b></p></body>", URL)
+
+        assert visible_strings(dom.root) == ["Foo", "Bar", "Hello ", "big"]
+
+    def test_scripts_styles_and_noscript_are_not_visible(self):
+        dom = parse(
+            "<body><script>var x;</script><noscript>JS</noscript><p>Text</p></body>",
+            URL,
+        )
+
+        assert visible_strings(dom.root) == ["Text"]
+
+
+class TestParseFragment:
+    def test_the_elements_are_under_one_container(self):
+        fragment = parse_fragment("<main><h1>T</h1></main>\n<article>A</article>")
+
+        assert [child.tag for child in fragment] == ["main", "article"]
+
+    def test_a_serialised_body_keeps_its_content(self):
+        fragment = parse_fragment("<body><p>Text</p></body>")
+
+        assert visible_text(fragment) == "Text"
+
+    def test_an_empty_string_is_an_empty_container(self):
+        assert len(parse_fragment("")) == 0

@@ -113,7 +113,7 @@ Diagnostic codes are the output contract's ("Diagnostic codes" in [ticket 04](..
 | Group                  | Tags                                                                                                                                                            |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Lists                  | `list-loss`, `link-list`, `nested-list-in-table`                                                                                                                |
-| Sections               | `trailing-section-loss`, `middle-section-loss`, `collapsed-content`                                                                                             |
+| Sections               | `trailing-section-loss`, `middle-section-loss`, `collapsed-content`, `form-content-loss`                                                                        |
 | Tables                 | `table-dropped`, `div-grid-matrix`; checkmarks: `table-checkmark-css-icon`, `table-checkmark-img-alt`, `table-checkmark-img-no-alt`, `table-checkmark-td-class` |
 | Images                 | `image-dropped`, `image-evidence`, `lazy-image`                                                                                                                 |
 | Code                   | `code-lang-lost`, `code-line-number-table`, `code-in-comments`, `nbsp-in-pre`                                                                                   |

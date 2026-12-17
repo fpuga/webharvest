@@ -220,6 +220,12 @@ diagnostics (code, outcome, meaning):
   unsupported_content_type  skipped    not HTML (a PDF says "PDF, not processed")
   image_download_failed     harvested  an image could not be saved and keeps its
                                        URL; detail says how many and why
+  suspected_loss            harvested  the Markdown may miss part of the page's
+                                       main content; detail lists the signals
+                                       that fired: "text coverage 0.64" (the
+                                       share of its words in the Markdown),
+                                       and counts of h1-h6, li, img, tr and
+                                       pre, page→Markdown ("li 123→22")
 
 exit codes:
   {ExitCode.SUCCESS}  every requested URL harvested, and no discovered URL failed

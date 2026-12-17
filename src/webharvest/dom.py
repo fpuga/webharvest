@@ -64,6 +64,14 @@ def parse(html: str, url: str) -> Dom:
     )
 
 
+def parse_fragment(html: str) -> lxml_html.HtmlElement:
+    """Parse ``html`` that is not a whole page, such as serialised main content.
+
+    Its elements are the children of one container ``<div>``, empty for ``""``.
+    """
+    return lxml_html.fragment_fromstring(html, create_parent="div", parser=_parser())
+
+
 def serialise(dom: Dom) -> str:
     """The whole document as HTML, with a doctype only if the source had one."""
     doctype = dom.root.getroottree().docinfo.doctype if dom.had_doctype else None
@@ -81,9 +89,14 @@ def serialise_elements(elements: Iterable[lxml_html.HtmlElement]) -> str:
     )
 
 
+def visible_strings(element: lxml_html.HtmlElement) -> list[str]:
+    """Each text node a reader would see in ``element``, in document order."""
+    return [str(text) for text in element.xpath(VISIBLE_TEXT)]
+
+
 def visible_text(element: lxml_html.HtmlElement) -> str:
     """The text a reader would see in ``element``, whitespace runs as one space."""
-    return " ".join("".join(element.xpath(VISIBLE_TEXT)).split())
+    return " ".join("".join(visible_strings(element)).split())
 
 
 def _base_url(root: lxml_html.HtmlElement, url: str) -> str:

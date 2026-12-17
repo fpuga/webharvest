@@ -1,0 +1,24 @@
+<!-- Reduced from pgdiff-ghpages-trailing (corpus): the trailing "What's new ?"
+     section, a changelog of headings and lists, was omitted. -->
+<main>
+<h3 id="team-workflow">Team workflow</h3>
+<ol>
+  <li>Create your patch with pg-diff on db <strong>app_db_dev</strong></li>
+  <li>Commit your patch file within your code changes</li>
+  <li>Run a migration to db <strong>app_db</strong> using the <strong>-mt</strong> option</li>
+</ol>
+<h3 id="problems-or-missing-feature">Problems or missing feature?</h3>
+<p>As any other software, this library can be improved, so please open an issue on github <a href="https://github.com/michaelsogos/pg-diff/issues">here</a>.</p>
+<h3 id="whats-new-">What’s new ?</h3>
+<h4 id="v240">v2.4.0</h4>
+<ul>
+  <li>Added support for GENERATED COLUMN</li>
+  <li>Fixed issue on DATA COMPARE when key fields name contains uppercase letters</li>
+</ul>
+<h4 id="v231">v2.3.1</h4>
+<ul>
+  <li>Added support for COMMENT ON statement for all objects</li>
+  <li>Fixed issue with FUNCTION when have same name but different arguments</li>
+  <li>Fixed issue with AGGREGATE when have same name but different arguments</li>
+</ul>
+</main>

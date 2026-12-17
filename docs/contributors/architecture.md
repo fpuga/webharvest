@@ -26,7 +26,7 @@ harvest(request: HarvestRequest, *, fetcher: Fetcher, renderer: None) -> Manifes
 
 ## The extraction pipeline
 
-`Extractor(prepass, main_content, converter, postprocess)` in `extract.py`. Its `extract(dom, *, images)` reads the page's metadata (`read_metadata`, with its own main content) from the untouched tree, runs the pre-pass steps on it, selects the main content, asks the `ImageSink` it is given about each image of the main content (`localise_images`), converts it, runs the post-processing steps on the Markdown and reports `no_content` when nothing is left. `DEFAULT_EXTRACTOR` has the pre-pass `PREPASS_STEPS`, `DEFAULT_MAIN_CONTENT`, `Markdownify`, and no post-processing steps yet. The bench builds its variants from it with `dataclasses.replace`, without the pre-pass, which every `+pp` config adds back ([bench/README.md](../../bench/README.md#how-it-works)).
+`Extractor(prepass, main_content, converter, postprocess, loss)` in `extract.py`. Its `extract(dom, *, images)` reads the page's metadata (`read_metadata`, with its own main content) from the untouched tree, runs the pre-pass steps on it, selects the main content, asks the `ImageSink` it is given about each image of the main content (`localise_images`), converts it, runs the post-processing steps on the Markdown, and last asks the `LossDetector` to compare the converter's input with the final Markdown: `no_content` when the Markdown is empty, `suspected_loss` when it may miss content. Its diagnostics follow the image stage's. `DEFAULT_EXTRACTOR` has the pre-pass `PREPASS_STEPS`, `DEFAULT_MAIN_CONTENT`, `Markdownify`, no post-processing steps yet, and `DEFAULT_LOSS_DETECTOR`. The bench builds its variants from it with `dataclasses.replace`, without the pre-pass, which every `+pp` config adds back, and calibrates the detector's thresholds with them ([bench/README.md](../../bench/README.md#how-it-works)).
 
 ## Ports
 
@@ -40,28 +40,29 @@ Which I/O gets a port, and who builds each adapter, is in [Python code guideline
 
 ## Module map
 
-| Module            | What it holds                                                                                           |
-| ----------------- | ------------------------------------------------------------------------------------------------------- |
-| `cli.py`          | The composition root: arguments, `--help`, adapters, printing, exit codes.                              |
-| `config.py`       | `Settings` and the precedence flag > environment variable > default.                                    |
-| `exit_code.py`    | `ExitCode` and `exit_code_for(records)`.                                                                |
-| `harvest.py`      | The seam: `HarvestRequest`, `harvest`, the per-page flow and outcomes.                                  |
-| `crawl.py`        | `Frontier` and `QueuedUrl`: the URLs a harvest visits, in order, each once.                             |
-| `fetch.py`        | The `Fetcher` port, `Response`, `FetchError`, `HttpxFetcher` and `url_problem`.                         |
-| `gate.py`         | `gate(response)`: whether a response holds a page to extract.                                           |
-| `decode.py`       | `decode(body, content_type)`: bytes to text, as a browser would decode them.                            |
-| `dom.py`          | `Dom`, `parse`, `serialise` and `visible_text`; the only module that creates lxml parsers.              |
-| `url.py`          | `resolve(base, url)`: a URL resolved as RFC 3986 and browsers do.                                       |
-| `extract.py`      | `Extractor`, `Extraction` and `DEFAULT_EXTRACTOR`.                                                      |
-| `prepass.py`      | `DomStep` and `PREPASS_STEPS`: text-less markers as text, hidden content shown, URLs absolute.          |
-| `main_content.py` | `MainContent` and `Selection`: the part of the page that is converted.                                  |
-| `images.py`       | The `ImageSink` port, `ImageDownloadError`, `image_source` and `localise_images`: the body-image stage. |
-| `image_files.py`  | `decode_data_uri`, `check_image` and `image_file_name`: what a body image is saved as.                  |
-| `convert.py`      | The `Converter` port, `Markdownify` and `code_language`.                                                |
-| `metadata.py`     | `Metadata` and `read_metadata`: what the page declares about itself.                                    |
-| `dates.py`        | `read_date`, `iso_8601` and `timestamp`: dates as a page declares them and webharvest writes them.      |
-| `diagnostics.py`  | `Code`, the closed list of diagnostic codes, and `Diagnostic`.                                          |
-| `manifest.py`     | `Manifest`, `PageRecord`, `Outcome`, `Origin`, `RunInfo` and their JSON.                                |
-| `frontmatter.py`  | `Frontmatter`: the YAML block at the top of a page's Markdown file.                                     |
-| `output.py`       | `OutputDir`, `PageFiles`, `DirectoryImageSink`, `slug` and `manifest_path`: the files a harvest writes. |
-| `summary.py`      | `summary(manifest, manifest_path)`: the stdout summary.                                                 |
+| Module            | What it holds                                                                                                  |
+| ----------------- | -------------------------------------------------------------------------------------------------------------- |
+| `cli.py`          | The composition root: arguments, `--help`, adapters, printing, exit codes.                                     |
+| `config.py`       | `Settings` and the precedence flag > environment variable > default.                                           |
+| `exit_code.py`    | `ExitCode` and `exit_code_for(records)`.                                                                       |
+| `harvest.py`      | The seam: `HarvestRequest`, `harvest`, the per-page flow and outcomes.                                         |
+| `crawl.py`        | `Frontier` and `QueuedUrl`: the URLs a harvest visits, in order, each once.                                    |
+| `fetch.py`        | The `Fetcher` port, `Response`, `FetchError`, `HttpxFetcher` and `url_problem`.                                |
+| `gate.py`         | `gate(response)`: whether a response holds a page to extract.                                                  |
+| `decode.py`       | `decode(body, content_type)`: bytes to text, as a browser would decode them.                                   |
+| `dom.py`          | `Dom`, `parse`, `parse_fragment`, `serialise` and the visible text; the only module that creates lxml parsers. |
+| `url.py`          | `resolve(base, url)`: a URL resolved as RFC 3986 and browsers do.                                              |
+| `extract.py`      | `Extractor`, `Extraction` and `DEFAULT_EXTRACTOR`.                                                             |
+| `prepass.py`      | `DomStep` and `PREPASS_STEPS`: text-less markers as text, hidden content shown, URLs absolute.                 |
+| `main_content.py` | `MainContent` and `Selection`: the part of the page that is converted.                                         |
+| `images.py`       | The `ImageSink` port, `ImageDownloadError`, `image_source` and `localise_images`: the body-image stage.        |
+| `image_files.py`  | `decode_data_uri`, `check_image` and `image_file_name`: what a body image is saved as.                         |
+| `convert.py`      | The `Converter` port, `Markdownify` and `code_language`.                                                       |
+| `loss.py`         | `LossDetector` and `DEFAULT_LOSS_DETECTOR`: whether the Markdown may miss content of the main content.         |
+| `metadata.py`     | `Metadata` and `read_metadata`: what the page declares about itself.                                           |
+| `dates.py`        | `read_date`, `iso_8601` and `timestamp`: dates as a page declares them and webharvest writes them.             |
+| `diagnostics.py`  | `Code`, the closed list of diagnostic codes, and `Diagnostic`.                                                 |
+| `manifest.py`     | `Manifest`, `PageRecord`, `Outcome`, `Origin`, `RunInfo` and their JSON.                                       |
+| `frontmatter.py`  | `Frontmatter`: the YAML block at the top of a page's Markdown file.                                            |
+| `output.py`       | `OutputDir`, `PageFiles`, `DirectoryImageSink`, `slug` and `manifest_path`: the files a harvest writes.        |
+| `summary.py`      | `summary(manifest, manifest_path)`: the stdout summary.                                                        |

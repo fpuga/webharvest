@@ -7,6 +7,7 @@ from webharvest.convert import Converter
 from webharvest.diagnostics import Code
 from webharvest.dom import Dom, parse
 from webharvest.extract import DEFAULT_EXTRACTOR, Extractor, MarkdownStep
+from webharvest.loss import DEFAULT_LOSS_DETECTOR
 from webharvest.main_content import DEFAULT_MAIN_CONTENT, MainContent
 from webharvest.prepass import PREPASS_STEPS, DomStep
 
@@ -29,6 +30,7 @@ def extractor(
         main_content=DEFAULT_MAIN_CONTENT,
         converter=converter,
         postprocess=postprocess,
+        loss=DEFAULT_LOSS_DETECTOR,
     )
 
 
@@ -209,6 +211,69 @@ class TestExtract:
         )
 
         assert [d.code for d in extraction.diagnostics] == [Code.NO_CONTENT]
+
+
+class TestLoss:
+    def test_lost_structure_is_suspected_loss(self, fake_image_sink, fake_converter):
+        fake_converter.markdown = "Alpha\nBravo\nCharlie"
+        page = parse(
+            "<main><ul><li>Alpha</li><li>Bravo</li><li>Charlie</li></ul></main>", URL
+        )
+
+        extraction = extractor(fake_converter).extract(page, images=fake_image_sink)
+
+        assert [(d.code, d.detail) for d in extraction.diagnostics] == [
+            (Code.SUSPECTED_LOSS, "li 3→0")
+        ]
+
+    def test_only_the_main_content_is_compared(self, fake_image_sink, fake_converter):
+        fake_converter.markdown = "Post text"
+        page = parse(
+            "<body><nav><ul><li>Home</li><li>Blog</li><li>About</li></ul></nav>"
+            "<main><p>Post text</p></main></body>",
+            URL,
+        )
+
+        extraction = extractor(fake_converter).extract(page, images=fake_image_sink)
+
+        assert extraction.diagnostics == ()
+
+    def test_the_loss_is_judged_on_the_final_markdown(
+        self, fake_image_sink, fake_converter
+    ):
+        fake_converter.markdown = "* Alpha\n* Bravo\n* Charlie"
+        steps = (lambda md: md.replace("* ", ""),)
+        page = parse(
+            "<main><ul><li>Alpha</li><li>Bravo</li><li>Charlie</li></ul></main>", URL
+        )
+
+        extraction = extractor(fake_converter, postprocess=steps).extract(
+            page, images=fake_image_sink
+        )
+
+        assert [d.code for d in extraction.diagnostics] == [Code.SUSPECTED_LOSS]
+
+    def test_failed_images_are_reported_before_a_loss(
+        self, fake_image_sink, fake_converter
+    ):
+        fake_converter.markdown = "Alpha Bravo Charlie"
+        page = parse(
+            '<main><img src="https://example.com/a.png" alt="Alpha">'
+            '<img src="https://example.com/b.png" alt="Bravo">'
+            '<img src="https://example.com/c.png" alt="Charlie"></main>',
+            URL,
+        )
+        for name in "abc":
+            fake_image_sink.fail(
+                f"https://example.com/{name}.png", "HTTP 404 (Not Found)"
+            )
+
+        extraction = extractor(fake_converter).extract(page, images=fake_image_sink)
+
+        assert [d.code for d in extraction.diagnostics] == [
+            Code.IMAGE_DOWNLOAD_FAILED,
+            Code.SUSPECTED_LOSS,
+        ]
 
 
 class TestDefaultExtractor:
