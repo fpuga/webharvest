@@ -9,8 +9,14 @@ own stages, not copies of them (ticket 06, §11).
 from collections.abc import Callable, Iterable, Iterator
 from dataclasses import asdict, dataclass, replace
 
-from bench.extractors.derived import BodyPlusMetadata
-from bench.model import METADATA_FIELDS, Extraction, ExtractorError, Page, Subject
+from bench.model import (
+    METADATA_FIELDS,
+    Extraction,
+    ExtractorError,
+    Page,
+    Subject,
+    TakesPrepass,
+)
 from webharvest.convert import ConversionError
 from webharvest.dom import parse, serialise
 from webharvest.extract import Extractor
@@ -43,6 +49,10 @@ class ExtractorSubject:
             *_step_names(self.extractor.postprocess),
         )
         return f"webharvest: {' → '.join(stages)}"
+
+    def with_prepass(self) -> Subject:
+        """The steps become the pipeline's own pre-pass: the tree is parsed once."""
+        return replace(self, extractor=replace(self.extractor, prepass=PREPASS_STEPS))
 
     def version(self) -> str:
         try:
@@ -107,17 +117,11 @@ def prepass_html(html: str, url: str) -> str:
 def with_prepass(subject: Subject) -> Subject:
     """``subject`` with webharvest's pre-pass before it.
 
-    In an ``ExtractorSubject``, the steps become its pipeline's own pre-pass, so
-    the tree is parsed once, as in ``webharvest page``. A derived row gets it
-    on its body only, so its metadata is read from the original page, as
-    webharvest reads its own. Any other subject reads the pre-passed HTML.
+    Where a ``TakesPrepass`` subject places it; any other subject reads the
+    pre-passed HTML.
     """
-    if isinstance(subject, ExtractorSubject):
-        return replace(
-            subject, extractor=replace(subject.extractor, prepass=PREPASS_STEPS)
-        )
-    if isinstance(subject, BodyPlusMetadata):
-        return replace(subject, body=with_prepass(subject.body))
+    if isinstance(subject, TakesPrepass):
+        return subject.with_prepass()
     return Prepassed(subject)
 
 

@@ -76,8 +76,7 @@ PIPELINE_PYTHON_CONVERTERS = (
 
 htmd ships only as a binary built with cargo, and markitdown pulls in magika and
 onnxruntime: these two would ship with webharvest's wheel. Measured with the
-pre-pass, on both inputs, like the 06 candidate. Last in the list, so the
-codes of the configs before them keep their meaning.
+pre-pass, on both inputs, like the 06 candidate.
 """
 
 
@@ -86,9 +85,7 @@ PIPELINE_WITH_METADATA = ExtractorSubject(
 )
 """webharvest's pipeline reporting the metadata it reads (ticket 06, §6).
 
-Named like the derived ``+meta`` row it replaced in ticket 26, so its rows stay
-comparable across runs; ``scope-markdownify`` reports no metadata, so its
-metadata assertions stay ``n/a``.
+Its id is that of the derived ``+meta`` row it replaced in ticket 26.
 """
 
 

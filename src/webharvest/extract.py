@@ -50,7 +50,7 @@ class Extractor:
 
     def extract(self, dom: Dom) -> Extraction:
         """Run the stages on ``dom``, whose tree the pre-pass changes in place."""
-        metadata = read_metadata(dom)
+        metadata = read_metadata(dom, self.main_content)
         for dom_step in self.prepass:
             dom_step(dom)
         selection = self.main_content.select(dom)

@@ -3,6 +3,7 @@ import json
 import pytest
 
 from webharvest.dom import parse
+from webharvest.main_content import DEFAULT_MAIN_CONTENT, MainContent
 from webharvest.metadata import Metadata, iso_date, read_metadata
 
 
@@ -17,7 +18,7 @@ def _page(head: str = "", body: str = "") -> str:
 
 
 def _read(html: str) -> Metadata:
-    return read_metadata(parse(html, URL))
+    return read_metadata(parse(html, URL), DEFAULT_MAIN_CONTENT)
 
 
 def _json_ld(data: object) -> str:
@@ -126,6 +127,17 @@ class TestPage:
         )
 
         assert _read(_page(body=body)) == NOTHING
+
+    def test_the_main_content_is_the_one_given(self):
+        body = (
+            '<aside><a href="/author/bob">Bob</a><time datetime="2020-01-01">x</time></aside>'
+            '<main><a href="/author/ada">Ada</a><time datetime="2023-12-18">y</time></main>'
+        )
+        asides = MainContent(selectors=("//aside",), min_text_share=0)
+
+        metadata = read_metadata(parse(_page(body=body), URL), asides)
+
+        assert (metadata.author, metadata.date_published) == ("Bob", "2020-01-01")
 
     def test_a_time_in_the_page_is_never_the_modified_date(self):
         body = '<main><time datetime="2023-12-18">December 18</time></main>'

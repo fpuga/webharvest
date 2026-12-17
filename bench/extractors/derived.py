@@ -6,12 +6,13 @@ trafilatura's metadata extractor, modified date from
 is measured through ``ExtractorSubject(…, metadata=True)`` instead.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from importlib.metadata import version
 
 import htmldate
 import trafilatura
 
+from bench.extractors.pipeline import with_prepass
 from bench.model import Extraction, ExtractorError, Page, Subject
 
 
@@ -19,9 +20,7 @@ from bench.model import Extraction, ExtractorError, Page, Subject
 class BodyPlusMetadata:
     """The body of ``body``; the metadata of trafilatura and htmldate.
 
-    The metadata is read from the page's HTML as the runner gives it: in a
-    ``+pp`` config only ``body`` gets the pre-pass (``with_prepass``), so the
-    metadata comes from the original page, as webharvest's own reader does.
+    The metadata is read from the page's HTML as the runner gives it.
     """
 
     body: Subject
@@ -38,6 +37,10 @@ class BodyPlusMetadata:
             "trafilatura.extract_metadata; date_modified: "
             "htmldate.find_date(original_date=False)"
         )
+
+    def with_prepass(self) -> Subject:
+        """The pre-pass on the body only, so the metadata is read from the original page."""
+        return replace(self, body=with_prepass(self.body))
 
     def version(self) -> str:
         return (

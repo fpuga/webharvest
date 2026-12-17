@@ -1,3 +1,4 @@
+from dataclasses import replace
 from importlib.metadata import version
 
 import pytest
@@ -6,7 +7,7 @@ from webharvest.convert import Converter
 from webharvest.diagnostics import Code
 from webharvest.dom import Dom, parse
 from webharvest.extract import DEFAULT_EXTRACTOR, Extractor, MarkdownStep
-from webharvest.main_content import DEFAULT_MAIN_CONTENT
+from webharvest.main_content import DEFAULT_MAIN_CONTENT, MainContent
 from webharvest.prepass import DomStep
 
 
@@ -96,6 +97,20 @@ class TestExtract:
         extraction = extractor(fake_converter, prepass=(drop_lang,)).extract(page)
 
         assert extraction.metadata.language == "en"
+
+    def test_the_byline_is_read_in_the_extractors_main_content(self, fake_converter):
+        asides = MainContent(selectors=("//aside",), min_text_share=0)
+        page = parse(
+            '<body><aside><a href="/author/bob">Bob</a></aside>'
+            '<main><a href="/author/ada">Ada</a></main></body>',
+            URL,
+        )
+
+        extraction = replace(extractor(fake_converter), main_content=asides).extract(
+            page
+        )
+
+        assert extraction.metadata.author == "Bob"
 
     def test_markdown_with_text_has_no_diagnostic(self, fake_converter):
         fake_converter.markdown = "# Title"

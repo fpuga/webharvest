@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Protocol
+from typing import Protocol, runtime_checkable
 
 
 METADATA_FIELDS = ("author", "date_published", "date_modified")
@@ -76,3 +76,13 @@ class Subject(Protocol):
     def version(self) -> str: ...
 
     def extract(self, page: Page) -> Extraction: ...
+
+
+@runtime_checkable
+class TakesPrepass(Protocol):
+    """A subject that places webharvest's pre-pass inside itself.
+
+    Any other subject reads the pre-passed HTML (``with_prepass``).
+    """
+
+    def with_prepass(self) -> Subject: ...
