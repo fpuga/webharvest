@@ -122,6 +122,8 @@ def _markdown_counts(markdown: str) -> Counter[str]:
 
     ATX headings, bulleted or numbered list items, images, table rows and fenced
     code blocks, also in a quote. Inside a code block, everything is code.
+    Line patterns, not a parser: when to replace them with a CommonMark parser
+    is a revisit trigger in ticket 28's map ("Markdown syntax in the loss detector").
     """
     counts: Counter[str] = Counter()
     fence = ""
