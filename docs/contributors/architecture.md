@@ -25,7 +25,7 @@ harvest(request: HarvestRequest, *, fetcher: Fetcher, renderer: None) -> Manifes
 
 ## The extraction pipeline
 
-`Extractor(prepass, main_content, converter, postprocess)` in `extract.py`. Its `extract(dom)` runs the pre-pass steps on the tree, selects the main content, converts it, runs the post-processing steps on the Markdown and reports `no_content` when nothing is left. `DEFAULT_EXTRACTOR` has no pre-pass or post-processing steps yet, `DEFAULT_MAIN_CONTENT`, and `Markdownify`. The bench builds its variants with `dataclasses.replace(DEFAULT_EXTRACTOR, …)` (`bench/extractors/pipeline.py`).
+`Extractor(prepass, main_content, converter, postprocess)` in `extract.py`. Its `extract(dom)` runs the pre-pass steps on the tree, selects the main content, converts it, runs the post-processing steps on the Markdown and reports `no_content` when nothing is left. `DEFAULT_EXTRACTOR` has the pre-pass `PREPASS_STEPS`, `DEFAULT_MAIN_CONTENT`, `Markdownify`, and no post-processing steps yet. The bench builds its variants from it with `dataclasses.replace`, without the pre-pass, which every `+pp` config adds back ([bench/README.md](../../bench/README.md#how-it-works)).
 
 ## Ports
 
@@ -38,22 +38,23 @@ Which I/O gets a port, and who builds each adapter, is in [Python code guideline
 
 ## Module map
 
-| Module            | What it holds                                                                              |
-| ----------------- | ------------------------------------------------------------------------------------------ |
-| `cli.py`          | The composition root: arguments, `--help`, adapters, printing, exit codes.                 |
-| `config.py`       | `Settings` and the precedence flag > environment variable > default.                       |
-| `exit_code.py`    | `ExitCode` and `exit_code_for(records)`.                                                   |
-| `harvest.py`      | The seam: `HarvestRequest`, `harvest`, the per-page flow and outcomes.                     |
-| `crawl.py`        | `Frontier` and `QueuedUrl`: the URLs a harvest visits, in order, each once.                |
-| `fetch.py`        | The `Fetcher` port, `Response`, `FetchError`, `HttpxFetcher` and `url_problem`.            |
-| `gate.py`         | `gate(response)`: whether a response holds a page to extract.                              |
-| `decode.py`       | `decode(body, content_type)`: bytes to text, as a browser would decode them.               |
-| `dom.py`          | `Dom`, `parse`, `serialise` and `visible_text`; the only module that creates lxml parsers. |
-| `url.py`          | `resolve(base, url)`: a URL resolved as RFC 3986 and browsers do.                          |
-| `extract.py`      | `Extractor`, `Extraction` and `DEFAULT_EXTRACTOR`.                                         |
-| `main_content.py` | `MainContent` and `Selection`: the part of the page that is converted.                     |
-| `convert.py`      | The `Converter` port, `Markdownify` and `code_language`.                                   |
-| `diagnostics.py`  | `Code`, the closed list of diagnostic codes, and `Diagnostic`.                             |
-| `manifest.py`     | `Manifest`, `PageRecord`, `Outcome`, `Origin`, `RunInfo` and their JSON.                   |
-| `output.py`       | `OutputDir`, `Frontmatter`, `slug` and `manifest_path`: the files a harvest writes.        |
-| `summary.py`      | `summary(manifest, manifest_path)`: the stdout summary.                                    |
+| Module            | What it holds                                                                                  |
+| ----------------- | ---------------------------------------------------------------------------------------------- |
+| `cli.py`          | The composition root: arguments, `--help`, adapters, printing, exit codes.                     |
+| `config.py`       | `Settings` and the precedence flag > environment variable > default.                           |
+| `exit_code.py`    | `ExitCode` and `exit_code_for(records)`.                                                       |
+| `harvest.py`      | The seam: `HarvestRequest`, `harvest`, the per-page flow and outcomes.                         |
+| `crawl.py`        | `Frontier` and `QueuedUrl`: the URLs a harvest visits, in order, each once.                    |
+| `fetch.py`        | The `Fetcher` port, `Response`, `FetchError`, `HttpxFetcher` and `url_problem`.                |
+| `gate.py`         | `gate(response)`: whether a response holds a page to extract.                                  |
+| `decode.py`       | `decode(body, content_type)`: bytes to text, as a browser would decode them.                   |
+| `dom.py`          | `Dom`, `parse`, `serialise` and `visible_text`; the only module that creates lxml parsers.     |
+| `url.py`          | `resolve(base, url)`: a URL resolved as RFC 3986 and browsers do.                              |
+| `extract.py`      | `Extractor`, `Extraction` and `DEFAULT_EXTRACTOR`.                                             |
+| `prepass.py`      | `DomStep` and `PREPASS_STEPS`: text-less markers as text, hidden content shown, URLs absolute. |
+| `main_content.py` | `MainContent` and `Selection`: the part of the page that is converted.                         |
+| `convert.py`      | The `Converter` port, `Markdownify` and `code_language`.                                       |
+| `diagnostics.py`  | `Code`, the closed list of diagnostic codes, and `Diagnostic`.                                 |
+| `manifest.py`     | `Manifest`, `PageRecord`, `Outcome`, `Origin`, `RunInfo` and their JSON.                       |
+| `output.py`       | `OutputDir`, `Frontmatter`, `slug` and `manifest_path`: the files a harvest writes.            |
+| `summary.py`      | `summary(manifest, manifest_path)`: the stdout summary.                                        |

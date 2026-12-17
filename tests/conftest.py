@@ -2,7 +2,7 @@ import os
 
 import pytest
 
-from tests.fakes import FakeConverter, FakeFetcher
+from tests.fakes import EchoSubject, FakeConverter, FakeFetcher
 
 
 TIERS = ("unit", "cli", "integration", "network")
@@ -48,3 +48,8 @@ def fake_converter() -> FakeConverter:
 @pytest.fixture
 def fake_fetcher() -> FakeFetcher:
     return FakeFetcher()
+
+
+@pytest.fixture
+def echo_subject() -> EchoSubject:
+    return EchoSubject()

@@ -26,8 +26,9 @@ from bench.corpus import (
     load_page,
     manifest_sha256,
 )
+from bench.extractors.pipeline import with_prepass
 from bench.extractors.remote import JinaReader
-from bench.model import Extraction, ExtractorError, Page, Status, Subject
+from bench.model import Extraction, ExtractorError, Status, Subject
 from bench.scoring import score
 
 
@@ -35,19 +36,23 @@ ROOT = Path(__file__).resolve().parents[1]
 OUTPUT_DIR = ROOT / ".cache" / "bench" / "output"
 SCHEMA = 1
 
-Prepass = Callable[[str, str], str]
-"""``(html, page_url) -> html``."""
-
 
 @dataclass(frozen=True)
 class Config:
     subject: Subject
-    prepass: Prepass | None
+    """Without the pre-pass: ``prepass`` adds it."""
+    prepass: bool
+    """Whether webharvest's pre-pass runs before the subject (``with_prepass``)."""
     input: str = STATIC
 
     @property
     def id(self) -> str:
         return f"{self.subject.name}{'+pp' if self.prepass else ''}@{self.input}"
+
+    @property
+    def measured(self) -> Subject:
+        """The subject as this config runs it, with the pre-pass if any."""
+        return with_prepass(self.subject) if self.prepass else self.subject
 
     def describe(self) -> dict:
         """The config as the results keep it; ``extractor`` is the subject's name."""
@@ -55,9 +60,9 @@ class Config:
             "extractor": self.subject.name,
             "family": self.subject.family,
             "version": self.subject.version(),
-            "prepass": self.prepass is not None,
+            "prepass": self.prepass,
             "input": self.input,
-            "command": self.subject.command,
+            "command": self.measured.command,
         }
 
 
@@ -96,13 +101,9 @@ def run_one(
             case.id, config.id, Status.SKIPPED, str(skipped), None, None, [], 0.0
         )
 
-    def extract() -> Extraction:
-        if config.prepass is None:
-            return config.subject.extract(page)
-        html = config.prepass(page.html, page.url)
-        return config.subject.extract(Page(page.case_id, page.url, html))
-
-    return _outcome(case, page.url, extract, output_dir / config.id)
+    return _outcome(
+        case, page.url, partial(config.measured.extract, page), output_dir / config.id
+    )
 
 
 def _outcome(
@@ -142,8 +143,8 @@ def _own_lxml_dictionary() -> None:
     """Give the calling pool thread its own libxml2 string dictionary.
 
     lxml gives a thread, on its first parse, the dictionary of the parser it
-    parses with. A parser shared between threads (the pre-pass's,
-    readability-lxml's, trafilatura's) holds the dictionary of the last thread
+    parses with. A parser shared between threads (readability-lxml's,
+    trafilatura's) holds the dictionary of the last thread
     that used it, so threads whose first parse is through it end up sharing one,
     and libxml2 dictionaries are not thread-safe: glibc aborts with a corrupted
     heap. A first parse through a fresh parser claims a new dictionary instead.

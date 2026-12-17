@@ -70,6 +70,21 @@ class TestPage:
             f"1 harvested, 0 failed, 0 skipped. Manifest: {tmp_path / 'manifest.json'}",
         ]
 
+    def test_links_are_absolute_on_the_url_after_redirects(self, httpserver, tmp_path):
+        httpserver.expect_request("/old").respond_with_data(
+            "", status=301, headers={"Location": "/docs/intro"}
+        )
+        httpserver.expect_request("/docs/intro").respond_with_data(
+            '<main><p><a href="setup">Setup</a></p></main>',
+            content_type="text/html; charset=utf-8",
+        )
+
+        page(tmp_path, httpserver.url_for("/old"))
+
+        [record] = manifest(tmp_path)["pages"]
+        text = (tmp_path / record["file"]).read_text(encoding="utf-8")
+        assert text.endswith(f"\n[Setup]({httpserver.url_for('/docs/setup')})\n")
+
     def test_exits_1_when_no_page_is_harvested(self, site, tmp_path, capsys):
         url = site.url_for("/missing")
 

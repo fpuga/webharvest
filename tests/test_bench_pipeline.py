@@ -2,11 +2,17 @@ from dataclasses import dataclass, replace
 
 import pytest
 
-from bench.extractors.pipeline import ExtractorSubject
+from bench.extractors.pipeline import (
+    ExtractorSubject,
+    Prepassed,
+    prepass_html,
+    with_prepass,
+)
 from bench.model import ExtractorError, Page
 from webharvest.convert import ConversionError
 from webharvest.dom import Dom
 from webharvest.extract import DEFAULT_EXTRACTOR
+from webharvest.prepass import PREPASS_STEPS
 
 
 pytestmark = pytest.mark.unit
@@ -66,3 +72,87 @@ class TestErrors:
 
         with pytest.raises(ExtractorError, match=r"^tool: exit 1: boom$"):
             subject.extract(PAGE)
+
+
+class TestPrepassHtml:
+    def test_runs_webharvests_pre_pass_on_the_page(self):
+        html = '<html><body><a href="#f">F</a><span class="icon--tick"></span></body></html>'
+
+        result = prepass_html(html, PAGE.url)
+
+        assert result == (
+            '<html><body><a href="https://example.com/post#f">F</a>'
+            '<span class="icon--tick">✓</span></body></html>'
+        )
+
+    @pytest.mark.parametrize(
+        "doctype",
+        [
+            "<!DOCTYPE html>",
+            (
+                '<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" '
+                '"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">'
+            ),
+        ],
+    )
+    def test_doctype_is_kept(self, doctype):
+        result = prepass_html(f"{doctype}<html><body><p>x</p></body></html>", PAGE.url)
+
+        assert result.startswith(doctype)
+
+    def test_doctype_after_a_byte_order_mark_is_kept(self):
+        result = prepass_html(
+            "\ufeff<!DOCTYPE html><html><body>x</body></html>", PAGE.url
+        )
+
+        assert result.startswith("<!DOCTYPE html>")
+
+    def test_no_doctype_is_added(self):
+        result = prepass_html("<html><body><p>x</p></body></html>", PAGE.url)
+
+        assert result.startswith("<html>")
+
+    @pytest.mark.parametrize("html", ["", " \n\t"])
+    def test_an_empty_page_becomes_an_empty_document(self, html):
+        # An AWS WAF 202 challenge may have an empty body: webharvest sees the same.
+        assert prepass_html(html, PAGE.url) == "<html><body></body></html>"
+
+
+class TestWithPrepass:
+    def test_a_pipeline_gets_the_pre_pass_as_its_own_stages(self):
+        subject = ExtractorSubject("x", replace(DEFAULT_EXTRACTOR, prepass=()))
+
+        measured = with_prepass(subject)
+
+        assert measured == ExtractorSubject("x", DEFAULT_EXTRACTOR)
+        assert measured.extractor.prepass == PREPASS_STEPS
+
+    def test_any_other_subject_reads_the_pre_passed_html(self, echo_subject):
+        page = Page("case", PAGE.url, '<p><a href="#f">F</a></p>')
+
+        extraction = with_prepass(echo_subject).extract(page)
+
+        assert extraction.markdown == prepass_html(page.html, page.url)
+
+    def test_the_wrapper_keeps_the_subjects_description(self, echo_subject):
+        measured = with_prepass(echo_subject)
+
+        assert isinstance(measured, Prepassed)
+        assert (measured.name, measured.family, measured.version()) == (
+            "echo",
+            "full-page",
+            "1",
+        )
+
+    def test_the_wrappers_command_lists_the_pre_pass_steps_as_a_pipeline_does(
+        self, echo_subject
+    ):
+        pipeline = with_prepass(
+            ExtractorSubject("x", replace(DEFAULT_EXTRACTOR, prepass=()))
+        )
+
+        command = with_prepass(echo_subject).command
+
+        steps = " → ".join(step.__qualname__ for step in PREPASS_STEPS)
+        assert command == f"webharvest pre-pass: {steps}; then echo"
+        assert pipeline.command.startswith(f"webharvest: {steps} → ")

@@ -1,4 +1,4 @@
-"""In-memory fakes for the ports of webharvest (ADR 0001).
+"""In-memory fakes for the ports of webharvest (ADR 0001) and the bench's ``Subject``.
 
 Each fake returns what the test programmed and records its ``calls``. The fakes
 are exposed as fixtures in ``tests/conftest.py``.
@@ -10,6 +10,7 @@ from urllib.parse import urljoin
 
 import pytest
 
+from bench.model import Extraction, Page
 from tests.helpers import html_response
 from webharvest.convert import ConversionError
 from webharvest.diagnostics import Code, Diagnostic
@@ -86,3 +87,20 @@ class FakeFetcher:
         if isinstance(answer, FetchError | KeyboardInterrupt):
             raise answer
         return answer
+
+
+@dataclass
+class EchoSubject:
+    """A bench ``Subject`` that returns the HTML it was given as the Markdown body."""
+
+    name: str = "echo"
+    family: str = "full-page"
+    command: str = "echo"
+    calls: list[Page] = field(default_factory=list)
+
+    def version(self) -> str:
+        return "1"
+
+    def extract(self, page: Page) -> Extraction:
+        self.calls.append(page)
+        return Extraction(markdown=page.html)

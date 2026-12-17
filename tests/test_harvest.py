@@ -114,6 +114,18 @@ class TestHarvestedPage:
         fields = frontmatter(tmp_path / record["file"])
         assert (fields["url"], fields["final_url"]) == (URL, final)
 
+    def test_links_resolve_against_the_final_url(self, fake_fetcher, tmp_path):
+        final = "https://example.com/en/latest/intro"
+        page = '<main><p><a href="setup">Setup</a></p></main>'
+        fake_fetcher.respond(
+            dataclasses.replace(html_response(URL, page), final_url=final)
+        )
+
+        run(fake_fetcher, tmp_path)
+
+        text = (tmp_path / "example.com-en-latest-intro.md").read_text(encoding="utf-8")
+        assert text.endswith("\n[Setup](https://example.com/en/latest/setup)\n")
+
     def test_the_body_is_decoded_with_the_declared_charset(
         self, fake_fetcher, tmp_path
     ):

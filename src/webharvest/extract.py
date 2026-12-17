@@ -15,10 +15,9 @@ from webharvest.convert import Converter, Markdownify
 from webharvest.diagnostics import Code, Diagnostic
 from webharvest.dom import Dom, serialise_elements
 from webharvest.main_content import DEFAULT_MAIN_CONTENT, MainContent
+from webharvest.prepass import PREPASS_STEPS, DomStep
 
 
-DomStep = Callable[[Dom], None]
-"""A pre-pass step: changes the tree in place."""
 MarkdownStep = Callable[[str], str]
 """A post-processing step: returns new Markdown."""
 
@@ -69,7 +68,7 @@ def _no_content(markdown: str) -> tuple[Diagnostic, ...]:
 
 
 DEFAULT_EXTRACTOR = Extractor(
-    prepass=(),
+    prepass=PREPASS_STEPS,
     main_content=DEFAULT_MAIN_CONTENT,
     converter=Markdownify(),
     postprocess=(),

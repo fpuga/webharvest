@@ -34,6 +34,8 @@ class Dom:
 
     root: lxml_html.HtmlElement
     """The ``<html>`` element."""
+    url: str
+    """The page's final URL, after redirects."""
     base_url: str
     """What relative URLs resolve against: ``<base href>`` resolved against the page URL."""
     had_doctype: bool
@@ -55,7 +57,10 @@ def parse(html: str, url: str) -> Dom:
         doctype = source_doctype.group("doctype").encode() if source_doctype else b""
         root = lxml_html.document_fromstring(doctype + EMPTY_DOCUMENT, parser=_parser())
     return Dom(
-        root, base_url=_base_url(root, url), had_doctype=source_doctype is not None
+        root,
+        url=url,
+        base_url=_base_url(root, url),
+        had_doctype=source_doctype is not None,
     )
 
 

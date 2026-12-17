@@ -61,8 +61,8 @@ class BodyPlusDeclaredMetadata:
     """The body of ``body``, the metadata of ``bench/metadata.py``.
 
     It reads the HTML the runner gives, pre-passed in a ``+pp`` config; the
-    pre-pass leaves JSON-LD, ``<meta>``, ``<time>`` and links with a path as
-    they are, so the result is the one on the original HTML.
+    pre-pass leaves JSON-LD, ``<meta>`` and ``<time>`` as they are, and a link
+    made absolute keeps its path, so the result is the one on the original HTML.
     """
 
     body: Subject

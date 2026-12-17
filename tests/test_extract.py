@@ -5,8 +5,9 @@ import pytest
 from webharvest.convert import Converter
 from webharvest.diagnostics import Code
 from webharvest.dom import Dom, parse
-from webharvest.extract import DEFAULT_EXTRACTOR, DomStep, Extractor, MarkdownStep
+from webharvest.extract import DEFAULT_EXTRACTOR, Extractor, MarkdownStep
 from webharvest.main_content import DEFAULT_MAIN_CONTENT
+from webharvest.prepass import DomStep
 
 
 pytestmark = pytest.mark.unit
@@ -131,5 +132,29 @@ class TestDefaultExtractor:
     def test_an_empty_page_gives_empty_markdown(self):
         assert DEFAULT_EXTRACTOR.extract(parse("", URL)).markdown == ""
 
-    def test_has_no_pre_pass_or_post_processing_yet(self):
-        assert (DEFAULT_EXTRACTOR.prepass, DEFAULT_EXTRACTOR.postprocess) == ((), ())
+    def test_links_and_images_are_absolute(self):
+        page = (
+            '<main><p><a href="setup">Setup</a> <a href="#faq">FAQ</a></p>'
+            '<img src="/i/e.gif" alt="e"></main>'
+        )
+
+        extraction = DEFAULT_EXTRACTOR.extract(parse(page, URL))
+
+        assert extraction.markdown == (
+            "[Setup](https://example.com/setup) [FAQ](https://example.com/post#faq)"
+            "\n\n![e](https://example.com/i/e.gif)"
+        )
+
+    def test_text_less_markers_become_text(self):
+        page = (
+            "<main><table><tr><th>Feature</th><th>Diff</th></tr>"
+            '<tr><td>Lint</td><td><span class="icon--tick"></span></td></tr>'
+            "</table></main>"
+        )
+
+        extraction = DEFAULT_EXTRACTOR.extract(parse(page, URL))
+
+        assert "| Lint | ✓ |" in extraction.markdown
+
+    def test_has_no_post_processing(self):
+        assert DEFAULT_EXTRACTOR.postprocess == ()

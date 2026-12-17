@@ -14,7 +14,6 @@ from bench.extractors.python_libs import (
     Xberg,
 )
 from bench.extractors.rust import HTMD
-from bench.prepass import prepass
 from bench.runner import Config
 from webharvest.extract import DEFAULT_EXTRACTOR
 
@@ -35,8 +34,14 @@ TRAFILATURA_RECALL = Trafilatura(
 )
 
 
+EXTRACTOR_WITHOUT_PREPASS = replace(DEFAULT_EXTRACTOR, prepass=())
+"""``DEFAULT_EXTRACTOR`` minus its pre-pass, which a ``+pp`` config adds back.
+
+A config's subject never carries the pre-pass itself (``Config.subject``), so
+``scope-markdownify+pp`` runs exactly ``DEFAULT_EXTRACTOR``.
+"""
 PIPELINE_HTMD = ExtractorSubject(
-    "scope-htmd", replace(DEFAULT_EXTRACTOR, converter=HTMD)
+    "scope-htmd", replace(EXTRACTOR_WITHOUT_PREPASS, converter=HTMD)
 )
 """webharvest's pipeline with htmd as its converter (the ``scope-*`` ids predate "main content")."""
 MDREAM = Mdream()
@@ -60,10 +65,12 @@ plus defuddle, the best main-content extractor, one assertion behind mdream.
 """
 
 
-PIPELINE_MARKDOWNIFY = ExtractorSubject("scope-markdownify", DEFAULT_EXTRACTOR)
+PIPELINE_MARKDOWNIFY = ExtractorSubject("scope-markdownify", EXTRACTOR_WITHOUT_PREPASS)
 PIPELINE_PYTHON_CONVERTERS = (
     PIPELINE_MARKDOWNIFY,
-    ExtractorSubject("scope-xberg", replace(DEFAULT_EXTRACTOR, converter=Xberg())),
+    ExtractorSubject(
+        "scope-xberg", replace(EXTRACTOR_WITHOUT_PREPASS, converter=Xberg())
+    ),
 )
 """Converters that ship as Python packages, on the same main content as htmd (ticket 06).
 
@@ -77,17 +84,17 @@ codes of the configs before them keep their meaning.
 def offline_configs() -> list[Config]:
     """Every config that runs from the snapshots, in report order."""
     return [
-        Config(HARVEST_WEB, prepass=None),
-        Config(TRAFILATURA_2_3_1, prepass=None),
-        *(Config(subject, prepass=None) for subject in LOCAL_EXTRACTORS),
-        *(Config(subject, prepass=prepass) for subject in LOCAL_EXTRACTORS),
-        *(Config(subject, prepass=None, input=RENDERED) for subject in HEADLESS),
-        *(Config(subject, prepass=prepass, input=RENDERED) for subject in HEADLESS),
-        Config(BodyPlusMetadata(body=PIPELINE_HTMD), prepass=prepass),
-        *(Config(subject, prepass=prepass) for subject in PIPELINE_PYTHON_CONVERTERS),
+        Config(HARVEST_WEB, prepass=False),
+        Config(TRAFILATURA_2_3_1, prepass=False),
+        *(Config(subject, prepass=False) for subject in LOCAL_EXTRACTORS),
+        *(Config(subject, prepass=True) for subject in LOCAL_EXTRACTORS),
+        *(Config(subject, prepass=False, input=RENDERED) for subject in HEADLESS),
+        *(Config(subject, prepass=True, input=RENDERED) for subject in HEADLESS),
+        Config(BodyPlusMetadata(body=PIPELINE_HTMD), prepass=True),
+        *(Config(subject, prepass=True) for subject in PIPELINE_PYTHON_CONVERTERS),
         *(
-            Config(subject, prepass=prepass, input=RENDERED)
+            Config(subject, prepass=True, input=RENDERED)
             for subject in PIPELINE_PYTHON_CONVERTERS
         ),
-        Config(BodyPlusDeclaredMetadata(body=PIPELINE_MARKDOWNIFY), prepass=prepass),
+        Config(BodyPlusDeclaredMetadata(body=PIPELINE_MARKDOWNIFY), prepass=True),
     ]

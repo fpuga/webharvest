@@ -1,17 +1,19 @@
-"""webharvest's extraction pipeline as a bench subject.
+"""webharvest's extraction pipeline and pre-pass as the bench measures them.
 
 The ``scope-*`` configs are variants of webharvest's ``DEFAULT_EXTRACTOR``,
-built with ``dataclasses.replace`` in ``bench/configs.py``: the bench measures
-the package's own stages, not copies of them (ticket 06, §11).
+built with ``dataclasses.replace`` in ``bench/configs.py``, and every ``+pp``
+config runs webharvest's ``PREPASS_STEPS``: the bench measures the package's
+own stages, not copies of them (ticket 06, §11).
 """
 
-from collections.abc import Callable
-from dataclasses import dataclass
+from collections.abc import Callable, Iterable, Iterator
+from dataclasses import dataclass, replace
 
-from bench.model import Extraction, ExtractorError, Page
+from bench.model import Extraction, ExtractorError, Page, Subject
 from webharvest.convert import ConversionError
-from webharvest.dom import parse
+from webharvest.dom import parse, serialise
 from webharvest.extract import Extractor
+from webharvest.prepass import PREPASS_STEPS
 
 
 @dataclass(frozen=True)
@@ -28,15 +30,12 @@ class ExtractorSubject:
 
     @property
     def command(self) -> str:
-        """The stages in order: the steps by name, the other stages by their repr.
-
-        A step is a function, whose repr holds a memory address; its name is stable.
-        """
+        """The stages in order: the steps by name, the other stages by their repr."""
         stages = (
-            *(_step_name(step) for step in self.extractor.prepass),
+            *_step_names(self.extractor.prepass),
             repr(self.extractor.main_content),
             repr(self.extractor.converter),
-            *(_step_name(step) for step in self.extractor.postprocess),
+            *_step_names(self.extractor.postprocess),
         )
         return f"webharvest: {' → '.join(stages)}"
 
@@ -54,5 +53,61 @@ class ExtractorSubject:
         return Extraction(markdown=extraction.markdown)
 
 
-def _step_name(step: Callable) -> str:
-    return getattr(step, "__qualname__", repr(step))
+@dataclass(frozen=True)
+class Prepassed:
+    """``subject`` on the HTML after webharvest's pre-pass; named as ``subject``.
+
+    Its ``command`` lists the pre-pass steps by name, as ``ExtractorSubject``'s
+    does, then ``subject``'s command.
+    """
+
+    subject: Subject
+
+    @property
+    def name(self) -> str:
+        return self.subject.name
+
+    @property
+    def family(self) -> str:
+        return self.subject.family
+
+    @property
+    def command(self) -> str:
+        steps = " → ".join(_step_names(PREPASS_STEPS))
+        return f"webharvest pre-pass: {steps}; then {self.subject.command}"
+
+    def version(self) -> str:
+        return self.subject.version()
+
+    def extract(self, page: Page) -> Extraction:
+        return self.subject.extract(
+            replace(page, html=prepass_html(page.html, page.url))
+        )
+
+
+def prepass_html(html: str, url: str) -> str:
+    """Webharvest's pre-pass from HTML to HTML, for a subject that reads HTML."""
+    dom = parse(html, url)
+    for step in PREPASS_STEPS:
+        step(dom)
+    return serialise(dom)
+
+
+def with_prepass(subject: Subject) -> Subject:
+    """``subject`` with webharvest's pre-pass before it.
+
+    In an ``ExtractorSubject``, the steps become its pipeline's own pre-pass, so
+    the tree is parsed once, as in ``webharvest page``. Any other subject,
+    a derived one included, reads the pre-passed HTML.
+    """
+    if isinstance(subject, ExtractorSubject):
+        return replace(
+            subject, extractor=replace(subject.extractor, prepass=PREPASS_STEPS)
+        )
+    return Prepassed(subject)
+
+
+def _step_names(steps: Iterable[Callable]) -> Iterator[str]:
+    """Each step's name: a function's repr holds a memory address, its name is stable."""
+    for step in steps:
+        yield getattr(step, "__qualname__", repr(step))

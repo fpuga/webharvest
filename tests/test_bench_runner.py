@@ -1,7 +1,7 @@
 import hashlib
 import json
 import multiprocessing
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
 
@@ -10,30 +10,13 @@ from lxml import html as lxml_html
 
 from bench.corpus import Case
 from bench.model import Extraction, Page
-from bench.prepass import prepass
 from bench.runner import Config, StaleCacheError, rescore_live, run, run_one
+from tests.fakes import EchoSubject
 
 
 pytestmark = pytest.mark.integration
 
 PAGE_URL = "https://example.com/challenge"
-
-
-@dataclass
-class EchoSubject:
-    """Returns the HTML it was given as the Markdown body, and records it."""
-
-    name: str = "echo"
-    family: str = "full-page"
-    command: str = "echo"
-    seen: list[Page] = field(default_factory=list)
-
-    def version(self) -> str:
-        return "1"
-
-    def extract(self, page: Page) -> Extraction:
-        self.seen.append(page)
-        return Extraction(markdown=page.html)
 
 
 def snapshot(root: Path, case_id: str, html: str) -> None:
@@ -49,11 +32,12 @@ def case(case_id: str, expect: dict) -> Case:
 
 
 class TestEmptySnapshot:
-    def test_empty_body_is_scored_with_the_pre_pass(self, tmp_path):
+    def test_empty_body_is_scored_with_the_pre_pass(
+        self, tmp_path, echo_subject: EchoSubject
+    ):
         # An AWS WAF 202 challenge may have an empty body.
         snapshot(tmp_path / "snapshots", "waf", "")
-        subject = EchoSubject()
-        config = Config(subject, prepass=prepass)
+        config = Config(echo_subject, prepass=True)
 
         outcome = run_one(
             config,
@@ -62,9 +46,10 @@ class TestEmptySnapshot:
             snapshots=tmp_path / "snapshots",
         )
 
-        assert (outcome.status, outcome.output_chars) == ("ok", 0)
+        assert outcome.status == "ok"
         assert [a["outcome"] for a in outcome.assertions] == ["pass"]
-        assert subject.seen[0].html == ""
+        # The pre-pass parses it as webharvest does: an empty document.
+        assert echo_subject.calls[0].html == "<html><body></body></html>"
 
 
 def ceiling_record(case_id: str, markdown: str, assertions: list[dict]) -> dict:
@@ -118,7 +103,7 @@ class TestRescoreLive:
 
 
 SHARED_PARSER = lxml_html.HTMLParser(encoding="utf-8")
-"""Module-level, like ``bench/prepass.py``'s and readability-lxml's parsers."""
+"""Module-level, like readability-lxml's and trafilatura's parsers."""
 
 
 @dataclass
@@ -151,7 +136,7 @@ def run_shared_parser_pool(root: Path) -> None:
     for case_id in ids:
         snapshot(root / "snapshots", case_id, "<p>page</p>")
     run(
-        [Config(SharedParserSubject(), prepass=None)],
+        [Config(SharedParserSubject(), prepass=False)],
         [case(case_id, {}) for case_id in ids],
         jobs=8,
         run_task=partial(

@@ -31,6 +31,11 @@ class TestParse:
 
         assert parse(html, URL).root.findtext("body/p") == "Hi"
 
+    def test_keeps_the_page_url(self):
+        html = '<html><head><base href="/v2/"></head><body><p>x</p></body></html>'
+
+        assert parse(html, URL).url == URL
+
     def test_the_base_url_is_the_page_url_without_a_base_element(self):
         assert parse("<p>x</p>", URL).base_url == URL
 

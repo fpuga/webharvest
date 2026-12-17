@@ -4,7 +4,8 @@ import re
 
 import pytest
 
-from tests.fakes import FakeConverter, FakeFetcher
+from bench.model import Page
+from tests.fakes import EchoSubject, FakeConverter, FakeFetcher
 from tests.helpers import html_response, http_response
 from webharvest.convert import ConversionError
 from webharvest.diagnostics import Code, Diagnostic
@@ -87,3 +88,10 @@ def test_the_fake_converter_raises_once_told_to_fail(fake_converter: FakeConvert
     with pytest.raises(ConversionError, match="too deep"):
         fake_converter.convert("<p>Hi</p>")
     assert fake_converter.calls == ["<p>Hi</p>"]
+
+
+def test_the_echo_subject_returns_the_html_it_was_given(echo_subject: EchoSubject):
+    page = Page("case", "https://example.org/", "<p>Hi</p>")
+
+    assert echo_subject.extract(page).markdown == "<p>Hi</p>"
+    assert echo_subject.calls == [page]
