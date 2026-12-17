@@ -49,18 +49,32 @@ def code_language(pre: Tag) -> str:
     return ""
 
 
+class _ImagesKept(markdownify.MarkdownConverter):
+    """markdownify's converter, writing every image as ``![alt](src "title")``.
+
+    markdownify writes an image in a heading, or in a table cell but not as the
+    cell's own child, as its alt alone: a loss, and an image saved under
+    ``<slug>.images/`` that nothing links (ticket 28). Markdown holds an image
+    anywhere text goes, so the image is kept wherever it is.
+    """
+
+    def convert_img(self, el: Tag, text: str, parent_tags: set[str]) -> str:
+        # "_inline" is markdownify's mark for a heading's or table cell's content.
+        # Its stub leaves out the convert_* methods its README documents overriding.
+        return super().convert_img(el, text, parent_tags - {"_inline"})  # ty: ignore[missing-attribute]
+
+
 @dataclass(frozen=True)
 class Markdownify:
     """markdownify, with markitdown's cleanup and ticket 06's options.
 
-    Scripts and styles are dropped, and a code block's language is read with
-    ``code_language``. bs4 parses with ``"html.parser"`` only: lxml parsers
-    belong to ``webharvest.dom``.
+    Scripts and styles are dropped, a code block's language is read with
+    ``code_language``, and every image is written as an image (``_ImagesKept``).
+    bs4 parses with ``"html.parser"`` only: lxml parsers belong to
+    ``webharvest.dom``.
     """
 
     heading_style: str = markdownify.ATX
-    keep_inline_images_in: tuple[str, ...] = ("td", "th")
-    """Where images stay images; elsewhere in an inline context they become their alt."""
 
     @property
     def label(self) -> str:
@@ -70,10 +84,8 @@ class Markdownify:
         soup = BeautifulSoup(html, "html.parser")
         for element in soup(list(REMOVED_TAGS)):
             element.extract()
-        converter = markdownify.MarkdownConverter(
-            heading_style=self.heading_style,
-            keep_inline_images_in=list(self.keep_inline_images_in),
-            code_language_callback=code_language,
+        converter = _ImagesKept(
+            heading_style=self.heading_style, code_language_callback=code_language
         )
         # markdownify recurses over the DOM: a deeply nested page exceeds the limit.
         try:

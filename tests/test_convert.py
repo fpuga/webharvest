@@ -65,11 +65,20 @@ class TestMarkdownify:
 
         assert "![yes](/yes.gif)" in Markdownify().convert(html)
 
-    def test_images_in_other_inline_contexts_keep_their_alt_only(self):
-        # markdownify's default outside keep_inline_images_in: a heading keeps the alt.
+    def test_an_image_deeper_in_a_table_cell_is_kept(self):
+        # ApexSQL KB (corpus): markdownify alone writes only the alt of an image
+        # that is not the cell's own child (ticket 28).
+        html = (
+            "<table><tr><th>Switch</th></tr>"
+            '<tr><td><div><img src="/tip.png" alt="Tip"></div> Use quotes</td></tr></table>'
+        )
+
+        assert "| ![Tip](/tip.png) Use quotes |" in Markdownify().convert(html)
+
+    def test_an_image_in_a_heading_is_kept(self):
         html = '<h3><img src="/logo.png" alt="Logo"> Title</h3>'
 
-        assert Markdownify().convert(html) == "### Logo Title"
+        assert Markdownify().convert(html) == "### ![Logo](/logo.png) Title"
 
     def test_a_code_block_is_fenced_with_its_declared_language(self):
         html = '<pre><code class="language-sql">SELECT 1;</code></pre>'
