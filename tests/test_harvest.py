@@ -28,9 +28,13 @@ PAGE = (
 WEBHARVEST = version("webharvest")
 
 
-def run(fetcher: FakeFetcher, out_dir: Path, *urls: str) -> Manifest:
+def run(
+    fetcher: FakeFetcher, out_dir: Path, *urls: str, download_images: bool = False
+) -> Manifest:
     return harvest(
-        HarvestRequest(urls=urls or (URL,), out_dir=out_dir),
+        HarvestRequest(
+            urls=urls or (URL,), out_dir=out_dir, download_images=download_images
+        ),
         fetcher=fetcher,
         renderer=None,
     )
@@ -256,6 +260,108 @@ class TestFailedAndSkippedPages:
         assert record["diagnostics"] == [
             {"code": "no_content", "detail": "markdownify: too deep"}
         ]
+
+
+IMAGES = "example.com-docs-intro.images"
+PNG = b"\x89PNG\r\n\x1a\n"
+DATA_PNG = "data:image/png;base64,iVBORw0KGgo="
+DIAGRAM = "https://example.com/i/diagram.png"
+
+
+def body_of(path: Path) -> str:
+    return path.read_text(encoding="utf-8").split("---\n", 2)[2]
+
+
+def page_with_images(*images: str) -> str:
+    return f"<html><body><main><p>Text.</p>{''.join(images)}</main></body></html>"
+
+
+class TestImages:
+    def test_a_data_image_is_saved_without_the_download_option(
+        self, fake_fetcher, tmp_path
+    ):
+        page = page_with_images(f'<p><img src="{DATA_PNG}" alt="Chart"></p>')
+        fake_fetcher.site(ROOT, {"/docs/intro": page})
+
+        run(fake_fetcher, tmp_path)
+
+        assert body_of(tmp_path / FILE) == (
+            f"\nText.\n\n![Chart]({IMAGES}/01-image.png)\n"
+        )
+        assert (tmp_path / IMAGES / "01-image.png").read_bytes() == PNG
+
+    def test_a_web_image_stays_a_link_without_the_download_option(
+        self, fake_fetcher, tmp_path
+    ):
+        page = page_with_images('<p><img src="/i/diagram.png" alt="Diagram"></p>')
+        fake_fetcher.site(ROOT, {"/docs/intro": page})
+
+        run(fake_fetcher, tmp_path)
+
+        assert body_of(tmp_path / FILE).endswith(f"![Diagram]({DIAGRAM})\n")
+        assert DIAGRAM not in fake_fetcher.calls
+        assert not (tmp_path / IMAGES).exists()
+
+    def test_a_web_image_is_downloaded_with_the_download_option(
+        self, fake_fetcher, tmp_path
+    ):
+        page = page_with_images(
+            f'<p><img src="{DATA_PNG}"></p><p><img src="/i/diagram.png" alt="Diagram"></p>'
+        )
+        fake_fetcher.site(
+            ROOT,
+            {
+                "/docs/intro": page,
+                "/i/diagram.png": http_response(
+                    DIAGRAM, PNG, headers={"content-type": "image/png"}
+                ),
+            },
+        )
+
+        run(fake_fetcher, tmp_path, download_images=True)
+
+        assert body_of(tmp_path / FILE).endswith(
+            f'![Diagram]({IMAGES}/02-diagram.png "{DIAGRAM}")\n'
+        )
+        assert sorted(path.name for path in (tmp_path / IMAGES).iterdir()) == [
+            "01-image.png",
+            "02-diagram.png",
+        ]
+
+    def test_a_failed_download_keeps_the_link_and_the_page_harvested(
+        self, fake_fetcher, tmp_path
+    ):
+        page = page_with_images('<p><img src="/i/diagram.png" alt="Diagram"></p>')
+        fake_fetcher.site(ROOT, {"/docs/intro": page})
+        fake_fetcher.respond(html_response(DIAGRAM, status=404))
+
+        run(fake_fetcher, tmp_path, download_images=True)
+
+        [record] = pages(tmp_path)
+        assert (record["outcome"], record["file"]) == ("harvested", FILE)
+        assert record["diagnostics"] == [
+            {
+                "code": "image_download_failed",
+                "detail": "1 image not saved: HTTP 404 (Not Found)",
+            }
+        ]
+        assert frontmatter(tmp_path / FILE)["diagnostics"] == ["image_download_failed"]
+        assert body_of(tmp_path / FILE).endswith(f"![Diagram]({DIAGRAM})\n")
+
+    def test_a_page_that_fails_after_its_images_were_saved_leaves_none(
+        self, fake_fetcher, fake_converter, tmp_path, monkeypatch
+    ):
+        fake_converter.fail("markdownify: too deep")
+        extractor = dataclasses.replace(DEFAULT_EXTRACTOR, converter=fake_converter)
+        monkeypatch.setattr(harvest_module, "DEFAULT_EXTRACTOR", extractor)
+        fake_fetcher.site(
+            ROOT, {"/docs/intro": page_with_images(f'<img src="{DATA_PNG}">')}
+        )
+
+        run(fake_fetcher, tmp_path)
+
+        assert pages(tmp_path)[0]["outcome"] == "failed"
+        assert sorted(path.name for path in tmp_path.iterdir()) == ["manifest.json"]
 
 
 class TestSeveralUrls:

@@ -38,3 +38,7 @@ class TestValidation:
     def test_a_request_needs_a_url(self):
         with pytest.raises(InvalidRequestError, match="no URL"):
             HarvestRequest(urls=(), out_dir=OUT_DIR)
+
+
+def test_images_are_not_downloaded_unless_asked():
+    assert HarvestRequest(urls=(URL,), out_dir=OUT_DIR).download_images is False

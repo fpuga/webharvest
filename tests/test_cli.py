@@ -20,6 +20,7 @@ PAGE = "<html><body><main><h1>Intro</h1><p>Hello.</p></main></body></html>"
 @pytest.fixture(autouse=True)
 def env(monkeypatch):
     monkeypatch.delenv("WEBHARVEST_LOG_LEVEL", raising=False)
+    monkeypatch.delenv("WEBHARVEST_DOWNLOAD_IMAGES", raising=False)
 
 
 @pytest.fixture
@@ -232,6 +233,74 @@ class TestLogLevel:
         assert site.log == []
 
 
+PNG = b"\x89PNG\r\n\x1a\n"
+
+
+@pytest.fixture
+def illustrated(httpserver: HTTPServer) -> HTTPServer:
+    """A local site with a page at ``/post`` whose image is ``/diagram.png``."""
+    httpserver.expect_request("/post").respond_with_data(
+        '<main><p>Text.</p><p><img src="/diagram.png" alt="Diagram"></p></main>',
+        content_type="text/html; charset=utf-8",
+    )
+    httpserver.expect_request("/diagram.png").respond_with_data(
+        PNG, content_type="image/png"
+    )
+    return httpserver
+
+
+def downloaded(out_dir: Path) -> list[str]:
+    images = out_dir / "localhost-post.images"
+    return sorted(path.name for path in images.iterdir()) if images.is_dir() else []
+
+
+def requested(server: HTTPServer) -> list[str]:
+    return [request.path for request, _ in server.log]
+
+
+class TestDownloadImages:
+    def test_web_images_are_not_downloaded_by_default(self, illustrated, tmp_path):
+        assert page(tmp_path, illustrated.url_for("/post")) == ExitCode.SUCCESS
+
+        assert requested(illustrated) == ["/post"]
+        assert downloaded(tmp_path) == []
+
+    def test_the_flag_downloads_them(self, illustrated, tmp_path):
+        options = ("--download-images",)
+
+        assert page(tmp_path, illustrated.url_for("/post"), options=options) == 0
+
+        assert requested(illustrated) == ["/post", "/diagram.png"]
+        assert downloaded(tmp_path) == ["01-diagram.png"]
+
+    def test_the_env_var_downloads_them(self, illustrated, tmp_path, monkeypatch):
+        monkeypatch.setenv("WEBHARVEST_DOWNLOAD_IMAGES", "1")
+
+        assert page(tmp_path, illustrated.url_for("/post")) == 0
+
+        assert downloaded(tmp_path) == ["01-diagram.png"]
+
+    def test_the_negative_flag_beats_the_env_var(
+        self, illustrated, tmp_path, monkeypatch
+    ):
+        monkeypatch.setenv("WEBHARVEST_DOWNLOAD_IMAGES", "true")
+        options = ("--no-download-images",)
+
+        assert page(tmp_path, illustrated.url_for("/post"), options=options) == 0
+
+        assert downloaded(tmp_path) == []
+
+    def test_an_invalid_env_var_is_a_configuration_error(
+        self, illustrated, tmp_path, monkeypatch, capsys
+    ):
+        monkeypatch.setenv("WEBHARVEST_DOWNLOAD_IMAGES", "maybe")
+
+        assert page(tmp_path, illustrated.url_for("/post")) == ExitCode.ANOMALY
+
+        assert "invalid WEBHARVEST_DOWNLOAD_IMAGES 'maybe'" in capsys.readouterr().err
+        assert illustrated.log == []
+
+
 def _help(capsys, *command: str) -> str:
     with pytest.raises(SystemExit) as exc:
         cli.main([*command, "--help"])
@@ -247,6 +316,9 @@ class TestHelp:
         assert "--log-level LEVEL" in out
         assert "WEBHARVEST_LOG_LEVEL" in out
         assert "default: warning" in out
+        assert "--[no-]download-images" in out
+        assert "WEBHARVEST_DOWNLOAD_IMAGES" in out
+        assert "default: off" in out
 
     @pytest.mark.parametrize("command", [(), ("page",)])
     def test_documents_every_exit_code(self, capsys, command):
@@ -267,6 +339,7 @@ class TestHelp:
             "challenge",
             "no_content",
             "unsupported_content_type",
+            "image_download_failed",
         ):
             assert f"  {code}  " in diagnostics, code
 
@@ -275,6 +348,13 @@ class TestHelp:
         out = _help(capsys, *command)
         for name in ("manifest.json", "<slug>.md", "final_url", "fetched_at"):
             assert name in out, name
+
+    @pytest.mark.parametrize("command", [(), ("page",)])
+    def test_documents_the_images_folder(self, capsys, command):
+        out = " ".join(_help(capsys, *command).split())
+        images = out.split("output, in --out-dir DIR:")[1].split("<slug>.images/ ")[1]
+        for fact in ("NN-<basename>", "data:", "--download-images", "title"):
+            assert fact in images, fact
 
     @pytest.mark.parametrize("command", [(), ("page",)])
     def test_lists_the_frontmatter_fields_in_order(self, capsys, command):

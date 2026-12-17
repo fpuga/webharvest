@@ -18,6 +18,7 @@ from webharvest.extract import DEFAULT_EXTRACTOR, Extraction
 from webharvest.fetch import Fetcher, FetchError, Response, url_problem
 from webharvest.frontmatter import Frontmatter
 from webharvest.gate import gate
+from webharvest.images import ImageSink
 from webharvest.manifest import Manifest, Outcome, PageRecord, RunInfo
 from webharvest.metadata import Metadata
 from webharvest.output import OutputDir
@@ -38,6 +39,8 @@ class HarvestRequest:
 
     urls: tuple[str, ...]
     out_dir: Path
+    download_images: bool = False
+    """Download the web images of each page; its ``data:`` images are always saved."""
 
     def __post_init__(self) -> None:
         if not self.urls:
@@ -65,13 +68,15 @@ def harvest(
     manifest = Manifest(records=(), run=run)
     out.write_manifest(manifest)
     for queued in Frontier(request.urls):
-        page = _harvest_page(queued, fetcher, out)
+        page = _harvest_page(queued, request, fetcher, out)
         manifest = replace(manifest, records=(*manifest.records, page))
         out.write_manifest(manifest)
     return manifest
 
 
-def _harvest_page(queued: QueuedUrl, fetcher: Fetcher, out: OutputDir) -> PageRecord:
+def _harvest_page(
+    queued: QueuedUrl, request: HarvestRequest, fetcher: Fetcher, out: OutputDir
+) -> PageRecord:
     fetched_at = _now()
     try:
         response = fetcher.fetch(queued.url)
@@ -79,12 +84,17 @@ def _harvest_page(queued: QueuedUrl, fetcher: Fetcher, out: OutputDir) -> PageRe
         return _record(queued, None, Outcome.FAILED, (error.diagnostic,))
     if blocked := gate(response):
         return _record(queued, response, _gated_outcome(blocked), blocked)
-    extraction = _extract(response)
+    # The page's images are saved while it is extracted, under its slug.
+    files = out.page_files(
+        response.final_url, fetcher=fetcher, download_images=request.download_images
+    )
+    extraction = _extract(response, files.images)
     diagnostics = extraction.diagnostics
     if any(diagnostic.code is Code.NO_CONTENT for diagnostic in diagnostics):
+        files.discard()
         return _record(queued, response, Outcome.FAILED, diagnostics)
     record = _record(queued, response, Outcome.HARVESTED, diagnostics)
-    file = out.write_page(
+    file = files.write(
         _frontmatter(record, extraction, fetched_at), extraction.markdown
     )
     return replace(record, file=file)
@@ -96,7 +106,7 @@ def _gated_outcome(diagnostics: tuple[Diagnostic, ...]) -> Outcome:
     return Outcome.FAILED
 
 
-def _extract(response: Response) -> Extraction:
+def _extract(response: Response, images: ImageSink) -> Extraction:
     """The page's content, by the pipeline its media type calls for: HTML's today.
 
     A page the converter cannot convert has no content: ``no_content`` with the
@@ -104,7 +114,7 @@ def _extract(response: Response) -> Extraction:
     """
     html = decode(response.body, response.headers.get("content-type", ""))
     try:
-        return DEFAULT_EXTRACTOR.extract(parse(html, response.final_url))
+        return DEFAULT_EXTRACTOR.extract(parse(html, response.final_url), images=images)
     except ConversionError as error:
         return Extraction(
             markdown="",

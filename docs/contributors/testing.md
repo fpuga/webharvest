@@ -27,7 +27,7 @@ Tests are grouped by the module they test and, within it, by topic. When a modul
 - `tests/test_<module>_<topic>.py` holds the tests of one topic of the same module that need another tier than the rest, such as `tests/test_dom_threads.py` (`integration`: it spawns a process, while `test_dom.py` is `unit`) or `tests/test_output_slug.py` (`unit`: slugs are pure, while `test_output.py` writes files).
 - `tests/test_bench_<module>.py` tests `bench/<module>.py`.
 - `tests/fakes.py`: in-memory fakes for the Protocol ports, which record their calls, such as `FakeFetcher`, and for the bench's `Subject` (`EchoSubject`). Their own promises are tested in `tests/test_fakes.py`.
-- `tests/helpers.py`: fixture loaders, value builders (`load_fixture(pattern, name)`, `http_response`, `html_response`, `challenge_response`) and the raw-socket helpers for network failures.
+- `tests/helpers.py`: fixture loaders, value builders such as `Response`s, and the raw-socket helpers for network failures.
 - `tests/fixtures/<pattern>/*.html`: minimal, hand-reduced HTML per failure pattern. Never full third-party pages.
 - `tests/conftest.py` holds only the tier hook and shared fixtures, among them one per fake.
 
@@ -65,7 +65,7 @@ Use the script entrypoint from the repository root:
 
 ## Fakes and mocks
 
-- Code that uses a port is tested with that port's fake from `tests/fakes.py`, through its fixture (`fake_fetcher`, `fake_converter`). A fake returns what the test programmed and records `calls`.
+- Code that uses a port is tested with that port's fake from `tests/fakes.py`, through its fixture in `tests/conftest.py`, named `fake_<port>`. A fake returns what the test programmed and records `calls`.
 - What happens to a page (fetch, gate, extraction, output, manifest) is tested through the `harvest` seam, with `fake_fetcher` and `tmp_path` (`tests/test_harvest.py`, `integration` because it writes files). `harvest` takes no extractor (ticket 06, §10): a test that needs another one, such as a converter that fails, replaces `webharvest.harvest.DEFAULT_EXTRACTOR` with `monkeypatch`, built from a fake.
 - A fake fails the test (`pytest.fail`) when it is asked for something nobody programmed, such as a URL `FakeFetcher` has no answer for. That is not an exception the code under test can catch.
 - Never `unittest.mock` a port: use its fake. `monkeypatch` or `pytest-mock` only for what is not a port, such as an environment variable.

@@ -10,54 +10,57 @@ This document describes only what exists in `src/webharvest/`. `./scripts/lint.s
 harvest(request: HarvestRequest, *, fetcher: Fetcher, renderer: None) -> Manifest
 ```
 
-- `cli.py` turns flags and environment variables into a `HarvestRequest(urls, out_dir)`. The request validates itself on construction and raises `InvalidRequestError` before any I/O.
+- `cli.py` turns flags and environment variables into a `HarvestRequest(urls, out_dir, download_images)`. The request validates itself on construction and raises `InvalidRequestError` before any I/O.
 - `cli.py` builds the `HttpxFetcher`, calls `harvest` and prints `summary(manifest, manifest_path(out_dir))`. It returns `exit_code_for(manifest.records)`.
 - `harvest` writes the output directory itself, through `OutputDir`. It writes `manifest.json` before the first fetch and again after each page, so an interrupted run keeps what was done. It returns the same `Manifest(records, run)` it wrote last.
 - `renderer` is typed `None` until the render slice ([ticket 29](../../.scratch/harvester-v2/issues/29-render-escalation.md)).
 
 ## Per page
 
-`Frontier` (the requested URLs, each once) → `fetcher.fetch` → `gate` → `decode` → `parse` → `DEFAULT_EXTRACTOR.extract` → `OutputDir.write_page`.
+`Frontier` (the requested URLs, each once) → `fetcher.fetch` → `gate` → `OutputDir.page_files` → `decode` → `parse` → `DEFAULT_EXTRACTOR.extract` → `PageFiles.write`.
 
+- `page_files` takes the slug of the final URL before the extraction, because the page's images are saved while it is extracted and share the slug with its Markdown file. It builds the page's `DirectoryImageSink` with the `fetcher` `harvest` received.
 - A `FetchError` ends the page as `failed`, with its diagnostic.
 - A gate diagnostic ends it as `skipped` (`unsupported_content_type`) or `failed` (any other).
-- An extraction with `no_content` ends it as `failed`, and every other extraction is `harvested` and written.
+- An extraction with `no_content` ends it as `failed`: `PageFiles.discard` removes the images saved for it and frees its slug. Every other extraction is `harvested` and written.
 
 ## The extraction pipeline
 
-`Extractor(prepass, main_content, converter, postprocess)` in `extract.py`. Its `extract(dom)` reads the page's metadata (`read_metadata`, with its own main content) from the untouched tree, runs the pre-pass steps on it, selects the main content, converts it, runs the post-processing steps on the Markdown and reports `no_content` when nothing is left. `DEFAULT_EXTRACTOR` has the pre-pass `PREPASS_STEPS`, `DEFAULT_MAIN_CONTENT`, `Markdownify`, and no post-processing steps yet. The bench builds its variants from it with `dataclasses.replace`, without the pre-pass, which every `+pp` config adds back ([bench/README.md](../../bench/README.md#how-it-works)).
+`Extractor(prepass, main_content, converter, postprocess)` in `extract.py`. Its `extract(dom, *, images)` reads the page's metadata (`read_metadata`, with its own main content) from the untouched tree, runs the pre-pass steps on it, selects the main content, asks the `ImageSink` it is given about each image of the main content (`localise_images`), converts it, runs the post-processing steps on the Markdown and reports `no_content` when nothing is left. `DEFAULT_EXTRACTOR` has the pre-pass `PREPASS_STEPS`, `DEFAULT_MAIN_CONTENT`, `Markdownify`, and no post-processing steps yet. The bench builds its variants from it with `dataclasses.replace`, without the pre-pass, which every `+pp` config adds back ([bench/README.md](../../bench/README.md#how-it-works)).
 
 ## Ports
 
-| Port                       | Interface                                                        | Adapters                                                                              |
-| -------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `Fetcher` (`fetch.py`)     | `fetch(url) -> Response`; raises `FetchError` without a response | `HttpxFetcher`; `FakeFetcher` (tests)                                                 |
-| `Converter` (`convert.py`) | `convert(html) -> str` and `label`; raises `ConversionError`     | `Markdownify`; `FakeConverter` (tests); bench `SubprocessConverter` (`HTMD`), `Xberg` |
+| Port                       | Interface                                                         | Adapters                                                                              |
+| -------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `Fetcher` (`fetch.py`)     | `fetch(url) -> Response`; raises `FetchError` without a response  | `HttpxFetcher`; `FakeFetcher` (tests)                                                 |
+| `ImageSink` (`images.py`)  | `localise(src, index) -> str`, total; raises `ImageDownloadError` | `DirectoryImageSink`; `FakeImageSink` (tests); bench `KeepSources`                    |
+| `Converter` (`convert.py`) | `convert(html) -> str` and `label`; raises `ConversionError`      | `Markdownify`; `FakeConverter` (tests); bench `SubprocessConverter` (`HTMD`), `Xberg` |
 
 Which I/O gets a port, and who builds each adapter, is in [Python code guidelines](python-code-guidelines.md#architecture--layering). A change that would need a second kind of output, such as stdout, an archive or an in-memory directory for the bench, is the trigger to make `OutputDir` a port that `cli.py` builds and passes in (decided in [ticket 37](../../.scratch/harvester-v2/issues/37-code-docs-coherence.md)).
 
 ## Module map
 
-| Module            | What it holds                                                                                      |
-| ----------------- | -------------------------------------------------------------------------------------------------- |
-| `cli.py`          | The composition root: arguments, `--help`, adapters, printing, exit codes.                         |
-| `config.py`       | `Settings` and the precedence flag > environment variable > default.                               |
-| `exit_code.py`    | `ExitCode` and `exit_code_for(records)`.                                                           |
-| `harvest.py`      | The seam: `HarvestRequest`, `harvest`, the per-page flow and outcomes.                             |
-| `crawl.py`        | `Frontier` and `QueuedUrl`: the URLs a harvest visits, in order, each once.                        |
-| `fetch.py`        | The `Fetcher` port, `Response`, `FetchError`, `HttpxFetcher` and `url_problem`.                    |
-| `gate.py`         | `gate(response)`: whether a response holds a page to extract.                                      |
-| `decode.py`       | `decode(body, content_type)`: bytes to text, as a browser would decode them.                       |
-| `dom.py`          | `Dom`, `parse`, `serialise` and `visible_text`; the only module that creates lxml parsers.         |
-| `url.py`          | `resolve(base, url)`: a URL resolved as RFC 3986 and browsers do.                                  |
-| `extract.py`      | `Extractor`, `Extraction` and `DEFAULT_EXTRACTOR`.                                                 |
-| `prepass.py`      | `DomStep` and `PREPASS_STEPS`: text-less markers as text, hidden content shown, URLs absolute.     |
-| `main_content.py` | `MainContent` and `Selection`: the part of the page that is converted.                             |
-| `convert.py`      | The `Converter` port, `Markdownify` and `code_language`.                                           |
-| `metadata.py`     | `Metadata` and `read_metadata`: what the page declares about itself.                               |
-| `dates.py`        | `read_date`, `iso_8601` and `timestamp`: dates as a page declares them and webharvest writes them. |
-| `diagnostics.py`  | `Code`, the closed list of diagnostic codes, and `Diagnostic`.                                     |
-| `manifest.py`     | `Manifest`, `PageRecord`, `Outcome`, `Origin`, `RunInfo` and their JSON.                           |
-| `frontmatter.py`  | `Frontmatter`: the YAML block at the top of a page's Markdown file.                                |
-| `output.py`       | `OutputDir`, `slug` and `manifest_path`: the files a harvest writes.                               |
-| `summary.py`      | `summary(manifest, manifest_path)`: the stdout summary.                                            |
+| Module            | What it holds                                                                                           |
+| ----------------- | ------------------------------------------------------------------------------------------------------- |
+| `cli.py`          | The composition root: arguments, `--help`, adapters, printing, exit codes.                              |
+| `config.py`       | `Settings` and the precedence flag > environment variable > default.                                    |
+| `exit_code.py`    | `ExitCode` and `exit_code_for(records)`.                                                                |
+| `harvest.py`      | The seam: `HarvestRequest`, `harvest`, the per-page flow and outcomes.                                  |
+| `crawl.py`        | `Frontier` and `QueuedUrl`: the URLs a harvest visits, in order, each once.                             |
+| `fetch.py`        | The `Fetcher` port, `Response`, `FetchError`, `HttpxFetcher` and `url_problem`.                         |
+| `gate.py`         | `gate(response)`: whether a response holds a page to extract.                                           |
+| `decode.py`       | `decode(body, content_type)`: bytes to text, as a browser would decode them.                            |
+| `dom.py`          | `Dom`, `parse`, `serialise` and `visible_text`; the only module that creates lxml parsers.              |
+| `url.py`          | `resolve(base, url)`: a URL resolved as RFC 3986 and browsers do.                                       |
+| `extract.py`      | `Extractor`, `Extraction` and `DEFAULT_EXTRACTOR`.                                                      |
+| `prepass.py`      | `DomStep` and `PREPASS_STEPS`: text-less markers as text, hidden content shown, URLs absolute.          |
+| `main_content.py` | `MainContent` and `Selection`: the part of the page that is converted.                                  |
+| `images.py`       | The `ImageSink` port, `ImageDownloadError` and `localise_images`: the body-image stage.                 |
+| `convert.py`      | The `Converter` port, `Markdownify` and `code_language`.                                                |
+| `metadata.py`     | `Metadata` and `read_metadata`: what the page declares about itself.                                    |
+| `dates.py`        | `read_date`, `iso_8601` and `timestamp`: dates as a page declares them and webharvest writes them.      |
+| `diagnostics.py`  | `Code`, the closed list of diagnostic codes, and `Diagnostic`.                                          |
+| `manifest.py`     | `Manifest`, `PageRecord`, `Outcome`, `Origin`, `RunInfo` and their JSON.                                |
+| `frontmatter.py`  | `Frontmatter`: the YAML block at the top of a page's Markdown file.                                     |
+| `output.py`       | `OutputDir`, `PageFiles`, `DirectoryImageSink`, `slug` and `manifest_path`: the files a harvest writes. |
+| `summary.py`      | `summary(manifest, manifest_path)`: the stdout summary.                                                 |

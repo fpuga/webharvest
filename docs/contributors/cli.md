@@ -22,6 +22,7 @@ The CLI is built with `argparse`. The entry point is `webharvest.cli:main(argv: 
   - If all parameters are optional, use options for all.
   - An exception decided by the output contract ([ticket 04](../../.scratch/harvester-v2/issues/04-output-contract.md)): `--out-dir` is a required option, not a positional.
 - Every option that can also come from the environment has a `WEBHARVEST_<OPTION>` variable. The precedence is flag > environment variable > default, documented in `--help`.
+- A yes/no option is a pair, `--<option>` and `--no-<option>` (`argparse.BooleanOptionalAction`), so that the flag can override its variable either way. The values a yes/no variable accepts are in `config.py` and documented in `--help`.
 - Secrets are never accepted as flags.
 - Validation that needs no network runs before any network work, so `--help` or a wrong option never triggers I/O.
 

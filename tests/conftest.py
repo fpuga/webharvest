@@ -2,7 +2,7 @@ import os
 
 import pytest
 
-from tests.fakes import EchoSubject, FakeConverter, FakeFetcher
+from tests.fakes import EchoSubject, FakeConverter, FakeFetcher, FakeImageSink
 
 
 TIERS = ("unit", "cli", "integration", "network")
@@ -48,6 +48,11 @@ def fake_converter() -> FakeConverter:
 @pytest.fixture
 def fake_fetcher() -> FakeFetcher:
     return FakeFetcher()
+
+
+@pytest.fixture
+def fake_image_sink() -> FakeImageSink:
+    return FakeImageSink()
 
 
 @pytest.fixture

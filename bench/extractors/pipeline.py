@@ -25,8 +25,20 @@ from webharvest.prepass import PREPASS_STEPS
 
 
 @dataclass(frozen=True)
+class KeepSources:
+    """The bench's ``ImageSink``: every image keeps its ``src``, nothing is saved.
+
+    The bench scores the Markdown against absolute image URLs (``images``
+    assertions), and has no output directory to save into.
+    """
+
+    def localise(self, src: str, index: int) -> str:  # noqa: ARG002  (the ImageSink signature)
+        return src
+
+
+@dataclass(frozen=True)
 class ExtractorSubject:
-    """``parse`` the page and run ``extractor`` on it.
+    """``parse`` the page and run ``extractor`` on it, with ``KeepSources``.
 
     The only place where webharvest's ``ConversionError`` becomes the bench's
     ``ExtractorError``.
@@ -62,7 +74,9 @@ class ExtractorSubject:
 
     def extract(self, page: Page) -> Extraction:
         try:
-            extraction = self.extractor.extract(parse(page.html, page.url))
+            extraction = self.extractor.extract(
+                parse(page.html, page.url), images=KeepSources()
+            )
         except ConversionError as error:
             raise ExtractorError(str(error)) from error
         if not self.metadata:

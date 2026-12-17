@@ -15,6 +15,7 @@ from tests.helpers import html_response
 from webharvest.convert import ConversionError
 from webharvest.diagnostics import Code, Diagnostic
 from webharvest.fetch import FetchError, Response
+from webharvest.images import ImageDownloadError
 
 
 SITE_FILES = ("/robots.txt", "/sitemap.xml")
@@ -85,6 +86,32 @@ class FakeFetcher:
             pytest.fail(f"FakeFetcher: no answer programmed for {url}")
         answer = self.answers[url]
         if isinstance(answer, FetchError | KeyboardInterrupt):
+            raise answer
+        return answer
+
+
+@dataclass
+class FakeImageSink:
+    """An ``ImageSink`` that answers only the ``src`` values a test programmed."""
+
+    answers: dict[str, str | ImageDownloadError] = field(default_factory=dict)
+    calls: list[tuple[str, int]] = field(default_factory=list)
+
+    def localise_as(self, src: str, local: str) -> None:
+        """Answer ``src`` with ``local``; ``src`` itself keeps the image as it is."""
+        self.answers[src] = local
+
+    def fail(self, src: str, reason: str) -> None:
+        """Raise ``ImageDownloadError(reason)`` when ``src`` is localised."""
+        self.answers[src] = ImageDownloadError(reason)
+
+    def localise(self, src: str, index: int) -> str:
+        self.calls.append((src, index))
+        if src not in self.answers:
+            # Not an exception the code under test could catch: the test fails.
+            pytest.fail(f"FakeImageSink: no answer programmed for {src!r}")
+        answer = self.answers[src]
+        if isinstance(answer, ImageDownloadError):
             raise answer
         return answer
 

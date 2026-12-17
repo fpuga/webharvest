@@ -5,11 +5,12 @@ import re
 import pytest
 
 from bench.model import Page
-from tests.fakes import EchoSubject, FakeConverter, FakeFetcher
+from tests.fakes import EchoSubject, FakeConverter, FakeFetcher, FakeImageSink
 from tests.helpers import html_response, http_response
 from webharvest.convert import ConversionError
 from webharvest.diagnostics import Code, Diagnostic
 from webharvest.fetch import FetchError
+from webharvest.images import ImageDownloadError
 
 
 pytestmark = pytest.mark.unit
@@ -95,3 +96,28 @@ def test_the_echo_subject_returns_the_html_it_was_given(echo_subject: EchoSubjec
 
     assert echo_subject.extract(page).markdown == "<p>Hi</p>"
     assert echo_subject.calls == [page]
+
+
+def test_the_fake_image_sink_returns_the_programmed_src(fake_image_sink: FakeImageSink):
+    fake_image_sink.localise_as("https://example.org/a.png", "page.images/01-a.png")
+
+    assert fake_image_sink.localise("https://example.org/a.png", 1) == (
+        "page.images/01-a.png"
+    )
+    assert fake_image_sink.calls == [("https://example.org/a.png", 1)]
+
+
+def test_the_fake_image_sink_raises_the_programmed_failure(
+    fake_image_sink: FakeImageSink,
+):
+    fake_image_sink.fail("https://example.org/a.png", "HTTP 404 (Not Found)")
+
+    with pytest.raises(ImageDownloadError, match=re.escape("HTTP 404 (Not Found)")):
+        fake_image_sink.localise("https://example.org/a.png", 1)
+
+
+def test_an_unprogrammed_src_fails_the_test(fake_image_sink: FakeImageSink):
+    with pytest.raises(
+        pytest.fail.Exception, match=re.escape("https://example.org/b.png")
+    ):
+        fake_image_sink.localise("https://example.org/b.png", 1)

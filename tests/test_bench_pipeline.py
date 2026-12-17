@@ -5,6 +5,7 @@ import pytest
 from bench.extractors.derived import BodyPlusMetadata
 from bench.extractors.pipeline import (
     ExtractorSubject,
+    KeepSources,
     Prepassed,
     prepass_html,
     with_prepass,
@@ -84,6 +85,28 @@ class TestMetadata:
         subject = ExtractorSubject("x", DEFAULT_EXTRACTOR, metadata=True)
 
         assert subject.command.startswith("webharvest: read_metadata → ")
+
+
+class TestImages:
+    @pytest.mark.parametrize(
+        "src", ["https://example.com/i/a.png", "data:image/png;base64,iVBORw0KGgo="]
+    )
+    def test_keep_sources_keeps_every_image_as_it_is(self, src):
+        assert KeepSources().localise(src, 1) == src
+
+    def test_a_subject_keeps_the_pages_images_in_its_markdown(self):
+        page = Page(
+            "case",
+            "https://example.com/post",
+            '<main><p><img src="/a.png" alt="A"></p>'
+            '<p><img src="data:image/gif;base64,R0lG" alt="B"></p></main>',
+        )
+
+        markdown = ExtractorSubject("x", DEFAULT_EXTRACTOR).extract(page).markdown
+
+        assert markdown == (
+            "![A](https://example.com/a.png)\n\n![B](data:image/gif;base64,R0lG)"
+        )
 
 
 class TestErrors:

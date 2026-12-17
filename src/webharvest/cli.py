@@ -13,8 +13,11 @@ from pathlib import Path
 from webharvest import __version__
 from webharvest.config import (
     DEFAULT_LOG_LEVEL,
+    DOWNLOAD_IMAGES_ENV,
+    FALSE_VALUES,
     LOG_LEVEL_ENV,
     LOG_LEVELS,
+    TRUE_VALUES,
     ConfigError,
     resolve_settings,
 )
@@ -31,8 +34,16 @@ logger = logging.getLogger("webharvest")
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
-        settings = resolve_settings(log_level=args.log_level, environ=os.environ)
-        request = HarvestRequest(urls=tuple(args.urls), out_dir=args.out_dir)
+        settings = resolve_settings(
+            log_level=args.log_level,
+            download_images=args.download_images,
+            environ=os.environ,
+        )
+        request = HarvestRequest(
+            urls=tuple(args.urls),
+            out_dir=args.out_dir,
+            download_images=settings.download_images,
+        )
     except (ConfigError, InvalidRequestError) as e:
         return _fail(str(e), ExitCode.ANOMALY)
     _configure_logging(settings.log_level)
@@ -136,6 +147,12 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="DIR",
         help="where to write the Markdown files and manifest.json (created if missing)",
     )
+    page.add_argument(
+        "--download-images",
+        action=argparse.BooleanOptionalAction,
+        help="download each page's web images into <slug>.images/"
+        " (data: images are always saved there); default: off",
+    )
     return parser
 
 
@@ -164,6 +181,15 @@ output, in --out-dir DIR:
                  extractor (the stages used; informative, not stable),
                  diagnostics (the codes), webharvest_version. A field that was
                  not found is omitted.
+  <slug>.images/ the images of <slug>.md, named NN-<basename>, NN being the
+                 image's position in the page; links to them are relative to
+                 <slug>.md. Inline data: images are always decoded here, with
+                 their media type's extension. With --download-images, web
+                 images are downloaded here too and written as
+                 ![alt](<slug>.images/NN-<basename> "<original URL>"), the
+                 original URL as title; an image that cannot be saved keeps
+                 its URL and the page gets image_download_failed. Without it,
+                 web images stay as ![alt](<absolute URL>).
   The body of an error status or a challenge is never saved as content.
 
 stdout: a summary, one line per page: failed, then harvested with diagnostics,
@@ -173,17 +199,19 @@ last line gives the totals and the manifest's path.
 stderr: webharvest's errors and logs only.
 
 diagnostics (code, outcome, meaning):
-  dns_error                 failed   the host name does not resolve
-  connect_timeout           failed   no connection within the time limit
-  read_timeout              failed   the server stopped sending data
-  connection_error          failed   refused, reset, closed, a redirect loop…
-  tls_error                 failed   the TLS handshake or certificate failed
-  http_error                failed   a 4xx/5xx status, in http_status; detail has
-                                     the reason and Retry-After when sent
-  challenge                 failed   a WAF or anti-bot block, whatever the status;
-                                     detail names the vendor
-  no_content                failed   no text could be extracted from the page
-  unsupported_content_type  skipped  not HTML (a PDF says "PDF, not processed")
+  dns_error                 failed     the host name does not resolve
+  connect_timeout           failed     no connection within the time limit
+  read_timeout              failed     the server stopped sending data
+  connection_error          failed     refused, reset, closed, a redirect loop…
+  tls_error                 failed     the TLS handshake or certificate failed
+  http_error                failed     a 4xx/5xx status, in http_status; detail has
+                                       the reason and Retry-After when sent
+  challenge                 failed     a WAF or anti-bot block, whatever the status;
+                                       detail names the vendor
+  no_content                failed     no text could be extracted from the page
+  unsupported_content_type  skipped    not HTML (a PDF says "PDF, not processed")
+  image_download_failed     harvested  an image could not be saved and keeps its
+                                       URL; detail says how many and why
 
 exit codes:
   {ExitCode.SUCCESS}  every requested URL harvested, and no discovered URL failed
@@ -196,7 +224,10 @@ exit codes:
 
 _CONFIGURATION = f"""\
 configuration (flag > WEBHARVEST_* environment variable > default):
-  --log-level LEVEL   {LOG_LEVEL_ENV}   default: {DEFAULT_LOG_LEVEL}
+  --log-level LEVEL        {LOG_LEVEL_ENV}         default: {DEFAULT_LOG_LEVEL}
+  --[no-]download-images   {DOWNLOAD_IMAGES_ENV}   default: off
+A yes/no variable takes {", ".join(TRUE_VALUES)} or {", ".join(FALSE_VALUES)}, in any case;
+an empty variable is unset.
 Logs only debug webharvest itself; they go to stderr as
 `webharvest: <level>: <message>`."""
 
