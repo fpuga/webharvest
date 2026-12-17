@@ -777,8 +777,8 @@
    "config": "scope-htmd@static",
    "output_chars": 17155,
    "output_sha256": "74ff535e2959f375dea409d865bc42d5fdcbe7541760edff89ec5399dc9f9947",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -1146,8 +1146,8 @@
    "config": "scope-htmd+pp@static",
    "output_chars": 18383,
    "output_sha256": "83a4a57fa9dc3e42f379d9f3495d4b55c23f82ca9bef7e749de7c29954f39ca9",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -1285,8 +1285,8 @@
    "config": "scope-htmd@rendered",
    "output_chars": 17155,
    "output_sha256": "e528b5df0626e6bb1d2a897d551a0055a1eb3d0c2fc4e210f78835aa97348faf",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -1424,8 +1424,8 @@
    "config": "scope-htmd+pp@rendered",
    "output_chars": 18383,
    "output_sha256": "780f84931990cc18caab0053f7fffb64827c5950cf4e8536f64246b646dccf75",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -1609,8 +1609,8 @@
    "config": "scope-markdownify+pp@static",
    "output_chars": 15723,
    "output_sha256": "794164f0743af3c8cfad29a320ebe6569c26d644fe621c9f30d34ea6b68d3af3",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -1656,8 +1656,8 @@
    "config": "scope-xberg+pp@static",
    "output_chars": 17196,
    "output_sha256": "1f450229ea22fa73925adef3897537107898398bf57f2bb3b7a88be2daa54ae4",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -1703,8 +1703,8 @@
    "config": "scope-markdownify+pp@rendered",
    "output_chars": 15723,
    "output_sha256": "5911bb17f857c489372454df71b71478bbb5e37ec00015ffafa13974f2b08b8d",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -1750,8 +1750,8 @@
    "config": "scope-xberg+pp@rendered",
    "output_chars": 17196,
    "output_sha256": "308f6e5113cf2701a6e781d23f49d8b7aa4b3aab39a23edfd4805fe4f05f03ba",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -1797,8 +1797,8 @@
    "config": "scope-markdownify+meta+pp@static",
    "output_chars": 15723,
    "output_sha256": "794164f0743af3c8cfad29a320ebe6569c26d644fe621c9f30d34ea6b68d3af3",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -1844,8 +1844,8 @@
    "config": "scope-markdownify-any-loss+pp@static",
    "output_chars": 15723,
    "output_sha256": "794164f0743af3c8cfad29a320ebe6569c26d644fe621c9f30d34ea6b68d3af3",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -1891,8 +1891,8 @@
    "config": "scope-markdownify-any-loss+pp@rendered",
    "output_chars": 15723,
    "output_sha256": "5911bb17f857c489372454df71b71478bbb5e37ec00015ffafa13974f2b08b8d",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -2164,8 +2164,8 @@
    "config": "scope-htmd@static",
    "output_chars": 7621,
    "output_sha256": "c4834889cc61d4a675ecd01c2652981be2d419c62103c010caf1f13e1402e80d",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -2437,8 +2437,8 @@
    "config": "scope-htmd+pp@static",
    "output_chars": 8229,
    "output_sha256": "171df6e78b31bdc5e3a664e130ef5ba4601b2efeae40f38168ffc135fcf93d75",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -2574,8 +2574,8 @@
    "config": "scope-markdownify+pp@static",
    "output_chars": 8155,
    "output_sha256": "459390406c646f7edb4ea44666bb14734c6ecbcdc15a5859fcab8f7fdeef3c48",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -2609,8 +2609,8 @@
    "config": "scope-xberg+pp@static",
    "output_chars": 7797,
    "output_sha256": "6f3a5538c762fbe2b79021d1e122a999eb380d744085feab27b2b1ef4d2a6acb",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -2644,8 +2644,8 @@
    "config": "scope-markdownify+meta+pp@static",
    "output_chars": 8155,
    "output_sha256": "459390406c646f7edb4ea44666bb14734c6ecbcdc15a5859fcab8f7fdeef3c48",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -2679,8 +2679,8 @@
    "config": "scope-markdownify-any-loss+pp@static",
    "output_chars": 8155,
    "output_sha256": "459390406c646f7edb4ea44666bb14734c6ecbcdc15a5859fcab8f7fdeef3c48",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -2952,8 +2952,8 @@
    "config": "scope-htmd@static",
    "output_chars": 3061,
    "output_sha256": "afc25c94b8b9a4d227c9a56709448c2e9f0d8b89f78242ddec1824bed722ca27",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -3225,8 +3225,8 @@
    "config": "scope-htmd+pp@static",
    "output_chars": 3397,
    "output_sha256": "f2b1f78f60ac68a421b93bdc7f1ec1cc4727b032f4c0e96614b7b0a02a59edf2",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -3328,8 +3328,8 @@
    "config": "scope-htmd@rendered",
    "output_chars": 3031,
    "output_sha256": "8b9c9ef8c668e5007e67f70c995ebe919f2b57781a97fdfee48b82e144c2c47e",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -3431,8 +3431,8 @@
    "config": "scope-htmd+pp@rendered",
    "output_chars": 3367,
    "output_sha256": "994a08508505f4d450fea2b8a2547ed6a0708dc5988886e720c0afb83696c7fc",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -3568,8 +3568,8 @@
    "config": "scope-markdownify+pp@static",
    "output_chars": 3101,
    "output_sha256": "d30b50c127c04ad27139d051c46babe0b72f6816fc5262ec1c68e41a21510100",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -3603,8 +3603,8 @@
    "config": "scope-xberg+pp@static",
    "output_chars": 2951,
    "output_sha256": "7d0d668893ce1e89ba5f7daa8579658d06cdab6e92373e136b45a4f49e8740db",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -3638,8 +3638,8 @@
    "config": "scope-markdownify+pp@rendered",
    "output_chars": 2825,
    "output_sha256": "f9f5a8986bb5a0cbbdb98c5e949340d9d04b638f28b3cc086cc9d2a67eb9f946",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -3673,8 +3673,8 @@
    "config": "scope-xberg+pp@rendered",
    "output_chars": 2825,
    "output_sha256": "1a5451c98bf7adddd58d19a26e94e9facdee0e163bbda8701c9985e43d45a3c1",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -3708,8 +3708,8 @@
    "config": "scope-markdownify+meta+pp@static",
    "output_chars": 3101,
    "output_sha256": "d30b50c127c04ad27139d051c46babe0b72f6816fc5262ec1c68e41a21510100",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -3743,10 +3743,10 @@
    "config": "scope-markdownify-any-loss+pp@static",
    "output_chars": 3101,
    "output_sha256": "d30b50c127c04ad27139d051c46babe0b72f6816fc5262ec1c68e41a21510100",
-   "reason": null,
-   "reported": [
+   "pipeline_diagnostics": [
     "suspected_loss: text coverage 0.99"
    ],
+   "reason": null,
    "status": "ok"
   },
   {
@@ -3780,10 +3780,10 @@
    "config": "scope-markdownify-any-loss+pp@rendered",
    "output_chars": 2825,
    "output_sha256": "f9f5a8986bb5a0cbbdb98c5e949340d9d04b638f28b3cc086cc9d2a67eb9f946",
-   "reason": null,
-   "reported": [
+   "pipeline_diagnostics": [
     "suspected_loss: text coverage 0.99"
    ],
+   "reason": null,
    "status": "ok"
   },
   {
@@ -4007,8 +4007,8 @@
    "config": "scope-htmd@static",
    "output_chars": 2370,
    "output_sha256": "46589fa38f7a67fac1584d4594ff059c19000960ee19a2cb118cfb23515f83cb",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -4232,8 +4232,8 @@
    "config": "scope-htmd+pp@static",
    "output_chars": 2676,
    "output_sha256": "9a4f4bff93317d7cbc61e45b275b98957946db0a5dfdbf4b976f67e1dd75c982",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -4345,8 +4345,8 @@
    "config": "scope-markdownify+pp@static",
    "output_chars": 2723,
    "output_sha256": "1a762350f0468f7e8bfe3e7a6a203f49a423702321502b356d728335a3744b18",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -4374,10 +4374,10 @@
    "config": "scope-xberg+pp@static",
    "output_chars": 1775,
    "output_sha256": "babc9c96072368e00bd16a240b73380c8304456b17d6f3d8352ba1c5484a7657",
-   "reason": null,
-   "reported": [
+   "pipeline_diagnostics": [
     "suspected_loss: img 9→2"
    ],
+   "reason": null,
    "status": "ok"
   },
   {
@@ -4405,8 +4405,8 @@
    "config": "scope-markdownify+meta+pp@static",
    "output_chars": 2723,
    "output_sha256": "1a762350f0468f7e8bfe3e7a6a203f49a423702321502b356d728335a3744b18",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -4434,8 +4434,8 @@
    "config": "scope-markdownify-any-loss+pp@static",
    "output_chars": 2723,
    "output_sha256": "1a762350f0468f7e8bfe3e7a6a203f49a423702321502b356d728335a3744b18",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -4707,10 +4707,10 @@
    "config": "scope-htmd@static",
    "output_chars": 16907,
    "output_sha256": "b62cb0f0652769070fd4495707d63fe330570b6508e6e09149b58ea7d93add7b",
-   "reason": null,
-   "reported": [
+   "pipeline_diagnostics": [
     "suspected_loss: pre 27→0"
    ],
+   "reason": null,
    "status": "ok"
   },
   {
@@ -4982,10 +4982,10 @@
    "config": "scope-htmd+pp@static",
    "output_chars": 17354,
    "output_sha256": "dd2d9cfeab69b420fb0a0fc546327c17b0d72a3bece863d91efa8baf0049851d",
-   "reason": null,
-   "reported": [
+   "pipeline_diagnostics": [
     "suspected_loss: pre 27→0"
    ],
+   "reason": null,
    "status": "ok"
   },
   {
@@ -5087,10 +5087,10 @@
    "config": "scope-htmd@rendered",
    "output_chars": 20970,
    "output_sha256": "f4f7f36735f5e0b9122631bc7b98280f8829a2de66b971270078399d7b8860ff",
-   "reason": null,
-   "reported": [
+   "pipeline_diagnostics": [
     "suspected_loss: pre 27→0"
    ],
+   "reason": null,
    "status": "ok"
   },
   {
@@ -5192,10 +5192,10 @@
    "config": "scope-htmd+pp@rendered",
    "output_chars": 24495,
    "output_sha256": "fcf836637a31714c66efd1b55cb37668966f62a0df997674787ec27cb907b5ee",
-   "reason": null,
-   "reported": [
+   "pipeline_diagnostics": [
     "suspected_loss: pre 27→0"
    ],
+   "reason": null,
    "status": "ok"
   },
   {
@@ -5331,8 +5331,8 @@
    "config": "scope-markdownify+pp@static",
    "output_chars": 16941,
    "output_sha256": "2a546e87fb53e5353c45ecacfcc648753adf391aa3bac8dba418eab9213810af",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -5366,10 +5366,10 @@
    "config": "scope-xberg+pp@static",
    "output_chars": 17232,
    "output_sha256": "3d0ffef93fc5e11a79924298db1f2b0dd1ba10f120ea29162c6d8cc5109b0af7",
-   "reason": null,
-   "reported": [
+   "pipeline_diagnostics": [
     "suspected_loss: img 10→3"
    ],
+   "reason": null,
    "status": "ok"
   },
   {
@@ -5403,8 +5403,8 @@
    "config": "scope-markdownify+pp@rendered",
    "output_chars": 24017,
    "output_sha256": "3ec5641f5c7187ac58e57815e1e2f8e3c4ffe2b999e87a1c03a4cd17c8be5f97",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -5438,10 +5438,10 @@
    "config": "scope-xberg+pp@rendered",
    "output_chars": 22190,
    "output_sha256": "482b454cb056b7a62a85cddfb126c40b8ab68c41c8508f60ac0d7f3760da9b92",
-   "reason": null,
-   "reported": [
+   "pipeline_diagnostics": [
     "suspected_loss: img 10→3"
    ],
+   "reason": null,
    "status": "ok"
   },
   {
@@ -5475,8 +5475,8 @@
    "config": "scope-markdownify+meta+pp@static",
    "output_chars": 16941,
    "output_sha256": "2a546e87fb53e5353c45ecacfcc648753adf391aa3bac8dba418eab9213810af",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -5510,10 +5510,10 @@
    "config": "scope-markdownify-any-loss+pp@static",
    "output_chars": 16941,
    "output_sha256": "2a546e87fb53e5353c45ecacfcc648753adf391aa3bac8dba418eab9213810af",
-   "reason": null,
-   "reported": [
+   "pipeline_diagnostics": [
     "suspected_loss: text coverage 0.99"
    ],
+   "reason": null,
    "status": "ok"
   },
   {
@@ -5547,10 +5547,10 @@
    "config": "scope-markdownify-any-loss+pp@rendered",
    "output_chars": 24017,
    "output_sha256": "3ec5641f5c7187ac58e57815e1e2f8e3c4ffe2b999e87a1c03a4cd17c8be5f97",
-   "reason": null,
-   "reported": [
+   "pipeline_diagnostics": [
     "suspected_loss: text coverage 0.99"
    ],
+   "reason": null,
    "status": "ok"
   },
   {
@@ -5918,8 +5918,8 @@
    "config": "scope-htmd@static",
    "output_chars": 13394,
    "output_sha256": "ffe2d11e46a603d5ba8f8fa3382a1d91220602bc45e9f9d91338f979fa8a0b9c",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -6287,8 +6287,8 @@
    "config": "scope-htmd+pp@static",
    "output_chars": 13908,
    "output_sha256": "b98fdbf0958aea3b8cedb8cc1cd3393b8e3cdfd7e3a7cab2ef89d678351c5065",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -6472,8 +6472,8 @@
    "config": "scope-markdownify+pp@static",
    "output_chars": 13776,
    "output_sha256": "e796f67eab074670a215c8d35a250911b5ad3478403556580871b4e412bb34fd",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -6519,8 +6519,8 @@
    "config": "scope-xberg+pp@static",
    "output_chars": 14023,
    "output_sha256": "afb889adaa9fdaf24b141bfa1ab30fd1551c1f6505461d594ddc90d7bb600922",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -6566,8 +6566,8 @@
    "config": "scope-markdownify+meta+pp@static",
    "output_chars": 13776,
    "output_sha256": "e796f67eab074670a215c8d35a250911b5ad3478403556580871b4e412bb34fd",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -6613,8 +6613,8 @@
    "config": "scope-markdownify-any-loss+pp@static",
    "output_chars": 13776,
    "output_sha256": "e796f67eab074670a215c8d35a250911b5ad3478403556580871b4e412bb34fd",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -6838,8 +6838,8 @@
    "config": "scope-htmd@static",
    "output_chars": 1753,
    "output_sha256": "424533276f7313200a109023f62ea400619b8964fd35c12b8229f013a075bf80",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -7063,8 +7063,8 @@
    "config": "scope-htmd+pp@static",
    "output_chars": 1978,
    "output_sha256": "37d511648978e741100e4523e9b7ab23994696e96867e4e619666e621922216c",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -7148,8 +7148,8 @@
    "config": "scope-htmd@rendered",
    "output_chars": 2993,
    "output_sha256": "f8dc7c4cd0420ab7800693a79197df2e3d003d4d33d52de1c3e6e4663910915a",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -7233,8 +7233,8 @@
    "config": "scope-htmd+pp@rendered",
    "output_chars": 3284,
    "output_sha256": "42efc6255e7567efd595de3788c25992b19c16ee95701e681d65eac06eae812b",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -7346,8 +7346,8 @@
    "config": "scope-markdownify+pp@static",
    "output_chars": 1885,
    "output_sha256": "844d5733de54d1420bd028d1d3b1deca825ca2b653168c1c8c3eeba9cdc30e49",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -7375,8 +7375,8 @@
    "config": "scope-xberg+pp@static",
    "output_chars": 2117,
    "output_sha256": "ba9b1f7c321cb240182b8c579951e7ae5401710f913a36c208950418655a6799",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -7404,8 +7404,8 @@
    "config": "scope-markdownify+pp@rendered",
    "output_chars": 3160,
    "output_sha256": "0af4128da0e9ecf58b89aced7d1bcacfa213010a9922dcd69db877e40166d34b",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -7433,8 +7433,8 @@
    "config": "scope-xberg+pp@rendered",
    "output_chars": 3862,
    "output_sha256": "b2dda26e09201ec7c17eb4fb7f2d8a4adc5e23ad26f8f24f6f4a3e4c9ffefcdc",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -7462,8 +7462,8 @@
    "config": "scope-markdownify+meta+pp@static",
    "output_chars": 1885,
    "output_sha256": "844d5733de54d1420bd028d1d3b1deca825ca2b653168c1c8c3eeba9cdc30e49",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -7491,8 +7491,8 @@
    "config": "scope-markdownify-any-loss+pp@static",
    "output_chars": 1885,
    "output_sha256": "844d5733de54d1420bd028d1d3b1deca825ca2b653168c1c8c3eeba9cdc30e49",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -7520,8 +7520,8 @@
    "config": "scope-markdownify-any-loss+pp@rendered",
    "output_chars": 3160,
    "output_sha256": "0af4128da0e9ecf58b89aced7d1bcacfa213010a9922dcd69db877e40166d34b",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -7793,8 +7793,8 @@
    "config": "scope-htmd@static",
    "output_chars": 10080,
    "output_sha256": "585c40a397369aa3110faa7aa3d79e7d9327f1f2d837aa70598bea43f9a7e5b6",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -8066,8 +8066,8 @@
    "config": "scope-htmd+pp@static",
    "output_chars": 10557,
    "output_sha256": "f062538048e5b2c0832e3bb974848b07227e6798391f30cec315c32ea9fb813a",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -8203,8 +8203,8 @@
    "config": "scope-markdownify+pp@static",
    "output_chars": 5875,
    "output_sha256": "10f46e63858cc651ac3101054e0467024eab259509fdc766d7d206eecf217152",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -8238,10 +8238,10 @@
    "config": "scope-xberg+pp@static",
    "output_chars": 6522,
    "output_sha256": "a96eb304f866f8c1f50aed0fb024f0b555507427767971b8984b4a879664895e",
-   "reason": null,
-   "reported": [
+   "pipeline_diagnostics": [
     "suspected_loss: li 11→0"
    ],
+   "reason": null,
    "status": "ok"
   },
   {
@@ -8275,8 +8275,8 @@
    "config": "scope-markdownify+meta+pp@static",
    "output_chars": 5875,
    "output_sha256": "10f46e63858cc651ac3101054e0467024eab259509fdc766d7d206eecf217152",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -8310,8 +8310,8 @@
    "config": "scope-markdownify-any-loss+pp@static",
    "output_chars": 5875,
    "output_sha256": "10f46e63858cc651ac3101054e0467024eab259509fdc766d7d206eecf217152",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -8631,8 +8631,8 @@
    "config": "scope-htmd@static",
    "output_chars": 11820,
    "output_sha256": "a85598fdb75d3530a91536f7b73dc93e0db057d6a463f9bb56e3c41db175e9a8",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -8952,8 +8952,8 @@
    "config": "scope-htmd+pp@static",
    "output_chars": 13164,
    "output_sha256": "ad6225eea690e399f73459dd028ef006870d937d3f8f184c9e5099c1be2f0e3e",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -9113,8 +9113,8 @@
    "config": "scope-markdownify+pp@static",
    "output_chars": 6347,
    "output_sha256": "364a14d73245c551942e248dd1edfef5d66711e5894a01fa7a9852d6e1a89abf",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -9154,10 +9154,10 @@
    "config": "scope-xberg+pp@static",
    "output_chars": 8565,
    "output_sha256": "6a223730fb4d973128621020cdc62d9bc27bd46bec87808addff0cd6c065b69d",
-   "reason": null,
-   "reported": [
+   "pipeline_diagnostics": [
     "suspected_loss: li 25→0"
    ],
+   "reason": null,
    "status": "ok"
   },
   {
@@ -9197,8 +9197,8 @@
    "config": "scope-markdownify+meta+pp@static",
    "output_chars": 6347,
    "output_sha256": "364a14d73245c551942e248dd1edfef5d66711e5894a01fa7a9852d6e1a89abf",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -9238,8 +9238,8 @@
    "config": "scope-markdownify-any-loss+pp@static",
    "output_chars": 6347,
    "output_sha256": "364a14d73245c551942e248dd1edfef5d66711e5894a01fa7a9852d6e1a89abf",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -9463,8 +9463,8 @@
    "config": "scope-htmd@static",
    "output_chars": 3762,
    "output_sha256": "b15f9d1680626d1401861f9a8e66f3100e39d6fe58846f4dfd451c272cfba4cf",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -9688,8 +9688,8 @@
    "config": "scope-htmd+pp@static",
    "output_chars": 4057,
    "output_sha256": "d42e44805b5c8d75e0ddd049adfff5213be5c15c32bdfcd08ba77122b496ecf1",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -9801,8 +9801,8 @@
    "config": "scope-markdownify+pp@static",
    "output_chars": 3097,
    "output_sha256": "928d7a555fa336074cd7d73066c89123680879fc4bfd58f88e6937a58abf00a3",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -9830,10 +9830,10 @@
    "config": "scope-xberg+pp@static",
    "output_chars": 2693,
    "output_sha256": "19370b4e4375e0e58bb03be78e111e15959f5f14344ba67c1581314d7e32aed5",
-   "reason": null,
-   "reported": [
+   "pipeline_diagnostics": [
     "suspected_loss: li 13→0"
    ],
+   "reason": null,
    "status": "ok"
   },
   {
@@ -9861,8 +9861,8 @@
    "config": "scope-markdownify+meta+pp@static",
    "output_chars": 3097,
    "output_sha256": "928d7a555fa336074cd7d73066c89123680879fc4bfd58f88e6937a58abf00a3",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -9890,8 +9890,8 @@
    "config": "scope-markdownify-any-loss+pp@static",
    "output_chars": 3097,
    "output_sha256": "928d7a555fa336074cd7d73066c89123680879fc4bfd58f88e6937a58abf00a3",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -10163,8 +10163,8 @@
    "config": "scope-htmd@static",
    "output_chars": 19478,
    "output_sha256": "f05af0511e311ed37f3ff66ab762e0f81d087457a2be568fc524095322af55d3",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -10436,8 +10436,8 @@
    "config": "scope-htmd+pp@static",
    "output_chars": 19478,
    "output_sha256": "f05af0511e311ed37f3ff66ab762e0f81d087457a2be568fc524095322af55d3",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -10573,8 +10573,8 @@
    "config": "scope-markdownify+pp@static",
    "output_chars": 19416,
    "output_sha256": "a64c6aaa8b5038a6c8fb4b7432ebd460ab8fac0621474c5c818c3a053a7c8048",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -10608,8 +10608,8 @@
    "config": "scope-xberg+pp@static",
    "output_chars": 19314,
    "output_sha256": "f847a7de569806af458773857014b75f137f33e9c1a08b91c635554e3771cae3",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -10643,8 +10643,8 @@
    "config": "scope-markdownify+meta+pp@static",
    "output_chars": 19416,
    "output_sha256": "a64c6aaa8b5038a6c8fb4b7432ebd460ab8fac0621474c5c818c3a053a7c8048",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -10678,8 +10678,8 @@
    "config": "scope-markdownify-any-loss+pp@static",
    "output_chars": 19416,
    "output_sha256": "a64c6aaa8b5038a6c8fb4b7432ebd460ab8fac0621474c5c818c3a053a7c8048",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -11047,10 +11047,10 @@
    "config": "scope-htmd@static",
    "output_chars": 20963,
    "output_sha256": "b39e4dff5340d03033f06cd916810ae23e85603a93bd34102e165d384bae8aee",
-   "reason": null,
-   "reported": [
+   "pipeline_diagnostics": [
     "suspected_loss: img 206→30"
    ],
+   "reason": null,
    "status": "ok"
   },
   {
@@ -11418,8 +11418,8 @@
    "config": "scope-htmd+pp@static",
    "output_chars": 36296,
    "output_sha256": "b7db74e61b158e1a425d9aff9ce0a0553ad33d0ae0f7cc7cea88707938281295",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -11603,8 +11603,8 @@
    "config": "scope-markdownify+pp@static",
    "output_chars": 25401,
    "output_sha256": "e254e1850b2b3e6ac7689eda429698730c1d0db514165b03b39f22ccb8017e9e",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -11650,10 +11650,10 @@
    "config": "scope-xberg+pp@static",
    "output_chars": 25794,
    "output_sha256": "84524f07d372c6272b9fc8ff24d074308820abdc9dea88abbc960b2a782d8d28",
-   "reason": null,
-   "reported": [
-    "suspected_loss: text coverage 0.64; li 123→22"
+   "pipeline_diagnostics": [
+    "suspected_loss: text coverage 0.64; li 121→22"
    ],
+   "reason": null,
    "status": "ok"
   },
   {
@@ -11699,8 +11699,8 @@
    "config": "scope-markdownify+meta+pp@static",
    "output_chars": 25401,
    "output_sha256": "e254e1850b2b3e6ac7689eda429698730c1d0db514165b03b39f22ccb8017e9e",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -11746,10 +11746,8 @@
    "config": "scope-markdownify-any-loss+pp@static",
    "output_chars": 25401,
    "output_sha256": "e254e1850b2b3e6ac7689eda429698730c1d0db514165b03b39f22ccb8017e9e",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [
-    "suspected_loss: li 123→121"
-   ],
    "status": "ok"
   },
   {
@@ -12117,10 +12115,10 @@
    "config": "scope-htmd@static",
    "output_chars": 38927,
    "output_sha256": "b866f9d04754ac4520be4e86bb410eaa003488355f95d32355b65693a1e2791d",
-   "reason": null,
-   "reported": [
+   "pipeline_diagnostics": [
     "suspected_loss: img 455→30"
    ],
+   "reason": null,
    "status": "ok"
   },
   {
@@ -12488,8 +12486,8 @@
    "config": "scope-htmd+pp@static",
    "output_chars": 79641,
    "output_sha256": "c4d8dcb7bf5879900cfd57b96d37f011d7006ed59fd4c89b243bf515b581c4bc",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -12673,8 +12671,8 @@
    "config": "scope-markdownify+pp@static",
    "output_chars": 52617,
    "output_sha256": "46b41969337bb96886edadc6f35bb0d91f2eb1ea2ede8f3380ca45dab327450d",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -12720,10 +12718,10 @@
    "config": "scope-xberg+pp@static",
    "output_chars": 67028,
    "output_sha256": "61ecf9d478f6f7ce623d549ebdb12b80ddb071a7037b42e082ff12959938fc00",
-   "reason": null,
-   "reported": [
-    "suspected_loss: text coverage 0.87; li 141→40"
+   "pipeline_diagnostics": [
+    "suspected_loss: text coverage 0.87; li 139→40"
    ],
+   "reason": null,
    "status": "ok"
   },
   {
@@ -12769,8 +12767,8 @@
    "config": "scope-markdownify+meta+pp@static",
    "output_chars": 52617,
    "output_sha256": "46b41969337bb96886edadc6f35bb0d91f2eb1ea2ede8f3380ca45dab327450d",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -12816,10 +12814,8 @@
    "config": "scope-markdownify-any-loss+pp@static",
    "output_chars": 52617,
    "output_sha256": "46b41969337bb96886edadc6f35bb0d91f2eb1ea2ede8f3380ca45dab327450d",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [
-    "suspected_loss: li 141→139"
-   ],
    "status": "ok"
   },
   {
@@ -13187,10 +13183,10 @@
    "config": "scope-htmd@static",
    "output_chars": 27520,
    "output_sha256": "46d4379a2cddfdd8cc7c7022f7aca8cf357177e9e44633977b3502e2722be555",
-   "reason": null,
-   "reported": [
+   "pipeline_diagnostics": [
     "suspected_loss: tr 97→0"
    ],
+   "reason": null,
    "status": "ok"
   },
   {
@@ -13558,10 +13554,10 @@
    "config": "scope-htmd+pp@static",
    "output_chars": 35689,
    "output_sha256": "8ef50ab94330188939a1aa4bfaec9b9fe99100441e7507a2ea2c70c2d0f9c4f9",
-   "reason": null,
-   "reported": [
+   "pipeline_diagnostics": [
     "suspected_loss: tr 97→0"
    ],
+   "reason": null,
    "status": "ok"
   },
   {
@@ -13745,8 +13741,8 @@
    "config": "scope-markdownify+pp@static",
    "output_chars": 36304,
    "output_sha256": "405cb531ae883ed27c9eba3829744397338b6e1d86658a2cb602eb927218a236",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -13792,10 +13788,10 @@
    "config": "scope-xberg+pp@static",
    "output_chars": 0,
    "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "reason": null,
-   "reported": [
+   "pipeline_diagnostics": [
     "no_content: the main content gave no Markdown"
    ],
+   "reason": null,
    "status": "ok"
   },
   {
@@ -13841,8 +13837,8 @@
    "config": "scope-markdownify+meta+pp@static",
    "output_chars": 36304,
    "output_sha256": "405cb531ae883ed27c9eba3829744397338b6e1d86658a2cb602eb927218a236",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -13888,8 +13884,8 @@
    "config": "scope-markdownify-any-loss+pp@static",
    "output_chars": 36304,
    "output_sha256": "405cb531ae883ed27c9eba3829744397338b6e1d86658a2cb602eb927218a236",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -14161,10 +14157,10 @@
    "config": "scope-htmd@static",
    "output_chars": 43816,
    "output_sha256": "8f28aa8f52a6a744944b1362bb6b46b29ae81ada9dbaeb60387d10bbb8d0c908",
-   "reason": null,
-   "reported": [
+   "pipeline_diagnostics": [
     "suspected_loss: tr 127→0"
    ],
+   "reason": null,
    "status": "ok"
   },
   {
@@ -14436,10 +14432,10 @@
    "config": "scope-htmd+pp@static",
    "output_chars": 44963,
    "output_sha256": "3fac26d1a79ad2330eaec5b9f75377d8451c14c8aae5a090e857dcb6d68a382a",
-   "reason": null,
-   "reported": [
+   "pipeline_diagnostics": [
     "suspected_loss: tr 127→0"
    ],
+   "reason": null,
    "status": "ok"
   },
   {
@@ -14575,8 +14571,8 @@
    "config": "scope-markdownify+pp@static",
    "output_chars": 44691,
    "output_sha256": "ed0cfe3661a765b503945b91e9ad4b6c9c3b740742a84513d0c1a6bda5c9324f",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -14610,8 +14606,8 @@
    "config": "scope-xberg+pp@static",
    "output_chars": 52705,
    "output_sha256": "c59740dc95d4dfcef94a1827541613048ed5e1f3bb30ecf910677158f5f9f1a6",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -14645,8 +14641,8 @@
    "config": "scope-markdownify+meta+pp@static",
    "output_chars": 44691,
    "output_sha256": "ed0cfe3661a765b503945b91e9ad4b6c9c3b740742a84513d0c1a6bda5c9324f",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -14680,8 +14676,8 @@
    "config": "scope-markdownify-any-loss+pp@static",
    "output_chars": 44691,
    "output_sha256": "ed0cfe3661a765b503945b91e9ad4b6c9c3b740742a84513d0c1a6bda5c9324f",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -15049,8 +15045,8 @@
    "config": "scope-htmd@static",
    "output_chars": 4085,
    "output_sha256": "2a82435c2450ffb597d0bd8f33d9f85373446be9e380549658b6992e7bf69c22",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -15418,8 +15414,8 @@
    "config": "scope-htmd+pp@static",
    "output_chars": 4555,
    "output_sha256": "8a6cead1085b2c7db02c1deaadda79e8a984ef02c69ab48ee6b37ea792db4e1e",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -15557,8 +15553,8 @@
    "config": "scope-htmd@rendered",
    "output_chars": 4085,
    "output_sha256": "2a82435c2450ffb597d0bd8f33d9f85373446be9e380549658b6992e7bf69c22",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -15696,8 +15692,8 @@
    "config": "scope-htmd+pp@rendered",
    "output_chars": 4555,
    "output_sha256": "8a6cead1085b2c7db02c1deaadda79e8a984ef02c69ab48ee6b37ea792db4e1e",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -15881,8 +15877,8 @@
    "config": "scope-markdownify+pp@static",
    "output_chars": 4545,
    "output_sha256": "3747f713779b37b28d8b0fead58cbc9bd08123d23dd75afe23a2a6b5d86173d0",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -15928,8 +15924,8 @@
    "config": "scope-xberg+pp@static",
    "output_chars": 4546,
    "output_sha256": "6390ed125c7bd310ceb4b9cb6d0cc328978ec9302a6a8c199e8618b889755026",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -15975,8 +15971,8 @@
    "config": "scope-markdownify+pp@rendered",
    "output_chars": 4545,
    "output_sha256": "3747f713779b37b28d8b0fead58cbc9bd08123d23dd75afe23a2a6b5d86173d0",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -16022,8 +16018,8 @@
    "config": "scope-xberg+pp@rendered",
    "output_chars": 4546,
    "output_sha256": "6390ed125c7bd310ceb4b9cb6d0cc328978ec9302a6a8c199e8618b889755026",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -16069,8 +16065,8 @@
    "config": "scope-markdownify+meta+pp@static",
    "output_chars": 4545,
    "output_sha256": "3747f713779b37b28d8b0fead58cbc9bd08123d23dd75afe23a2a6b5d86173d0",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -16116,8 +16112,8 @@
    "config": "scope-markdownify-any-loss+pp@static",
    "output_chars": 4545,
    "output_sha256": "3747f713779b37b28d8b0fead58cbc9bd08123d23dd75afe23a2a6b5d86173d0",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -16163,8 +16159,8 @@
    "config": "scope-markdownify-any-loss+pp@rendered",
    "output_chars": 4545,
    "output_sha256": "3747f713779b37b28d8b0fead58cbc9bd08123d23dd75afe23a2a6b5d86173d0",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -16436,8 +16432,8 @@
    "config": "scope-htmd@static",
    "output_chars": 10926,
    "output_sha256": "b1948f502c76ae5256c37831b5b7562df7d415ee2f142bbe707dc4b75578485b",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -16709,8 +16705,8 @@
    "config": "scope-htmd+pp@static",
    "output_chars": 12322,
    "output_sha256": "a2db42ad62e91f58a8d802800636046ed49c191fb8cb858120e2f64eb0588c9c",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -16846,8 +16842,8 @@
    "config": "scope-markdownify+pp@static",
    "output_chars": 12293,
    "output_sha256": "3d8cc81e1ae5cd794fbef77f1b380923eb135ca8ec45d42b5250f0958529073c",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -16881,8 +16877,8 @@
    "config": "scope-xberg+pp@static",
    "output_chars": 12841,
    "output_sha256": "7d8403ed8fc6f80bfe34b8503001ca040a5e76b3e0ff197513bb25b09d2316e7",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -16916,8 +16912,8 @@
    "config": "scope-markdownify+meta+pp@static",
    "output_chars": 12293,
    "output_sha256": "3d8cc81e1ae5cd794fbef77f1b380923eb135ca8ec45d42b5250f0958529073c",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -16951,8 +16947,8 @@
    "config": "scope-markdownify-any-loss+pp@static",
    "output_chars": 12293,
    "output_sha256": "3d8cc81e1ae5cd794fbef77f1b380923eb135ca8ec45d42b5250f0958529073c",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -17272,8 +17268,8 @@
    "config": "scope-htmd@static",
    "output_chars": 6317,
    "output_sha256": "10ba59c4baaf321672b1d8e5689dbe96860333eecd77317c91ceab6936e035c2",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -17593,8 +17589,8 @@
    "config": "scope-htmd+pp@static",
    "output_chars": 6477,
    "output_sha256": "1694b5d3a26d59e322d4480207c68bd60e2d5f8614f1f7a104af0504152324e9",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -17754,8 +17750,8 @@
    "config": "scope-markdownify+pp@static",
    "output_chars": 6468,
    "output_sha256": "468ff5e60b6d1d30461045948940f91b50b6138770f26321f6a91e0b997cc0ae",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -17795,8 +17791,8 @@
    "config": "scope-xberg+pp@static",
    "output_chars": 6194,
    "output_sha256": "f42562dbb65555c0e7aecc886d49880b03e7123668def06a5827014dd1b83d1d",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -17836,8 +17832,8 @@
    "config": "scope-markdownify+meta+pp@static",
    "output_chars": 6468,
    "output_sha256": "468ff5e60b6d1d30461045948940f91b50b6138770f26321f6a91e0b997cc0ae",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -17877,8 +17873,8 @@
    "config": "scope-markdownify-any-loss+pp@static",
    "output_chars": 6468,
    "output_sha256": "468ff5e60b6d1d30461045948940f91b50b6138770f26321f6a91e0b997cc0ae",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -18246,8 +18242,8 @@
    "config": "scope-htmd@static",
    "output_chars": 9587,
    "output_sha256": "02bf664c795a786a496fb3319d476cbf868520cf77991e3692a12241c7e5ddf5",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -18615,8 +18611,8 @@
    "config": "scope-htmd+pp@static",
    "output_chars": 10058,
    "output_sha256": "2650cb2a5f5793012aef5a2f8b5d1fb7b728c34f06ecf37321592e778374e161",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -18800,8 +18796,8 @@
    "config": "scope-markdownify+pp@static",
    "output_chars": 10135,
    "output_sha256": "15252a851fb76ef5401f12506aa863a64049704397e9801b7345798b3d39cf3d",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -18847,8 +18843,8 @@
    "config": "scope-xberg+pp@static",
    "output_chars": 9928,
    "output_sha256": "4d06b59a20693525b5fa12798026150f3073453d5525b4246ff5b5b255f54a96",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -18894,8 +18890,8 @@
    "config": "scope-markdownify+meta+pp@static",
    "output_chars": 10135,
    "output_sha256": "15252a851fb76ef5401f12506aa863a64049704397e9801b7345798b3d39cf3d",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -18941,8 +18937,8 @@
    "config": "scope-markdownify-any-loss+pp@static",
    "output_chars": 10135,
    "output_sha256": "15252a851fb76ef5401f12506aa863a64049704397e9801b7345798b3d39cf3d",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -19262,8 +19258,8 @@
    "config": "scope-htmd@static",
    "output_chars": 34533,
    "output_sha256": "9a8ce0d7399d0b8f306939873828449828ead9952cc782604ac1c04d02d46602",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -19583,8 +19579,8 @@
    "config": "scope-htmd+pp@static",
    "output_chars": 36223,
    "output_sha256": "ea40a65d89b8dc2a1158d0f668a49d64fbdfba8827bcda92835470ea2ce71c8a",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -19744,8 +19740,8 @@
    "config": "scope-markdownify+pp@static",
    "output_chars": 34642,
    "output_sha256": "8e70809ff185ac6f2660b52b4ce6fbf7ecd74cc7254a0fbc26393392a7c072d4",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -19785,8 +19781,8 @@
    "config": "scope-xberg+pp@static",
    "output_chars": 33957,
    "output_sha256": "235c0770cc26bc09e0594de31c319f768726e0f3aecbc5f3cd1e112b2896eacf",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -19826,8 +19822,8 @@
    "config": "scope-markdownify+meta+pp@static",
    "output_chars": 34642,
    "output_sha256": "8e70809ff185ac6f2660b52b4ce6fbf7ecd74cc7254a0fbc26393392a7c072d4",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -19867,8 +19863,8 @@
    "config": "scope-markdownify-any-loss+pp@static",
    "output_chars": 34642,
    "output_sha256": "8e70809ff185ac6f2660b52b4ce6fbf7ecd74cc7254a0fbc26393392a7c072d4",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -20140,10 +20136,10 @@
    "config": "scope-htmd@static",
    "output_chars": 21275,
    "output_sha256": "88be48745e90581dc8bc27acd546f4240134e2539199bbf31b1933f5ef7a0a02",
-   "reason": null,
-   "reported": [
+   "pipeline_diagnostics": [
     "suspected_loss: pre 5→0"
    ],
+   "reason": null,
    "status": "ok"
   },
   {
@@ -20415,10 +20411,10 @@
    "config": "scope-htmd+pp@static",
    "output_chars": 21303,
    "output_sha256": "87605ac884f35a15847e241a5c295f515280a91149087d0af07cec0c571c5c6f",
-   "reason": null,
-   "reported": [
+   "pipeline_diagnostics": [
     "suspected_loss: pre 5→0"
    ],
+   "reason": null,
    "status": "ok"
   },
   {
@@ -20554,8 +20550,8 @@
    "config": "scope-markdownify+pp@static",
    "output_chars": 21155,
    "output_sha256": "e5adf94e67c5a040f544ea0940eaea5bdb7c35964bbee270e226a349f8cbd3d7",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -20589,8 +20585,8 @@
    "config": "scope-xberg+pp@static",
    "output_chars": 21029,
    "output_sha256": "74c54b1699c51edafd89e8d754f423bc95eedec25fb5c32ee02779d930d2d4e0",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -20624,8 +20620,8 @@
    "config": "scope-markdownify+meta+pp@static",
    "output_chars": 21155,
    "output_sha256": "e5adf94e67c5a040f544ea0940eaea5bdb7c35964bbee270e226a349f8cbd3d7",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -20659,10 +20655,8 @@
    "config": "scope-markdownify-any-loss+pp@static",
    "output_chars": 21155,
    "output_sha256": "e5adf94e67c5a040f544ea0940eaea5bdb7c35964bbee270e226a349f8cbd3d7",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [
-    "suspected_loss: li 23→22"
-   ],
    "status": "ok"
   },
   {
@@ -20838,10 +20832,10 @@
    "config": "scope-htmd@static",
    "output_chars": 14439,
    "output_sha256": "e9eb6573231f4b900385667e69b6d1be18789baf1fe340565df4a2ebba256f18",
-   "reason": null,
-   "reported": [
+   "pipeline_diagnostics": [
     "suspected_loss: pre 14→0"
    ],
+   "reason": null,
    "status": "ok"
   },
   {
@@ -21017,10 +21011,10 @@
    "config": "scope-htmd+pp@static",
    "output_chars": 14421,
    "output_sha256": "11daeab421f333200ff93f7f61dec505b2b995e66d8accd507d34665a0463809",
-   "reason": null,
-   "reported": [
+   "pipeline_diagnostics": [
     "suspected_loss: pre 14→0"
    ],
+   "reason": null,
    "status": "ok"
   },
   {
@@ -21106,10 +21100,10 @@
    ],
    "case": "depesz-short-alter-table-comments",
    "config": "scope-markdownify+pp@static",
-   "output_chars": 14394,
-   "output_sha256": "22346ae53e8ed040f8978a04f374cb31ac0e44203f6a0331d08a7a4cb9c9f72b",
+   "output_chars": 14396,
+   "output_sha256": "7b3129b44ab90be8d65a56d77a0394bb14f6323917e9800e3f269e4132ced33d",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -21131,8 +21125,8 @@
    "config": "scope-xberg+pp@static",
    "output_chars": 13934,
    "output_sha256": "81d9b1c829f3f4c0ee374fc751f4bea4b0d685c1c1a888be6bd43c55d9d48286",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -21152,10 +21146,10 @@
    ],
    "case": "depesz-short-alter-table-comments",
    "config": "scope-markdownify+meta+pp@static",
-   "output_chars": 14394,
-   "output_sha256": "22346ae53e8ed040f8978a04f374cb31ac0e44203f6a0331d08a7a4cb9c9f72b",
+   "output_chars": 14396,
+   "output_sha256": "7b3129b44ab90be8d65a56d77a0394bb14f6323917e9800e3f269e4132ced33d",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -21175,10 +21169,10 @@
    ],
    "case": "depesz-short-alter-table-comments",
    "config": "scope-markdownify-any-loss+pp@static",
-   "output_chars": 14394,
-   "output_sha256": "22346ae53e8ed040f8978a04f374cb31ac0e44203f6a0331d08a7a4cb9c9f72b",
+   "output_chars": 14396,
+   "output_sha256": "7b3129b44ab90be8d65a56d77a0394bb14f6323917e9800e3f269e4132ced33d",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -21450,8 +21444,8 @@
    "config": "scope-htmd@static",
    "output_chars": 21977,
    "output_sha256": "43c906a179c06f912cf09396015af94913da63d5da8ae850ae75b4140cf89b8a",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -21723,8 +21717,8 @@
    "config": "scope-htmd+pp@static",
    "output_chars": 23078,
    "output_sha256": "7eb74e8228c64f322763331af2aa0612aff368c8591f8edcaec86474f49aa8c3",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -21858,10 +21852,10 @@
    ],
    "case": "percona-diffing-postgresql-schema",
    "config": "scope-markdownify+pp@static",
-   "output_chars": 22281,
-   "output_sha256": "ea09db57d937046eb89880e69e62e02dd71e680caf6712b77fa71c181835a84d",
+   "output_chars": 22310,
+   "output_sha256": "be9d6d0c2630d9dd4a4a6aae6473e6eea720f3ccc8f822e96b311e3d6dbade77",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -21895,10 +21889,10 @@
    "config": "scope-xberg+pp@static",
    "output_chars": 24638,
    "output_sha256": "948ffca6dbb1cf9846dcb4544ed6bd8026373917ee87904922389a314338b486",
-   "reason": null,
-   "reported": [
+   "pipeline_diagnostics": [
     "suspected_loss: text coverage 0.89; li 60→2"
    ],
+   "reason": null,
    "status": "ok"
   },
   {
@@ -21930,10 +21924,10 @@
    ],
    "case": "percona-diffing-postgresql-schema",
    "config": "scope-markdownify+meta+pp@static",
-   "output_chars": 22281,
-   "output_sha256": "ea09db57d937046eb89880e69e62e02dd71e680caf6712b77fa71c181835a84d",
+   "output_chars": 22310,
+   "output_sha256": "be9d6d0c2630d9dd4a4a6aae6473e6eea720f3ccc8f822e96b311e3d6dbade77",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -21965,10 +21959,10 @@
    ],
    "case": "percona-diffing-postgresql-schema",
    "config": "scope-markdownify-any-loss+pp@static",
-   "output_chars": 22281,
-   "output_sha256": "ea09db57d937046eb89880e69e62e02dd71e680caf6712b77fa71c181835a84d",
+   "output_chars": 22310,
+   "output_sha256": "be9d6d0c2630d9dd4a4a6aae6473e6eea720f3ccc8f822e96b311e3d6dbade77",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -22288,8 +22282,8 @@
    "config": "scope-htmd@static",
    "output_chars": 3641,
    "output_sha256": "c309928049eada6664346138279b292f13c49e1d4badf2d14c5c1467b8083f37",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -22609,8 +22603,8 @@
    "config": "scope-htmd+pp@static",
    "output_chars": 4145,
    "output_sha256": "eea778ec6ce62563fdf9aa0ea92a851d3a3a35470d510207e0b0b257b1c829eb",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -22770,8 +22764,8 @@
    "config": "scope-markdownify+pp@static",
    "output_chars": 4077,
    "output_sha256": "80ab1befa561b50de69da0c74c5e631161905f1f7359b13e0abb112e42702815",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -22811,8 +22805,8 @@
    "config": "scope-xberg+pp@static",
    "output_chars": 4025,
    "output_sha256": "e7f9578b6da5882e885c485505f17b24f9d1a306c7acf0d78c60c92ed83c2d6a",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -22852,8 +22846,8 @@
    "config": "scope-markdownify+meta+pp@static",
    "output_chars": 4077,
    "output_sha256": "80ab1befa561b50de69da0c74c5e631161905f1f7359b13e0abb112e42702815",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -22893,8 +22887,8 @@
    "config": "scope-markdownify-any-loss+pp@static",
    "output_chars": 4077,
    "output_sha256": "80ab1befa561b50de69da0c74c5e631161905f1f7359b13e0abb112e42702815",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -23166,8 +23160,8 @@
    "config": "scope-htmd@static",
    "output_chars": 2377,
    "output_sha256": "1011534fea17afbcc9dde789d5966ff0bfeab1ac6fa990df44255cf309346533",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -23439,8 +23433,8 @@
    "config": "scope-htmd+pp@static",
    "output_chars": 2649,
    "output_sha256": "686544173259c09a7dbcc28bbf66fc7c459904b8c86ff330e909ebc3dc6d51e1",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -23542,8 +23536,8 @@
    "config": "scope-htmd@rendered",
    "output_chars": 3922,
    "output_sha256": "941c3c25eefccb0c8de572279d2470d2985908ef0f06dfa2bb389a4c7962c7d8",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -23645,8 +23639,8 @@
    "config": "scope-htmd+pp@rendered",
    "output_chars": 4640,
    "output_sha256": "8c7a9aecf057a456f1a75e3df128040eb117f77a6e7b6d946ae636482c3af1da",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -23782,8 +23776,8 @@
    "config": "scope-markdownify+pp@static",
    "output_chars": 2699,
    "output_sha256": "990ed2cc81943dbda47d68b89a0a72328f1b9fc02c5a477123bdec3942ab52c1",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -23817,10 +23811,10 @@
    "config": "scope-xberg+pp@static",
    "output_chars": 1751,
    "output_sha256": "b4740f4426cb642902d0cf6393d0ac0401bf513b2981518979c71e43eaabe932",
-   "reason": null,
-   "reported": [
+   "pipeline_diagnostics": [
     "suspected_loss: img 8→1"
    ],
+   "reason": null,
    "status": "ok"
   },
   {
@@ -23854,8 +23848,8 @@
    "config": "scope-markdownify+pp@rendered",
    "output_chars": 4653,
    "output_sha256": "3aa79517309eee766429c1174713cd027b4df3a7666f6f9e6ce9ee0ba62b5e05",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -23889,10 +23883,10 @@
    "config": "scope-xberg+pp@rendered",
    "output_chars": 2396,
    "output_sha256": "988035442d83982eb8903b8cde327c8cc46ec41390e0a58ce223a9d6fa547110",
-   "reason": null,
-   "reported": [
+   "pipeline_diagnostics": [
     "suspected_loss: text coverage 0.80; li 22→7; img 8→1"
    ],
+   "reason": null,
    "status": "ok"
   },
   {
@@ -23926,8 +23920,8 @@
    "config": "scope-markdownify+meta+pp@static",
    "output_chars": 2699,
    "output_sha256": "990ed2cc81943dbda47d68b89a0a72328f1b9fc02c5a477123bdec3942ab52c1",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -23961,8 +23955,8 @@
    "config": "scope-markdownify-any-loss+pp@static",
    "output_chars": 2699,
    "output_sha256": "990ed2cc81943dbda47d68b89a0a72328f1b9fc02c5a477123bdec3942ab52c1",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -23996,8 +23990,8 @@
    "config": "scope-markdownify-any-loss+pp@rendered",
    "output_chars": 4653,
    "output_sha256": "3aa79517309eee766429c1174713cd027b4df3a7666f6f9e6ce9ee0ba62b5e05",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -24269,8 +24263,8 @@
    "config": "scope-htmd@static",
    "output_chars": 1273,
    "output_sha256": "a276dbc1d2fe3266dd623696a6be9ca25eafc3dc09479468c407d4ff84680726",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -24542,8 +24536,8 @@
    "config": "scope-htmd+pp@static",
    "output_chars": 1411,
    "output_sha256": "e01feed3f0e20f937b251a8922bf57928482d9ad5d0ee726e01115378016e28a",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -24679,8 +24673,8 @@
    "config": "scope-markdownify+pp@static",
    "output_chars": 1411,
    "output_sha256": "e01feed3f0e20f937b251a8922bf57928482d9ad5d0ee726e01115378016e28a",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -24714,8 +24708,8 @@
    "config": "scope-xberg+pp@static",
    "output_chars": 1412,
    "output_sha256": "a3be0d7a166519735ff277bf8b3b942cc8390d8d6a0882f07474591d2f7b30d1",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -24749,8 +24743,8 @@
    "config": "scope-markdownify+meta+pp@static",
    "output_chars": 1411,
    "output_sha256": "e01feed3f0e20f937b251a8922bf57928482d9ad5d0ee726e01115378016e28a",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -24784,8 +24778,8 @@
    "config": "scope-markdownify-any-loss+pp@static",
    "output_chars": 1411,
    "output_sha256": "e01feed3f0e20f937b251a8922bf57928482d9ad5d0ee726e01115378016e28a",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -25105,8 +25099,8 @@
    "config": "scope-htmd@static",
    "output_chars": 7837,
    "output_sha256": "49518258cbaf3df850df66cffd3742c2e59450b91e22cb7974c11b16d0272615",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -25426,8 +25420,8 @@
    "config": "scope-htmd+pp@static",
    "output_chars": 8989,
    "output_sha256": "b9bff6b012522aea55e7e19eaf357bc3f6b707114e764f506040cdeb47e33e0c",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -25585,10 +25579,10 @@
    ],
    "case": "devart-docs-setting-data-sources",
    "config": "scope-markdownify+pp@static",
-   "output_chars": 8927,
-   "output_sha256": "49baedce1e81a2ae8b19f0925f0c3cdee0a1853afcdbb099a6cad091af0e1b42",
+   "output_chars": 8949,
+   "output_sha256": "cf87022ee2909d2bab0f04a246c791a18b80e140be3984c3cf0f002095fe5e78",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -25628,8 +25622,8 @@
    "config": "scope-xberg+pp@static",
    "output_chars": 8942,
    "output_sha256": "c2f6db8639b244b914c714f7d5b036d0c23b9e6a51316c4ac6944b397f73d6a4",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -25667,10 +25661,10 @@
    ],
    "case": "devart-docs-setting-data-sources",
    "config": "scope-markdownify+meta+pp@static",
-   "output_chars": 8927,
-   "output_sha256": "49baedce1e81a2ae8b19f0925f0c3cdee0a1853afcdbb099a6cad091af0e1b42",
+   "output_chars": 8949,
+   "output_sha256": "cf87022ee2909d2bab0f04a246c791a18b80e140be3984c3cf0f002095fe5e78",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -25708,10 +25702,10 @@
    ],
    "case": "devart-docs-setting-data-sources",
    "config": "scope-markdownify-any-loss+pp@static",
-   "output_chars": 8927,
-   "output_sha256": "49baedce1e81a2ae8b19f0925f0c3cdee0a1853afcdbb099a6cad091af0e1b42",
+   "output_chars": 8949,
+   "output_sha256": "cf87022ee2909d2bab0f04a246c791a18b80e140be3984c3cf0f002095fe5e78",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -25935,10 +25929,10 @@
    "config": "scope-htmd@static",
    "output_chars": 1,
    "output_sha256": "abfbd10daf8965c8860b3582af942d7a7cac972b31d1c50f382b67d9b6c07365",
-   "reason": null,
-   "reported": [
+   "pipeline_diagnostics": [
     "no_content: the main content gave no Markdown"
    ],
+   "reason": null,
    "status": "ok"
   },
   {
@@ -26162,10 +26156,10 @@
    "config": "scope-htmd+pp@static",
    "output_chars": 0,
    "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "reason": null,
-   "reported": [
+   "pipeline_diagnostics": [
     "no_content: the main content gave no Markdown"
    ],
+   "reason": null,
    "status": "ok"
   },
   {
@@ -26277,10 +26271,10 @@
    "config": "scope-markdownify+pp@static",
    "output_chars": 0,
    "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "reason": null,
-   "reported": [
+   "pipeline_diagnostics": [
     "no_content: the main content gave no Markdown"
    ],
+   "reason": null,
    "status": "ok"
   },
   {
@@ -26308,8 +26302,8 @@
    "config": "scope-xberg+pp@static",
    "output_chars": 77,
    "output_sha256": "c85e6ff8ac34fefa37e919063d780ef6ec3d47f7a031b0726f02ce38870b97e6",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -26337,10 +26331,10 @@
    "config": "scope-markdownify+meta+pp@static",
    "output_chars": 0,
    "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "reason": null,
-   "reported": [
+   "pipeline_diagnostics": [
     "no_content: the main content gave no Markdown"
    ],
+   "reason": null,
    "status": "ok"
   },
   {
@@ -26368,10 +26362,10 @@
    "config": "scope-markdownify-any-loss+pp@static",
    "output_chars": 0,
    "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "reason": null,
-   "reported": [
+   "pipeline_diagnostics": [
     "no_content: the main content gave no Markdown"
    ],
+   "reason": null,
    "status": "ok"
   },
   {
@@ -26739,8 +26733,8 @@
    "config": "scope-htmd@static",
    "output_chars": 2975,
    "output_sha256": "a08565efdeb6ac385d1e5bf4176ef308991c02f982d1d99bffddc47c115e9372",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -27108,8 +27102,8 @@
    "config": "scope-htmd+pp@static",
    "output_chars": 3262,
    "output_sha256": "c0fe1a89b534af5db7e3b3fd4651e25f7a1aa78c6cfb3ce7b827454d119b5771",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -27293,8 +27287,8 @@
    "config": "scope-markdownify+pp@static",
    "output_chars": 3213,
    "output_sha256": "e254048df1c2ed4ebb9d0d298367c3c354dea18413cb7541bca6bfb420015c30",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -27340,10 +27334,10 @@
    "config": "scope-xberg+pp@static",
    "output_chars": 2574,
    "output_sha256": "706c7c2fec31cf8843d1c5a33b05e57960929477a6c883d642081da2c6cdabb9",
-   "reason": null,
-   "reported": [
+   "pipeline_diagnostics": [
     "suspected_loss: li 9→0"
    ],
+   "reason": null,
    "status": "ok"
   },
   {
@@ -27389,8 +27383,8 @@
    "config": "scope-markdownify+meta+pp@static",
    "output_chars": 3213,
    "output_sha256": "e254048df1c2ed4ebb9d0d298367c3c354dea18413cb7541bca6bfb420015c30",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -27436,8 +27430,8 @@
    "config": "scope-markdownify-any-loss+pp@static",
    "output_chars": 3213,
    "output_sha256": "e254048df1c2ed4ebb9d0d298367c3c354dea18413cb7541bca6bfb420015c30",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -27853,8 +27847,8 @@
    "config": "scope-htmd@static",
    "output_chars": 4306,
    "output_sha256": "61fbdf90e23ed9a5f32aab6694651a1c87ac1aa09b095b4d426bdebfbe369284",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -28270,8 +28264,8 @@
    "config": "scope-htmd+pp@static",
    "output_chars": 5026,
    "output_sha256": "a18b770c1091aa847d9027c20ff9d21c0972fec9d253e6ec2483841f65447587",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -28479,8 +28473,8 @@
    "config": "scope-markdownify+pp@static",
    "output_chars": 4971,
    "output_sha256": "4dac87f8f8e19fc3c36fb4ec647e1313d8089e9e85ce90c5317b5ea2bea29f21",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -28532,8 +28526,8 @@
    "config": "scope-xberg+pp@static",
    "output_chars": 4918,
    "output_sha256": "c54e2c1acee384c06ecd37b70470716ab9debeb479d2d364107e70ddfcb96ca5",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -28585,8 +28579,8 @@
    "config": "scope-markdownify+meta+pp@static",
    "output_chars": 4971,
    "output_sha256": "4dac87f8f8e19fc3c36fb4ec647e1313d8089e9e85ce90c5317b5ea2bea29f21",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -28638,8 +28632,8 @@
    "config": "scope-markdownify-any-loss+pp@static",
    "output_chars": 4971,
    "output_sha256": "4dac87f8f8e19fc3c36fb4ec647e1313d8089e9e85ce90c5317b5ea2bea29f21",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -29022,8 +29016,8 @@
    "config": "scope-htmd@static",
    "output_chars": 17708,
    "output_sha256": "2f57023d2a455b94a0e7754e10369597092c697a0da95135b0da8e75c07d96c3",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -29199,8 +29193,8 @@
    "config": "scope-htmd+pp@static",
    "output_chars": 21514,
    "output_sha256": "a4924993362f7f6545fdd8b05d77282d6154c3e9298329a1a396d5047e7903f6",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -29288,8 +29282,8 @@
    "config": "scope-markdownify+pp@static",
    "output_chars": 20831,
    "output_sha256": "dfd51a8f5eefce89dbcb80ab0849d3ae22312bcb9f90bdb2f30c0120cfdb6ad0",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -29311,10 +29305,10 @@
    "config": "scope-xberg+pp@static",
    "output_chars": 1938,
    "output_sha256": "b8d9530ef10d2cfe5a02e4d6c437bca4ca35d245bb604f3b38ce9afe853c4257",
-   "reason": null,
-   "reported": [
+   "pipeline_diagnostics": [
     "suspected_loss: text coverage 0.24; h1-h6 37→12; li 149→4; img 24→1"
    ],
+   "reason": null,
    "status": "ok"
   },
   {
@@ -29336,8 +29330,8 @@
    "config": "scope-markdownify+meta+pp@static",
    "output_chars": 20831,
    "output_sha256": "dfd51a8f5eefce89dbcb80ab0849d3ae22312bcb9f90bdb2f30c0120cfdb6ad0",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -29359,8 +29353,8 @@
    "config": "scope-markdownify-any-loss+pp@static",
    "output_chars": 20831,
    "output_sha256": "dfd51a8f5eefce89dbcb80ab0849d3ae22312bcb9f90bdb2f30c0120cfdb6ad0",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -29584,10 +29578,10 @@
    "config": "scope-htmd@static",
    "output_chars": 0,
    "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "reason": null,
-   "reported": [
+   "pipeline_diagnostics": [
     "no_content: the main content gave no Markdown"
    ],
+   "reason": null,
    "status": "ok"
   },
   {
@@ -29811,10 +29805,10 @@
    "config": "scope-htmd+pp@static",
    "output_chars": 0,
    "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "reason": null,
-   "reported": [
+   "pipeline_diagnostics": [
     "no_content: the main content gave no Markdown"
    ],
+   "reason": null,
    "status": "ok"
   },
   {
@@ -29926,8 +29920,8 @@
    "config": "scope-markdownify+pp@static",
    "output_chars": 41,
    "output_sha256": "9fea79acb501af6f155bbcbdf68d8793cf904139a6b297609bdece09d5308124",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -29955,10 +29949,10 @@
    "config": "scope-xberg+pp@static",
    "output_chars": 0,
    "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "reason": null,
-   "reported": [
+   "pipeline_diagnostics": [
     "no_content: the main content gave no Markdown"
    ],
+   "reason": null,
    "status": "ok"
   },
   {
@@ -29986,8 +29980,8 @@
    "config": "scope-markdownify+meta+pp@static",
    "output_chars": 41,
    "output_sha256": "9fea79acb501af6f155bbcbdf68d8793cf904139a6b297609bdece09d5308124",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -30015,8 +30009,8 @@
    "config": "scope-markdownify-any-loss+pp@static",
    "output_chars": 41,
    "output_sha256": "9fea79acb501af6f155bbcbdf68d8793cf904139a6b297609bdece09d5308124",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -30144,10 +30138,10 @@
    "config": "scope-htmd@static",
    "output_chars": 0,
    "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "reason": null,
-   "reported": [
+   "pipeline_diagnostics": [
     "no_content: the main content gave no Markdown"
    ],
+   "reason": null,
    "status": "ok"
   },
   {
@@ -30275,10 +30269,10 @@
    "config": "scope-htmd+pp@static",
    "output_chars": 0,
    "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "reason": null,
-   "reported": [
+   "pipeline_diagnostics": [
     "no_content: the main content gave no Markdown"
    ],
+   "reason": null,
    "status": "ok"
   },
   {
@@ -30342,8 +30336,8 @@
    "config": "scope-markdownify+pp@static",
    "output_chars": 160,
    "output_sha256": "257c182be3c6ec8244cf573fca10cc4c8b5492d76be3ea4f79083fef8e0244aa",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -30359,10 +30353,10 @@
    "config": "scope-xberg+pp@static",
    "output_chars": 0,
    "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "reason": null,
-   "reported": [
+   "pipeline_diagnostics": [
     "no_content: the main content gave no Markdown"
    ],
+   "reason": null,
    "status": "ok"
   },
   {
@@ -30378,8 +30372,8 @@
    "config": "scope-markdownify+meta+pp@static",
    "output_chars": 160,
    "output_sha256": "257c182be3c6ec8244cf573fca10cc4c8b5492d76be3ea4f79083fef8e0244aa",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -30395,8 +30389,8 @@
    "config": "scope-markdownify-any-loss+pp@static",
    "output_chars": 160,
    "output_sha256": "257c182be3c6ec8244cf573fca10cc4c8b5492d76be3ea4f79083fef8e0244aa",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -30524,10 +30518,10 @@
    "config": "scope-htmd@static",
    "output_chars": 0,
    "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "reason": null,
-   "reported": [
+   "pipeline_diagnostics": [
     "no_content: the main content gave no Markdown"
    ],
+   "reason": null,
    "status": "ok"
   },
   {
@@ -30655,10 +30649,10 @@
    "config": "scope-htmd+pp@static",
    "output_chars": 0,
    "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "reason": null,
-   "reported": [
+   "pipeline_diagnostics": [
     "no_content: the main content gave no Markdown"
    ],
+   "reason": null,
    "status": "ok"
   },
   {
@@ -30722,8 +30716,8 @@
    "config": "scope-markdownify+pp@static",
    "output_chars": 160,
    "output_sha256": "257c182be3c6ec8244cf573fca10cc4c8b5492d76be3ea4f79083fef8e0244aa",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -30739,10 +30733,10 @@
    "config": "scope-xberg+pp@static",
    "output_chars": 0,
    "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "reason": null,
-   "reported": [
+   "pipeline_diagnostics": [
     "no_content: the main content gave no Markdown"
    ],
+   "reason": null,
    "status": "ok"
   },
   {
@@ -30758,8 +30752,8 @@
    "config": "scope-markdownify+meta+pp@static",
    "output_chars": 160,
    "output_sha256": "257c182be3c6ec8244cf573fca10cc4c8b5492d76be3ea4f79083fef8e0244aa",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -30775,8 +30769,8 @@
    "config": "scope-markdownify-any-loss+pp@static",
    "output_chars": 160,
    "output_sha256": "257c182be3c6ec8244cf573fca10cc4c8b5492d76be3ea4f79083fef8e0244aa",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -30904,10 +30898,10 @@
    "config": "scope-htmd@static",
    "output_chars": 0,
    "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "reason": null,
-   "reported": [
+   "pipeline_diagnostics": [
     "no_content: the main content gave no Markdown"
    ],
+   "reason": null,
    "status": "ok"
   },
   {
@@ -31035,10 +31029,10 @@
    "config": "scope-htmd+pp@static",
    "output_chars": 0,
    "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "reason": null,
-   "reported": [
+   "pipeline_diagnostics": [
     "no_content: the main content gave no Markdown"
    ],
+   "reason": null,
    "status": "ok"
   },
   {
@@ -31102,8 +31096,8 @@
    "config": "scope-markdownify+pp@static",
    "output_chars": 160,
    "output_sha256": "257c182be3c6ec8244cf573fca10cc4c8b5492d76be3ea4f79083fef8e0244aa",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -31119,10 +31113,10 @@
    "config": "scope-xberg+pp@static",
    "output_chars": 0,
    "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "reason": null,
-   "reported": [
+   "pipeline_diagnostics": [
     "no_content: the main content gave no Markdown"
    ],
+   "reason": null,
    "status": "ok"
   },
   {
@@ -31138,8 +31132,8 @@
    "config": "scope-markdownify+meta+pp@static",
    "output_chars": 160,
    "output_sha256": "257c182be3c6ec8244cf573fca10cc4c8b5492d76be3ea4f79083fef8e0244aa",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -31155,8 +31149,8 @@
    "config": "scope-markdownify-any-loss+pp@static",
    "output_chars": 160,
    "output_sha256": "257c182be3c6ec8244cf573fca10cc4c8b5492d76be3ea4f79083fef8e0244aa",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -31731,8 +31725,8 @@
    "config": "scope-htmd@static",
    "output_chars": 3626,
    "output_sha256": "81ad371d0c9caaf6c16f47e588161aafb90ccbec65f75aa008cf879ab6655aae",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -32100,8 +32094,8 @@
    "config": "scope-htmd+pp@static",
    "output_chars": 3766,
    "output_sha256": "dbd5c2d1c208480a1ddfc2dd5fbf95b56288a9b94a903a5d109b8123baea604f",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -32285,8 +32279,8 @@
    "config": "scope-markdownify+pp@static",
    "output_chars": 3757,
    "output_sha256": "f0baad21636bef1ac3af76ebf1e860e9c700bf5d9b9e907c89febd449aa512ff",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -32332,8 +32326,8 @@
    "config": "scope-xberg+pp@static",
    "output_chars": 3553,
    "output_sha256": "52d0dec715da88e42e744b9a0ca854371001639220d7033758da6514575aa1c3",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -32379,8 +32373,8 @@
    "config": "scope-markdownify+meta+pp@static",
    "output_chars": 3757,
    "output_sha256": "f0baad21636bef1ac3af76ebf1e860e9c700bf5d9b9e907c89febd449aa512ff",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -32426,8 +32420,8 @@
    "config": "scope-markdownify-any-loss+pp@static",
    "output_chars": 3757,
    "output_sha256": "f0baad21636bef1ac3af76ebf1e860e9c700bf5d9b9e907c89febd449aa512ff",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -32651,8 +32645,8 @@
    "config": "scope-htmd@static",
    "output_chars": 49349,
    "output_sha256": "faba0fbb56a69e4f6a6e7c1a0d1eb23d96febbe75ee1f4f726f57a63e565e4b2",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -32876,8 +32870,8 @@
    "config": "scope-htmd+pp@static",
    "output_chars": 52523,
    "output_sha256": "125d5503ccc92e86424948149dc8a41ffba63b0421c2cba9186e86527e1150f5",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -32989,8 +32983,8 @@
    "config": "scope-markdownify+pp@static",
    "output_chars": 51976,
    "output_sha256": "7faa6ce4ea253bfa6c760e22d798fb4897de7af52ea5a522a4860aa881a36bb8",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -33018,8 +33012,8 @@
    "config": "scope-xberg+pp@static",
    "output_chars": 51203,
    "output_sha256": "a55a1db9ba50754a7525e5278f616c064a69f1e603579d2901c783e20350ca16",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -33047,8 +33041,8 @@
    "config": "scope-markdownify+meta+pp@static",
    "output_chars": 51976,
    "output_sha256": "7faa6ce4ea253bfa6c760e22d798fb4897de7af52ea5a522a4860aa881a36bb8",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   },
   {
@@ -33076,8 +33070,8 @@
    "config": "scope-markdownify-any-loss+pp@static",
    "output_chars": 51976,
    "output_sha256": "7faa6ce4ea253bfa6c760e22d798fb4897de7af52ea5a522a4860aa881a36bb8",
+   "pipeline_diagnostics": [],
    "reason": null,
-   "reported": [],
    "status": "ok"
   }
  ],

@@ -100,10 +100,13 @@ class TestReported:
 
         extraction = ExtractorSubject("x", drop_bullets).extract(page)
 
-        assert extraction.reported == ("suspected_loss: li 3→0",)
+        assert extraction.pipeline_diagnostics == ("suspected_loss: li 3→0",)
 
     def test_nothing_reported_is_recorded_as_such(self):
-        assert ExtractorSubject("x", DEFAULT_EXTRACTOR).extract(PAGE).reported == ()
+        assert (
+            ExtractorSubject("x", DEFAULT_EXTRACTOR).extract(PAGE).pipeline_diagnostics
+            == ()
+        )
 
     def test_what_it_reports_is_not_scored_as_diagnostics(self):
         assert (

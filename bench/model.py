@@ -37,7 +37,8 @@ class Extraction:
     is absent when the subject cannot produce that field, which scores ``n/a``.
     """
     diagnostics: tuple[str, ...] | None = None
-    reported: tuple[str, ...] | None = None
+    """The diagnostic codes of webharvest's whole flow, scored by the ``diagnostic*`` keys."""
+    pipeline_diagnostics: tuple[str, ...] | None = None
     """What webharvest's pipeline reported, as ``code: detail``: recorded, never scored.
 
     The ``diagnostic*`` keys score webharvest's whole flow, gate included, which

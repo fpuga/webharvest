@@ -78,19 +78,20 @@ class Outcome:
     output_chars: int | None
     assertions: list[dict]
     seconds: float
-    reported: list[str] | None = None
-    """What webharvest's pipeline reported (``Extraction.reported``); not scored."""
+    pipeline_diagnostics: list[str] | None = None
+    """What webharvest's pipeline reported (``Extraction.pipeline_diagnostics``); not scored."""
 
     def record(self) -> dict:
         """The outcome as the results files keep it: without the runtime, which varies.
 
-        ``reported`` only for a subject that reports, so the other records keep
+        ``pipeline_diagnostics`` only for a subject that reports, so the other records keep
         their shape.
         """
         return {
             key: value
             for key, value in asdict(self).items()
-            if key != "seconds" and not (key == "reported" and value is None)
+            if key != "seconds"
+            and not (key == "pipeline_diagnostics" and value is None)
         }
 
 
@@ -146,7 +147,9 @@ def _outcome(
         len(extraction.markdown),
         assertions,
         seconds,
-        None if extraction.reported is None else list(extraction.reported),
+        None
+        if extraction.pipeline_diagnostics is None
+        else list(extraction.pipeline_diagnostics),
     )
 
 

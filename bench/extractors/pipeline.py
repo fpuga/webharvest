@@ -42,7 +42,7 @@ class ExtractorSubject:
 
     The only place where webharvest's ``ConversionError`` becomes the bench's
     ``ExtractorError``. What the pipeline reports (the loss detector's
-    ``no_content`` and ``suspected_loss``) is recorded as ``reported``.
+    ``no_content`` and ``suspected_loss``) is recorded as ``pipeline_diagnostics``.
     """
 
     name: str
@@ -81,14 +81,18 @@ class ExtractorSubject:
             )
         except ConversionError as error:
             raise ExtractorError(str(error)) from error
-        reported = tuple(f"{d.code}: {d.detail}" for d in extraction.diagnostics)
+        pipeline_diagnostics = tuple(
+            f"{d.code}: {d.detail}" for d in extraction.diagnostics
+        )
         if not self.metadata:
-            return Extraction(markdown=extraction.markdown, reported=reported)
+            return Extraction(
+                markdown=extraction.markdown, pipeline_diagnostics=pipeline_diagnostics
+            )
         metadata = extraction.metadata.written()
         return Extraction(
             markdown=extraction.markdown,
             metadata={field: metadata[field] or "" for field in METADATA_FIELDS},
-            reported=reported,
+            pipeline_diagnostics=pipeline_diagnostics,
         )
 
 

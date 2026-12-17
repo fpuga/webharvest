@@ -188,7 +188,7 @@ Scorer check: `harvest_web@static` (trafilatura 2.3.1 with `harvest_web.py`'s fl
 
 ## Loss detector
 
-What webharvest's pipeline reported on each case, for the configs that run it: the loss detector's `no_content` and `suspected_loss` (`webharvest.loss`). Recorded in `results.json`, so `verify` sees a change, and not scored. The `any-loss` configs run a detector that reports any loss at all, so they show every signal below perfect.
+What webharvest's pipeline reported on each case, for the configs that run it: the loss detector's `no_content` and `suspected_loss` (`webharvest.loss`). Recorded in `results.json`, so `verify` sees a change, and not scored. The `any-loss` configs run a detector that reports any loss at all, so they show every check below perfect.
 
 | Config | Case | Reported |
 |---|---|---|
@@ -222,8 +222,8 @@ What webharvest's pipeline reported on each case, for the configs that run it: t
 | C27 `scope-xberg+pp@static` | `pgmig-configuration` | suspected_loss: li 11→0 |
 | C27 `scope-xberg+pp@static` | `pgmig-reference-api` | suspected_loss: li 25→0 |
 | C27 `scope-xberg+pp@static` | `pgmig-faq` | suspected_loss: li 13→0 |
-| C27 `scope-xberg+pp@static` | `altova-databasespy-editions` | suspected_loss: text coverage 0.64; li 123→22 |
-| C27 `scope-xberg+pp@static` | `altova-databasespy-whatsnew` | suspected_loss: text coverage 0.87; li 141→40 |
+| C27 `scope-xberg+pp@static` | `altova-databasespy-editions` | suspected_loss: text coverage 0.64; li 121→22 |
+| C27 `scope-xberg+pp@static` | `altova-databasespy-whatsnew` | suspected_loss: text coverage 0.87; li 139→40 |
 | C27 `scope-xberg+pp@static` | `apexsql-diff-product-wayback` | no_content: the main content gave no Markdown |
 | C27 `scope-xberg+pp@static` | `percona-diffing-postgresql-schema` | suspected_loss: text coverage 0.89; li 60→2 |
 | C27 `scope-xberg+pp@static` | `redgate-sdc-docs-discovery` | suspected_loss: img 8→1 |
@@ -239,9 +239,6 @@ What webharvest's pipeline reported on each case, for the configs that run it: t
 | C30 `scope-markdownify+meta+pp@static` | `xsql-helpstudio-iframe` | no_content: the main content gave no Markdown |
 | C31 `scope-markdownify-any-loss+pp@static` | `redgate-pgcompare-pricing` | suspected_loss: text coverage 0.99 |
 | C31 `scope-markdownify-any-loss+pp@static` | `redgate-sco-command-line-switches` | suspected_loss: text coverage 0.99 |
-| C31 `scope-markdownify-any-loss+pp@static` | `altova-databasespy-editions` | suspected_loss: li 123→121 |
-| C31 `scope-markdownify-any-loss+pp@static` | `altova-databasespy-whatsnew` | suspected_loss: li 141→139 |
-| C31 `scope-markdownify-any-loss+pp@static` | `pyrseas-apgdiff-comments` | suspected_loss: li 23→22 |
 | C31 `scope-markdownify-any-loss+pp@static` | `xsql-helpstudio-iframe` | no_content: the main content gave no Markdown |
 | C32 `scope-markdownify-any-loss+pp@rendered` | `redgate-pgcompare-pricing` | suspected_loss: text coverage 0.99 |
 | C32 `scope-markdownify-any-loss+pp@rendered` | `redgate-sco-command-line-switches` | suspected_loss: text coverage 0.99 |
@@ -347,38 +344,38 @@ Wall time per page in seconds, with 8 extractions in parallel; pre-pass included
 
 | Config | Median | p90 (nearest rank) | Max |
 |---|---|---|---|
-| `harvest_web@static` | 0.31 | 0.47 | 0.59 |
-| `trafilatura-2.3.1@static` | 0.30 | 0.50 | 0.74 |
-| `trafilatura@static` | 0.05 | 0.21 | 0.58 |
-| `trafilatura-recall@static` | 0.03 | 0.18 | 0.42 |
-| `defuddle@static` | 1.07 | 1.41 | 1.60 |
-| `readability-turndown@static` | 1.22 | 1.53 | 1.85 |
-| `readability-lxml-xberg@static` | 0.03 | 0.17 | 0.36 |
-| `scope-htmd@static` | 0.02 | 0.08 | 0.20 |
-| `mdream-minimal@static` | 0.04 | 0.10 | 0.14 |
-| `markitdown@static` | 0.04 | 0.10 | 0.15 |
-| `trafilatura+pp@static` | 0.05 | 0.42 | 0.86 |
-| `trafilatura-recall+pp@static` | 0.05 | 0.27 | 0.49 |
-| `defuddle+pp@static` | 1.08 | 1.29 | 1.45 |
-| `readability-turndown+pp@static` | 1.30 | 1.74 | 2.18 |
-| `readability-lxml-xberg+pp@static` | 0.03 | 0.25 | 0.37 |
+| `harvest_web@static` | 0.31 | 0.52 | 0.57 |
+| `trafilatura-2.3.1@static` | 0.31 | 0.58 | 0.84 |
+| `trafilatura@static` | 0.04 | 0.24 | 0.34 |
+| `trafilatura-recall@static` | 0.03 | 0.16 | 0.51 |
+| `defuddle@static` | 1.14 | 1.26 | 1.37 |
+| `readability-turndown@static` | 1.26 | 1.51 | 1.94 |
+| `readability-lxml-xberg@static` | 0.03 | 0.15 | 0.26 |
+| `scope-htmd@static` | 0.02 | 0.12 | 0.15 |
+| `mdream-minimal@static` | 0.06 | 0.10 | 0.14 |
+| `markitdown@static` | 0.04 | 0.11 | 0.13 |
+| `trafilatura+pp@static` | 0.07 | 0.46 | 0.68 |
+| `trafilatura-recall+pp@static` | 0.06 | 0.27 | 0.60 |
+| `defuddle+pp@static` | 1.22 | 1.46 | 1.58 |
+| `readability-turndown+pp@static` | 1.26 | 1.87 | 2.20 |
+| `readability-lxml-xberg+pp@static` | 0.03 | 0.25 | 0.59 |
 | `scope-htmd+pp@static` | 0.03 | 0.12 | 0.21 |
-| `mdream-minimal+pp@static` | 0.06 | 0.13 | 0.17 |
-| `markitdown+pp@static` | 0.04 | 0.13 | 0.17 |
-| `scope-htmd@rendered` | 0.04 | 0.09 | 0.09 |
-| `mdream-minimal@rendered` | 0.05 | 0.08 | 0.08 |
-| `defuddle@rendered` | 1.23 | 1.38 | 1.38 |
-| `scope-htmd+pp@rendered` | 0.04 | 0.08 | 0.08 |
-| `mdream-minimal+pp@rendered` | 0.07 | 0.23 | 0.23 |
-| `defuddle+pp@rendered` | 1.23 | 1.68 | 1.68 |
-| `scope-htmd+meta+pp@static` | 0.07 | 0.45 | 0.51 |
-| `scope-markdownify+pp@static` | 0.04 | 0.24 | 0.35 |
-| `scope-xberg+pp@static` | 0.03 | 0.20 | 0.31 |
-| `scope-markdownify+pp@rendered` | 0.06 | 0.10 | 0.10 |
-| `scope-xberg+pp@rendered` | 0.04 | 0.12 | 0.12 |
-| `scope-markdownify+meta+pp@static` | 0.04 | 0.28 | 0.32 |
-| `scope-markdownify-any-loss+pp@static` | 0.04 | 0.23 | 0.30 |
-| `scope-markdownify-any-loss+pp@rendered` | 0.04 | 0.11 | 0.11 |
+| `mdream-minimal+pp@static` | 0.07 | 0.14 | 0.20 |
+| `markitdown+pp@static` | 0.05 | 0.16 | 0.30 |
+| `scope-htmd@rendered` | 0.05 | 0.11 | 0.11 |
+| `mdream-minimal@rendered` | 0.06 | 0.11 | 0.11 |
+| `defuddle@rendered` | 1.24 | 1.49 | 1.49 |
+| `scope-htmd+pp@rendered` | 0.06 | 0.07 | 0.07 |
+| `mdream-minimal+pp@rendered` | 0.07 | 0.12 | 0.12 |
+| `defuddle+pp@rendered` | 1.41 | 1.69 | 1.69 |
+| `scope-htmd+meta+pp@static` | 0.07 | 0.39 | 0.54 |
+| `scope-markdownify+pp@static` | 0.04 | 0.23 | 0.27 |
+| `scope-xberg+pp@static` | 0.04 | 0.21 | 0.29 |
+| `scope-markdownify+pp@rendered` | 0.07 | 0.12 | 0.12 |
+| `scope-xberg+pp@rendered` | 0.05 | 0.07 | 0.07 |
+| `scope-markdownify+meta+pp@static` | 0.04 | 0.25 | 0.40 |
+| `scope-markdownify-any-loss+pp@static` | 0.04 | 0.24 | 0.30 |
+| `scope-markdownify-any-loss+pp@rendered` | 0.04 | 0.12 | 0.12 |
 
 ## Ceiling (live, not verified)
 

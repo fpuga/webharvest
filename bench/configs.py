@@ -91,11 +91,11 @@ Its id is that of the derived ``+meta`` row it replaced in ticket 26.
 
 
 ANY_LOSS = LossDetector(min_text_coverage=1.0, min_count=1, max_lost_share=0.0)
-"""A loss detector that reports any loss at all, with each signal's value (ticket 28)."""
+"""A loss detector that reports any loss at all, with each check's value (ticket 28)."""
 PIPELINE_ANY_LOSS = ExtractorSubject(
     "scope-markdownify-any-loss", replace(EXTRACTOR_WITHOUT_PREPASS, loss=ANY_LOSS)
 )
-"""The loss detector's calibration: ``DEFAULT_EXTRACTOR`` reporting every signal below perfect.
+"""The loss detector's calibration: ``DEFAULT_EXTRACTOR`` reporting every check below perfect.
 
 Its Markdown is ``scope-markdownify``'s. What it reports shows how far each page
 is from the thresholds of ``DEFAULT_LOSS_DETECTOR``, which ``scope-markdownify``

@@ -195,9 +195,9 @@ class TestHeadlessInput:
 
 
 def reporting(document: dict, *reported: str) -> dict:
-    """``document`` with its one result recording ``reported``."""
+    """``document`` with its one result recording ``reported`` as its ``pipeline_diagnostics``."""
     [result] = document["results"]
-    return {**document, "results": [{**result, "reported": list(reported)}]}
+    return {**document, "results": [{**result, "pipeline_diagnostics": list(reported)}]}
 
 
 class TestLossDetector:

@@ -231,15 +231,15 @@ class Report:
             records = [
                 r
                 for r in self.results["results"]
-                if r["config"] == config and "reported" in r
+                if r["config"] == config and "pipeline_diagnostics" in r
             ]
             if not records:
                 continue
             label = f"{self.codes[config]} `{config}`"
             reported = [
-                [label, f"`{r['case']}`", _cell("; ".join(r["reported"]))]
+                [label, f"`{r['case']}`", _cell("; ".join(r["pipeline_diagnostics"]))]
                 for r in records
-                if r["reported"]
+                if r["pipeline_diagnostics"]
             ]
             rows += reported or [[label, "—", "nothing"]]
         if not rows:
@@ -249,7 +249,7 @@ class Report:
             "run it: the loss detector's `no_content` and `suspected_loss` "
             "(`webharvest.loss`). Recorded in `results.json`, so `verify` sees a "
             "change, and not scored. The `any-loss` configs run a detector that "
-            "reports any loss at all, so they show every signal below perfect."
+            "reports any loss at all, so they show every check below perfect."
         )
         header = ["Config", "Case", "Reported"]
         return ["## Loss detector", "", intro, "", *_table(header, rows)]
