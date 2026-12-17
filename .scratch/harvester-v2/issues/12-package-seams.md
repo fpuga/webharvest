@@ -19,6 +19,8 @@ With the output contract ([Output contract](04-output-contract.md)) and the extr
 - **Requirement:** the bench imports webharvest's stages (pre-pass, main content and its threshold, converter and its options, metadata reader) instead of copying them, so re-measuring with new library versions or pages is `bench run`, and webharvest itself becomes a bench subject. Stage configuration must be explicit enough for the bench to build it.
 - **Threads:** the main-content stage, the metadata reader and the pre-pass all parse with lxml; see the map's note on per-thread dictionaries (ticket 17).
 
+**2026-12-17, from [ticket 27](27-body-images.md)'s review.** Answer #11's `OutputDir` (`write_page`, `image_sink`) was built as `OutputDir.page_files(url) -> PageFiles` (`write`, `discard`) and `OutputDir(path, *, downloader)`. The human accepted the deviation on 2026-12-17; the code as it is is in `docs/contributors/architecture.md`.
+
 ## Answer
 
 Resolved on 2026-12-16 in a grilling + domain-modeling session with the human, using `/codebase-design`. The decision is recorded in [ADR 0001](../../../docs/adr/0001-package-seams.md), which owns the module/Protocol map; this Answer keeps the decisions in the order they were taken and what each one rested on. Facts were checked by reading the code (`src/webharvest/`, `tests/fakes.py`, `bench/model.py`, `configs.py`, `runner.py`, `scope.py`, `prepass.py`, `metadata.py`, `extractors/python_libs.py`, `extractors/_subprocess.py`) and the Answers of 04, 06, 08, 11 and 17. Nothing was implemented.
