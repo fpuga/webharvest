@@ -54,7 +54,7 @@ class TestCommand:
 
         assert command == (
             f"webharvest: drop_scripts → {extractor.main_content!r}"
-            f" → {extractor.converter!r} → trim"
+            f" → {extractor.converter!r} → trim → {extractor.loss!r}"
         )
 
 
@@ -85,6 +85,30 @@ class TestMetadata:
         subject = ExtractorSubject("x", DEFAULT_EXTRACTOR, metadata=True)
 
         assert subject.command.startswith("webharvest: read_metadata → ")
+
+
+class TestReported:
+    def test_a_subject_records_what_the_pipeline_reported(self):
+        page = Page(
+            "case",
+            "https://example.com/post",
+            "<main><ul><li>Alpha</li><li>Bravo</li><li>Charlie</li></ul></main>",
+        )
+        drop_bullets = replace(
+            DEFAULT_EXTRACTOR, postprocess=(lambda md: md.replace("* ", ""),)
+        )
+
+        extraction = ExtractorSubject("x", drop_bullets).extract(page)
+
+        assert extraction.reported == ("suspected_loss: li 3→0",)
+
+    def test_nothing_reported_is_recorded_as_such(self):
+        assert ExtractorSubject("x", DEFAULT_EXTRACTOR).extract(PAGE).reported == ()
+
+    def test_what_it_reports_is_not_scored_as_diagnostics(self):
+        assert (
+            ExtractorSubject("x", DEFAULT_EXTRACTOR).extract(PAGE).diagnostics is None
+        )
 
 
 class TestImages:

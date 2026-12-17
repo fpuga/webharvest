@@ -127,6 +127,7 @@ class Report:
             self._prepass,
             self._headless,
             self._validation,
+            self._loss,
             self._patterns,
             self._matrix,
             self._runtime,
@@ -223,6 +224,35 @@ class Report:
         )
         header = ["Config", *METADATA_FIELDS]
         return ["## Metadata by field", "", intro, "", *_table(header, rows)]
+
+    def _loss(self) -> list[str]:
+        rows = []
+        for config in self.config_ids:
+            records = [
+                r
+                for r in self.results["results"]
+                if r["config"] == config and "reported" in r
+            ]
+            if not records:
+                continue
+            label = f"{self.codes[config]} `{config}`"
+            reported = [
+                [label, f"`{r['case']}`", _cell("; ".join(r["reported"]))]
+                for r in records
+                if r["reported"]
+            ]
+            rows += reported or [[label, "—", "nothing"]]
+        if not rows:
+            return []
+        intro = (
+            "What webharvest's pipeline reported on each case, for the configs that "
+            "run it: the loss detector's `no_content` and `suspected_loss` "
+            "(`webharvest.loss`). Recorded in `results.json`, so `verify` sees a "
+            "change, and not scored. The `any-loss` configs run a detector that "
+            "reports any loss at all, so they show every signal below perfect."
+        )
+        header = ["Config", "Case", "Reported"]
+        return ["## Loss detector", "", intro, "", *_table(header, rows)]
 
     def _variant(self, config: str, *, prepass: bool, input_kind: str) -> str | None:
         """The config with ``config``'s extractor, this pre-pass and this input, if run."""

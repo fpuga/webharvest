@@ -41,7 +41,8 @@ class ExtractorSubject:
     """``parse`` the page and run ``extractor`` on it, with ``KeepSources``.
 
     The only place where webharvest's ``ConversionError`` becomes the bench's
-    ``ExtractorError``.
+    ``ExtractorError``. What the pipeline reports (the loss detector's
+    ``no_content`` and ``suspected_loss``) is recorded as ``reported``.
     """
 
     name: str
@@ -59,6 +60,7 @@ class ExtractorSubject:
             repr(self.extractor.main_content),
             repr(self.extractor.converter),
             *_step_names(self.extractor.postprocess),
+            repr(self.extractor.loss),
         )
         return f"webharvest: {' → '.join(stages)}"
 
@@ -79,12 +81,14 @@ class ExtractorSubject:
             )
         except ConversionError as error:
             raise ExtractorError(str(error)) from error
+        reported = tuple(f"{d.code}: {d.detail}" for d in extraction.diagnostics)
         if not self.metadata:
-            return Extraction(markdown=extraction.markdown)
+            return Extraction(markdown=extraction.markdown, reported=reported)
         metadata = extraction.metadata.written()
         return Extraction(
             markdown=extraction.markdown,
             metadata={field: metadata[field] or "" for field in METADATA_FIELDS},
+            reported=reported,
         )
 
 

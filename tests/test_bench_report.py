@@ -192,3 +192,35 @@ class TestHeadlessInput:
         rows = section(render(document, None, None, [CASE]), "Headless input")
 
         assert rows[1] == "| `tool@rendered` | 1 | 1/1 | 1/1 |"
+
+
+def reporting(document: dict, *reported: str) -> dict:
+    """``document`` with its one result recording ``reported``."""
+    [result] = document["results"]
+    return {**document, "results": [{**result, "reported": list(reported)}]}
+
+
+class TestLossDetector:
+    def test_lists_what_each_case_reported(self):
+        document = reporting(
+            results([BODY_PASSES]), "suspected_loss: li 3→0", "no_content: none"
+        )
+
+        rows = section(render(document, None, None, [CASE]), "Loss detector")
+
+        assert rows[0] == "| Config | Case | Reported |"
+        assert rows[1] == (
+            f"| C1 `{CONFIG}` | `blog` | suspected_loss: li 3→0; no_content: none |"
+        )
+
+    def test_a_config_that_reported_nothing_says_so(self):
+        document = reporting(results([BODY_PASSES]))
+
+        rows = section(render(document, None, None, [CASE]), "Loss detector")
+
+        assert rows[1] == f"| C1 `{CONFIG}` | — | nothing |"
+
+    def test_leaves_out_configs_that_cannot_report(self):
+        markdown = render(results([BODY_PASSES]), None, None, [CASE])
+
+        assert "## Loss detector" not in markdown

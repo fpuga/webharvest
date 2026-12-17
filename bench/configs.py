@@ -16,6 +16,7 @@ from bench.extractors.python_libs import (
 from bench.extractors.rust import HTMD
 from bench.runner import Config
 from webharvest.extract import DEFAULT_EXTRACTOR
+from webharvest.loss import LossDetector
 
 
 FULL_FLAGS = {"formatting": True, "links": True, "images": True}
@@ -89,6 +90,19 @@ Its id is that of the derived ``+meta`` row it replaced in ticket 26.
 """
 
 
+ANY_LOSS = LossDetector(min_text_coverage=1.0, min_count=1, max_lost_share=0.0)
+"""A loss detector that reports any loss at all, with each signal's value (ticket 28)."""
+PIPELINE_ANY_LOSS = ExtractorSubject(
+    "scope-markdownify-any-loss", replace(EXTRACTOR_WITHOUT_PREPASS, loss=ANY_LOSS)
+)
+"""The loss detector's calibration: ``DEFAULT_EXTRACTOR`` reporting every signal below perfect.
+
+Its Markdown is ``scope-markdownify``'s. What it reports shows how far each page
+is from the thresholds of ``DEFAULT_LOSS_DETECTOR``, which ``scope-markdownify``
+itself runs, and ``verify`` sees any of it move.
+"""
+
+
 def offline_configs() -> list[Config]:
     """Every config that runs from the snapshots, in report order."""
     return [
@@ -105,4 +119,6 @@ def offline_configs() -> list[Config]:
             for subject in PIPELINE_PYTHON_CONVERTERS
         ),
         Config(PIPELINE_WITH_METADATA, prepass=True),
+        Config(PIPELINE_ANY_LOSS, prepass=True),
+        Config(PIPELINE_ANY_LOSS, prepass=True, input=RENDERED),
     ]

@@ -37,6 +37,13 @@ class Extraction:
     is absent when the subject cannot produce that field, which scores ``n/a``.
     """
     diagnostics: tuple[str, ...] | None = None
+    reported: tuple[str, ...] | None = None
+    """What webharvest's pipeline reported, as ``code: detail``: recorded, never scored.
+
+    The ``diagnostic*`` keys score webharvest's whole flow, gate included, which
+    only ``webharvest`` as a subject runs (ticket 33). ``None`` for a subject
+    that is not webharvest's pipeline.
+    """
     pages: tuple[str, ...] | None = None
     """URLs of the HTML pages a crawl harvested."""
     url_diagnostics: dict[str, tuple[str, ...]] | None = None

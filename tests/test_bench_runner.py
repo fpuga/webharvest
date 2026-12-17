@@ -52,6 +52,43 @@ class TestEmptySnapshot:
         assert echo_subject.calls[0].html == "<html><body></body></html>"
 
 
+@dataclass(frozen=True)
+class ReportingSubject:
+    """A subject that reports what webharvest's pipeline would: ``reported``."""
+
+    reported: tuple[str, ...]
+    name: str = "reporting"
+    family: str = "boundary+converter"
+    command: str = "reporting"
+
+    def version(self) -> str:
+        return "1"
+
+    def extract(self, page: Page) -> Extraction:
+        return Extraction(markdown=page.html, reported=self.reported)
+
+
+class TestReported:
+    def outcome(self, tmp_path: Path, subject) -> dict:
+        snapshot(tmp_path / "snapshots", "page", "<p>Text</p>")
+        return run_one(
+            Config(subject, prepass=False),
+            case("page", {}),
+            output_dir=tmp_path / "output",
+            snapshots=tmp_path / "snapshots",
+        ).record()
+
+    def test_what_the_pipeline_reported_is_recorded(self, tmp_path):
+        subject = ReportingSubject(("suspected_loss: li 3→0",))
+
+        assert self.outcome(tmp_path, subject)["reported"] == ["suspected_loss: li 3→0"]
+
+    def test_a_subject_that_reports_nothing_has_no_record_of_it(
+        self, tmp_path, echo_subject: EchoSubject
+    ):
+        assert "reported" not in self.outcome(tmp_path, echo_subject)
+
+
 def ceiling_record(case_id: str, markdown: str, assertions: list[dict]) -> dict:
     return {
         "case": case_id,
