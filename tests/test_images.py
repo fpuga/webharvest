@@ -4,7 +4,7 @@ from lxml import html as lxml_html
 from tests.fakes import FakeImageSink
 from webharvest.diagnostics import Code, Diagnostic
 from webharvest.dom import parse
-from webharvest.images import localise_images
+from webharvest.images import ImageSource, image_source, localise_images
 
 
 pytestmark = pytest.mark.unit
@@ -137,6 +137,33 @@ class TestFailedImages:
             ),
         )
 
+    def test_a_failed_data_image_keeps_its_header_without_its_blob(
+        self, fake_image_sink: FakeImageSink
+    ):
+        broken = "data:image/png;base64,iVBOR!"
+        elements = main_content(f'<main><img src="{broken}" alt="A"></main>')
+        fake_image_sink.fail(broken, "invalid base64 in a data: URI")
+
+        diagnostics = localise_images(elements, fake_image_sink)
+
+        assert image_attributes(elements) == [
+            {"src": "data:image/png;base64,", "alt": "A"}
+        ]
+        assert (
+            diagnostics[0].detail == "1 image not saved: invalid base64 in a data: URI"
+        )
+
+    def test_a_failed_data_image_without_a_comma_is_kept_whole(
+        self, fake_image_sink: FakeImageSink
+    ):
+        broken = "data:image/png;base64"
+        elements = main_content(f'<main><img src="{broken}"></main>')
+        fake_image_sink.fail(broken, "a data: URI without a comma")
+
+        localise_images(elements, fake_image_sink)
+
+        assert image_attributes(elements) == [{"src": broken}]
+
     def test_an_image_that_appears_twice_counts_once(
         self, fake_image_sink: FakeImageSink
     ):
@@ -146,3 +173,22 @@ class TestFailedImages:
         (diagnostic,) = localise_images(elements, fake_image_sink)
 
         assert diagnostic.detail == "1 image not saved: HTTP 404 (Not Found)"
+
+
+class TestImageSource:
+    @pytest.mark.parametrize(
+        ("src", "source"),
+        [
+            ("data:image/png;base64,AAAA", ImageSource.DATA),
+            ("DATA:,x", ImageSource.DATA),
+            ("http://example.com/a.png", ImageSource.WEB),
+            ("HTTPS://example.com/a.png", ImageSource.WEB),
+            ("http://[::1/a.png", ImageSource.WEB),
+            ("", ImageSource.OTHER),
+            ("a.png", ImageSource.OTHER),
+            ("ftp://example.com/a.png", ImageSource.OTHER),
+            ("blob:https://example.com/1", ImageSource.OTHER),
+        ],
+    )
+    def test_is_read_from_the_scheme_in_any_case(self, src, source):
+        assert image_source(src) is source

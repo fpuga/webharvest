@@ -290,6 +290,19 @@ class TestImages:
         )
         assert (tmp_path / IMAGES / "01-image.png").read_bytes() == PNG
 
+    def test_a_data_image_that_cannot_be_decoded_leaves_no_blob_in_the_markdown(
+        self, fake_fetcher, tmp_path
+    ):
+        page = page_with_images(
+            '<p><img src="data:image/png;base64,iVBOR!" alt="Chart"></p>'
+        )
+        fake_fetcher.site(ROOT, {"/docs/intro": page})
+
+        (record,) = run(fake_fetcher, tmp_path).records
+
+        assert body_of(tmp_path / FILE).endswith("![Chart](data:image/png;base64,)\n")
+        assert record.diagnostics[-1].code is Code.IMAGE_DOWNLOAD_FAILED
+
     def test_a_web_image_stays_a_link_without_the_download_option(
         self, fake_fetcher, tmp_path
     ):

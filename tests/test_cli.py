@@ -353,7 +353,13 @@ class TestHelp:
     def test_documents_the_images_folder(self, capsys, command):
         out = " ".join(_help(capsys, *command).split())
         images = out.split("output, in --out-dir DIR:")[1].split("<slug>.images/ ")[1]
-        for fact in ("NN-<basename>", "data:", "--download-images", "title"):
+        for fact in (
+            "NN-<basename>",
+            "data:",
+            "cannot be decoded keeps only its header",
+            "--download-images",
+            "title",
+        ):
             assert fact in images, fact
 
     @pytest.mark.parametrize("command", [(), ("page",)])

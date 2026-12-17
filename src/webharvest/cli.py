@@ -12,6 +12,7 @@ from pathlib import Path
 
 from webharvest import __version__
 from webharvest.config import (
+    DEFAULT_DOWNLOAD_IMAGES,
     DEFAULT_LOG_LEVEL,
     DOWNLOAD_IMAGES_ENV,
     FALSE_VALUES,
@@ -151,9 +152,14 @@ def build_parser() -> argparse.ArgumentParser:
         "--download-images",
         action=argparse.BooleanOptionalAction,
         help="download each page's web images into <slug>.images/"
-        " (data: images are always saved there); default: off",
+        f" (data: images are always saved there); default: {_on_off(DEFAULT_DOWNLOAD_IMAGES)}",
     )
     return parser
+
+
+def _on_off(value: bool) -> str:  # noqa: FBT001 - a value to show, not an option
+    """A yes/no setting's value as ``--help`` shows it."""
+    return "on" if value else "off"
 
 
 _OUTPUT = f"""\
@@ -184,7 +190,9 @@ output, in --out-dir DIR:
   <slug>.images/ the images of <slug>.md, named NN-<basename>, NN being the
                  image's position in the page; links to them are relative to
                  <slug>.md. Inline data: images are always decoded here, with
-                 their media type's extension. With --download-images, web
+                 their media type's extension; one that cannot be decoded
+                 keeps only its header (data:image/png;base64,) and the page
+                 gets image_download_failed. With --download-images, web
                  images are downloaded here too and written as
                  ![alt](<slug>.images/NN-<basename> "<original URL>"), the
                  original URL as title; an image that cannot be saved keeps
@@ -225,7 +233,7 @@ exit codes:
 _CONFIGURATION = f"""\
 configuration (flag > WEBHARVEST_* environment variable > default):
   --log-level LEVEL        {LOG_LEVEL_ENV}         default: {DEFAULT_LOG_LEVEL}
-  --[no-]download-images   {DOWNLOAD_IMAGES_ENV}   default: off
+  --[no-]download-images   {DOWNLOAD_IMAGES_ENV}   default: {_on_off(DEFAULT_DOWNLOAD_IMAGES)}
 A yes/no variable takes {", ".join(TRUE_VALUES)} or {", ".join(FALSE_VALUES)}, in any case;
 an empty variable is unset.
 Logs only debug webharvest itself; they go to stderr as

@@ -63,20 +63,20 @@ def harvest(
     fetch if it cannot be created.
     """
     del renderer
-    out = OutputDir(request.out_dir)
+    out = OutputDir(
+        request.out_dir, downloader=fetcher if request.download_images else None
+    )
     run = RunInfo(webharvest_version=__version__, command=COMMAND, started_at=_now())
     manifest = Manifest(records=(), run=run)
     out.write_manifest(manifest)
     for queued in Frontier(request.urls):
-        page = _harvest_page(queued, request, fetcher, out)
+        page = _harvest_page(queued, fetcher, out)
         manifest = replace(manifest, records=(*manifest.records, page))
         out.write_manifest(manifest)
     return manifest
 
 
-def _harvest_page(
-    queued: QueuedUrl, request: HarvestRequest, fetcher: Fetcher, out: OutputDir
-) -> PageRecord:
+def _harvest_page(queued: QueuedUrl, fetcher: Fetcher, out: OutputDir) -> PageRecord:
     fetched_at = _now()
     try:
         response = fetcher.fetch(queued.url)
@@ -85,9 +85,7 @@ def _harvest_page(
     if blocked := gate(response):
         return _record(queued, response, _gated_outcome(blocked), blocked)
     # The page's images are saved while it is extracted, under its slug.
-    files = out.page_files(
-        response.final_url, fetcher=fetcher, download_images=request.download_images
-    )
+    files = out.page_files(response.final_url)
     extraction = _extract(response, files.images)
     diagnostics = extraction.diagnostics
     if any(diagnostic.code is Code.NO_CONTENT for diagnostic in diagnostics):
@@ -130,7 +128,7 @@ def _record(
     outcome: Outcome,
     diagnostics: tuple[Diagnostic, ...],
 ) -> PageRecord:
-    """The page's record, without a file: only ``write_page`` gives one."""
+    """The page's record, without a file: only ``PageFiles.write`` gives one."""
     return PageRecord(
         url=queued.url,
         final_url=response.final_url if response else None,

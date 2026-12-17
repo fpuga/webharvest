@@ -19,7 +19,7 @@ harvest(request: HarvestRequest, *, fetcher: Fetcher, renderer: None) -> Manifes
 
 `Frontier` (the requested URLs, each once) → `fetcher.fetch` → `gate` → `OutputDir.page_files` → `decode` → `parse` → `DEFAULT_EXTRACTOR.extract` → `PageFiles.write`.
 
-- `page_files` takes the slug of the final URL before the extraction, because the page's images are saved while it is extracted and share the slug with its Markdown file. It builds the page's `DirectoryImageSink` with the `fetcher` `harvest` received.
+- `harvest` builds `OutputDir` with the `fetcher` it received as its `downloader` when the request asks to download images, and with none otherwise. `page_files` takes the slug of the final URL before the extraction, because the page's images are saved while it is extracted and share the slug with its Markdown file. It builds the page's `DirectoryImageSink` with that `downloader`.
 - A `FetchError` ends the page as `failed`, with its diagnostic.
 - A gate diagnostic ends it as `skipped` (`unsupported_content_type`) or `failed` (any other).
 - An extraction with `no_content` ends it as `failed`: `PageFiles.discard` removes the images saved for it and frees its slug. Every other extraction is `harvested` and written.
@@ -55,7 +55,8 @@ Which I/O gets a port, and who builds each adapter, is in [Python code guideline
 | `extract.py`      | `Extractor`, `Extraction` and `DEFAULT_EXTRACTOR`.                                                      |
 | `prepass.py`      | `DomStep` and `PREPASS_STEPS`: text-less markers as text, hidden content shown, URLs absolute.          |
 | `main_content.py` | `MainContent` and `Selection`: the part of the page that is converted.                                  |
-| `images.py`       | The `ImageSink` port, `ImageDownloadError` and `localise_images`: the body-image stage.                 |
+| `images.py`       | The `ImageSink` port, `ImageDownloadError`, `image_source` and `localise_images`: the body-image stage. |
+| `image_files.py`  | `decode_data_uri`, `check_image` and `image_file_name`: what a body image is saved as.                  |
 | `convert.py`      | The `Converter` port, `Markdownify` and `code_language`.                                                |
 | `metadata.py`     | `Metadata` and `read_metadata`: what the page declares about itself.                                    |
 | `dates.py`        | `read_date`, `iso_8601` and `timestamp`: dates as a page declares them and webharvest writes them.      |
