@@ -4,16 +4,12 @@ The layout is the output contract's (ticket 04): ``DIR/manifest.json`` and a fla
 ``DIR/<slug>.md`` per harvested page.
 """
 
-import json
 import re
-from dataclasses import dataclass
-from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from webharvest.dates import timestamp
-from webharvest.manifest import Manifest, PageRecord, manifest_json
-from webharvest.metadata import Metadata
+from webharvest.frontmatter import Frontmatter
+from webharvest.manifest import Manifest, manifest_json
 
 
 MANIFEST = "manifest.json"
@@ -26,47 +22,6 @@ NOT_IN_SLUG = re.compile(r"[^a-z0-9.]+")
 
 class OutputDirError(Exception):
     """The output directory cannot be created or written; the message says which."""
-
-
-@dataclass(frozen=True)
-class Frontmatter:
-    """The YAML block at the top of a page's Markdown file.
-
-    It repeats part of the page's manifest record (URLs, status, diagnostic
-    codes) and adds what only the file has: the page's metadata among it. A
-    field that is ``None`` was not found and is omitted from the file.
-    """
-
-    page: PageRecord
-    fetched_at: datetime
-    metadata: Metadata
-    extractor: str
-    webharvest_version: str
-
-    def entries(self) -> tuple[tuple[str, object], ...]:
-        """The fields as the file writes them: name and value, in the contract's order.
-
-        Dates are ISO 8601 text. Diagnostics are codes only; the manifest has
-        their details.
-        """
-        metadata = self.metadata.written()
-        return (
-            ("url", self.page.url),
-            ("final_url", self.page.final_url),
-            ("http_status", self.page.http_status),
-            ("fetched_at", timestamp(self.fetched_at)),
-            ("title", metadata["title"]),
-            ("author", metadata["author"]),
-            ("date_published", metadata["date_published"]),
-            ("date_modified", metadata["date_modified"]),
-            ("language", metadata["language"]),
-            ("extractor", self.extractor),
-            (
-                "diagnostics",
-                tuple(diagnostic.code for diagnostic in self.page.diagnostics),
-            ),
-            ("webharvest_version", self.webharvest_version),
-        )
 
 
 class OutputDir:
@@ -91,7 +46,7 @@ class OutputDir:
         """
         page = frontmatter.page
         name = self._unique_slug(page.final_url or page.url) + PAGE_SUFFIX
-        text = f"{_yaml(frontmatter)}\n{markdown.strip()}\n"
+        text = f"{frontmatter.yaml_block()}\n{markdown.strip()}\n"
         self._write(self.path / name, text)
         return name
 
@@ -140,25 +95,3 @@ def slug(url: str) -> str:
     parts = urlsplit(url)
     text = f"{parts.hostname or ''}/{parts.path}?{parts.query}".lower()
     return NOT_IN_SLUG.sub("-", text)[:SLUG_MAX_CHARS].strip("-.") or "page"
-
-
-def _yaml(frontmatter: Frontmatter) -> str:
-    """The frontmatter as a YAML block between ``---`` lines.
-
-    Strings are written as JSON strings, which YAML reads as double-quoted
-    scalars, so a URL or a title never needs escaping rules of its own.
-    """
-    lines = ["---"]
-    lines.extend(
-        f"{name}: {_yaml_value(value)}"
-        for name, value in frontmatter.entries()
-        if value is not None
-    )
-    lines.append("---")
-    return "\n".join(lines) + "\n"
-
-
-def _yaml_value(value: object) -> str:
-    if isinstance(value, tuple):
-        return "[" + ", ".join(_yaml_value(item) for item in value) + "]"
-    return json.dumps(value, ensure_ascii=False)

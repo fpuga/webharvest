@@ -58,5 +58,6 @@ Which I/O gets a port, and who builds each adapter, is in [Python code guideline
 | `dates.py`        | `read_date`, `iso_8601` and `timestamp`: dates as a page declares them and webharvest writes them. |
 | `diagnostics.py`  | `Code`, the closed list of diagnostic codes, and `Diagnostic`.                                     |
 | `manifest.py`     | `Manifest`, `PageRecord`, `Outcome`, `Origin`, `RunInfo` and their JSON.                           |
-| `output.py`       | `OutputDir`, `Frontmatter`, `slug` and `manifest_path`: the files a harvest writes.                |
+| `frontmatter.py`  | `Frontmatter`: the YAML block at the top of a page's Markdown file.                                |
+| `output.py`       | `OutputDir`, `slug` and `manifest_path`: the files a harvest writes.                               |
 | `summary.py`      | `summary(manifest, manifest_path)`: the stdout summary.                                            |

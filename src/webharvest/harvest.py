@@ -16,10 +16,11 @@ from webharvest.diagnostics import Code, Diagnostic
 from webharvest.dom import parse
 from webharvest.extract import DEFAULT_EXTRACTOR, Extraction
 from webharvest.fetch import Fetcher, FetchError, Response, url_problem
+from webharvest.frontmatter import Frontmatter
 from webharvest.gate import gate
 from webharvest.manifest import Manifest, Outcome, PageRecord, RunInfo
 from webharvest.metadata import Metadata
-from webharvest.output import Frontmatter, OutputDir
+from webharvest.output import OutputDir
 
 
 COMMAND = "page"
