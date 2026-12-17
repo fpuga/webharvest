@@ -24,3 +24,5 @@ Scope:
 
 - **Links in a capture.** A harvested capture's links are resolved against its Wayback URL. On an `id_` capture, a relative link becomes an archived URL (`https://web.archive.org/web/<time>id_/https://host/images/x.png`): `webharvest.url.resolve` keeps the `//`, which `urljoin` would break. A root-relative link becomes `https://web.archive.org/<path>`, which leads nowhere; a browser on the capture does the same. Decide here whether to rewrite either form back to the original site.
 - **The scorer.** `bench/scoring.py` resolves with `webharvest.url.resolve` too, so a Wayback case can assert links or images, relative or absolute in the output. No assertion does today.
+
+**2026-12-17, from [ticket 38](38-skill-for-page.md).** Once 38 has written `skills/webharvest/SKILL.md`, this slice updates it in its own commit for what it adds (`--wayback`: when to ask for it, and how to read a harvest that came from the Wayback Machine), as `AGENTS.md` requires when a change alters a documented fact. If this slice lands before 38, leave the skill to 38.

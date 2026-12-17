@@ -54,6 +54,10 @@ _Avoid_: trigger, heuristic
 The part of a page that webharvest converts to Markdown: the region the page marks as its main one, or the whole page when it marks none or the marked region holds too little of its text.
 _Avoid_: scope (reserved for crawl scope), boundary, article
 
+**Metadata**:
+What a page declares about itself in its markup: its title, author, publication and modification dates, and language. Read from that markup, never inferred from the page's prose.
+_Avoid_: frontmatter (the YAML block that carries the metadata with other fields), page info, properties
+
 **Loss**:
 Content of the source that is missing from the Markdown of a page that has content.
 _Avoid_: dropped content, extraction gap

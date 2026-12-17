@@ -1,0 +1,25 @@
+# Skill for `webharvest page`
+
+Type: task (AFK)
+Status: open
+Blocked by: 27, 28, 35
+Label: wayfinder:task
+
+> Opened on 2026-12-17 by the human, from [Metadata reader and ISO 8601 dates](26-port-metadata.md) and the open question in the Answer of [`webharvest page` end to end](24-page-end-to-end.md) ("Which ticket updates the skill before the consumers migrate"). Placed after 28 so the skill is written once `page` reports its content diagnostics (images, `suspected_loss`), and before render and crawl so agents can use `page` in real research: several map items wait for real runs (`--scope SELECTOR`, manifest helper subcommands, metadata gaps).
+
+## Question
+
+Turn `skills/webharvest/SKILL.md` from its placeholder into the skill agents use with `webharvest page`.
+
+Read first: `.scratch/harvester-v2/map.md`; `AGENTS.md` ("One topic, one owner": the skill owns when and how agents use webharvest, `--help` owns flags, environment variables, exit codes and output format); `webharvest --help` and `webharvest page --help` as they are when this ticket starts; the Answers of [Output contract](04-output-contract.md), [Body images](27-body-images.md), [Loss detector](28-loss-detector.md) and [Text pages](35-text-pages.md) (which already adds the `llms.txt`/`.md` twin advice); `CONTEXT.md`.
+
+Scope:
+
+- Frontmatter: drop "Pending the output contract; do not use yet" from `description`, which says when to use the skill; stamp `metadata.webharvest-version` with the version it was written against.
+- When to use `webharvest page` instead of a plain fetch, and when not (PDFs, pages behind a login).
+- How to read a harvest: the manifest as the source of truth, the exit code (`PARTIAL`), the summary, the frontmatter of a page that travels alone into the wiki sources. Link to `--help` for the fields; don't copy them.
+- What to do with each diagnostic `page` reports at that point: retry, report, read the images, check the source when `suspected_loss` fires, give up. Only the codes that exist; each later slice adds its own.
+- How to install webharvest for the agents that use the skill (today `./scripts/install.sh` links the skill; the CLI on `PATH`, for example `uv tool install --editable .`), without deciding the distribution question the map leaves open.
+- Verify by running `webharvest page` on a few corpus URLs, and record what an agent reading only the skill and `--help` would get wrong.
+
+## Comments

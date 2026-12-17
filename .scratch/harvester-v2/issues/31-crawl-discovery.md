@@ -21,3 +21,5 @@ Scope:
 ## Comments
 
 **2026-12-16, from [ticket 25](25-port-prepass.md).** Resolve discovered links with `webharvest.url.resolve(dom.base_url, href)`, not `urljoin`: `urljoin` drops empty path segments, which breaks Wayback-style paths that embed a URL. Discovery reads the `Dom` before `extract`, so its `href`s are still as the page wrote them; the pre-pass makes them absolute only afterwards.
+
+**2026-12-17, from [ticket 38](38-skill-for-page.md).** Once 38 has written `skills/webharvest/SKILL.md`, this slice updates it in its own commit for what it adds (`webharvest crawl`: how to harvest a documentation tree, scope, discovered URLs and their diagnostics), as `AGENTS.md` requires when a change alters a documented fact. If this slice lands before 38, leave the skill to 38.

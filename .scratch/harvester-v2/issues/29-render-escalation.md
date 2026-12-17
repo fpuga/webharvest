@@ -24,3 +24,5 @@ Scope:
 ## Comments
 
 **2026-12-16, from [ticket 37](37-code-docs-coherence.md).** `ChromeRenderer` is an adapter over a process: only `cli.py` builds it. Add `webharvest.render.ChromeRenderer` to ruff's `TID251` bans as `HttpxFetcher` is (`ruff.toml`), with the `noqa` on `cli.py`'s import line, and update `docs/contributors/architecture.md` (seam signature, per-page flow, ports table, module map) in the same commit.
+
+**2026-12-17, from [ticket 38](38-skill-for-page.md).** Once 38 has written `skills/webharvest/SKILL.md`, this slice updates it in its own commit for what it adds (`--render`, the `rendered` and `render_unavailable` diagnostics, when an agent should force a render), as `AGENTS.md` requires when a change alters a documented fact. If this slice lands before 38, leave the skill to 38.
