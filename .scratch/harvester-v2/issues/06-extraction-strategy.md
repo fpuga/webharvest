@@ -146,3 +146,5 @@ The human expects to re-measure with new library versions and more pages. v2 bui
 ## Comments
 
 **2026-12-16, from [Design the package seams](12-package-seams.md).** §8 refined with the human's approval: the loss detector compares the converter's input with the **final** Markdown, after the post-processing slot of §3 step 7, not with the converter's raw output. With post-processing empty in v2, nothing measured here changes. The detector also emits `no_content`. Seams in [ADR 0001](../../../docs/adr/0001-package-seams.md).
+
+**2026-12-17, from [ticket 28](28-loss-detector.md).** §2's `keep_inline_images_in=["td", "th"]` was replaced, with the human's approval: `Markdownify` writes every image as `![alt](src "title")`, in a heading or anywhere in a table cell, because markdownify wrote an image that is not a cell's own child as its alt alone (ApexSQL KB, pgCompare pricing), against 04's "every image stays in place". No assertion moved; only those two outputs of C26 and C30. §8's counts also leave out what Markdown cannot hold in a link or a code block, besides a table cell, and its numbers were re-measured on the in-DOM pipeline (28's Answer).

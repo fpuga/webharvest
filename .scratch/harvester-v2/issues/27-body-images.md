@@ -113,3 +113,5 @@ Up to date before the change and after it (`bench verify: results.json is up to 
   - `--help`'s two "default: off" are derived from `DEFAULT_DOWNLOAD_IMAGES`; `test_output.py` takes `FakeFetcher` only through `fake_fetcher`.
 - **Kept, judged by the review as overridden by a documented rule:** `DirectoryImageSink` turns a `FetchError` into an `ImageDownloadError` (Python code guidelines, "Translate at the adapter boundary"); `localise` returning its own `src` for "not saved" is the port's contract in ADR 0001.
 - **Verification:** `./scripts/lint.sh` clean, `./scripts/test.sh` 701 passed with 100 % coverage of `src/webharvest`, `bench verify` up to date.
+
+**2026-12-17, from [ticket 28](28-loss-detector.md).** The first known limit is gone: `Markdownify` writes every image as an image, in a heading or anywhere in a table cell, so a saved image is always linked (approved by the human; 06's comment of the same date).
