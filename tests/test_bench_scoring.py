@@ -101,6 +101,18 @@ class TestImages:
 
         assert outcomes(expect, md("[![A](/x.png?2)](/x.png)"))[0][2] == PASS
 
+    def test_a_relative_src_on_an_archived_page_keeps_the_archived_url(self):
+        # urllib's urljoin drops the "//" of the URL a Wayback path embeds.
+        archived = (
+            "https://web.archive.org/web/2022id_/https://www.apexsql.com/diff.aspx"
+        )
+        src = "https://web.archive.org/web/2022id_/https://www.apexsql.com/images/a.png"
+        expect = {"images": [{"alt": "A", "src": src}]}
+
+        result = score(expect, md("![A](images/a.png)"), archived)
+
+        assert [a.outcome for a in result] == [PASS]
+
     def test_alt_text_alone_is_not_an_image(self):
         expect = {"images": [{"alt": "A", "src": "https://example.com/x.png"}]}
 

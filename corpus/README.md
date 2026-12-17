@@ -75,7 +75,7 @@ cases:
 - Assertions run against the Markdown **body**, without the frontmatter.
 - **Plain matching** first removes Markdown backslash escapes (`\_` becomes `_`, `\<` becomes `<`), then collapses runs of ASCII whitespace to one space. It is case-sensitive. NBSP (` `) is _not_ normalised, because it is itself an assertion.
 - **Visible text** is what a reader sees of a Markdown fragment: a link becomes its text, emphasis and code marks (`**`, `__`, `*`, `` ` ``) are dropped, then plain matching applies. A single `_` is kept, so `snake_case` survives.
-- URLs are compared after resolving against the page URL and percent-decoding. A destination may be written `<…>` (spaces allowed) or bare with one level of balanced parentheses (`a_(1).png`), as CommonMark allows.
+- URLs are compared after resolving against the page URL as a browser does (`webharvest.url.resolve`, which keeps the `//` of a Wayback path) and percent-decoding. A destination may be written `<…>` (spaces allowed) or bare with one level of balanced parentheses (`a_(1).png`), as CommonMark allows.
 - Each expected item gives `pass`, `fail` or `n/a`. `n/a` is for an output the subject cannot produce at all; it is never a failure. A plain extractor produces no `diagnostic`, `diagnostics`, `diagnostics_for` or `discovery`, and only the `metadata` fields it reports (below).
 
 | Key                                                  | Meaning                                                                                                                                                                                                                             |

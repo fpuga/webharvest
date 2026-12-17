@@ -9,11 +9,12 @@ key, each returning one ``Assertion`` per expected item. Pure functions: no I/O.
 import re
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
-from urllib.parse import unquote, urldefrag, urljoin
+from urllib.parse import unquote, urldefrag
 
 from bench.markdown import AUTOLINK, fenced_blocks, images, links, plain, visible
 from bench.model import Extraction
 from bench.rows import read_row
+from webharvest.url import resolve
 
 
 PASS = "pass"  # noqa: S105  (an outcome, not a password)
@@ -72,7 +73,7 @@ def _regex(
 
 
 def _resolve(url: str, page_url: str) -> str:
-    return unquote(urljoin(page_url, url.strip()))
+    return unquote(resolve(page_url, url.strip()))
 
 
 def _images(
