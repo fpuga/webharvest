@@ -17,3 +17,10 @@ Scope:
 - `harvest`: applied to every URL that would end `failed` and to `robots_disallowed`; `[original, wayback]` or `[original, wayback_unavailable]`; `wayback_url` and `captured_at` in the frontmatter; discovery never follows links from captures.
 - `cli.py`: `--wayback`, `WEBHARVEST_WAYBACK`.
 - Tests with `FakeFetcher`; latest capture only (choosing a date is fog).
+
+## Comments
+
+**2026-12-16, from [ticket 25](25-port-prepass.md).**
+
+- **Links in a capture.** A harvested capture's links are resolved against its Wayback URL. On an `id_` capture, a relative link becomes an archived URL (`https://web.archive.org/web/<time>id_/https://host/images/x.png`): `webharvest.url.resolve` keeps the `//`, which `urljoin` would break. A root-relative link becomes `https://web.archive.org/<path>`, which leads nowhere; a browser on the capture does the same. Decide here whether to rewrite either form back to the original site.
+- **The scorer.** `bench/scoring.py` resolves with `webharvest.url.resolve` too, so a Wayback case can assert links or images, relative or absolute in the output. No assertion does today.

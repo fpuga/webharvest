@@ -17,3 +17,7 @@ Scope:
 - `discover.py`: `links(dom)` (`<a href>` → `link`, `<iframe>`/`<frame src>` → `iframe`) resolved against `dom.base_url`; `sitemap_urls(body)`; sitemaps from `/sitemap.xml` and the `Sitemap:` lines of `robots.txt`.
 - `harvest`: discovery reads the `Dom` (the rendered one when there was a render) before `extract`.
 - `cli.py`: the `crawl` subcommand and ticket 19's options.
+
+## Comments
+
+**2026-12-16, from [ticket 25](25-port-prepass.md).** Resolve discovered links with `webharvest.url.resolve(dom.base_url, href)`, not `urljoin`: `urljoin` drops empty path segments, which breaks Wayback-style paths that embed a URL. Discovery reads the `Dom` before `extract`, so its `href`s are still as the page wrote them; the pre-pass makes them absolute only afterwards.

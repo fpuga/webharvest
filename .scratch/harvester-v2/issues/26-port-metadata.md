@@ -18,3 +18,7 @@ Scope:
 - `title` and `language` (`headline`/`og:title`/`<title>`, `<html lang>`).
 - Frontmatter gains `author`, `date_published`, `date_modified`, `title`, `language`; `--help` documents the date format.
 - Bench: C30 built from `ExtractorSubject`; delete `bench/metadata.py`; `bench verify`.
+
+## Comments
+
+**2026-12-17, from [ticket 25](25-port-prepass.md).** The derived `+meta` rows read the pre-passed HTML, serialised again, so their body may differ from their body subject's `+pp` config (the two Altova pages, one empty list bullet). Building C30 from `ExtractorSubject` ends that for C30. C25 (`scope-htmd+meta`, trafilatura's and htmldate's metadata) stays derived and keeps the difference: decide here whether its pre-pass should apply to the body only.
