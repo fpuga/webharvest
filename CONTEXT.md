@@ -61,3 +61,7 @@ _Avoid_: frontmatter (the YAML block that carries the metadata with other fields
 **Loss**:
 Content of the source that is missing from the Markdown of a page that has content.
 _Avoid_: dropped content, extraction gap
+
+**Loss check**:
+One comparison of the main content with its Markdown, by which the Markdown may have lost content: the share of the main content's words it holds (text coverage), or how many of one structure's elements it writes (headings, list items, images, table rows, code blocks). A check fails when its value crosses its threshold; `suspected_loss` lists the failed checks.
+_Avoid_: signal (reserved for escalation), indicator, heuristic

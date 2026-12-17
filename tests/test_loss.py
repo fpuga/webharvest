@@ -1,7 +1,9 @@
 import pytest
 
 from tests.helpers import load_fixture
+from webharvest.convert import Markdownify
 from webharvest.diagnostics import Code, Diagnostic
+from webharvest.dom import parse_fragment, serialise_elements
 from webharvest.loss import DEFAULT_LOSS_DETECTOR
 
 
@@ -153,7 +155,7 @@ class TestStructuralCounts:
             check(f"<ul>{items(3)}</ul>", "* Item 0\n* Item 1\n* Item 2\n* Extra") == ()
         )
 
-    def test_every_signal_that_fired_in_a_fixed_order(self):
+    def test_every_failed_check_in_a_fixed_order(self):
         html = (
             "<h2>Alpha</h2><h2>Bravo</h2><h2>Charlie</h2>"
             f"<ul>{items(3)}</ul><p>Delta echo foxtrot golf hotel india juliet</p>"
@@ -232,8 +234,14 @@ class TestLossesSeen:
 
     def test_xberg_dropping_an_aspnet_form_is_no_content(self):
         html = load_fixture("form-content-loss", "apexsql-aspnet-form.html")
+        # What xberg does: drop every <form> with its content.
+        main_content = parse_fragment(html)
+        for form in main_content.iter("form"):
+            form.drop_tree()
 
+        assert Markdownify().convert(serialise_elements([main_content])) == ""
         assert [d.code for d in check(html, "")] == [Code.NO_CONTENT]
+        assert check(html, Markdownify().convert(html)) == ()
 
     def test_a_trailing_section_omitted_is_suspected_loss(self):
         html = load_fixture("trailing-section-loss", "pgdiff-whats-new.html")
@@ -269,6 +277,53 @@ class TestLossesSeen:
             Diagnostic(Code.SUSPECTED_LOSS, "text coverage 0.73; li 5→0"),
         )
 
+    def test_a_table_written_as_loose_lines_is_suspected_loss(self):
+        html = load_fixture("table-dropped", "apexsql-kb-switch-table.html")
+        # What htmd wrote of ApexSQL KB's switches: every word, no table.
+        markdown = (
+            "**Connection switches**\n\n"
+            "/server1 \n\n"
+            "Specifies server and instance name of the source SQL/MySQL instance  \n"
+            " Alias: /s1  \n"
+            " Format: /server1:server\\_name\\[\\\\instance\\_name\\]\n\n"
+            "/server2 \n\n"
+            "Specifies server and instance name of the destination SQL/MySQL instance  \n"
+            " Alias: /s2  \n"
+            " Format: /server2:server\\_name\\[\\\\instance\\_name\\]\n\n"
+            "/database1\n\n"
+            "Specifies the name of the source database  \n"
+            " Alias: /d1  \n"
+            " Format: /database1:SourceDatabaseName"
+        )
+
+        # Text coverage 1: only the count sees the loss (ticket 06, §8).
+        assert check(html, markdown) == (Diagnostic(Code.SUSPECTED_LOSS, "tr 3→0"),)
+
+
+class TestEmptyElements:
+    """markdownify writes nothing for an empty list item or code block."""
+
+    def test_empty_list_items_are_not_counted(self):
+        html = "<ul><li></li><li> </li><li>&nbsp;</li><li><br></li><li>Real</li></ul>"
+
+        assert check(html, "* Real") == ()
+
+    def test_a_list_item_with_an_image_only_is_counted(self):
+        html = "<ul>" + '<li><img src="a.png"></li>' * 3 + "</ul>"
+
+        assert check(html, "No images") == (
+            Diagnostic(Code.SUSPECTED_LOSS, "li 3→0; img 3→0"),
+        )
+
+    def test_empty_code_blocks_are_not_counted(self):
+        assert check("<pre></pre><pre></pre><pre></pre><p>Text</p>", "Text") == ()
+
+    def test_a_code_block_of_whitespace_is_counted(self):
+        # markdownify writes it as an empty fenced block.
+        html = "<pre> </pre><pre> </pre><pre> </pre><p>Text</p>"
+
+        assert check(html, "Text") == (Diagnostic(Code.SUSPECTED_LOSS, "pre 3→0"),)
+
 
 class TestMarkdownSyntax:
     @pytest.mark.parametrize(
@@ -301,6 +356,14 @@ class TestMarkdownSyntax:
 
         assert check(html, "* ### Alpha\n> ### Bravo\n\n### Charlie") == ()
 
+    def test_a_heading_may_be_indented(self):
+        # pg_dump's docs (corpus): markdownify indents a heading in a <dd>.
+        html = "<dl><dt>Term</dt><dd><h3>Alpha</h3><h3>Bravo</h3><h3>Charlie</h3></dd></dl>"
+
+        assert (
+            check(html, "Term\n:   ### Alpha\n\n    ### Bravo\n\n    ### Charlie") == ()
+        )
+
     def test_a_hash_without_a_space_is_no_heading(self):
         html = "<h3>Alpha</h3><h3>Bravo</h3><h3>Charlie</h3>"
 
@@ -330,3 +393,28 @@ class TestMarkdownSyntax:
         html = "<pre>a</pre><pre>b</pre><pre>c</pre>"
 
         assert check(html, "~~~\na\n~~~\n\n````\n```\nb\n````\n\n```sql\nc\n```") == ()
+
+    def test_a_code_block_may_open_a_list_item(self):
+        # markdownify writes a <pre> that is an item's first child on its line.
+        html = (
+            "<ol><li><pre># one\n# two\n# three</pre></li></ol>"
+            f"<h2>Alpha</h2><h2>Bravo</h2><h2>Charlie</h2><ul>{items(3)}</ul>"
+        )
+        markdown = (
+            "1. ```\n   # one\n   # two\n   # three\n   ```\n\n"
+            "## Alpha\n\n## Bravo\n\n## Charlie\n\n* Item 0\n* Item 1\n* Item 2"
+        )
+
+        assert check(html, markdown) == ()
+
+    def test_a_list_may_open_a_list_item(self):
+        # markdownify writes a list that is an item's first child on its line.
+        html = "<ul><li><ul><li><ul><li>Deep item</li></ul></li></ul></li></ul>"
+
+        assert check(html, "* + - Deep item") == ()
+
+    def test_an_escaped_marker_is_text(self):
+        html = f"<p>2019. Alpha</p><p># Bravo</p><p>- Charlie</p><ul>{items(3)}</ul>"
+        markdown = "2019\\. Alpha\n\n\\# Bravo\n\n\\- Charlie\n\nItem 0 Item 1 Item 2"
+
+        assert check(html, markdown) == (Diagnostic(Code.SUSPECTED_LOSS, "li 3→0"),)

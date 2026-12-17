@@ -40,4 +40,4 @@ class Code(StrEnum):
 class Diagnostic:
     code: Code
     detail: str
-    """Free text for the agent: a reason phrase, a vendor, the signals that fired."""
+    """Free text for the agent: a reason phrase, a vendor, the failed loss checks."""

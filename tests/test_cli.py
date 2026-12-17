@@ -345,11 +345,12 @@ class TestHelp:
             assert f"  {code}  " in diagnostics, code
 
     @pytest.mark.parametrize("command", [(), ("page",)])
-    def test_documents_the_signals_of_a_suspected_loss(self, capsys, command):
+    def test_documents_the_checks_of_a_suspected_loss(self, capsys, command):
         diagnostics = " ".join(
             _help(capsys, *command).split("\ndiagnostics (")[1].split()
         )
         loss = diagnostics.split("suspected_loss ")[1].split("exit codes:")[0]
+        assert "failed checks" in loss
         for name in ("text coverage", "h1-h6", "li", "img", "tr", "pre", "→"):
             assert name in loss, name
 
