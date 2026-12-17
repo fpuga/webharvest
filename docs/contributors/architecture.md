@@ -49,6 +49,7 @@ Which I/O gets a port, and who builds each adapter, is in [Python code guideline
 | `gate.py`         | `gate(response)`: whether a response holds a page to extract.                              |
 | `decode.py`       | `decode(body, content_type)`: bytes to text, as a browser would decode them.               |
 | `dom.py`          | `Dom`, `parse`, `serialise` and `visible_text`; the only module that creates lxml parsers. |
+| `url.py`          | `resolve(base, url)`: a URL resolved as RFC 3986 and browsers do.                          |
 | `extract.py`      | `Extractor`, `Extraction` and `DEFAULT_EXTRACTOR`.                                         |
 | `main_content.py` | `MainContent` and `Selection`: the part of the page that is converted.                     |
 | `convert.py`      | The `Converter` port, `Markdownify` and `code_language`.                                   |

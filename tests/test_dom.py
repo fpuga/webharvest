@@ -6,6 +6,7 @@ from webharvest.dom import parse, serialise, serialise_elements, visible_text
 pytestmark = pytest.mark.unit
 
 URL = "https://example.com/docs/page"
+WAYBACK = "https://web.archive.org/web/20220819115703id_/https://www.apexsql.com/sql-tools-diff.aspx"
 
 
 class TestParse:
@@ -37,6 +38,13 @@ class TestParse:
         html = '<html><head><base href="/v2/"></head><body><p>x</p></body></html>'
 
         assert parse(html, URL).base_url == "https://example.com/v2/"
+
+    def test_the_base_href_keeps_empty_path_segments(self):
+        html = '<html><head><base href="docs/"></head><body><p>x</p></body></html>'
+
+        assert parse(html, WAYBACK).base_url == (
+            "https://web.archive.org/web/20220819115703id_/https://www.apexsql.com/docs/"
+        )
 
     def test_a_base_element_without_href_is_ignored(self):
         html = '<html><head><base target="_blank"></head><body>x</body></html>'

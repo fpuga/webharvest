@@ -10,9 +10,10 @@ import re
 import threading
 from collections.abc import Iterable
 from dataclasses import dataclass
-from urllib.parse import urljoin
 
 from lxml import html as lxml_html
+
+from webharvest.url import resolve
 
 
 EMPTY_DOCUMENT = b"<html><body></body></html>"
@@ -83,7 +84,7 @@ def visible_text(element: lxml_html.HtmlElement) -> str:
 def _base_url(root: lxml_html.HtmlElement, url: str) -> str:
     """The first ``<base href>`` resolved against ``url``, else ``url`` (HTML spec)."""
     hrefs = root.xpath("(//base[@href])[1]/@href")
-    return urljoin(url, hrefs[0].strip()) if hrefs else url
+    return resolve(url, hrefs[0].strip()) if hrefs else url
 
 
 def _parser() -> lxml_html.HTMLParser:
