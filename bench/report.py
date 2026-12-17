@@ -8,14 +8,12 @@ import statistics
 from collections import defaultdict
 
 from bench.corpus import RENDERED, STATIC, Case
-from bench.model import Status
+from bench.model import METADATA_FIELDS, Status
 from bench.scoring import FAIL, NOT_APPLICABLE, PASS
 
 
 BASELINE = "harvest_web@static"
 METADATA = "metadata"
-METADATA_FIELDS = ("author", "date_published", "date_modified")
-"""The fields of the ``metadata`` key in ``corpus/README.md``, in report order."""
 TARGET_WIDTH = 70
 
 

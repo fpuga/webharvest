@@ -3,7 +3,7 @@
 from dataclasses import replace
 
 from bench.corpus import RENDERED
-from bench.extractors.derived import BodyPlusDeclaredMetadata, BodyPlusMetadata
+from bench.extractors.derived import BodyPlusMetadata
 from bench.extractors.node import DEFUDDLE, READABILITY_TURNDOWN, Mdream
 from bench.extractors.pipeline import ExtractorSubject
 from bench.extractors.python_libs import (
@@ -81,6 +81,17 @@ codes of the configs before them keep their meaning.
 """
 
 
+PIPELINE_WITH_METADATA = ExtractorSubject(
+    "scope-markdownify+meta", EXTRACTOR_WITHOUT_PREPASS, metadata=True
+)
+"""webharvest's pipeline reporting the metadata it reads (ticket 06, §6).
+
+Named like the derived ``+meta`` row it replaced in ticket 26, so its rows stay
+comparable across runs; ``scope-markdownify`` reports no metadata, so its
+metadata assertions stay ``n/a``.
+"""
+
+
 def offline_configs() -> list[Config]:
     """Every config that runs from the snapshots, in report order."""
     return [
@@ -96,5 +107,5 @@ def offline_configs() -> list[Config]:
             Config(subject, prepass=True, input=RENDERED)
             for subject in PIPELINE_PYTHON_CONVERTERS
         ),
-        Config(BodyPlusDeclaredMetadata(body=PIPELINE_MARKDOWNIFY), prepass=True),
+        Config(PIPELINE_WITH_METADATA, prepass=True),
     ]

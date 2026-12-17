@@ -275,3 +275,26 @@ class TestHelp:
         out = _help(capsys, *command)
         for name in ("manifest.json", "<slug>.md", "final_url", "fetched_at"):
             assert name in out, name
+
+    @pytest.mark.parametrize("command", [(), ("page",)])
+    def test_lists_the_frontmatter_fields_in_order(self, capsys, command):
+        out = " ".join(_help(capsys, *command).split())
+        fields = out.split("Frontmatter fields, in order: ")[1]
+        names = (
+            "url, final_url, http_status, fetched_at",
+            "title, author, date_published, date_modified",
+            "language, extractor",
+            "diagnostics",
+            "webharvest_version.",
+        )
+        positions = [fields.find(name) for name in names]
+        assert -1 not in positions, dict(zip(names, positions, strict=True))
+        assert positions == sorted(positions)
+
+    @pytest.mark.parametrize("command", [(), ("page",)])
+    def test_documents_the_date_format(self, capsys, command):
+        out = " ".join(_help(capsys, *command).split())
+        assert (
+            "date_published, date_modified (ISO 8601: a date-time with its offset"
+            " when the page gives one, else YYYY-MM-DD)"
+        ) in out

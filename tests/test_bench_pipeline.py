@@ -2,6 +2,7 @@ from dataclasses import dataclass, replace
 
 import pytest
 
+from bench.extractors.derived import BodyPlusMetadata
 from bench.extractors.pipeline import (
     ExtractorSubject,
     Prepassed,
@@ -54,6 +55,35 @@ class TestCommand:
             f"webharvest: drop_scripts → {extractor.main_content!r}"
             f" → {extractor.converter!r} → trim"
         )
+
+
+class TestMetadata:
+    PAGE = Page(
+        "case",
+        "https://example.com/post",
+        '<html><head><meta name="author" content="Ada"></head>'
+        '<body><main><time datetime="2023-12-18T09:00:00.000Z">x</time></main>'
+        "</body></html>",
+    )
+
+    def test_a_subject_reports_the_pipelines_metadata_when_asked(self):
+        subject = ExtractorSubject("x", DEFAULT_EXTRACTOR, metadata=True)
+
+        assert subject.extract(self.PAGE).metadata == {
+            "author": "Ada",
+            "date_published": "2023-12-18T09:00:00Z",
+            "date_modified": "",
+        }
+
+    def test_by_default_it_reports_no_metadata(self):
+        subject = ExtractorSubject("x", DEFAULT_EXTRACTOR)
+
+        assert subject.extract(self.PAGE).metadata is None
+
+    def test_its_command_names_the_reader_first(self):
+        subject = ExtractorSubject("x", DEFAULT_EXTRACTOR, metadata=True)
+
+        assert subject.command.startswith("webharvest: read_metadata → ")
 
 
 class TestErrors:
@@ -156,3 +186,13 @@ class TestWithPrepass:
         steps = " → ".join(step.__qualname__ for step in PREPASS_STEPS)
         assert command == f"webharvest pre-pass: {steps}; then echo"
         assert pipeline.command.startswith(f"webharvest: {steps} → ")
+
+    def test_a_derived_row_gets_the_pre_pass_on_its_body_only(self, echo_subject):
+        pipeline = ExtractorSubject("x", replace(DEFAULT_EXTRACTOR, prepass=()))
+
+        measured = with_prepass(BodyPlusMetadata(body=pipeline))
+
+        assert measured == BodyPlusMetadata(body=with_prepass(pipeline))
+        assert with_prepass(BodyPlusMetadata(body=echo_subject)) == (
+            BodyPlusMetadata(body=Prepassed(echo_subject))
+        )

@@ -80,6 +80,23 @@ class TestExtract:
             "main(body)+fake 1.0"
         )
 
+    def test_the_metadata_is_the_pages(self, fake_converter):
+        page = '<html lang="en"><head><title>Intro</title></head><body>x</body></html>'
+
+        metadata = extractor(fake_converter).extract(parse(page, URL)).metadata
+
+        assert (metadata.title, metadata.language) == ("Intro", "en")
+
+    def test_the_metadata_is_read_before_the_pre_pass(self, fake_converter):
+        def drop_lang(dom: Dom) -> None:
+            del dom.root.attrib["lang"]
+
+        page = parse('<html lang="en"><body>x</body></html>', URL)
+
+        extraction = extractor(fake_converter, prepass=(drop_lang,)).extract(page)
+
+        assert extraction.metadata.language == "en"
+
     def test_markdown_with_text_has_no_diagnostic(self, fake_converter):
         fake_converter.markdown = "# Title"
 

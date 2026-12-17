@@ -12,6 +12,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from webharvest.manifest import Manifest, PageRecord, manifest_json, timestamp
+from webharvest.metadata import Metadata
 
 
 MANIFEST = "manifest.json"
@@ -31,17 +32,13 @@ class Frontmatter:
     """The YAML block at the top of a page's Markdown file.
 
     It repeats part of the page's manifest record (URLs, status, diagnostic
-    codes) and adds what only the file has. A field that is ``None`` was not
-    found and is omitted from the file.
+    codes) and adds what only the file has: the page's metadata among it. A
+    field that is ``None`` was not found and is omitted from the file.
     """
 
     page: PageRecord
     fetched_at: datetime
-    title: str | None
-    author: str | None
-    date_published: str | None
-    date_modified: str | None
-    language: str | None
+    metadata: Metadata
     extractor: str
     webharvest_version: str
 
@@ -55,11 +52,11 @@ class Frontmatter:
             ("final_url", self.page.final_url),
             ("http_status", self.page.http_status),
             ("fetched_at", self.fetched_at),
-            ("title", self.title),
-            ("author", self.author),
-            ("date_published", self.date_published),
-            ("date_modified", self.date_modified),
-            ("language", self.language),
+            ("title", self.metadata.title),
+            ("author", self.metadata.author),
+            ("date_published", self.metadata.date_published),
+            ("date_modified", self.metadata.date_modified),
+            ("language", self.metadata.language),
             ("extractor", self.extractor),
             (
                 "diagnostics",

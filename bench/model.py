@@ -5,6 +5,10 @@ from enum import StrEnum
 from typing import Protocol
 
 
+METADATA_FIELDS = ("author", "date_published", "date_modified")
+"""The fields of the ``metadata`` key in ``corpus/README.md``, in report order."""
+
+
 @dataclass(frozen=True)
 class Page:
     """One input to a subject."""
@@ -27,7 +31,7 @@ class Extraction:
     markdown: str
     """The body only, without frontmatter."""
     metadata: dict[str, str] | None = None
-    """``author``, ``date_published`` and ``date_modified``.
+    """``author``, ``date_published`` and ``date_modified`` (``METADATA_FIELDS``).
 
     A key holds what the subject reported, ``""`` when it found nothing; a key
     is absent when the subject cannot produce that field, which scores ``n/a``.

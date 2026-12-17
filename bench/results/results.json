@@ -217,7 +217,7 @@
    "version": "0.19.13"
   },
   {
-   "command": "webharvest pre-pass: icons_to_text → class_markers → lazy_images → unhide → unwrap_details → drop_permalinks → absolute_urls → normalise_nbsp; then body: scope-htmd; author, date_published: trafilatura.extract_metadata; date_modified: htmldate.find_date(original_date=False)",
+   "command": "body: webharvest: icons_to_text → class_markers → lazy_images → unhide → unwrap_details → drop_permalinks → absolute_urls → normalise_nbsp → MainContent(selectors=('//main', '//article', \"//*[@role='main']\"), min_text_share=0.1) → SubprocessConverter(tool='htmd-cli', arguments=('--ignored-tags', 'head,script,style,noscript')); author, date_published: trafilatura.extract_metadata; date_modified: htmldate.find_date(original_date=False)",
    "extractor": "scope-htmd+meta",
    "family": "derived",
    "id": "scope-htmd+meta+pp@static",
@@ -262,9 +262,9 @@
    "version": "html-to-markdown 3.24.0"
   },
   {
-   "command": "webharvest pre-pass: icons_to_text → class_markers → lazy_images → unhide → unwrap_details → drop_permalinks → absolute_urls → normalise_nbsp; then body: scope-markdownify; author, date_published, date_modified: bench/metadata.py (JSON-LD article, then <meta>, then byline/<time> in scope)",
+   "command": "webharvest: read_metadata → icons_to_text → class_markers → lazy_images → unhide → unwrap_details → drop_permalinks → absolute_urls → normalise_nbsp → MainContent(selectors=('//main', '//article', \"//*[@role='main']\"), min_text_share=0.1) → Markdownify(heading_style='atx', keep_inline_images_in=('td', 'th'))",
    "extractor": "scope-markdownify+meta",
-   "family": "derived",
+   "family": "boundary+converter",
    "id": "scope-markdownify+meta+pp@static",
    "input": "static",
    "prepass": true,
@@ -11029,8 +11029,8 @@
    ],
    "case": "altova-databasespy-editions",
    "config": "scope-markdownify+meta+pp@static",
-   "output_chars": 25393,
-   "output_sha256": "02f54f0fa31658237b89b93eed4c3fa1b4cd84238669d0438c2f0cb8f040312e",
+   "output_chars": 25401,
+   "output_sha256": "e254e1850b2b3e6ac7689eda429698730c1d0db514165b03b39f22ccb8017e9e",
    "reason": null,
    "status": "ok"
   },
@@ -12041,8 +12041,8 @@
    ],
    "case": "altova-databasespy-whatsnew",
    "config": "scope-markdownify+meta+pp@static",
-   "output_chars": 52609,
-   "output_sha256": "89bb0833300bf6a675f52bcffc98a04e48d450c6577e302e659c52558881972d",
+   "output_chars": 52617,
+   "output_sha256": "46b41969337bb96886edadc6f35bb0d91f2eb1ea2ede8f3380ca45dab327450d",
    "reason": null,
    "status": "ok"
   },

@@ -10,6 +10,7 @@ import yaml
 
 from webharvest.diagnostics import Code, Diagnostic
 from webharvest.manifest import Manifest, Origin, Outcome, PageRecord, RunInfo
+from webharvest.metadata import Metadata
 from webharvest.output import Frontmatter, OutputDir, OutputDirError
 
 
@@ -29,11 +30,7 @@ PAGE = PageRecord(
 FRONTMATTER = Frontmatter(
     page=PAGE,
     fetched_at=datetime(2026, 12, 16, 9, 30, 5, 123, tzinfo=UTC),
-    title=None,
-    author=None,
-    date_published=None,
-    date_modified=None,
-    language=None,
+    metadata=Metadata(),
     extractor="main(main)+markdownify 1.2.4",
     webharvest_version="0.1.0",
 )
@@ -56,7 +53,9 @@ class TestWritePage:
             Diagnostic(Code.RENDERED, "aria-busy"),
         )
         page = dataclasses.replace(PAGE, diagnostics=diagnostics)
-        frontmatter = dataclasses.replace(FRONTMATTER, page=page, title="Post")
+        frontmatter = dataclasses.replace(
+            FRONTMATTER, page=page, metadata=Metadata(title="Post")
+        )
 
         assert written(tmp_path, frontmatter) == (
             "---\n"
@@ -83,7 +82,10 @@ class TestWritePage:
         }
 
         fields = fields_of(
-            written(tmp_path, dataclasses.replace(FRONTMATTER, **metadata))
+            written(
+                tmp_path,
+                dataclasses.replace(FRONTMATTER, metadata=Metadata(**metadata)),
+            )
         )
 
         assert {name: fields[name] for name in metadata} == metadata

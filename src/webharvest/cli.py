@@ -158,9 +158,12 @@ output, in --out-dir DIR:
                  the page's main content. <slug> is final_url's host, path and
                  query in lower case, other characters as "-", with "-2", "-3"…
                  when taken. Frontmatter fields, in order: url, final_url,
-                 http_status, fetched_at (UTC, ISO 8601), extractor (the stages
-                 used; informative, not stable), diagnostics (the codes),
-                 webharvest_version. A field that was not found is omitted.
+                 http_status, fetched_at (UTC, ISO 8601), title, author,
+                 date_published, date_modified (ISO 8601: a date-time with its
+                 offset when the page gives one, else YYYY-MM-DD), language,
+                 extractor (the stages used; informative, not stable),
+                 diagnostics (the codes), webharvest_version. A field that was
+                 not found is omitted.
   The body of an error status or a challenge is never saved as content.
 
 stdout: a summary, one line per page: failed, then harvested with diagnostics,

@@ -3,9 +3,9 @@
 A pure pipeline of explicitly configured stages, so the bench can build
 variants with ``dataclasses.replace(DEFAULT_EXTRACTOR, …)`` and measure them.
 The order of the stages inside ``extract`` is load-bearing: they share one
-mutable tree. Still to come: the metadata reader, before the pre-pass; body
-images, after the main content; the loss detector, on the final Markdown, which
-will own the ``no_content`` check (ticket 28).
+mutable tree, which the metadata reader reads before the pre-pass changes it.
+Still to come: body images, after the main content; the loss detector, on the
+final Markdown, which will own the ``no_content`` check (ticket 28).
 """
 
 from collections.abc import Callable
@@ -15,6 +15,7 @@ from webharvest.convert import Converter, Markdownify
 from webharvest.diagnostics import Code, Diagnostic
 from webharvest.dom import Dom, serialise_elements
 from webharvest.main_content import DEFAULT_MAIN_CONTENT, MainContent
+from webharvest.metadata import Metadata, read_metadata
 from webharvest.prepass import PREPASS_STEPS, DomStep
 
 
@@ -27,6 +28,8 @@ class Extraction:
     """What the pipeline produced for one page."""
 
     markdown: str
+    metadata: Metadata
+    """What the page declares about itself, read from the untouched tree."""
     extractor: str
     """The stages used, for the frontmatter: ``main(main)+markdownify 1.2.4``.
 
@@ -47,6 +50,7 @@ class Extractor:
 
     def extract(self, dom: Dom) -> Extraction:
         """Run the stages on ``dom``, whose tree the pre-pass changes in place."""
+        metadata = read_metadata(dom)
         for dom_step in self.prepass:
             dom_step(dom)
         selection = self.main_content.select(dom)
@@ -56,6 +60,7 @@ class Extractor:
         region = "main" if selection.marked else "body"
         return Extraction(
             markdown=markdown,
+            metadata=metadata,
             extractor=f"main({region})+{self.converter.label}",
             diagnostics=_no_content(markdown),
         )

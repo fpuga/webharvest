@@ -7,12 +7,14 @@ own stages, not copies of them (ticket 06, §11).
 """
 
 from collections.abc import Callable, Iterable, Iterator
-from dataclasses import dataclass, replace
+from dataclasses import asdict, dataclass, replace
 
-from bench.model import Extraction, ExtractorError, Page, Subject
+from bench.extractors.derived import BodyPlusMetadata
+from bench.model import METADATA_FIELDS, Extraction, ExtractorError, Page, Subject
 from webharvest.convert import ConversionError
 from webharvest.dom import parse, serialise
 from webharvest.extract import Extractor
+from webharvest.metadata import read_metadata
 from webharvest.prepass import PREPASS_STEPS
 
 
@@ -27,11 +29,14 @@ class ExtractorSubject:
     name: str
     extractor: Extractor
     family: str = "boundary+converter"
+    metadata: bool = False
+    """Whether to report the metadata the pipeline read; else it scores ``n/a``."""
 
     @property
     def command(self) -> str:
         """The stages in order: the steps by name, the other stages by their repr."""
         stages = (
+            *((read_metadata.__name__,) if self.metadata else ()),
             *_step_names(self.extractor.prepass),
             repr(self.extractor.main_content),
             repr(self.extractor.converter),
@@ -50,7 +55,13 @@ class ExtractorSubject:
             extraction = self.extractor.extract(parse(page.html, page.url))
         except ConversionError as error:
             raise ExtractorError(str(error)) from error
-        return Extraction(markdown=extraction.markdown)
+        if not self.metadata:
+            return Extraction(markdown=extraction.markdown)
+        metadata = asdict(extraction.metadata)
+        return Extraction(
+            markdown=extraction.markdown,
+            metadata={field: metadata[field] or "" for field in METADATA_FIELDS},
+        )
 
 
 @dataclass(frozen=True)
@@ -97,13 +108,16 @@ def with_prepass(subject: Subject) -> Subject:
     """``subject`` with webharvest's pre-pass before it.
 
     In an ``ExtractorSubject``, the steps become its pipeline's own pre-pass, so
-    the tree is parsed once, as in ``webharvest page``. Any other subject,
-    a derived one included, reads the pre-passed HTML.
+    the tree is parsed once, as in ``webharvest page``. A derived row gets it
+    on its body only, so its metadata is read from the original page, as
+    webharvest reads its own. Any other subject reads the pre-passed HTML.
     """
     if isinstance(subject, ExtractorSubject):
         return replace(
             subject, extractor=replace(subject.extractor, prepass=PREPASS_STEPS)
         )
+    if isinstance(subject, BodyPlusMetadata):
+        return replace(subject, body=with_prepass(subject.body))
     return Prepassed(subject)
 
 

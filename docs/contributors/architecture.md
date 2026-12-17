@@ -25,7 +25,7 @@ harvest(request: HarvestRequest, *, fetcher: Fetcher, renderer: None) -> Manifes
 
 ## The extraction pipeline
 
-`Extractor(prepass, main_content, converter, postprocess)` in `extract.py`. Its `extract(dom)` runs the pre-pass steps on the tree, selects the main content, converts it, runs the post-processing steps on the Markdown and reports `no_content` when nothing is left. `DEFAULT_EXTRACTOR` has the pre-pass `PREPASS_STEPS`, `DEFAULT_MAIN_CONTENT`, `Markdownify`, and no post-processing steps yet. The bench builds its variants from it with `dataclasses.replace`, without the pre-pass, which every `+pp` config adds back ([bench/README.md](../../bench/README.md#how-it-works)).
+`Extractor(prepass, main_content, converter, postprocess)` in `extract.py`. Its `extract(dom)` reads the page's metadata (`read_metadata`) from the untouched tree, runs the pre-pass steps on it, selects the main content, converts it, runs the post-processing steps on the Markdown and reports `no_content` when nothing is left. `DEFAULT_EXTRACTOR` has the pre-pass `PREPASS_STEPS`, `DEFAULT_MAIN_CONTENT`, `Markdownify`, and no post-processing steps yet. The bench builds its variants from it with `dataclasses.replace`, without the pre-pass, which every `+pp` config adds back ([bench/README.md](../../bench/README.md#how-it-works)).
 
 ## Ports
 
@@ -54,6 +54,7 @@ Which I/O gets a port, and who builds each adapter, is in [Python code guideline
 | `prepass.py`      | `DomStep` and `PREPASS_STEPS`: text-less markers as text, hidden content shown, URLs absolute. |
 | `main_content.py` | `MainContent` and `Selection`: the part of the page that is converted.                         |
 | `convert.py`      | The `Converter` port, `Markdownify` and `code_language`.                                       |
+| `metadata.py`     | `Metadata`, `read_metadata` and `iso_date`: what the page declares about itself.               |
 | `diagnostics.py`  | `Code`, the closed list of diagnostic codes, and `Diagnostic`.                                 |
 | `manifest.py`     | `Manifest`, `PageRecord`, `Outcome`, `Origin`, `RunInfo` and their JSON.                       |
 | `output.py`       | `OutputDir`, `Frontmatter`, `slug` and `manifest_path`: the files a harvest writes.            |

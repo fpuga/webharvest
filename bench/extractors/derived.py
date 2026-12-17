@@ -2,8 +2,8 @@
 
 ``BodyPlusMetadata`` is research 02's row: author and published date from
 trafilatura's metadata extractor, modified date from
-``htmldate.find_date(original_date=False)``. ``BodyPlusDeclaredMetadata`` is
-ticket 06's: every field from what the page declares (``bench/metadata.py``).
+``htmldate.find_date(original_date=False)``. webharvest's own metadata reader
+is measured through ``ExtractorSubject(…, metadata=True)`` instead.
 """
 
 from dataclasses import dataclass
@@ -12,12 +12,18 @@ from importlib.metadata import version
 import htmldate
 import trafilatura
 
-from bench.metadata import read_metadata
 from bench.model import Extraction, ExtractorError, Page, Subject
 
 
 @dataclass(frozen=True)
 class BodyPlusMetadata:
+    """The body of ``body``; the metadata of trafilatura and htmldate.
+
+    The metadata is read from the page's HTML as the runner gives it: in a
+    ``+pp`` config only ``body`` gets the pre-pass (``with_prepass``), so the
+    metadata comes from the original page, as webharvest's own reader does.
+    """
+
     body: Subject
     family: str = "derived"
 
@@ -28,7 +34,7 @@ class BodyPlusMetadata:
     @property
     def command(self) -> str:
         return (
-            f"body: {self.body.name}; author, date_published: "
+            f"body: {self.body.command}; author, date_published: "
             "trafilatura.extract_metadata; date_modified: "
             "htmldate.find_date(original_date=False)"
         )
@@ -54,36 +60,3 @@ class BodyPlusMetadata:
             "date_modified": modified or "",
         }
         return Extraction(markdown=body.markdown, metadata=metadata)
-
-
-@dataclass(frozen=True)
-class BodyPlusDeclaredMetadata:
-    """The body of ``body``, the metadata of ``bench/metadata.py``.
-
-    It reads the HTML the runner gives, pre-passed in a ``+pp`` config; the
-    pre-pass leaves JSON-LD, ``<meta>`` and ``<time>`` as they are, and a link
-    made absolute keeps its path, so the result is the one on the original HTML.
-    """
-
-    body: Subject
-    family: str = "derived"
-
-    @property
-    def name(self) -> str:
-        return f"{self.body.name}+meta"
-
-    @property
-    def command(self) -> str:
-        return (
-            f"body: {self.body.name}; author, date_published, date_modified: "
-            "bench/metadata.py (JSON-LD article, then <meta>, then byline/<time> in scope)"
-        )
-
-    def version(self) -> str:
-        return self.body.version()
-
-    def extract(self, page: Page) -> Extraction:
-        body = self.body.extract(page)
-        return Extraction(
-            markdown=body.markdown, metadata=read_metadata(page.html, page.url)
-        )

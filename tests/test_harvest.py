@@ -100,6 +100,36 @@ class TestHarvestedPage:
             "webharvest_version": WEBHARVEST,
         }
 
+    def test_the_frontmatter_has_the_metadata_the_page_declares(
+        self, fake_fetcher, tmp_path
+    ):
+        head = (
+            "<title>Intro | Docs</title>"
+            '<meta name="author" content="Ada Lovelace">'
+            '<meta property="article:published_time" content="2026-08-20T18:00:00.000Z">'
+            '<meta property="article:modified_time" content="31 August 2026">'
+        )
+        page = f'<html lang="en"><head>{head}</head><body><main>Hi</main></body></html>'
+        fake_fetcher.site(ROOT, {"/docs/intro": page})
+
+        run(fake_fetcher, tmp_path)
+
+        fields = frontmatter(tmp_path / FILE)
+        assert list(fields)[4:9] == [
+            "title",
+            "author",
+            "date_published",
+            "date_modified",
+            "language",
+        ]
+        assert [fields[name] for name in list(fields)[4:9]] == [
+            "Intro | Docs",
+            "Ada Lovelace",
+            "2026-08-20T18:00:00Z",
+            "2026-08-31",
+            "en",
+        ]
+
     def test_a_redirected_page_records_both_urls(self, fake_fetcher, tmp_path):
         final = "https://example.com/en/latest/intro"
         fake_fetcher.respond(

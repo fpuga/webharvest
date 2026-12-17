@@ -18,6 +18,7 @@ from webharvest.extract import DEFAULT_EXTRACTOR, Extraction
 from webharvest.fetch import Fetcher, FetchError, Response, url_problem
 from webharvest.gate import gate
 from webharvest.manifest import Manifest, Outcome, PageRecord, RunInfo
+from webharvest.metadata import Metadata
 from webharvest.output import Frontmatter, OutputDir
 
 
@@ -106,6 +107,7 @@ def _extract(response: Response) -> Extraction:
     except ConversionError as error:
         return Extraction(
             markdown="",
+            metadata=Metadata(),
             extractor=DEFAULT_EXTRACTOR.converter.label,
             diagnostics=(Diagnostic(Code.NO_CONTENT, str(error)),),
         )
@@ -135,12 +137,7 @@ def _frontmatter(
     return Frontmatter(
         page=record,
         fetched_at=fetched_at,
-        # Filled by the metadata reader (ticket 26).
-        title=None,
-        author=None,
-        date_published=None,
-        date_modified=None,
-        language=None,
+        metadata=extraction.metadata,
         extractor=extraction.extractor,
         webharvest_version=__version__,
     )
