@@ -74,3 +74,12 @@ Baseline `verify` passed before any change (36 s). After it, the diff was exactl
 ## Comments
 
 **2026-12-17, from [ticket 25](25-port-prepass.md).** The derived `+meta` rows read the pre-passed HTML, serialised again, so their body may differ from their body subject's `+pp` config (the two Altova pages, one empty list bullet). Building C30 from `ExtractorSubject` ends that for C30. C25 (`scope-htmd+meta`, trafilatura's and htmldate's metadata) stays derived and keeps the difference: decide here whether its pre-pass should apply to the body only.
+
+**2026-12-17, code review (`/code-review`, two axes).** Fixed after the review, decided with the human:
+
+- `read_metadata(dom, main_content)`: the byline and `<time>` are read in the `Extractor`'s own main content, no longer `DEFAULT_MAIN_CONTENT`'s.
+- `src/webharvest/dates.py`: `read_date` (ISO 8601, then a month-as-word form with an optional weekday, ordinal and RFC 2822 time and zone; one regex, English months, never the locale's), `iso_8601` (the one writer: a date as `YYYY-MM-DD`, a date-time to the second with its offset, `Z` for UTC, in UTC when the offset is not whole minutes) and `timestamp` (moved from `manifest.py`). `Metadata`'s dates are `date | datetime`; `Metadata.written()` gives the text the frontmatter and the bench use.
+- A date-time without offset is the date written: `24:00` ends its day (Python reads it as 00:00 of the next).
+- In a `<meta>`/`itemprop` element, `content` and `datetime` are each tried: a `content` that is not a date gives way to the `datetime`.
+- `bench/`: `TakesPrepass` replaces the `isinstance` cascade in `with_prepass`; `bench/README.md` trimmed to concepts and pointers, with the id-stability rule stated once.
+- Probe (`date_probe.py`, scratchpad): old and new reader on the 37 static snapshots, written metadata identical. `bench verify`: up to date.

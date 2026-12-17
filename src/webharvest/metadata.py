@@ -8,12 +8,13 @@ declare it has none. It reads the untouched tree, before the pre-pass.
 
 import json
 from collections.abc import Callable, Iterable, Iterator
-from dataclasses import dataclass
-from datetime import datetime, timedelta
+from dataclasses import dataclass, fields
+from datetime import date, datetime
 from urllib.parse import urlsplit
 
 from lxml import html as lxml_html
 
+from webharvest.dates import iso_8601, read_date
 from webharvest.dom import Dom
 from webharvest.main_content import MainContent
 
@@ -39,28 +40,31 @@ META_MODIFIED = (
     "//meta[@property='og:updated_time']",
     "//*[@itemprop='dateModified']",
 )
-HUMAN_DATE_FORMATS = ("%d %B %Y", "%d %b %Y", "%B %d, %Y", "%b %d, %Y", "%B %d %Y")
-"""``strptime`` formats of the human-readable dates ``iso_date`` reads.
-
-``%B`` and ``%b`` are English month names: Python's ``C`` locale, which
-webharvest never changes.
-"""
-ZERO = timedelta(0)
 
 
 @dataclass(frozen=True)
 class Metadata:
     """What the page declares; ``None`` for a field it does not.
 
-    Dates are ISO 8601, as ``iso_date`` writes them. ``Metadata()`` is a page
-    that declares nothing.
+    A date is a ``date``, or an aware ``datetime`` when the page gives its
+    offset (``read_date``). ``Metadata()`` is a page that declares nothing.
     """
 
     title: str | None = None
     author: str | None = None
-    date_published: str | None = None
-    date_modified: str | None = None
+    date_published: date | datetime | None = None
+    date_modified: date | datetime | None = None
     language: str | None = None
+
+    def written(self) -> dict[str, str | None]:
+        """Each field as text, by name: dates in ISO 8601 (``iso_8601``)."""
+        return {
+            field.name: _written(getattr(self, field.name)) for field in fields(self)
+        }
+
+
+def _written(value: str | date | None) -> str | None:
+    return value if value is None or isinstance(value, str) else iso_8601(value)
 
 
 def read_metadata(dom: Dom, main_content: MainContent) -> Metadata:
@@ -86,54 +90,24 @@ def read_metadata(dom: Dom, main_content: MainContent) -> Metadata:
         ),
         date_published=(
             _first_accepted(_json_ld_values(articles, "datePublished"), _json_ld_date)
-            or _first_accepted(_meta_values(tree, META_PUBLISHED), iso_date)
+            or _first_accepted(_meta_values(tree, META_PUBLISHED), read_date)
             or _first_accepted(_found(region, ".//time[@datetime]"), _time_date)
         ),
         date_modified=(
             _first_accepted(_json_ld_values(articles, "dateModified"), _json_ld_date)
-            or _first_accepted(_meta_values(tree, META_MODIFIED), iso_date)
+            or _first_accepted(_meta_values(tree, META_MODIFIED), read_date)
         ),
         language=_collapse(tree.get("lang", "")),
     )
 
 
-def _first_accepted[T](
-    candidates: Iterable[T], read: Callable[[T], str | None]
-) -> str | None:
+def _first_accepted[T, V](
+    candidates: Iterable[T], read: Callable[[T], V | None]
+) -> V | None:
     """The first value ``read`` gives for ``candidates``, in order, that is not ``None``."""
     for candidate in candidates:
         if value := read(candidate):
             return value
-    return None
-
-
-def iso_date(text: str) -> str | None:
-    """``text`` as an ISO 8601 date, or ``None`` when it is not a date.
-
-    A date-time with an offset keeps it, to the second, with ``Z`` for UTC;
-    anything else gives ``YYYY-MM-DD``. Besides ISO 8601, only unambiguous
-    human-readable forms are read: the month as an English word and a 4-digit
-    year (``HUMAN_DATE_FORMATS``), never ``03/04/2025``.
-    """
-    text = text.strip()
-    try:
-        moment = datetime.fromisoformat(text)
-    except ValueError:
-        return _human_date(text)
-    if moment.tzinfo is None:
-        return moment.date().isoformat()
-    written = moment.replace(microsecond=0).isoformat()
-    return (
-        written.removesuffix("+00:00") + "Z" if moment.utcoffset() == ZERO else written
-    )
-
-
-def _human_date(text: str) -> str | None:
-    for date_format in HUMAN_DATE_FORMATS:
-        try:
-            return datetime.strptime(text, date_format).date().isoformat()
-        except ValueError:
-            continue
     return None
 
 
@@ -201,8 +175,8 @@ def _json_ld_text(value: object) -> str | None:
     return _collapse(value) if isinstance(value, str) else None
 
 
-def _json_ld_date(value: object) -> str | None:
-    return iso_date(value) if isinstance(value, str) else None
+def _json_ld_date(value: object) -> date | datetime | None:
+    return read_date(value) if isinstance(value, str) else None
 
 
 def _collapse(text: str) -> str | None:
@@ -227,9 +201,11 @@ def _is_url(text: str) -> bool:
 
 
 def _meta_values(tree: lxml_html.HtmlElement, paths: tuple[str, ...]) -> Iterator[str]:
-    """The ``content`` (or ``datetime``) of each element ``paths`` find, in their order."""
+    """The ``content``, then the ``datetime``, of each element ``paths`` find, in order."""
     for element in _found((tree,), *paths):
-        yield element.get("content") or element.get("datetime") or ""
+        for attribute in ("content", "datetime"):
+            if (value := element.get(attribute)) is not None:
+                yield value
 
 
 def _found(
@@ -253,5 +229,5 @@ def _is_author_link(link: lxml_html.HtmlElement) -> bool:
     return "author" in rel or "/author/" in urlsplit(link.get("href", "")).path
 
 
-def _time_date(time: lxml_html.HtmlElement) -> str | None:
-    return iso_date(time.get("datetime", ""))
+def _time_date(time: lxml_html.HtmlElement) -> date | datetime | None:
+    return read_date(time.get("datetime", ""))

@@ -7,7 +7,7 @@ own stages, not copies of them (ticket 06, §11).
 """
 
 from collections.abc import Callable, Iterable, Iterator
-from dataclasses import asdict, dataclass, replace
+from dataclasses import dataclass, replace
 
 from bench.model import (
     METADATA_FIELDS,
@@ -67,7 +67,7 @@ class ExtractorSubject:
             raise ExtractorError(str(error)) from error
         if not self.metadata:
             return Extraction(markdown=extraction.markdown)
-        metadata = asdict(extraction.metadata)
+        metadata = extraction.metadata.written()
         return Extraction(
             markdown=extraction.markdown,
             metadata={field: metadata[field] or "" for field in METADATA_FIELDS},

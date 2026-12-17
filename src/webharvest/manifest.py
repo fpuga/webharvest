@@ -6,9 +6,10 @@ and the stdout summary repeat parts of it.
 
 import json
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import datetime
 from enum import StrEnum
 
+from webharvest.dates import timestamp
 from webharvest.diagnostics import Diagnostic
 
 
@@ -84,11 +85,6 @@ def manifest_json(manifest: Manifest) -> str:
         "pages": [_record_json(record) for record in manifest.records],
     }
     return json.dumps(document, ensure_ascii=False, indent=2) + "\n"
-
-
-def timestamp(moment: datetime) -> str:
-    """``moment`` in UTC, ISO 8601 to the second: ``2026-12-16T09:30:00Z``."""
-    return moment.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def _record_json(record: PageRecord) -> dict[str, object]:

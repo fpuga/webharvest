@@ -27,3 +27,5 @@ Scope:
 **2026-12-16, from [ticket 37](37-code-docs-coherence.md).** ADR 0001 is not amended: `passthrough.py` and the media-type branch after the gate ([ticket 34](34-plain-text-markdown.md), decision 9) go into `docs/contributors/architecture.md` (per-page flow, module map) in this slice's commit. `./scripts/lint.sh` fails until `passthrough.py` is in the module map.
 
 **2026-12-17, from [ticket 26](26-port-metadata.md).** `Extraction` now has a required `metadata: Metadata` field (`webharvest.metadata`), which `harvest` writes to the frontmatter. `passthrough` should return `Metadata(title=…)` with the title it finds, every other field `None`: a text page declares no author, date or language that webharvest reads. Dates, if ever read from a document's own frontmatter, go through `metadata.iso_date`.
+
+**2026-12-17, from the review of [ticket 26](26-port-metadata.md).** `metadata.iso_date` is gone: dates are read by `webharvest.dates.read_date`, which gives a `date` or an aware `datetime`, and `Metadata`'s date fields hold those values (`Metadata.written()` gives them as ISO 8601 text).

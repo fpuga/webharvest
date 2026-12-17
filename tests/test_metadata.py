@@ -1,16 +1,20 @@
 import json
+from datetime import UTC, date, datetime, timedelta, timezone
 
 import pytest
 
 from webharvest.dom import parse
 from webharvest.main_content import DEFAULT_MAIN_CONTENT, MainContent
-from webharvest.metadata import Metadata, iso_date, read_metadata
+from webharvest.metadata import Metadata, read_metadata
 
 
 pytestmark = pytest.mark.unit
 
 URL = "https://example.com/post"
 NOTHING = Metadata()
+PACIFIC = timezone(timedelta(hours=-7))
+PUBLISHED = datetime(2021, 9, 10, 11, 16, 32, tzinfo=UTC)
+MODIFIED = datetime(2026, 6, 16, 12, tzinfo=UTC)
 
 
 def _page(head: str = "", body: str = "") -> str:
@@ -39,8 +43,8 @@ class TestJsonLd:
 
         assert (metadata.author, metadata.date_published, metadata.date_modified) == (
             "Ada Lovelace",
-            "2021-09-10T11:16:32Z",
-            "2026-06-16T12:00:00Z",
+            PUBLISHED,
+            MODIFIED,
         )
 
     def test_a_non_article_node_gives_nothing(self):
@@ -64,14 +68,12 @@ class TestJsonLd:
             '<script type="application/ld+json">{oops</script>' + _json_ld(ARTICLE)
         )
 
-        assert _read(html).date_modified == "2026-06-16T12:00:00Z"
+        assert _read(html).date_modified == MODIFIED
 
     def test_json_ld_wins_over_meta(self):
         meta = '<meta property="article:modified_time" content="2020-01-01">'
 
-        assert _read(_page(meta + _json_ld(ARTICLE))).date_modified == (
-            "2026-06-16T12:00:00Z"
-        )
+        assert _read(_page(meta + _json_ld(ARTICLE))).date_modified == (MODIFIED)
 
 
 class TestMeta:
@@ -86,8 +88,8 @@ class TestMeta:
 
         assert (metadata.author, metadata.date_published, metadata.date_modified) == (
             "Ada Lovelace",
-            "2026-08-20T18:00:00-07:00",
-            "2026-08-30T21:09:30-07:00",
+            datetime(2026, 8, 20, 18, tzinfo=PACIFIC),
+            datetime(2026, 8, 30, 21, 9, 30, tzinfo=PACIFIC),
         )
 
     def test_an_author_url_is_not_a_name(self):
@@ -98,7 +100,7 @@ class TestMeta:
     def test_itemprop_dates_are_read_from_datetime(self):
         body = '<time itemprop="dateModified" datetime="2026-01-02">2 Jan</time>'
 
-        assert _read(_page(body=body)).date_modified == "2026-01-02"
+        assert _read(_page(body=body)).date_modified == date(2026, 1, 2)
 
 
 class TestPage:
@@ -112,7 +114,7 @@ class TestPage:
 
         assert (metadata.author, metadata.date_published) == (
             "Ada Lovelace",
-            "2023-12-18T09:00:00Z",
+            datetime(2023, 12, 18, 9, tzinfo=UTC),
         )
 
     def test_rel_author_is_a_byline(self):
@@ -137,7 +139,7 @@ class TestPage:
 
         metadata = read_metadata(parse(_page(body=body), URL), asides)
 
-        assert (metadata.author, metadata.date_published) == ("Bob", "2020-01-01")
+        assert (metadata.author, metadata.date_published) == ("Bob", date(2020, 1, 1))
 
     def test_a_time_in_the_page_is_never_the_modified_date(self):
         body = '<main><time datetime="2023-12-18">December 18</time></main>'
@@ -149,75 +151,16 @@ class TestPage:
         assert _read(html) == NOTHING
 
 
-class TestIsoDate:
-    @pytest.mark.parametrize(
-        ("text", "expected"),
-        [
-            ("2026-01-02", "2026-01-02"),
-            ("2026-08-30T21:09:30-07:00", "2026-08-30T21:09:30-07:00"),
-            ("2026-01-02T10:00+05:30", "2026-01-02T10:00:00+05:30"),
-            ("2026-01-02T10:00:00+0000", "2026-01-02T10:00:00Z"),
-            ("2015-08-18 11:14:21 +0000", "2015-08-18T11:14:21Z"),
-        ],
-    )
-    def test_an_iso_date_or_date_time_with_offset_is_kept(self, text, expected):
-        assert iso_date(text) == expected
-
-    @pytest.mark.parametrize(
-        ("text", "expected"),
-        [
-            ("2021-09-10T11:16:32.000Z", "2021-09-10T11:16:32Z"),
-            ("2026-08-30T21:09:30.003190-07:00", "2026-08-30T21:09:30-07:00"),
-        ],
-    )
-    def test_fractions_of_a_second_are_dropped(self, text, expected):
-        assert iso_date(text) == expected
-
-    def test_a_date_time_without_offset_gives_its_date(self):
-        assert iso_date("2026-11-19T14:06:20.852311") == "2026-11-19"
-
-    def test_surrounding_whitespace_is_ignored(self):
-        assert iso_date(" 2026-01-02\n") == "2026-01-02"
-
-    @pytest.mark.parametrize(
-        "text",
-        [
-            "10 December 2025",
-            "10 Dec 2025",
-            "December 10, 2025",
-            "Dec 10, 2025",
-            "December 10 2025",
-            "dec 10, 2025",
-        ],
-    )
-    def test_a_date_with_the_month_as_a_word_is_read(self, text):
-        assert iso_date(text) == "2025-12-10"
-
-    @pytest.mark.parametrize(
-        "text",
-        [
-            "",
-            "yesterday",
-            "2024",
-            "2026-13-01",
-            "03/04/2025",
-            "04.03.2025",
-            "10 December 25",
-            "2015-08-18 11:14:21 +0000 +0000",
-        ],
-    )
-    def test_anything_else_is_not_a_date(self, text):
-        assert iso_date(text) is None
-
-
 class TestDates:
     def test_dates_are_written_in_iso_8601(self):
         article = {**ARTICLE, "datePublished": "2021-09-10T11:16:32.000Z"}
         body = '<p itemprop="dateModified" content="31 July 2026">31 July 2026</p>'
 
-        metadata = _read(_page(_json_ld({**article, "dateModified": ""}), body))
+        written = _read(
+            _page(_json_ld({**article, "dateModified": ""}), body)
+        ).written()
 
-        assert (metadata.date_published, metadata.date_modified) == (
+        assert (written["date_published"], written["date_modified"]) == (
             "2021-09-10T11:16:32Z",
             "2026-07-31",
         )
@@ -229,7 +172,12 @@ class TestDates:
             + '<meta itemprop="datePublished" content="2015-08-18">'
         )
 
-        assert _read(_page(head)).date_published == "2015-08-18"
+        assert _read(_page(head)).date_published == date(2015, 8, 18)
+
+    def test_a_datetime_attribute_is_tried_when_content_is_not_a_date(self):
+        body = '<time itemprop="datePublished" content="junk" datetime="2025-01-02">x</time>'
+
+        assert _read(_page(body=body)).date_published == date(2025, 1, 2)
 
     def test_a_time_in_the_page_that_is_not_a_date_is_skipped(self):
         body = (
@@ -237,7 +185,9 @@ class TestDates:
             '<time datetime="2023-12-18T09:00:00.000Z">Dec 18</time></main>'
         )
 
-        assert _read(_page(body=body)).date_published == "2023-12-18T09:00:00Z"
+        assert _read(_page(body=body)).date_published == datetime(
+            2023, 12, 18, 9, tzinfo=UTC
+        )
 
     def test_no_valid_value_leaves_the_field_out(self):
         head = '<meta property="article:modified_time" content="03/04/2025">'

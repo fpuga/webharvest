@@ -11,7 +11,8 @@ from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from webharvest.manifest import Manifest, PageRecord, manifest_json, timestamp
+from webharvest.dates import timestamp
+from webharvest.manifest import Manifest, PageRecord, manifest_json
 from webharvest.metadata import Metadata
 
 
@@ -45,18 +46,20 @@ class Frontmatter:
     def entries(self) -> tuple[tuple[str, object], ...]:
         """The fields as the file writes them: name and value, in the contract's order.
 
-        Diagnostics are codes only; the manifest has their details.
+        Dates are ISO 8601 text. Diagnostics are codes only; the manifest has
+        their details.
         """
+        metadata = self.metadata.written()
         return (
             ("url", self.page.url),
             ("final_url", self.page.final_url),
             ("http_status", self.page.http_status),
-            ("fetched_at", self.fetched_at),
-            ("title", self.metadata.title),
-            ("author", self.metadata.author),
-            ("date_published", self.metadata.date_published),
-            ("date_modified", self.metadata.date_modified),
-            ("language", self.metadata.language),
+            ("fetched_at", timestamp(self.fetched_at)),
+            ("title", metadata["title"]),
+            ("author", metadata["author"]),
+            ("date_published", metadata["date_published"]),
+            ("date_modified", metadata["date_modified"]),
+            ("language", metadata["language"]),
             ("extractor", self.extractor),
             (
                 "diagnostics",
@@ -156,8 +159,6 @@ def _yaml(frontmatter: Frontmatter) -> str:
 
 
 def _yaml_value(value: object) -> str:
-    if isinstance(value, datetime):
-        return json.dumps(timestamp(value))
     if isinstance(value, tuple):
         return "[" + ", ".join(_yaml_value(item) for item in value) + "]"
     return json.dumps(value, ensure_ascii=False)
