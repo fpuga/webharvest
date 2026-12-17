@@ -80,6 +80,63 @@ class TestMarkdownify:
 
         assert Markdownify().convert(html) == "### ![Logo](/logo.png) Title"
 
+    @pytest.mark.parametrize(
+        ("html", "markdown"),
+        [
+            ("<p>2019. A good year</p>", "2019\\. A good year"),
+            ("<p>3) Third</p>", "3\\) Third"),
+            ("<p># of users</p>", "\\# of users"),
+            ("<p>- dash</p>", "\\- dash"),
+            ("<p>One\n---</p>", "One\n\\---"),
+            ("<p>One\n===</p>", "One\n\\==="),
+            ("<p>+ plus</p>", "\\+ plus"),
+            ("<p>&gt; quoted</p>", "\\> quoted"),
+            ("<p>| piped</p>", "\\| piped"),
+            ("<p>```fenced</p>", "\\```fenced"),
+            ("<p>~~~ fenced</p>", "\\~~~ fenced"),
+        ],
+    )
+    def test_text_that_would_open_a_block_is_escaped(self, html, markdown):
+        # markdownify writes it as is: a reader, and the loss detector, would
+        # read a list, a heading, a quote, a table row or a code block (ticket 28).
+        assert Markdownify().convert(html) == markdown
+
+    @pytest.mark.parametrize(
+        ("html", "markdown"),
+        [
+            ("<p>One<br>2. Two</p>", "One  \n2\\. Two"),
+            ("<p>One\n- Two</p>", "One\n\\- Two"),
+            ("<div><p>One</p>2. Two</div>", "One\n\n2\\. Two"),
+            ("<p><span>2. Two</span></p>", "2\\. Two"),
+            ("<div><main><p>One</p></main>2. Two</div>", "One\n\n2\\. Two"),
+            ("<ul><li>2019. A good year</li></ul>", "* 2019\\. A good year"),
+            ("<blockquote># of users</blockquote>", "> \\# of users"),
+        ],
+    )
+    def test_it_is_escaped_wherever_a_markdown_line_starts(self, html, markdown):
+        assert Markdownify().convert(html) == markdown
+
+    @pytest.mark.parametrize(
+        ("html", "markdown"),
+        [
+            ("<p>In 2019. Then</p>", "In 2019. Then"),
+            ("<p>-- a comment</p>", "-- a comment"),
+            ("<p><b>Note</b> - read it</p>", "**Note** - read it"),
+            ("<p><a href='/x'>Docs</a> - read them</p>", "[Docs](/x) - read them"),
+            ("<p><span>One</span>- Two</p>", "One- Two"),
+            ("<p>One<span></span>- Two</p>", "One- Two"),
+            ("<h2>2019. A good year</h2>", "## 2019. A good year"),
+            (
+                "<table><tr><th>A</th></tr><tr><td>- none</td></tr></table>",
+                "| A |\n| --- |\n| - none |",
+            ),
+            ("<pre># comment\n- item</pre>", "```\n# comment\n- item\n```"),
+            ("<p><code># x</code></p>", "`# x`"),
+        ],
+    )
+    def test_it_is_not_escaped_inside_a_line_or_in_code(self, html, markdown):
+        assert Markdownify().convert(html) == markdown
+
     def test_a_code_block_is_fenced_with_its_declared_language(self):
         html = '<pre><code class="language-sql">SELECT 1;</code></pre>'
 
