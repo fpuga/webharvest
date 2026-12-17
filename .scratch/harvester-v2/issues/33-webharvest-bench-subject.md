@@ -17,3 +17,7 @@ Scope:
 - Decide how `SnapshotFetcher` serves the URLs of `discovery` cases that have no snapshot of their own.
 - Where the loss detector is calibrated, add `diagnostics: [suspected_loss]` assertions to the corpus.
 - Regenerate `bench/RESULTS.md`; `bench verify`.
+
+## Comments
+
+**2026-12-17, from [ticket 26](26-port-metadata.md).** C30 (`scope-markdownify+meta`) is now `ExtractorSubject(…, metadata=True)`: the pipeline's `Extraction.metadata`, not the frontmatter. Once `WebharvestSubject` reads the `.md`, it can score `metadata` from the frontmatter itself (what the agent reads), and C30 may then be redundant with it.
