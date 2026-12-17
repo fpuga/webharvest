@@ -23,3 +23,5 @@ Scope:
 - Verify by running `webharvest page` on a few corpus URLs, and record what an agent reading only the skill and `--help` would get wrong.
 
 ## Comments
+
+**2026-12-17, from [ticket 27](27-body-images.md).** Tell agents to copy `<slug>.images/` together with `<slug>.md` (04, "Images"): the links are relative to the `.md`, and `data:` images are always saved there, with or without `--download-images`. When to pass `--download-images` (to read diagrams or matrices offline, or keep them in the wiki sources) and what to do with `image_download_failed` (the image keeps its absolute URL; read it from the web or report it) belong in the skill; `--help` owns the folder's layout, the flag pair and `WEBHARVEST_DOWNLOAD_IMAGES`. `image_evidence` is not reported yet: [ticket 39](39-image-evidence.md).
