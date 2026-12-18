@@ -3,11 +3,12 @@ import json
 from datetime import UTC, datetime
 from importlib.metadata import version
 from pathlib import Path
+from urllib.parse import urljoin
 
 import pytest
 import yaml
 
-from tests.fakes import FakeFetcher
+from tests.fakes import NOT_FOUND, FakeClock, FakeFetcher
 from tests.helpers import (
     challenge_response,
     html_response,
@@ -20,12 +21,14 @@ from webharvest.extract import DEFAULT_EXTRACTOR
 from webharvest.harvest import HarvestRequest, harvest
 from webharvest.manifest import Manifest, Outcome
 from webharvest.output import OutputDirError
+from webharvest.polite import Clock
 
 
 pytestmark = pytest.mark.integration
 
 ROOT = "https://example.com/"
 URL = "https://example.com/docs/intro"
+ROBOTS = "https://example.com/robots.txt"
 FILE = "example.com-docs-intro.md"
 PAGE = (
     "<html><body><nav>Menu</nav><main><h1>Intro</h1><p>Hello.</p></main></body></html>"
@@ -34,14 +37,27 @@ WEBHARVEST = version("webharvest")
 
 
 def run(
-    fetcher: FakeFetcher, out_dir: Path, *urls: str, download_images: bool = False
+    fetcher: FakeFetcher,
+    out_dir: Path,
+    *urls: str,
+    download_images: bool = False,
+    clock: FakeClock | None = None,
 ) -> Manifest:
+    """Harvest ``urls`` (``URL`` by default) on sites without ``robots.txt``.
+
+    Unless the test programmed one, each site's ``robots.txt`` answers 404.
+    """
+    urls = urls or (URL,)
+    for url in urls:
+        robots = urljoin(url, "/robots.txt")
+        if robots not in fetcher.answers and robots not in fetcher.in_turn:
+            fetcher.respond(html_response(robots, NOT_FOUND, status=404))
+    clock = clock or FakeClock()
     return harvest(
-        HarvestRequest(
-            urls=urls or (URL,), out_dir=out_dir, download_images=download_images
-        ),
+        HarvestRequest(urls=urls, out_dir=out_dir, download_images=download_images),
         fetcher=fetcher,
         renderer=None,
+        clock=Clock(sleep=clock.sleep, monotonic=clock.monotonic),
     )
 
 
@@ -424,7 +440,7 @@ class TestSeveralUrls:
 
         run(fake_fetcher, tmp_path, URL, URL)
 
-        assert fake_fetcher.calls == [URL]
+        assert fake_fetcher.calls == [ROBOTS, URL]
         assert len(pages(tmp_path)) == 1
 
     def test_pages_with_the_same_slug_get_distinct_files(self, fake_fetcher, tmp_path):
@@ -603,7 +619,7 @@ class TestTextPages:
 
         run(fake_fetcher, tmp_path, TEXT_URL, download_images=True)
 
-        assert fake_fetcher.calls == [TEXT_URL]
+        assert fake_fetcher.calls == [ROBOTS, TEXT_URL]
         assert body_of(tmp_path / TEXT_FILE) == "\n" + body.decode()
         assert not (tmp_path / "example.com-llms.txt.images").exists()
 
@@ -632,3 +648,79 @@ class TestTextPages:
                 "detail": "text/plain, binary body, not processed",
             }
         ]
+
+
+class TestPoliteness:
+    def test_a_url_robots_txt_disallows_is_skipped_unfetched(
+        self, fake_fetcher, tmp_path
+    ):
+        fake_fetcher.respond(
+            text_response(ROBOTS, b"User-agent: *\nDisallow: /docs/\n")
+        )
+
+        run(fake_fetcher, tmp_path)
+
+        assert pages(tmp_path) == [
+            {
+                "url": URL,
+                "final_url": None,
+                "origin": "requested",
+                "outcome": "skipped",
+                "http_status": None,
+                "file": None,
+                "diagnostics": [
+                    {"code": "robots_disallowed", "detail": f"disallowed by {ROBOTS}"}
+                ],
+            }
+        ]
+        assert fake_fetcher.calls == [ROBOTS]
+
+    def test_an_unreachable_robots_txt_fails_the_page_unfetched(
+        self, fake_fetcher, tmp_path
+    ):
+        fake_fetcher.fail(ROBOTS, Code.CONNECT_TIMEOUT, "no connection within 10 s")
+
+        run(fake_fetcher, tmp_path)
+
+        [page] = pages(tmp_path)
+        assert (page["outcome"], page["diagnostics"]) == (
+            "failed",
+            [
+                {
+                    "code": "connect_timeout",
+                    "detail": "robots.txt: no connection within 10 s",
+                }
+            ],
+        )
+        assert fake_fetcher.calls == [ROBOTS]
+
+    def test_requests_to_one_host_start_a_second_apart(
+        self, fake_fetcher, fake_clock, tmp_path
+    ):
+        fake_fetcher.site(ROOT, {"/docs/intro": PAGE, "/other": PAGE})
+
+        run(fake_fetcher, tmp_path, URL, "https://example.com/other", clock=fake_clock)
+
+        assert fake_fetcher.calls == [ROBOTS, URL, "https://example.com/other"]
+        assert fake_clock.sleeps == [1.0, 1.0]
+
+    def test_the_crawl_delay_spaces_the_pages_and_their_images(
+        self, fake_fetcher, fake_clock, tmp_path
+    ):
+        fake_fetcher.site(
+            ROOT,
+            {
+                "/robots.txt": text_response(
+                    ROBOTS, b"User-agent: *\nCrawl-delay: 3\n"
+                ),
+                "/docs/intro": page_with_images(f'<img src="{DIAGRAM}">'),
+                DIAGRAM: http_response(
+                    DIAGRAM, PNG, headers={"content-type": "image/png"}
+                ),
+            },
+        )
+
+        run(fake_fetcher, tmp_path, download_images=True, clock=fake_clock)
+
+        assert fake_fetcher.calls == [ROBOTS, URL, DIAGRAM]
+        assert fake_clock.sleeps == [3.0, 3.0]

@@ -33,7 +33,7 @@ The package version also has a single source: `version` in `pyproject.toml`, bum
   - Move to subpackages past about three subcommands, or when a module grows past about 400 lines. The first candidate is named in [ADR 0001](../adr/0001-package-seams.md#module-map-flat); the current modules are in [architecture](architecture.md).
 - **Seams & Dependency Injection**:
   - Network and process I/O (HTTP, the headless browser, external converters) sits behind `typing.Protocol` ports. The ports that exist are listed in [architecture](architecture.md#ports).
-  - The filesystem and the clock have no port ([ADR 0001](../adr/0001-package-seams.md#ports)): filesystem code is tested with `tmp_path`, and `sleep` and `monotonic` are passed in as functions.
+  - The filesystem and the clock have no port ([ADR 0001](../adr/0001-package-seams.md#ports)): filesystem code is tested with `tmp_path`, and `sleep` and `monotonic` are passed in as functions (`polite.Clock` carries both).
   - Third-party clients stay behind their port: `httpx` is imported only by `webharvest.fetch`, which implements the `Fetcher` port. ruff `TID251` bans it elsewhere in `src/` (`ruff.toml`).
   - HTML is parsed only by `webharvest.dom.parse`, which keeps one lxml parser per thread (a parser shared between threads corrupts lxml, [ticket 17](../../.scratch/harvester-v2/issues/17-bench-lxml-thread-crash.md)). ruff `TID251` bans lxml's parsers and parse functions elsewhere in `src/` (`ruff.toml`). bs4 parses with `"html.parser"` only.
   - **Build what varies at a composition root** (`cli.py`, the benchmark, the tests): every adapter over the network or a process, which a caller chooses or replaces with a fake. ruff `TID251` bans importing `HttpxFetcher` elsewhere in `src/`; `cli.py` imports it with a `noqa` on that line (`ruff.toml`).
@@ -46,7 +46,7 @@ The package version also has a single source: `version` in `pyproject.toml`, bum
 
 - Library modules use `logger = logging.getLogger(__name__)` and never print.
 - `cli.py` attaches the only handler: stderr, formatted `webharvest: <level>: <message>`, level set by `--log-level` or `WEBHARVEST_LOG_LEVEL` (default `warning`).
-- **Logs are not diagnostics.** Per-page diagnostics (HTTP status, WAF, JS-rendered content, extraction loss) are output data; logs only help debug webharvest itself.
+- **Logs are not diagnostics.** Per-page diagnostics (HTTP status, WAF, JS-rendered content, extraction loss) are output data; logs debug webharvest itself (`--help` says what else they show).
 
 ## Error Handling
 

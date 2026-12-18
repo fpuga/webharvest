@@ -5,7 +5,13 @@ import re
 import pytest
 
 from bench.model import Page
-from tests.fakes import EchoSubject, FakeConverter, FakeFetcher, FakeImageSink
+from tests.fakes import (
+    EchoSubject,
+    FakeClock,
+    FakeConverter,
+    FakeFetcher,
+    FakeImageSink,
+)
 from tests.helpers import html_response, http_response
 from webharvest.convert import ConversionError
 from webharvest.diagnostics import Code, Diagnostic
@@ -121,3 +127,28 @@ def test_an_unprogrammed_src_fails_the_test(fake_image_sink: FakeImageSink):
         pytest.fail.Exception, match=re.escape("https://example.org/b.png")
     ):
         fake_image_sink.localise("https://example.org/b.png", 1)
+
+
+def test_the_fake_clock_advances_by_each_sleep(fake_clock: FakeClock):
+    fake_clock.sleep(1.5)
+    fake_clock.advance(0.25)
+    fake_clock.sleep(2)
+
+    assert fake_clock.monotonic() == 3.75
+    assert fake_clock.sleeps == [1.5, 2]
+
+
+def test_the_fake_fetcher_answers_in_turn_and_repeats_the_last(
+    fake_fetcher: FakeFetcher,
+):
+    url = "https://example.org/"
+    busy = html_response(url, status=429)
+    failure = FetchError(Diagnostic(Code.CONNECTION_ERROR, "reset"))
+    fake_fetcher.respond_in_turn(url, busy, failure)
+
+    assert fake_fetcher.fetch(url) is busy
+    for _ in range(2):
+        with pytest.raises(FetchError) as caught:
+            fake_fetcher.fetch(url)
+        assert caught.value is failure
+    assert fake_fetcher.calls == [url, url, url]

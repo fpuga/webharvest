@@ -4,7 +4,7 @@ The codes are the closed list of the output contract (ticket 04); the outcome a
 code goes with is decided where it is reported, not here.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import StrEnum
 
 
@@ -41,3 +41,13 @@ class Diagnostic:
     code: Code
     detail: str
     """Free text for the agent: a reason phrase, a vendor, the failed loss checks."""
+
+    def after_retry(self, waited: float | None) -> Diagnostic:
+        """This diagnostic, said of a second attempt made ``waited`` seconds later.
+
+        Its detail ends ``; retried once after 20 s``, in whole seconds; itself
+        when ``waited`` is ``None``, for a first attempt.
+        """
+        if waited is None:
+            return self
+        return replace(self, detail=f"{self.detail}; retried once after {waited:.0f} s")

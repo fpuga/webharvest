@@ -5,7 +5,6 @@ through the same rules (ADR 0001).
 """
 
 import codecs
-from http import HTTPStatus
 
 from webharvest.decode import declared_encoding
 from webharvest.diagnostics import Code, Diagnostic
@@ -35,14 +34,25 @@ def gate(response: Response) -> tuple[Diagnostic, ...]:
     status, then an error status, then a PDF, then a text-typed body that is
     binary, then a body that is neither HTML nor text.
     """
-    for header, vendor in CHALLENGE_HEADERS.items():
-        if value := response.headers.get(header):
-            return (Diagnostic(Code.CHALLENGE, f"{vendor} ({header}: {value})"),)
+    if blocked := challenge(response):
+        return (blocked.after_retry(response.retried_after),)
     if response.status >= FIRST_ERROR_STATUS:
-        return (Diagnostic(Code.HTTP_ERROR, _http_error_detail(response)),)
+        error = Diagnostic(Code.HTTP_ERROR, _http_error_detail(response))
+        return (error.after_retry(response.retried_after),)
     if reason := _unsupported(response):
         return (Diagnostic(Code.UNSUPPORTED_CONTENT_TYPE, reason),)
     return ()
+
+
+def challenge(response: Response) -> Diagnostic | None:
+    """The ``challenge`` diagnostic when ``response`` is a WAF or anti-bot block.
+
+    By the header the vendor sets, whatever the status: AWS WAF answers 202.
+    """
+    for header, vendor in CHALLENGE_HEADERS.items():
+        if value := response.headers.get(header):
+            return Diagnostic(Code.CHALLENGE, f"{vendor} ({header}: {value})")
+    return None
 
 
 def _unsupported(response: Response) -> str | None:
@@ -76,10 +86,7 @@ def _binary(response: Response) -> bool:
 
 
 def _http_error_detail(response: Response) -> str:
-    try:
-        detail = HTTPStatus(response.status).phrase
-    except ValueError:
-        detail = "non-standard status"
+    detail = response.reason_phrase
     if retry_after := response.headers.get("retry-after"):
         detail += f"; Retry-After: {retry_after}"
     return detail

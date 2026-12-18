@@ -1,4 +1,4 @@
-"""In-memory fakes for the ports of webharvest (ADR 0001) and the bench's ``Subject``.
+"""In-memory fakes for the ports of webharvest (ADR 0001), its clock and the bench's ``Subject``.
 
 Each fake returns what the test programmed and records its ``calls``. The fakes
 are exposed as fixtures in ``tests/conftest.py``.
@@ -21,6 +21,25 @@ from webharvest.images import ImageDownloadError
 SITE_FILES = ("/robots.txt", "/sitemap.xml")
 """What a crawl asks every site for, besides its pages."""
 NOT_FOUND = "<html><body><h1>Not Found</h1></body></html>"
+
+
+@dataclass
+class FakeClock:
+    """``sleep`` and ``monotonic`` without waiting: ``sleep`` advances ``monotonic``."""
+
+    now: float = 0.0
+    sleeps: list[float] = field(default_factory=list)
+
+    def monotonic(self) -> float:
+        return self.now
+
+    def sleep(self, seconds: float) -> None:
+        self.sleeps.append(seconds)
+        self.now += seconds
+
+    def advance(self, seconds: float) -> None:
+        """Let ``seconds`` pass without a ``sleep``, as a slow response would."""
+        self.now += seconds
 
 
 @dataclass
@@ -51,10 +70,15 @@ class FakeFetcher:
         default_factory=dict
     )
     calls: list[str] = field(default_factory=list)
+    in_turn: dict[str, list[Response | FetchError]] = field(default_factory=dict)
 
     def respond(self, response: Response) -> None:
         """Answer ``response.url`` with ``response``."""
         self.answers[response.url] = response
+
+    def respond_in_turn(self, url: str, *answers: Response | FetchError) -> None:
+        """Answer ``url`` with each of ``answers`` in turn; the last one repeats."""
+        self.in_turn[url] = list(answers)
 
     def fail(self, url: str, code: Code, detail: str = "fake failure") -> None:
         """Answer ``url`` with a ``FetchError``: no response at all."""
@@ -81,6 +105,11 @@ class FakeFetcher:
 
     def fetch(self, url: str) -> Response:
         self.calls.append(url)
+        if turns := self.in_turn.get(url):
+            answer = turns.pop(0) if len(turns) > 1 else turns[0]
+            if isinstance(answer, FetchError):
+                raise answer
+            return answer
         if url not in self.answers:
             # Not an exception the code under test could catch: the test fails.
             pytest.fail(f"FakeFetcher: no answer programmed for {url}")

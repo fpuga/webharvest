@@ -1,3 +1,5 @@
+import dataclasses
+
 import pytest
 
 from tests.helpers import (
@@ -34,6 +36,35 @@ def test_an_http_error_reports_when_to_retry():
 
     assert gate(response) == (
         Diagnostic(Code.HTTP_ERROR, "Too Many Requests; Retry-After: 120"),
+    )
+
+
+def test_an_http_error_after_a_retry_says_so():
+    response = dataclasses.replace(
+        html_response(
+            "https://example.org/", status=429, headers={"retry-after": "20"}
+        ),
+        retried_after=20,
+    )
+
+    assert gate(response) == (
+        Diagnostic(
+            Code.HTTP_ERROR,
+            "Too Many Requests; Retry-After: 20; retried once after 20 s",
+        ),
+    )
+
+
+def test_a_challenge_after_a_retry_says_so():
+    response = dataclasses.replace(
+        challenge_response("https://example.org/", "cloudflare"), retried_after=5
+    )
+
+    assert gate(response) == (
+        Diagnostic(
+            Code.CHALLENGE,
+            "Cloudflare (cf-mitigated: challenge); retried once after 5 s",
+        ),
     )
 
 

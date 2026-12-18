@@ -2,7 +2,13 @@ import os
 
 import pytest
 
-from tests.fakes import EchoSubject, FakeConverter, FakeFetcher, FakeImageSink
+from tests.fakes import (
+    EchoSubject,
+    FakeClock,
+    FakeConverter,
+    FakeFetcher,
+    FakeImageSink,
+)
 
 
 TIERS = ("unit", "cli", "integration", "network")
@@ -38,6 +44,11 @@ def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
 
 def _tiers_of(item: pytest.Item) -> list[str]:
     return sorted({mark.name for mark in item.iter_markers() if mark.name in TIERS})
+
+
+@pytest.fixture
+def fake_clock() -> FakeClock:
+    return FakeClock()
 
 
 @pytest.fixture

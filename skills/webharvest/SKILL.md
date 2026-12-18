@@ -41,7 +41,7 @@ webharvest page URL… --out-dir DIR
 ```
 
 - Put every URL of the task in one call, into a new, empty `DIR`, so that its files and `manifest.json` describe the same run (`--help` says what a reused `DIR` keeps).
-- Keep a call to tens of pages per site: webharvest does not yet wait between requests to one host or read `robots.txt`.
+- webharvest reads each site's `robots.txt` and waits between requests to one host, so a call with many pages or images of one site takes minutes: give your command a long enough timeout.
 - Pass `--download-images` when you will look at the images (diagrams, screenshots, matrices drawn as pictures) or keep them with the page. Without it, images stay links to the web, which is enough when you need only the text.
 
 Exit 2 means the call itself failed (`--help` lists why): read stderr, fix the call and run it again.
@@ -71,7 +71,7 @@ A harvested page with no diagnostic is a claim, not proof. Check each one for wh
 
 Sort each failure into one of three kinds:
 
-- **transient**: retry it once, in a call of its own, after a pause (the `Retry-After` of the detail when there is one).
+- **transient**: retry it once, in a call of its own, after a pause (the `Retry-After` of the detail when there is one). A detail ending `retried once after N s` means webharvest already waited that long once: pause longer.
 - **permanent**: look for a replacement (the page's new URL on the site, an [archived copy](#archived-copies), the HTML page of a failed twin, the frames of a frame page) or report it.
 - **blocked**: accept the block. Report the page as blocked, not missing, then try an archived copy or ask the human for the content. Never try to get past the block: no retry loop, no other user agent, no solver.
 
@@ -85,6 +85,7 @@ Sort each failure into one of three kinds:
 | `tls_error`                       | Permanent: report it as the site's certificate problem, and keep certificate checks on in every tool.                                                   |
 | `http_error`                      | By `http_status`: 401, 403 or 451 blocked; 408, 429 and 5xx transient; any other 4xx (404, 410…) permanent.                                             |
 | `challenge`                       | Blocked.                                                                                                                                                |
+| `robots_disallowed`               | Blocked by the site's rules: never fetch the page with another tool. A detail saying `robots.txt` answered a 5xx status is transient.                   |
 | `no_content`                      | Look at the HTML (`curl -sL URL`): harvest the `src` of each `<frame>` or `<iframe>`. A JavaScript application is a gap: report it.                     |
 | `unsupported_content_type`        | A PDF goes to a PDF tool, XML or JSON to your fetch tool; a binary body typed as text is permanent.                                                     |
 | `image_download_failed`           | Those images keep their web URL: read them from the web if they matter, else record them as missing. A `data:` image that could not be decoded is lost. |

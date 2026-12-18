@@ -24,11 +24,21 @@ from webharvest.media_type import is_text_page
 from webharvest.metadata import Metadata
 from webharvest.output import OutputDir
 from webharvest.passthrough import passthrough
+from webharvest.polite import MIN_INTERVAL_S, Clock, PoliteFetcher
+from webharvest.robots import Robots
 
 
 COMMAND = "page"
 SKIPPING_CODES = frozenset({Code.UNSUPPORTED_CONTENT_TYPE})
 """Gate diagnostics that skip a page; every other one fails it."""
+
+
+@dataclass(frozen=True)
+class _Access:
+    """How a harvest reaches the sites: politely, and as their ``robots.txt`` allows."""
+
+    fetcher: PoliteFetcher
+    robots: Robots
 
 
 class InvalidRequestError(Exception):
@@ -58,30 +68,40 @@ def harvest(
     fetcher: Fetcher,
     # Ticket 29 widens this to ``Renderer | None``; until then no page is rendered.
     renderer: None,
+    clock: Clock,
 ) -> Manifest:
     """Harvest ``request``'s URLs into its output directory; return its manifest.
 
-    Raises ``OutputDirError`` when the directory cannot be written, before any
-    fetch if it cannot be created.
+    Every request, ``robots.txt`` and images included, goes through one
+    ``PoliteFetcher`` over ``fetcher``, which waits on ``clock``, and a page
+    its site's ``robots.txt`` disallows is skipped unfetched. Raises
+    ``OutputDirError`` when the directory cannot be written, before any fetch
+    if it cannot be created.
     """
     del renderer
+    polite = PoliteFetcher(fetcher, MIN_INTERVAL_S, clock.sleep, clock.monotonic)
+    access = _Access(polite, Robots(polite))
     out = OutputDir(
-        request.out_dir, downloader=fetcher if request.download_images else None
+        request.out_dir, downloader=polite if request.download_images else None
     )
     run = RunInfo(webharvest_version=__version__, command=COMMAND, started_at=_now())
     manifest = Manifest(records=(), run=run)
     out.write_manifest(manifest)
     for queued in Frontier(request.urls):
-        page = _harvest_page(queued, fetcher, out)
+        page = _harvest_page(queued, access, out)
         manifest = replace(manifest, records=(*manifest.records, page))
         out.write_manifest(manifest)
     return manifest
 
 
-def _harvest_page(queued: QueuedUrl, fetcher: Fetcher, out: OutputDir) -> PageRecord:
+def _harvest_page(queued: QueuedUrl, access: _Access, out: OutputDir) -> PageRecord:
     fetched_at = _now()
     try:
-        response = fetcher.fetch(queued.url)
+        permission = access.robots.allows(queued.url)
+        if permission.refusal is not None:
+            return _record(queued, None, Outcome.SKIPPED, (permission.refusal,))
+        access.fetcher.honour_crawl_delay(queued.url, permission.crawl_delay)
+        response = access.fetcher.fetch(queued.url)
     except FetchError as error:
         return _record(queued, None, Outcome.FAILED, (error.diagnostic,))
     if blocked := gate(response):

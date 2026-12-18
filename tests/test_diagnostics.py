@@ -46,3 +46,15 @@ class TestDiagnostic:
         diagnostic = Diagnostic(Code.HTTP_ERROR, "Not Found")
 
         assert (diagnostic.code, diagnostic.detail) == ("http_error", "Not Found")
+
+    def test_after_a_retry_its_detail_says_so_in_whole_seconds(self):
+        diagnostic = Diagnostic(Code.HTTP_ERROR, "Too Many Requests")
+
+        assert diagnostic.after_retry(6.94456) == Diagnostic(
+            Code.HTTP_ERROR, "Too Many Requests; retried once after 7 s"
+        )
+
+    def test_a_first_attempt_is_left_as_it_is(self):
+        diagnostic = Diagnostic(Code.HTTP_ERROR, "Too Many Requests")
+
+        assert diagnostic.after_retry(None) is diagnostic

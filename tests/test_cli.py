@@ -27,6 +27,24 @@ def env(monkeypatch):
     monkeypatch.delenv("WEBHARVEST_DOWNLOAD_IMAGES", raising=False)
 
 
+@pytest.fixture(autouse=True)
+def waits(monkeypatch) -> list[float]:
+    """The waits between requests, recorded instead of slept."""
+    recorded: list[float] = []
+    monkeypatch.setattr(cli, "sleep", recorded.append)
+    return recorded
+
+
+@pytest.fixture(autouse=True)
+def no_robots_txt(httpserver: HTTPServer) -> None:
+    """The local server's ``robots.txt`` answers 404.
+
+    A test that needs one serves it with ``expect_oneshot_request``, whose
+    handlers pytest-httpserver tries before this permanent one.
+    """
+    httpserver.expect_request("/robots.txt").respond_with_data("", status=404)
+
+
 @pytest.fixture
 def site(httpserver: HTTPServer) -> HTTPServer:
     """A local site with an HTML page at ``/intro`` and a 404 at ``/missing``."""
@@ -74,6 +92,27 @@ class TestPage:
             f"harvested  {record['file']}  {url}",
             f"1 harvested, 0 failed, 0 skipped. Manifest: {tmp_path / 'manifest.json'}",
         ]
+
+    def test_a_page_robots_txt_disallows_is_skipped(self, site, tmp_path, capsys):
+        site.expect_oneshot_request("/robots.txt").respond_with_data(
+            "User-agent: *\nDisallow: /intro\n", content_type="text/plain"
+        )
+        url = site.url_for("/intro")
+
+        assert page(tmp_path, url) == ExitCode.BUSINESS_ERROR
+
+        assert capsys.readouterr().out.splitlines()[0] == (
+            f"skipped    {url}  robots_disallowed (disallowed by"
+            f" {site.url_for('/robots.txt')})"
+        )
+        assert requested(site) == ["/robots.txt"]
+
+    def test_requests_to_one_host_wait_their_turn(self, site, tmp_path, waits):
+        page(tmp_path, site.url_for("/intro"))
+
+        assert requested(site) == ["/robots.txt", "/intro"]
+        assert len(waits) == 1
+        assert 0 < waits[0] <= 1
 
     def test_links_are_absolute_on_the_url_after_redirects(self, httpserver, tmp_path):
         httpserver.expect_request("/old").respond_with_data(
@@ -266,7 +305,7 @@ class TestDownloadImages:
     def test_web_images_are_not_downloaded_by_default(self, illustrated, tmp_path):
         assert page(tmp_path, illustrated.url_for("/post")) == ExitCode.SUCCESS
 
-        assert requested(illustrated) == ["/post"]
+        assert requested(illustrated) == ["/robots.txt", "/post"]
         assert downloaded(tmp_path) == []
 
     def test_the_flag_downloads_them(self, illustrated, tmp_path):
@@ -274,7 +313,7 @@ class TestDownloadImages:
 
         assert page(tmp_path, illustrated.url_for("/post"), options=options) == 0
 
-        assert requested(illustrated) == ["/post", "/diagram.png"]
+        assert requested(illustrated) == ["/robots.txt", "/post", "/diagram.png"]
         assert downloaded(tmp_path) == ["01-diagram.png"]
 
     def test_the_env_var_downloads_them(self, illustrated, tmp_path, monkeypatch):
@@ -323,6 +362,7 @@ class TestHelp:
         assert "--[no-]download-images" in out
         assert "WEBHARVEST_DOWNLOAD_IMAGES" in out
         assert "default: off" in out
+        assert "at info show each wait between requests" in " ".join(out.split())
 
     @pytest.mark.parametrize("command", [(), ("page",)])
     def test_documents_every_exit_code(self, capsys, command):
@@ -342,6 +382,7 @@ class TestHelp:
             "http_error",
             "challenge",
             "no_content",
+            "robots_disallowed",
             "unsupported_content_type",
             "image_download_failed",
             "suspected_loss",
@@ -357,6 +398,14 @@ class TestHelp:
         assert "failed checks" in loss
         for name in ("text coverage", "h1-h6", "li", "img", "tr", "pre", "→"):
             assert name in loss, name
+
+    @pytest.mark.parametrize("command", [(), ("page",)])
+    def test_documents_the_retry_and_robots_txt_failures(self, capsys, command):
+        diagnostics = " ".join(
+            _help(capsys, *command).split("\ndiagnostics (")[1].split()
+        )
+        assert 'the detail ends "; retried once after <N> s"' in diagnostics
+        assert 'the detail starting "robots.txt: "' in diagnostics
 
     @pytest.mark.parametrize("command", [(), ("page",)])
     def test_documents_the_output_directory(self, capsys, command):

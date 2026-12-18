@@ -9,6 +9,7 @@ import traceback
 from collections.abc import Generator
 from contextlib import contextmanager
 from pathlib import Path
+from time import monotonic, sleep
 
 from webharvest import __version__
 from webharvest.config import (
@@ -26,6 +27,7 @@ from webharvest.exit_code import ExitCode, exit_code_for
 from webharvest.fetch import HttpxFetcher  # noqa: TID251 - the composition root
 from webharvest.harvest import HarvestRequest, InvalidRequestError, harvest
 from webharvest.output import SLUG_MAX_CHARS, OutputDirError, manifest_path
+from webharvest.polite import Clock
 from webharvest.prepass import NO, YES
 from webharvest.summary import MAX_PAGE_LINES, summary
 
@@ -61,7 +63,12 @@ def _run(request: HarvestRequest) -> int:
     """
     try:
         with _terminate_interrupts(), HttpxFetcher() as fetcher:
-            manifest = harvest(request, fetcher=fetcher, renderer=None)
+            manifest = harvest(
+                request,
+                fetcher=fetcher,
+                renderer=None,
+                clock=Clock(sleep=sleep, monotonic=monotonic),
+            )
     except OutputDirError as e:
         return _fail(str(e), ExitCode.ANOMALY)
     except KeyboardInterrupt:
@@ -224,7 +231,8 @@ stderr: webharvest's errors and logs only.
 diagnostics (code, outcome, meaning):
   dns_error                 failed     the host name does not resolve
   connect_timeout           failed     no connection within the time limit
-  read_timeout              failed     the server stopped sending data
+  read_timeout              failed     the server stopped sending data, or the
+                                       whole response took too long
   connection_error          failed     refused, reset, closed, a redirect loop…
   tls_error                 failed     the TLS handshake or certificate failed
   http_error                failed     a 4xx/5xx status, in http_status; detail has
@@ -232,6 +240,9 @@ diagnostics (code, outcome, meaning):
   challenge                 failed     a WAF or anti-bot block, whatever the status;
                                        detail names the vendor
   no_content                failed     no text could be extracted from the page
+  robots_disallowed         skipped    the site's robots.txt forbids the page, or
+                                       answered a 5xx status, which forbids the
+                                       whole site; the page is not fetched
   unsupported_content_type  skipped    neither HTML nor text (a PDF says "PDF, not
                                        processed"); a text type with a binary body
                                        says "<type>, binary body, not processed"
@@ -243,6 +254,11 @@ diagnostics (code, outcome, meaning):
                                        share of its words in the Markdown),
                                        and counts of h1-h6, li, img, tr and
                                        pre, page→Markdown ("li 123→22")
+  A 429 or 503 whose Retry-After asks for a short wait is tried once more after
+  it; if that fails too, the detail ends "; retried once after <N> s". A site
+  whose robots.txt cannot be fetched, or answers with a challenge, fails each
+  of its pages with that code, the detail starting "robots.txt: ", without
+  fetching them.
 
 exit codes:
   {ExitCode.SUCCESS}  every requested URL harvested, and no discovered URL failed
@@ -259,8 +275,8 @@ configuration (flag > WEBHARVEST_* environment variable > default):
   --[no-]download-images   {DOWNLOAD_IMAGES_ENV}   default: {_on_off(DEFAULT_DOWNLOAD_IMAGES)}
 A yes/no variable takes {", ".join(TRUE_VALUES)} or {", ".join(FALSE_VALUES)}, in any case;
 an empty variable is unset.
-Logs only debug webharvest itself; they go to stderr as
-`webharvest: <level>: <message>`."""
+Logs debug webharvest itself, and at info show each wait between requests
+to one host; they go to stderr as `webharvest: <level>: <message>`."""
 
 _PAGE_EPILOG = f"""\
 {_CONFIGURATION}

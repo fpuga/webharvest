@@ -39,7 +39,7 @@ Tell the agent the command exists and that `webharvest --help` explains it. The 
 - **The extraction strategy comes from a benchmark** over a corpus of real problematic pages ([`corpus/`](corpus/README.md)), not from taste.
 - **No challenge or captcha evasion.** A normal browser User-Agent, `robots.txt` respected, a per-host rate limit.
 - **No configuration file.** Flags and `WEBHARVEST_*` environment variables, with the precedence flag > environment variable > default.
-- **Logs are not diagnostics.** Logs on stderr only debug webharvest itself; per-page diagnostics are part of the output.
+- **Logs are not diagnostics.** Per-page diagnostics are part of the output; logs on stderr are not.
 
 ## Development
 

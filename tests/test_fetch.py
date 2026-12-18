@@ -182,3 +182,39 @@ def test_fetch_outside_the_with_block_is_refused():
     for fetcher in (HttpxFetcher(), closed):
         with pytest.raises(RuntimeError, match="outside its with block"):
             fetcher.fetch("http://127.0.0.1/")
+
+
+def dripping(chunks: int, every_s: float) -> WerkzeugResponse:
+    """A response whose body arrives one byte every ``every_s`` seconds."""
+
+    def body() -> Iterator[bytes]:
+        for _ in range(chunks):
+            time.sleep(every_s)
+            yield b"x"
+
+    return WerkzeugResponse(body(), content_type="text/plain")
+
+
+def test_a_body_slower_than_the_deadline_is_a_read_timeout(httpserver: HTTPServer):
+    # Each byte comes well within the per-read timeout; the whole body does not.
+    httpserver.expect_request("/drip").respond_with_handler(
+        lambda _request: dripping(chunks=40, every_s=0.05)
+    )
+
+    with HttpxFetcher(deadline=0.3) as fetcher, pytest.raises(FetchError) as caught:
+        fetcher.fetch(httpserver.url_for("/drip"))
+
+    assert caught.value.diagnostic == Diagnostic(
+        Code.READ_TIMEOUT, "response not complete within 0.3 s"
+    )
+
+
+def test_a_body_streamed_within_the_deadline_is_complete(httpserver: HTTPServer):
+    httpserver.expect_request("/drip").respond_with_handler(
+        lambda _request: dripping(chunks=3, every_s=0.01)
+    )
+
+    with HttpxFetcher(deadline=5) as fetcher:
+        response = fetcher.fetch(httpserver.url_for("/drip"))
+
+    assert response.body == b"xxx"
