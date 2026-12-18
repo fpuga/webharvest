@@ -142,3 +142,13 @@ class TestText:
 
     def test_undecodable_bytes_are_replaced(self):
         assert decode(b"a\xffb", "text/plain") == "a\ufffdb"
+
+    @pytest.mark.parametrize(
+        ("charset", "codec"), [("utf-16", "utf-16-le"), ("utf-16be", "utf-16-be")]
+    )
+    def test_a_declared_utf16_charset_decodes_text_without_a_byte_order_mark(
+        self, charset, codec
+    ):
+        body = f"# {CAFE}\n".encode(codec)
+
+        assert decode(body, f"text/plain; charset={charset}") == f"# {CAFE}\n"

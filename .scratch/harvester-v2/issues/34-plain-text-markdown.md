@@ -88,3 +88,10 @@ Resolved on 2026-12-16 in a grilling + domain-modeling session with the human, w
    - In `harvest`, after the gate, `media_type` picks the path: a text type → `passthrough` → write; otherwise the HTML path as in the ADR. No `Dom`, discovery or render for text pages. Wayback (32) picks the path by the capture's type.
 10. **Agents.** `skills/webharvest/SKILL.md` tells agents to try `page <site>/llms.txt` or a page's `.md` twin first on documentation sites (in slice 35).
 11. **Where it lands.** A new slice, [Text pages](35-text-pages.md) (task AFK), blocked by 24 (it needs `OutputDir`, the frontmatter writer and the decoding stage). [Markdown alternates](36-markdown-alternates.md) (grilling) is blocked by 35.
+
+## Comments
+
+**2026-12-18, from the code review of [ticket 35](35-text-pages.md); the human approved both amendments.**
+
+- **Decision 2, amended: a byte order mark wins over the header's charset.** The shared stage already worked this way, and so does the WHATWG Encoding standard's "decode": "For compatibility with deployed content, the byte order mark is more authoritative than anything else" (Living Standard of 16 December 2026, read on 2026-12-18). The two orders differ only when a BOM contradicts the header, and header-first would then give `ï»¿` or U+FFFD and NULs. In a sample of 80 text responses fetched on 2026-12-18 (`llms.txt` files, `.md` twins, raw GitHub files, RFC, Gutenberg and Unicode `.txt` files), the two BOMs found (UTF-8) agreed with their `charset=utf-8`.
+- **Decision 3, amended: a NUL byte does not always make a body binary.** A NUL in the first 1445 bytes does not count when the body starts with a byte order mark (UTF-8 or UTF-16), which the MIME Sniffing standard's §7.2 checks first. It also does not count when the `Content-Type` declares a UTF-16 charset, meaning any label the Encoding standard maps to UTF-16LE or UTF-16BE. A browser runs §7.2 only for the four Apache-default `text/plain` values (§5.1, the check-for-apache-bug flag; Living Standard of 2 December 2026, read on 2026-12-18). The sample held no UTF-16 body and no NUL byte.

@@ -4,8 +4,10 @@ Pure, and separate from the fetcher, so that rendered and replayed responses go
 through the same rules (ADR 0001).
 """
 
+import codecs
 from http import HTTPStatus
 
+from webharvest.decode import declared_encoding
 from webharvest.diagnostics import Code, Diagnostic
 from webharvest.fetch import Response
 from webharvest.media_type import HTML_MEDIA_TYPES, is_text_page
@@ -17,8 +19,10 @@ CHALLENGE_HEADERS = {"x-amzn-waf-action": "AWS WAF", "cf-mitigated": "Cloudflare
 BINARY_SNIFF_BYTES = 1445
 """How far a text body is looked at for a NUL byte: the WHATWG MIME Sniffing
 standard's "resource header"."""
-UTF16_BOMS = (b"\xff\xfe", b"\xfe\xff")
-"""Byte order marks of UTF-16 text, whose NUL bytes do not make it binary."""
+BYTE_ORDER_MARKS = (codecs.BOM_UTF8, codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)
+"""A body that starts with one is text: the standard's rule checks them first."""
+UTF16_ENCODINGS = frozenset({"utf-16le", "utf-16be"})
+"""Encodings whose text has NUL bytes, by their WHATWG names."""
 PDF_MEDIA_TYPE = "application/pdf"
 PDF_SIGNATURE = b"%PDF-"
 """How a PDF starts, for those served as ``application/octet-stream`` or untyped."""
@@ -48,22 +52,27 @@ def _unsupported(response: Response) -> str | None:
         return "PDF, not processed"
     if is_text_page(media_type):
         return (
-            f"{media_type}, binary body, not processed"
-            if _binary(response.body)
-            else None
+            f"{media_type}, binary body, not processed" if _binary(response) else None
         )
     if media_type and media_type not in HTML_MEDIA_TYPES:
         return f"{media_type}, not processed"
     return None
 
 
-def _binary(body: bytes) -> bool:
-    """Whether a text-typed ``body`` holds a NUL byte in its first bytes.
+def _binary(response: Response) -> bool:
+    """Whether a text-typed body holds a NUL byte in its first bytes.
 
-    UTF-16 text has NUL bytes; it is told apart by its byte order mark, which
-    the standard's rule for distinguishing text from binary also checks first.
+    Never when it starts with a byte order mark, which the standard's rule for
+    distinguishing text from binary checks first, nor when the header declares
+    UTF-16, whose text has NUL bytes: a browser does not sniff a body whose
+    ``Content-Type`` declares a charset other than ISO-8859-1 or UTF-8.
     """
-    return not body.startswith(UTF16_BOMS) and b"\x00" in body[:BINARY_SNIFF_BYTES]
+    if response.body.startswith(BYTE_ORDER_MARKS):
+        return False
+    encoding = declared_encoding(response.headers.get("content-type", ""))
+    if encoding is not None and encoding.name in UTF16_ENCODINGS:
+        return False
+    return b"\x00" in response.body[:BINARY_SNIFF_BYTES]
 
 
 def _http_error_detail(response: Response) -> str:

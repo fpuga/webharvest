@@ -188,6 +188,48 @@ class TestTextPages:
 
         assert gate(response) == ()
 
+    def test_text_with_a_utf8_byte_order_mark_is_not_binary(self):
+        response = text_response(
+            "https://example.org/notes.txt",
+            b"\xef\xbb\xbf# Notes\n\x00",
+            content_type="text/plain",
+        )
+
+        assert gate(response) == ()
+
+    @pytest.mark.parametrize(
+        ("charset", "codec"),
+        [
+            ("utf-16", "utf-16-le"),
+            ("UTF-16LE", "utf-16-le"),
+            ("utf-16be", "utf-16-be"),
+            ("unicode", "utf-16-le"),
+        ],
+    )
+    def test_text_declared_utf16_without_a_byte_order_mark_is_not_binary(
+        self, charset, codec
+    ):
+        response = text_response(
+            "https://example.org/notes.txt",
+            "# Notes\n".encode(codec),
+            content_type=f"text/plain; charset={charset}",
+        )
+
+        assert gate(response) == ()
+
+    def test_a_nul_byte_is_binary_whatever_other_charset_is_declared(self):
+        response = text_response(
+            "https://example.org/download",
+            b"\x7fELF\x02\x01\x01\x00",
+            content_type="text/plain; charset=windows-1252",
+        )
+
+        assert gate(response) == (
+            Diagnostic(
+                Code.UNSUPPORTED_CONTENT_TYPE, "text/plain, binary body, not processed"
+            ),
+        )
+
     def test_a_pdf_served_as_text_is_still_a_pdf(self):
         response = text_response(
             "https://example.org/manual",

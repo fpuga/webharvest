@@ -89,3 +89,7 @@ Resolved on 2026-12-18, AFK, test-first (`/tdd`): the gate, `decode` and `passth
 - The `gate` test of unsupported types now uses `text/x-rst` and `text/csv` instead of `text/plain`.
 - A comment in ticket 29 (the `--render always` test).
 
+
+## Comments
+
+**2026-12-18, code review.** The review fixes are in `d59e5fc`. Points 1 and 2 under "Choices" became amendments to [34](34-plain-text-markdown.md)'s decisions 2 and 3; see the comment there. The gate now also treats a body with a UTF-8 BOM, or with a declared UTF-16 charset, as text, which removes the limit named in point 2.

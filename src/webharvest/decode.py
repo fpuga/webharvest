@@ -42,14 +42,15 @@ def decode(body: bytes, content_type: str) -> str:
     skipping a label the standard does not know. The mark is not part of the
     text; bytes that do not decode become U+FFFD.
     """
-    encoding = _header_encoding(content_type)
+    encoding = declared_encoding(content_type)
     if encoding is None and not is_text_page(parse_media_type(content_type)):
         encoding = _meta_encoding(body)
     text, _ = webencodings.decode(body, encoding or webencodings.UTF8)
     return text
 
 
-def _header_encoding(content_type: str) -> webencodings.Encoding | None:
+def declared_encoding(content_type: str) -> webencodings.Encoding | None:
+    """The encoding ``content_type``'s charset names, or ``None`` without a known one."""
     match = HEADER_CHARSET.search(content_type)
     return webencodings.lookup(match.group(1)) if match else None
 
