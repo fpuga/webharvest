@@ -4,7 +4,7 @@ A CLI that harvests URLs and documentation trees as faithful Markdown, with expl
 
 ## Project context
 
-webharvest replaces `scripts/harvest_web.py` in `~/development/try/llm-wiki/database-diff-tools` and the copy in the `~/.claude/skills/deep-research` skill. Its consumers are LLM agents, so `webharvest --help` and the shipped skill in `skills/webharvest/` are its manual. The work towards v2 is planned in `.scratch/harvester-v2/map.md`.
+webharvest replaces `scripts/harvest_web.py` in `~/development/try/llm-wiki/database-diff-tools` and the copy in the `~/.claude/skills/deep-research` skill. Its consumers are LLM agents, so its help (`webharvest --help` and `webharvest help <topic>`) and the shipped skill in `skills/webharvest/` are its manual. The work towards v2 is planned in `.scratch/harvester-v2/map.md`.
 
 - MUST read `CONTEXT.md` before naming a domain concept.
 - MUST read `.scratch/harvester-v2/map.md` before starting a ticket of that effort, and the ticket's `Blocked by` tickets.
@@ -32,7 +32,7 @@ You are the owner and long-term maintainer of the internal design: `src/`, `test
 
 Not yours to change without the human's approval:
 
-- The output contract: what `--help` documents (flags, environment variables, exit codes, output format).
+- The output contract: what `--help` and `webharvest help <topic>` document (flags, environment variables, exit codes, output format).
 - Decisions in a ticket's `## Answer`: propose reopening them; don't deviate.
 - The source repos (`redmine-cli`, `sigd-controlplane`, `database-diff-tools`, the `deep-research` skill): read only.
 
@@ -96,7 +96,7 @@ All development commands MUST be run from the top-level directory.
 
 - **Verify before documenting.** Don't accept claims at face value, whether they come from the user or from older documents; check them first. In the documentation, state how each fact was verified, or mark it **(unverified)**.
 - **One topic, one owner.** Each fact lives in one file; everything else links to it.
-  - Owners: `--help` for flags, environment variables, exit codes and output format; `skills/webharvest/SKILL.md` for when and how agents use it; `docs/contributors/` for how to work here, and `docs/contributors/architecture.md` for the package's current structure (`docs/adr/` keeps the decisions as dated); `corpus/README.md` for the corpus; `bench/README.md` for the benchmark; the config files (`pyproject.toml`, `package.json`, `scripts/`…) for versions and numeric parameters.
+  - Owners: `--help` and `webharvest help <topic>` for flags, environment variables, exit codes and output format; `skills/webharvest/SKILL.md` for when and how agents use it; `docs/contributors/` for how to work here, and `docs/contributors/architecture.md` for the package's current structure (`docs/adr/` keeps the decisions as dated); `corpus/README.md` for the corpus; `bench/README.md` for the benchmark; the config files (`pyproject.toml`, `package.json`, `scripts/`…) for versions and numeric parameters.
   - **Link, don't copy.** Don't repeat versions, thresholds or other parameters outside their owner: explain the idea and point to the file. Deliberate stamps (the skill's `webharvest-version`) and dated facts are not copies.
   - **Progressive disclosure.** `AGENTS.md` says _when_ to read each file; detailed rules live only in that file.
   - When a change alters a documented fact, update its owner in the same commit.

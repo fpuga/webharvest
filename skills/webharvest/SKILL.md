@@ -9,12 +9,12 @@ metadata:
 
 `webharvest page URL… --out-dir DIR` fetches each URL, converts its main content to Markdown and writes one `<slug>.md` per page plus `manifest.json`, the record of every URL's outcome and diagnostics. It follows no link.
 
-This skill says when to harvest and what to do with the result. `webharvest --help` and `webharvest page --help` own the rest: flags, environment variables, exit codes, the manifest's fields, the frontmatter, the files and what each diagnostic means. Read them before your first harvest.
+This skill says when to harvest and what to do with the result. webharvest's own help owns the rest: `webharvest page --help` says how to call it and what its exit codes mean, and names the topics, read with `webharvest help <topic>`, that say how to read a result. Read it before your first harvest.
 
 ## Before you start
 
 - `command -v webharvest` finds nothing: ask the human to install the CLI from a clone of its repository with `uv tool install --editable <clone>`. Its `./scripts/install.sh` links this skill, not the CLI.
-- `webharvest --version` is newer than this skill's `webharvest-version`: where the two disagree, `--help` is right.
+- `webharvest --version` is newer than this skill's `webharvest-version`: where the two disagree, webharvest's help is right.
 
 ## 1. Choose what to harvest
 
@@ -30,7 +30,7 @@ Many documentation sites publish Markdown for LLMs. Before harvesting their HTML
 2. For a page without such an index, try its `.md` twin: its URL with `.md` appended (`…/docs/intro` → `…/docs/intro.md`), or `index.md` when the URL ends in `/` (`…/projects/init/` → `…/projects/init/index.md`). When the twin fails with `http_error`, use the HTML page.
 3. Without `llms.txt` or twins, list the pages from the site's navigation or its `sitemap.xml`, read with your fetch tool (`page` skips XML).
 
-Plain-text and Markdown responses are text pages, kept as served: `webharvest page --help` says what that means for their frontmatter, links and images. `page` harvests any such URL it is given, `robots.txt` included, so ask only for the files you want.
+Plain-text and Markdown responses are text pages, kept as served: `webharvest help text-pages` says what that means for their frontmatter, links and images. `page` harvests any such URL it is given, `robots.txt` included, so ask only for the files you want.
 
 **Done when** you hold the list of URLs to harvest, each in the best form the site offers.
 
@@ -40,7 +40,7 @@ Plain-text and Markdown responses are text pages, kept as served: `webharvest pa
 webharvest page URL… --out-dir DIR
 ```
 
-- Put every URL of the task in one call, into a new, empty `DIR`, so that its files and `manifest.json` describe the same run (`--help` says what a reused `DIR` keeps).
+- Put every URL of the task in one call, into a new, empty `DIR`, so that its files and `manifest.json` describe the same run (`webharvest help output` says what a reused `DIR` keeps).
 - webharvest reads each site's `robots.txt` and waits between requests to one host, so a call with many pages or images of one site takes minutes: give your command a long enough timeout.
 - Pass `--download-images` when you will look at the images (diagrams, screenshots, matrices drawn as pictures) or keep them with the page. Without it, images stay links to the web, which is enough when you need only the text.
 
@@ -75,7 +75,7 @@ Sort each failure into one of three kinds:
 - **permanent**: look for a replacement (the page's new URL on the site, an [archived copy](#archived-copies), the HTML page of a failed twin, the frames of a frame page) or report it.
 - **blocked**: accept the block. Report the page as blocked, not missing, then try an archived copy or ask the human for the content. Never try to get past the block: no retry loop, no other user agent, no solver.
 
-`--help` says what each code means and what its detail holds.
+When the run was not clean, an exit code other than 0 or a page with diagnostics, read `webharvest help diagnostics` before acting: it says what each code means and what its detail holds.
 
 | Code                              | What to do                                                                                                                                              |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |

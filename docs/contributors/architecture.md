@@ -52,6 +52,7 @@ Which I/O gets a port, and who builds each adapter, is in [Python code guideline
 | Module            | What it is for                                                                         |
 | ----------------- | -------------------------------------------------------------------------------------- |
 | `cli.py`          | The composition root: arguments, `--help`, adapters, printing, exit codes.             |
+| `help_topics.py`  | The topics of `webharvest help <topic>`: what is needed to interpret a result.         |
 | `config.py`       | Settings and their precedence: flag > environment variable > default.                  |
 | `exit_code.py`    | The exit code a run's records call for.                                                |
 | `harvest.py`      | The seam: the request, the per-page flow and the outcomes.                             |

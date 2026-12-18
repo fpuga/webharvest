@@ -6,9 +6,15 @@ The CLI is built with `argparse`. The entry point is `webharvest.cli:main(argv: 
 
 ## Help is the manual
 
-- `webharvest --help` is the reference for agents: flags, environment variables, configuration precedence, exit codes and, once defined, the output format.
+webharvest's help is the reference for agents and the output contract: flags, environment variables, configuration precedence, exit codes and the output format. It has two layers, as `gh`'s has, decided in [ticket 42](../../.scratch/harvester-v2/issues/42-help-progressive-disclosure.md):
+
+- **Layer 1, each command's `--help`**: what changes how webharvest is called, or what to look at first. `webharvest --help` lists the commands, the help topics each with when to read it, and the exit codes. A command's `--help` holds its usage and options, the configuration table, what `--out-dir` holds in a few lines, the exit codes, a pointer to each topic that applies to it, and two examples. Its own options stay there, never in a topic.
+- **Layer 2, `webharvest help <topic>`**: what is needed to interpret one result. The topics are `TOPICS` in `help_topics.py`, each with its name, the "when to read it" line the layer-1 helps print, and its text. Add to an existing topic first; a new topic only when a case asks for one. Commands and topics share one namespace: no topic is named like a command.
+- `webharvest help` and `webharvest help <command>` print the same as `--help`; an unknown name exits 2 and lists the commands and topics.
+- **Line cap.** Each layer-1 help has a line cap, measured at 80 columns: `HELP_MAX_LINES` in `tests/test_cli.py`, applied by `TestHelp`. It is only ever lowered. Raising it needs the human's approval, in the same commit that adds the text; text that does not fit goes to a topic. Topics have no cap.
+- Help text is hand-wrapped within 80 columns, the width argparse falls back to when an agent reads through a pipe.
 - Long help lives in module-level constants with `RawDescriptionHelpFormatter`.
-- A `cli` test asserts that the help keeps documenting the configuration precedence and every `ExitCode`. Extend it when the help gains a contract.
+- The `cli` tests assert where each documented fact lives: the configuration precedence in a command's `--help`, every `ExitCode` in each layer-1 help, everything else in its topic. Extend them when the help gains a contract. `TestSkill` checks the skill's actions against `webharvest help diagnostics`.
 - The version is exposed as `--version`, not as a subcommand.
 
 ## CLI parameters
@@ -32,7 +38,7 @@ The CLI is built with `argparse`. The entry point is `webharvest.cli:main(argv: 
 - stderr carries everything else: errors, notices and logs.
 - Errors are printed as `webharvest: error: <message>`, matching argparse's own style; logs as `webharvest: <level>: <message>`.
 
-The output format comes from the output contract ([ticket 04](../../.scratch/harvester-v2/issues/04-output-contract.md)); `--help` owns it (the output directory, the summary, the diagnostic codes), and each implementation slice documents there what it adds. `summary(manifest, manifest_path)` builds stdout and `cli.py` prints it.
+The output format comes from the output contract ([ticket 04](../../.scratch/harvester-v2/issues/04-output-contract.md)); webharvest's help owns it: `webharvest help output` (the output directory, the summary) and `webharvest help diagnostics` (the diagnostic codes). Each implementation slice documents there what it adds for reading a result, and its options in its command's `--help`. `summary(manifest, manifest_path)` builds stdout and `cli.py` prints it.
 
 ## Exit codes
 

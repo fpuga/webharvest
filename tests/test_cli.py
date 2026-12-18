@@ -344,6 +344,11 @@ class TestDownloadImages:
         assert illustrated.log == []
 
 
+# The line cap of each command's --help at 80 columns; the rule that governs it
+# is in docs/contributors/cli.md ("Help is the manual").
+HELP_MAX_LINES = {(): 30, ("page",): 60}
+
+
 def _help(capsys, *command: str) -> str:
     with pytest.raises(SystemExit) as exc:
         cli.main([*command, "--help"])
@@ -351,10 +356,20 @@ def _help(capsys, *command: str) -> str:
     return capsys.readouterr().out
 
 
+def _topic(capsys, name: str) -> str:
+    assert cli.main(["help", name]) == ExitCode.SUCCESS
+    return capsys.readouterr().out
+
+
 class TestHelp:
-    @pytest.mark.parametrize("command", [(), ("page",)])
-    def test_documents_configuration_precedence(self, capsys, command):
-        out = _help(capsys, *command)
+    @pytest.mark.parametrize("command", list(HELP_MAX_LINES))
+    def test_fits_its_line_cap_at_80_columns(self, capsys, monkeypatch, command):
+        monkeypatch.setenv("COLUMNS", "80")
+        lines = _help(capsys, *command).splitlines()
+        assert len(lines) <= HELP_MAX_LINES[command]
+
+    def test_page_documents_configuration_precedence(self, capsys):
+        out = _help(capsys, "page")
         assert "flag > WEBHARVEST_* environment variable > default" in out
         assert "--log-level LEVEL" in out
         assert "WEBHARVEST_LOG_LEVEL" in out
@@ -366,13 +381,19 @@ class TestHelp:
 
     @pytest.mark.parametrize("command", [(), ("page",)])
     def test_documents_every_exit_code(self, capsys, command):
-        exit_codes = _help(capsys, *command).split("exit codes:")[1]
+        exit_codes = _help(capsys, *command).split("exit codes of a harvest:")[1]
         for code in ExitCode:
             assert f"  {code.value}  " in exit_codes, code.name
 
-    @pytest.mark.parametrize("command", [(), ("page",)])
-    def test_documents_the_diagnostics_page_reports(self, capsys, command):
-        diagnostics = _help(capsys, *command).split("\ndiagnostics (")[1]
+    def test_root_documents_the_exit_codes_of_help(self, capsys):
+        out = " ".join(_help(capsys).split())
+        assert (
+            f"help exits {ExitCode.SUCCESS}, or {ExitCode.ANOMALY} for a name that is"
+            " neither a command nor a topic."
+        ) in out
+
+    def test_diagnostics_documents_every_code_page_reports(self, capsys):
+        diagnostics = _topic(capsys, "diagnostics")
         for code in (
             "dns_error",
             "connect_timeout",
@@ -389,33 +410,29 @@ class TestHelp:
         ):
             assert f"  {code}  " in diagnostics, code
 
-    @pytest.mark.parametrize("command", [(), ("page",)])
-    def test_documents_the_checks_of_a_suspected_loss(self, capsys, command):
-        diagnostics = " ".join(
-            _help(capsys, *command).split("\ndiagnostics (")[1].split()
-        )
-        loss = diagnostics.split("suspected_loss ")[1].split("exit codes:")[0]
+    def test_diagnostics_documents_the_checks_of_a_suspected_loss(self, capsys):
+        diagnostics = " ".join(_topic(capsys, "diagnostics").split())
+        loss = diagnostics.split("suspected_loss ")[1].split("A 429 or 503")[0]
         assert "failed checks" in loss
         for name in ("text coverage", "h1-h6", "li", "img", "tr", "pre", "→"):
             assert name in loss, name
 
-    @pytest.mark.parametrize("command", [(), ("page",)])
-    def test_documents_the_retry_and_robots_txt_failures(self, capsys, command):
-        diagnostics = " ".join(
-            _help(capsys, *command).split("\ndiagnostics (")[1].split()
-        )
+    def test_diagnostics_documents_the_retry_and_robots_txt_failures(self, capsys):
+        diagnostics = " ".join(_topic(capsys, "diagnostics").split())
         assert 'the detail ends "; retried once after <N> s"' in diagnostics
         assert 'the detail starting "robots.txt: "' in diagnostics
 
-    @pytest.mark.parametrize("command", [(), ("page",)])
-    def test_documents_the_output_directory(self, capsys, command):
-        out = _help(capsys, *command)
+    def test_diagnostics_documents_a_binary_text_body(self, capsys):
+        diagnostics = " ".join(_topic(capsys, "diagnostics").split())
+        assert '"<type>, binary body, not processed"' in diagnostics
+
+    def test_output_documents_the_output_directory(self, capsys):
+        out = _topic(capsys, "output")
         for name in ("manifest.json", "<slug>.md", "final_url", "fetched_at"):
             assert name in out, name
 
-    @pytest.mark.parametrize("command", [(), ("page",)])
-    def test_documents_the_images_folder(self, capsys, command):
-        out = " ".join(_help(capsys, *command).split())
+    def test_output_documents_the_images_folder(self, capsys):
+        out = " ".join(_topic(capsys, "output").split())
         images = out.split("output, in --out-dir DIR:")[1].split("<slug>.images/ ")[1]
         for fact in (
             "NN-<basename>",
@@ -426,9 +443,8 @@ class TestHelp:
         ):
             assert fact in images, fact
 
-    @pytest.mark.parametrize("command", [(), ("page",)])
-    def test_lists_the_frontmatter_fields_in_order(self, capsys, command):
-        out = " ".join(_help(capsys, *command).split())
+    def test_output_lists_the_frontmatter_fields_in_order(self, capsys):
+        out = " ".join(_topic(capsys, "output").split())
         fields = out.split("Frontmatter fields, in order: ")[1]
         names = (
             "url, final_url, http_status, fetched_at",
@@ -441,65 +457,112 @@ class TestHelp:
         assert -1 not in positions, dict(zip(names, positions, strict=True))
         assert positions == sorted(positions)
 
-    @pytest.mark.parametrize("command", [(), ("page",)])
-    def test_documents_the_date_format(self, capsys, command):
-        out = " ".join(_help(capsys, *command).split())
+    def test_output_documents_the_date_format(self, capsys):
+        out = " ".join(_topic(capsys, "output").split())
         assert (
             "date_published, date_modified (ISO 8601: a date-time with its offset"
             " when the page gives one, else YYYY-MM-DD)"
         ) in out
 
-    @pytest.mark.parametrize("command", [(), ("page",)])
-    def test_documents_text_pages(self, capsys, command):
-        out = " ".join(_help(capsys, *command).split())
-        for fact in (
-            "text/plain, text/markdown and text/x-markdown",
-            "kept as served",
-            "relative to final_url",
-            "--download-images does not apply to text pages",
-            "passthrough(<type>)",
-            "binary body, not processed",
-        ):
-            assert fact in out, fact
-
-    @pytest.mark.parametrize("command", [(), ("page",)])
-    def test_documents_the_length_of_a_slug(self, capsys, command):
-        out = " ".join(_help(capsys, *command).split())
+    def test_output_documents_the_length_of_a_slug(self, capsys):
+        out = " ".join(_topic(capsys, "output").split())
         assert f"cut to {SLUG_MAX_CHARS} characters" in out
 
-    @pytest.mark.parametrize("command", [(), ("page",)])
-    def test_documents_an_output_directory_that_holds_files(self, capsys, command):
-        out = " ".join(_help(capsys, *command).split())
+    def test_output_documents_an_output_directory_that_holds_files(self, capsys):
+        out = " ".join(_topic(capsys, "output").split())
         assert (
             "DIR may already hold files: manifest.json lists only this run's pages,"
             " a page's files replace those of the same name, and other files are"
             " kept."
         ) in out
 
-    @pytest.mark.parametrize("command", [(), ("page",)])
-    def test_documents_the_check_marks(self, capsys, command):
-        out = " ".join(_help(capsys, *command).split())
+    def test_output_documents_the_check_marks(self, capsys):
+        out = " ".join(_topic(capsys, "output").split())
         assert (
             "an empty table cell or icon whose class reads as a check mark or a"
             f" cross is written as {YES} or {NO}"
         ) in out
 
-    @pytest.mark.parametrize("command", [(), ("page",)])
-    def test_documents_a_heading_title_as_written(self, capsys, command):
-        out = " ".join(_help(capsys, *command).split())
+    def test_text_pages_documents_their_rules(self, capsys):
+        out = " ".join(_topic(capsys, "text-pages").split())
+        for fact in (
+            "text/plain, text/markdown and text/x-markdown",
+            "kept as served",
+            "relative to final_url",
+            "--download-images does not apply to text pages",
+            "passthrough(<type>)",
+        ):
+            assert fact in out, fact
+
+    def test_text_pages_documents_a_heading_title_as_written(self, capsys):
+        out = " ".join(_topic(capsys, "text-pages").split())
         assert "its text as written, Markdown included" in out
 
 
+def _root_topics(capsys) -> list[str]:
+    """The topic names ``webharvest --help`` lists, in order."""
+    block = _help(capsys).split("\nhelp topics")[1].split("\n\n")[0]
+    return [line.split()[0] for line in block.splitlines()[1:]]
+
+
+class TestHelpCommand:
+    def test_help_alone_prints_the_root_help(self, capsys):
+        expected = _help(capsys)
+
+        assert cli.main(["help"]) == ExitCode.SUCCESS
+
+        assert capsys.readouterr().out == expected
+
+    @pytest.mark.parametrize("command", ["page", "help"])
+    def test_help_of_a_command_prints_its_help(self, capsys, command):
+        expected = _help(capsys, command)
+
+        assert cli.main(["help", command]) == ExitCode.SUCCESS
+
+        assert capsys.readouterr().out == expected
+
+    def test_an_unknown_name_exits_2_listing_commands_and_topics(self, capsys):
+        assert cli.main(["help", "nope"]) == ExitCode.ANOMALY
+
+        out, err = capsys.readouterr()
+        assert out == ""
+        assert "webharvest: error: unknown help topic 'nope'" in err
+        for name in ("page", "help", "output", "diagnostics", "text-pages"):
+            assert name in err, name
+
+    def test_every_topic_the_root_help_names_exists(self, capsys):
+        topics = _root_topics(capsys)
+        assert topics == ["output", "diagnostics", "text-pages"]
+        for name in topics:
+            assert _topic(capsys, name).strip(), name
+
+    def test_page_points_to_every_topic(self, capsys):
+        out = _help(capsys, "page")
+        for name in ("output", "diagnostics", "text-pages"):
+            assert f"webharvest help {name} " in out, name
+
+    def test_no_topic_shares_a_command_name(self, capsys):
+        commands = _help(capsys).split("positional arguments:")[1].split("\n\n")[0]
+        # argparse lists the commands under the header line and the COMMAND line
+        names = {line.split()[0] for line in commands.splitlines()[2:]}
+        assert names == {"page", "help"}
+        assert not names & set(_root_topics(capsys))
+
+
 def _documented_codes(capsys) -> set[Code]:
-    """The diagnostic codes ``page --help`` lists in its diagnostics table."""
-    table = _help(capsys, "page").split("\ndiagnostics (")[1].split("exit codes:")[0]
+    """The diagnostic codes ``help diagnostics`` lists in its table."""
+    table = _topic(capsys, "diagnostics")
     codes = {code for code in Code if f"  {code}  " in table}
-    assert codes, "no diagnostics table in page --help"
+    assert codes, "no diagnostics table in webharvest help diagnostics"
     return codes
 
 
 class TestSkill:
     """The shipped skill says what to do with each diagnostic ``page`` reports."""
+
+    def test_points_to_the_diagnostics_topic(self):
+        skill = SKILL.read_text(encoding="utf-8")
+        assert "`webharvest help diagnostics`" in skill
 
     def test_names_every_diagnostic_the_help_documents(self, capsys):
         documented = _documented_codes(capsys)

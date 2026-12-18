@@ -106,7 +106,7 @@ Unquoted `yes`/`no` values are read as YAML booleans and mean the same. Marker w
 
 A row passes only if every column matches. An all-blank row therefore fails as soon as any value is `yes`.
 
-Diagnostic codes are the output contract's ("Diagnostic codes" in [ticket 04](../.scratch/harvester-v2/issues/04-output-contract.md); `webharvest --help` will own them). The cases use `http_error`, `dns_error`, `challenge`, `connect_timeout` and `image_evidence`. `challenge` covers every WAF or anti-bot block whatever the status, for example AWS WAF (403, or 202 with `x-amzn-waf-action: challenge`) and Cloudflare (`cf-mitigated: challenge`). The vendor goes in the contract's `detail`, which the corpus does not assert; each case's `notes` names it. The HTTP status of an `http_error` is not asserted either.
+Diagnostic codes are the output contract's ("Diagnostic codes" in [ticket 04](../.scratch/harvester-v2/issues/04-output-contract.md); `webharvest help diagnostics` owns them). The cases use `http_error`, `dns_error`, `challenge`, `connect_timeout` and `image_evidence`. `challenge` covers every WAF or anti-bot block whatever the status, for example AWS WAF (403, or 202 with `x-amzn-waf-action: challenge`) and Cloudflare (`cf-mitigated: challenge`). The vendor goes in the contract's `detail`, which the corpus does not assert; each case's `notes` names it. The HTTP status of an `http_error` is not asserted either.
 
 ### Failure-pattern vocabulary
 

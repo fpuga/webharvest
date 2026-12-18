@@ -23,7 +23,7 @@ webharvest --version
 webharvest --log-level debug
 ```
 
-Commands arrive with the implementation slices. `webharvest --help` is the reference: flags, environment variables, configuration precedence and exit codes.
+Commands arrive with the implementation slices. `webharvest --help` and each command's `--help` are the reference for flags, environment variables, configuration precedence and exit codes; `webharvest help <topic>` explains how to read a result.
 
 ## Output
 

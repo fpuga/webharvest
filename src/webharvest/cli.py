@@ -26,17 +26,20 @@ from webharvest.config import (
 from webharvest.exit_code import ExitCode, exit_code_for
 from webharvest.fetch import HttpxFetcher  # noqa: TID251 - the composition root
 from webharvest.harvest import HarvestRequest, InvalidRequestError, harvest
-from webharvest.output import SLUG_MAX_CHARS, OutputDirError, manifest_path
+from webharvest.help_topics import TOPICS
+from webharvest.output import OutputDirError, manifest_path
 from webharvest.polite import Clock
-from webharvest.prepass import NO, YES
-from webharvest.summary import MAX_PAGE_LINES, summary
+from webharvest.summary import summary
 
 
 logger = logging.getLogger("webharvest")
 
 
 def main(argv: list[str] | None = None) -> int:
-    args = build_parser().parse_args(argv)
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if args.command == "help":
+        return _print_help(parser, args.command_parsers, args.name)
     try:
         settings = resolve_settings(
             log_level=args.log_level,
@@ -53,6 +56,28 @@ def main(argv: list[str] | None = None) -> int:
     _configure_logging(settings.log_level)
     logger.debug("settings: %s", settings)
     return _run(request)
+
+
+def _print_help(
+    parser: argparse.ArgumentParser,
+    command_parsers: dict[str, argparse.ArgumentParser],
+    name: str | None,
+) -> int:
+    """Print what ``webharvest help [NAME]`` asks for: a command's help or a topic."""
+    topics = {topic.name: topic.text for topic in TOPICS}
+    if name is None:
+        parser.print_help()
+    elif name in command_parsers:
+        command_parsers[name].print_help()
+    elif name in topics:
+        print(topics[name])
+    else:
+        return _fail(
+            f"unknown help topic {name!r}; commands: {', '.join(command_parsers)};"
+            f" topics: {', '.join(topics)}",
+            ExitCode.ANOMALY,
+        )
+    return ExitCode.SUCCESS
 
 
 def _run(request: HarvestRequest) -> int:
@@ -162,6 +187,18 @@ def build_parser() -> argparse.ArgumentParser:
         help="download each page's web images into <slug>.images/"
         f" (data: images are always saved there); default: {_on_off(DEFAULT_DOWNLOAD_IMAGES)}",
     )
+    help_ = commands.add_parser(
+        "help",
+        help="show the help of a command or a topic",
+        description="Show the help of a command, or a topic of webharvest's manual.",
+    )
+    help_.add_argument(
+        "name",
+        nargs="?",
+        metavar="COMMAND|TOPIC",
+        help="a command, or a help topic webharvest --help lists",
+    )
+    help_.set_defaults(command_parsers=commands.choices)
     return parser
 
 
@@ -170,104 +207,29 @@ def _on_off(value: bool) -> str:  # noqa: FBT001 - a value to show, not an optio
     return "on" if value else "off"
 
 
-_OUTPUT = f"""\
-output, in --out-dir DIR:
-  manifest.json  the record of the harvest, rewritten after each page:
-      {{"run": {{"webharvest_version", "command", "started_at"}},
-       "pages": [{{"url", "final_url", "origin", "outcome", "http_status",
-                  "file", "diagnostics": [{{"code", "detail"}}]}}]}}
-    url          as requested, before redirects
-    final_url    the URL that answered, after redirects; null without a response
-    origin       requested
-    outcome      harvested: content saved in "file"
-                 failed: the site or the network prevented getting content
-                 skipped: webharvest chose not to process the page
-    http_status  null without an HTTP response
-    file         the page's Markdown file in DIR; null unless harvested
-    diagnostics  coded facts about the page; "detail" is free text
-  <slug>.md      one per harvested page: a YAML frontmatter, then the Markdown of
-                 the page's main content. <slug> is final_url's host, path and
-                 query in lower case, other characters as "-", cut to
-                 {SLUG_MAX_CHARS} characters, with "-2", "-3"… when taken.
-                 Frontmatter fields, in order: url, final_url, http_status,
-                 fetched_at (UTC, ISO 8601), title, author, date_published,
-                 date_modified (ISO 8601: a date-time with its offset when the
-                 page gives one, else YYYY-MM-DD), language, extractor (the
-                 stages used; informative, not stable), diagnostics (the
-                 codes), webharvest_version. A field that was not found is
-                 omitted. In the Markdown, an empty table cell or icon whose
-                 class reads as a check mark or a cross is written as {YES} or {NO}.
-                 A text page (text/plain, text/markdown and text/x-markdown)
-                 is kept as served, not extracted: only its line endings
-                 become LF and it ends with one newline; its own leading YAML
-                 frontmatter is kept in a ```yaml code block, and gives the
-                 title, else its first "# " heading does, its text as written,
-                 Markdown included, when only blank and quoted (">") lines
-                 come before it; its extractor is passthrough(<type>). Its
-                 relative links stay relative to final_url, and its images
-                 stay as written: --download-images does not apply to text
-                 pages.
-  <slug>.images/ the images of <slug>.md, named NN-<basename>, NN being the
-                 image's position in the page; links to them are relative to
-                 <slug>.md. Inline data: images are always decoded here, with
-                 their media type's extension; one that cannot be decoded
-                 keeps only its header (data:image/png;base64,) and the page
-                 gets image_download_failed. With --download-images, web
-                 images are downloaded here too and written as
-                 ![alt](<slug>.images/NN-<basename> "<original URL>"), the
-                 original URL as title; an image that cannot be saved keeps
-                 its URL and the page gets image_download_failed. Without it,
-                 web images stay as ![alt](<absolute URL>).
-  The body of an error status or a challenge is never saved as content.
-  DIR may already hold files: manifest.json lists only this run's pages, a
-  page's files replace those of the same name, and other files are kept.
-
-stdout: a summary, one line per page: failed, then harvested with diagnostics,
-then harvested, then skipped. At most {MAX_PAGE_LINES} page lines, failed and requested
-pages first; discovered URLs skipped for the same reason share a line. The
-last line gives the totals and the manifest's path.
-stderr: webharvest's errors and logs only.
-
-diagnostics (code, outcome, meaning):
-  dns_error                 failed     the host name does not resolve
-  connect_timeout           failed     no connection within the time limit
-  read_timeout              failed     the server stopped sending data, or the
-                                       whole response took too long
-  connection_error          failed     refused, reset, closed, a redirect loop…
-  tls_error                 failed     the TLS handshake or certificate failed
-  http_error                failed     a 4xx/5xx status, in http_status; detail has
-                                       the reason and Retry-After when sent
-  challenge                 failed     a WAF or anti-bot block, whatever the status;
-                                       detail names the vendor
-  no_content                failed     no text could be extracted from the page
-  robots_disallowed         skipped    the site's robots.txt forbids the page, or
-                                       answered a 5xx status, which forbids the
-                                       whole site; the page is not fetched
-  unsupported_content_type  skipped    neither HTML nor text (a PDF says "PDF, not
-                                       processed"); a text type with a binary body
-                                       says "<type>, binary body, not processed"
-  image_download_failed     harvested  an image could not be saved and keeps its
-                                       URL; detail says how many and why
-  suspected_loss            harvested  the Markdown may miss part of the page's
-                                       main content; detail lists the failed
-                                       checks: "text coverage 0.64" (the
-                                       share of its words in the Markdown),
-                                       and counts of h1-h6, li, img, tr and
-                                       pre, page→Markdown ("li 123→22")
-  A 429 or 503 whose Retry-After asks for a short wait is tried once more after
-  it; if that fails too, the detail ends "; retried once after <N> s". A site
-  whose robots.txt cannot be fetched, or answers with a challenge, fails each
-  of its pages with that code, the detail starting "robots.txt: ", without
-  fetching them.
-
-exit codes:
+_EXIT_CODES = f"""\
+exit codes of a harvest:
   {ExitCode.SUCCESS}  every requested URL harvested, and no discovered URL failed
   {ExitCode.BUSINESS_ERROR}  no page harvested
-  {ExitCode.ANOMALY}  invalid usage or configuration, an internal error, DIR not
-     writable, or an interruption by Ctrl+C (SIGINT) or SIGTERM
+  {ExitCode.ANOMALY}  invalid usage or configuration, an internal error, the output directory
+     not writable, or an interruption by Ctrl+C (SIGINT) or SIGTERM
      (manifest.json keeps the pages done)
-  {ExitCode.PARTIAL}  some page harvested, but a requested URL was not, or a
-     discovered URL failed"""
+  {ExitCode.PARTIAL}  some page harvested, but a requested URL was not, or a discovered URL
+     failed"""
+
+
+def _topic_list(heading: str, prefix: str) -> str:
+    """The help topics as a layer-1 help lists them: each with when to read it."""
+    width = max(len(topic.name) for topic in TOPICS)
+    lines = (
+        f"  {prefix}{topic.name:<{width}}  {topic.when_to_read}" for topic in TOPICS
+    )
+    return "\n".join((heading, *lines))
+
+
+_ROOT_TOPICS = _topic_list("help topics, read with `webharvest help <topic>`:", "")
+
+_PAGE_TOPICS = _topic_list("help topics, to interpret a result:", "webharvest help ")
 
 _CONFIGURATION = f"""\
 configuration (flag > WEBHARVEST_* environment variable > default):
@@ -278,13 +240,35 @@ an empty variable is unset.
 Logs debug webharvest itself, and at info show each wait between requests
 to one host; they go to stderr as `webharvest: <level>: <message>`."""
 
+_PAGE_OUTPUT = """\
+output, in --out-dir DIR:
+  manifest.json   the record of the harvest: each URL's outcome and diagnostics
+  <slug>.md       one per harvested page: a YAML frontmatter, then Markdown
+  <slug>.images/  the images saved from the page, if any
+Look at the exit code first, then the summary on stdout, then manifest.json.
+stderr carries webharvest's errors and logs only."""
+
+_PAGE_EXAMPLES = """\
+examples:
+  webharvest page https://example.com/docs/intro --out-dir harvest
+  webharvest page https://example.com/a https://example.com/b \\
+    --download-images --out-dir harvest"""
+
 _PAGE_EPILOG = f"""\
 {_CONFIGURATION}
 
-{_OUTPUT}"""
+{_PAGE_OUTPUT}
+
+{_EXIT_CODES}
+
+{_PAGE_TOPICS}
+
+{_PAGE_EXAMPLES}"""
 
 _EPILOG = f"""\
-Options shared by the commands go after the command:
-  webharvest page --log-level debug URL --out-dir DIR
+A command's options, --log-level included, go after the command.
 
-{_PAGE_EPILOG}"""
+{_ROOT_TOPICS}
+
+{_EXIT_CODES}
+help exits {ExitCode.SUCCESS}, or {ExitCode.ANOMALY} for a name that is neither a command nor a topic."""
