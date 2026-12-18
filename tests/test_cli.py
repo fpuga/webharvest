@@ -11,6 +11,7 @@ from webharvest.diagnostics import Code
 from webharvest.exit_code import ExitCode
 from webharvest.harvest import harvest
 from webharvest.output import SLUG_MAX_CHARS
+from webharvest.prepass import NO, YES
 
 
 pytestmark = pytest.mark.cli
@@ -429,8 +430,10 @@ class TestHelp:
     @pytest.mark.parametrize("command", [(), ("page",)])
     def test_documents_the_check_marks(self, capsys, command):
         out = " ".join(_help(capsys, *command).split())
-        assert "✓" in out
-        assert "✗" in out
+        assert (
+            "an empty table cell or icon whose class reads as a check mark or a"
+            f" cross is written as {YES} or {NO}"
+        ) in out
 
     @pytest.mark.parametrize("command", [(), ("page",)])
     def test_documents_a_heading_title_as_written(self, capsys, command):
@@ -441,7 +444,9 @@ class TestHelp:
 def _documented_codes(capsys) -> set[Code]:
     """The diagnostic codes ``page --help`` lists in its diagnostics table."""
     table = _help(capsys, "page").split("\ndiagnostics (")[1].split("exit codes:")[0]
-    return {code for code in Code if f"  {code}  " in table}
+    codes = {code for code in Code if f"  {code}  " in table}
+    assert codes, "no diagnostics table in page --help"
+    return codes
 
 
 class TestSkill:
@@ -450,7 +455,6 @@ class TestSkill:
     def test_names_every_diagnostic_the_help_documents(self, capsys):
         documented = _documented_codes(capsys)
         skill = SKILL.read_text(encoding="utf-8")
-        assert documented
         for code in documented:
             assert f"`{code}`" in skill, code
 

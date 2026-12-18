@@ -40,16 +40,18 @@ Plain-text and Markdown responses are text pages, kept as served: `webharvest pa
 webharvest page URL… --out-dir DIR
 ```
 
-- Put every URL of the task in one call, into a new, empty `DIR`: a reused one mixes the files of several runs (`--help` says how), and only the last run is in `manifest.json`.
+- Put every URL of the task in one call, into a new, empty `DIR`, so that its files and `manifest.json` describe the same run (`--help` says what a reused `DIR` keeps).
 - Keep a call to tens of pages per site: webharvest does not yet wait between requests to one host or read `robots.txt`.
 - Pass `--download-images` when you will look at the images (diagrams, screenshots, matrices drawn as pictures) or keep them with the page. Without it, images stay links to the web, which is enough when you need only the text.
+
+Exit 2 means the call itself failed (`--help` lists why): read stderr, fix the call and run it again.
 
 **Done when** `DIR/manifest.json` exists and lists every URL you gave.
 
 ## 3. Read the harvest
 
-- **The exit code** says only whether all, some or none of the URLs were harvested; diagnostics on harvested pages never change it.
-- **stdout** is a capped summary, failures first: a first look, not the record.
+- **The exit code** is not the verdict: a run that exits 0 can still hold pages with diagnostics.
+- **stdout** is a first look, not the record.
 - **`DIR/manifest.json`** is the source of truth: decide from it, not from the files in `DIR`. What needs attention:
 
   ```bash
@@ -75,18 +77,18 @@ Sort each failure into one of three kinds:
 
 `--help` says what each code means and what its detail holds.
 
-| Code                              | What to do                                                                                                                                                      |
-| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `dns_error`                       | A typo in the URL, or permanent: the domain is gone.                                                                                                            |
-| `connect_timeout`, `read_timeout` | Transient; failing twice makes it permanent (unreachable).                                                                                                      |
-| `connection_error`                | A reset is transient; a refused connection or a redirect loop is permanent.                                                                                     |
-| `tls_error`                       | Permanent: report it as the site's certificate problem, and keep certificate checks on in every tool.                                                           |
-| `http_error`                      | By `http_status`: 404 or 410 permanent; 401 or 403 blocked; 429 and 5xx transient.                                                                              |
-| `challenge`                       | Blocked; the detail names the vendor.                                                                                                                           |
-| `no_content`                      | Look at the HTML (`curl -sL URL`): harvest the `src` of each `<frame>` or `<iframe>`. A JavaScript application is a gap: report it.                             |
-| `unsupported_content_type`        | The detail names the type: a PDF goes to a PDF tool, XML or JSON to your fetch tool; a binary body typed as text is permanent.                                  |
-| `image_download_failed`           | Those images keep their web URL: read them from the web if they matter, else record them as missing. A `data:` image that could not be decoded is lost.         |
-| `suspected_loss`                  | The detail names the failed checks. Read the source page, or its images, for what they name before you trust the Markdown, and record the gap next to the page. |
+| Code                              | What to do                                                                                                                                              |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `dns_error`                       | A typo in the URL, or permanent: the domain is gone.                                                                                                    |
+| `connect_timeout`, `read_timeout` | Transient; failing twice makes it permanent (unreachable).                                                                                              |
+| `connection_error`                | A reset is transient; a refused connection or a redirect loop is permanent.                                                                             |
+| `tls_error`                       | Permanent: report it as the site's certificate problem, and keep certificate checks on in every tool.                                                   |
+| `http_error`                      | By `http_status`: 401, 403 or 451 blocked; 408, 429 and 5xx transient; any other 4xx (404, 410…) permanent.                                             |
+| `challenge`                       | Blocked.                                                                                                                                                |
+| `no_content`                      | Look at the HTML (`curl -sL URL`): harvest the `src` of each `<frame>` or `<iframe>`. A JavaScript application is a gap: report it.                     |
+| `unsupported_content_type`        | A PDF goes to a PDF tool, XML or JSON to your fetch tool; a binary body typed as text is permanent.                                                     |
+| `image_download_failed`           | Those images keep their web URL: read them from the web if they matter, else record them as missing. A `data:` image that could not be decoded is lost. |
+| `suspected_loss`                  | Read the source page, or its images, for what the detail names before you trust the Markdown, and record the gap next to the page.                      |
 
 A report gives the URL, the code, the detail and `http_status`: "blocked by Cloudflare" and "404" lead the human to different fixes.
 
@@ -104,12 +106,12 @@ archive.org answers 503 when busy: transient.
 
 ## 5. Keep the pages
 
-- Copy `<slug>.md` **together with its `<slug>.images/` folder** when it has one: the image links are relative to the `.md`, and inline `data:` images are saved there even without `--download-images`.
+- Copy `<slug>.md` **together with its `<slug>.images/` folder** when it has one: the image links are relative to the `.md`, and the folder can exist without `--download-images`.
 - Keep the frontmatter: it tells whoever reads the file without the manifest where and when the page was fetched, and its diagnostics.
-- A text page's relative links stay as the site wrote them: resolve them against its `final_url` before you follow them or move the file.
+- Resolve a text page's relative links against its `final_url` before you follow them or move the file.
 
 **Done when** every kept page has its file, its images and its frontmatter, and every gap recorded in step 4 sits next to its page.
 
 ---
 
-Checked by running `webharvest page` 0.1.0 on real sites on 2026-12-18: ticket 38's Answer (`.scratch/harvester-v2/issues/38-skill-for-page.md` in the webharvest repository) records the runs.
+Checked on 2026-12-18 by running `webharvest page` 0.1.0 on real sites.

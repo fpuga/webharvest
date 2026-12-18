@@ -104,10 +104,10 @@ def _frontmatter_title(frontmatter: list[str]) -> str | None:
 
 def _heading_title(document: list[str]) -> str | None:
     """The text of the document's first level-1 heading, if only blank and quoted lines precede it."""
-    first_line = next(
+    first_unquoted_line = next(
         (line for line in document if line.strip() and not QUOTED_LINE.match(line)), ""
     )
-    match = ATX_H1.fullmatch(first_line)
+    match = ATX_H1.fullmatch(first_unquoted_line)
     return (match.group(1).strip() or None) if match else None
 
 

@@ -135,7 +135,7 @@ class TestTitle:
     def test_quoted_lines_before_the_heading_are_skipped(self, notice):
         assert title(f"{notice}\n# Overview\n\nText.\n") == "Overview"
 
-    def test_a_frontmatter_without_title_and_a_notice_before_the_heading(self):
+    def test_after_a_frontmatter_without_title_a_notice_is_skipped(self):
         # Mintlify's .md twins (code.claude.com, 2026-12-18).
         text = (
             "---\nagent:\n  method: GET\n---\n\n"
