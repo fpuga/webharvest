@@ -2,7 +2,7 @@ import pytest
 
 from tests.helpers import challenge_response, html_response, http_response
 from webharvest.diagnostics import Code, Diagnostic
-from webharvest.gate import gate
+from webharvest.gate import BINARY_SNIFF_BYTES, gate
 
 
 pytestmark = pytest.mark.unit
@@ -76,9 +76,9 @@ def test_a_pdf_is_not_processed():
 
 
 @pytest.mark.parametrize(
-    "content_type", ["image/png", "application/json", "text/plain"]
+    "content_type", ["image/png", "application/json", "text/x-rst", "text/csv"]
 )
-def test_a_body_that_is_not_html_is_not_processed(content_type: str):
+def test_a_body_that_is_neither_html_nor_text_is_not_processed(content_type: str):
     response = html_response(
         "https://example.org/x", headers={"content-type": f"{content_type}; q=1"}
     )
@@ -130,3 +130,74 @@ def test_a_pdf_is_recognised_by_its_signature_when_its_type_does_not_say(
     assert gate(response) == (
         Diagnostic(Code.UNSUPPORTED_CONTENT_TYPE, "PDF, not processed"),
     )
+
+
+class TestTextPages:
+    @pytest.mark.parametrize(
+        "content_type",
+        [
+            "text/plain; charset=utf-8",
+            "text/markdown; charset=utf-8",
+            "text/x-markdown",
+            "Text/Plain",
+        ],
+    )
+    def test_plain_text_and_markdown_pass_the_gate(self, content_type: str):
+        response = http_response(
+            "https://example.org/llms.txt",
+            b"# Docs\n",
+            headers={"content-type": content_type},
+        )
+
+        assert gate(response) == ()
+
+    def test_a_text_body_with_a_nul_byte_is_binary(self):
+        # An old server's DefaultType text/plain on a file it cannot type.
+        response = http_response(
+            "https://example.org/download",
+            b"\x7fELF\x02\x01\x01\x00\x00\x00",
+            headers={"content-type": "text/plain"},
+        )
+
+        assert gate(response) == (
+            Diagnostic(
+                Code.UNSUPPORTED_CONTENT_TYPE, "text/plain, binary body, not processed"
+            ),
+        )
+
+    def test_a_nul_byte_past_the_first_bytes_is_not_looked_for(self):
+        body = b"a" * BINARY_SNIFF_BYTES + b"\x00"
+        response = http_response(
+            "https://example.org/x.txt", body, headers={"content-type": "text/plain"}
+        )
+
+        assert gate(response) == ()
+
+    @pytest.mark.parametrize(
+        ("bom", "codec"), [(b"\xff\xfe", "utf-16-le"), (b"\xfe\xff", "utf-16-be")]
+    )
+    def test_utf16_text_with_its_byte_order_mark_is_not_binary(self, bom, codec):
+        response = http_response(
+            "https://example.org/notes.txt",
+            bom + "# Notes\n".encode(codec),
+            headers={"content-type": "text/plain"},
+        )
+
+        assert gate(response) == ()
+
+    def test_a_pdf_served_as_text_is_still_a_pdf(self):
+        response = http_response(
+            "https://example.org/manual",
+            b"%PDF-1.7\n\x00\x00",
+            headers={"content-type": "text/plain"},
+        )
+
+        assert gate(response) == (
+            Diagnostic(Code.UNSUPPORTED_CONTENT_TYPE, "PDF, not processed"),
+        )
+
+    def test_an_html_body_with_a_nul_byte_is_not_judged_binary(self):
+        # Only text-typed bodies are checked: HTML goes to the parser as before.
+        response = html_response("https://example.org/", "<p>a\x00b</p>")
+
+        assert gate(response) == ()
