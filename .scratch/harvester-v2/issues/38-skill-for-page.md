@@ -1,7 +1,7 @@
 # Skill for `webharvest page`
 
 Type: task (AFK)
-Status: open
+Status: resolved
 Blocked by: 27, 28, 35
 Label: wayfinder:task
 
@@ -29,3 +29,84 @@ Scope:
 **2026-12-17, from [ticket 28](28-loss-detector.md).** `suspected_loss` (harvested) means the Markdown may miss part of the page's main content; its detail lists the signals that fired (`text coverage 0.64; li 123→22`), and `--help` documents them. What an agent should do with it belongs in the skill: read the source page (or its images) for what the signals name before trusting the Markdown, and record the gap. On the corpus, the default pipeline reports it on no page; it fires on converters that drop content.
 
 **2026-12-18, from [ticket 35](35-text-pages.md).** `skills/webharvest/SKILL.md` now has one section, "Documentation sites: try the site's own Markdown first": `page <site>/llms.txt`, read it and `page URL…` for the pages wanted (webharvest follows no link of a text page); a page's `.md` twin, and the HTML page when the twin fails with `http_error`; text pages kept as served, with a pointer to `page --help` for their frontmatter, links and images. Left for 38: everything else in its scope, including the frontmatter's "do not use yet" and the placeholder paragraph, which 35 did not touch. Also worth saying there: `page` harvests any `text/plain` it is given, `robots.txt` included (34 decision 1: the agent's request is the filter), and a text page's relative links are relative to its `final_url`, which the frontmatter records.
+
+## Answer
+
+Done on 2026-12-18, AFK. `skills/webharvest/SKILL.md` is now the skill for `webharvest page` 0.1.0, written against `webharvest --help` and `webharvest page --help` as they were at `897118f`, and checked on live runs (below). No decision in an Answer was reopened, and `--help` was not touched: its gaps are proposals for the human ([below](#proposals-for---help-not-applied)).
+
+### What the skill says
+
+- **Frontmatter**: `description` says when to use it (content kept or cited, structure that must survive, telling a missing page from a blocked one) and when not (a quick question, PDFs, pages behind a login); "Pending the output contract; do not use yet" is gone. `metadata.webharvest-version` stays `"0.1.0"`, the version it was written and run against (`webharvest --version`, `pyproject.toml`).
+- **Before you start**: no `webharvest` on `PATH` → ask the human for `uv tool install --editable <clone>` (`install.sh` links the skill, not the CLI); a newer CLI than the stamp → trust `--help`. The distribution question stays open in the map.
+- **When to use it, and when not**: PDFs, logins and paywalls, XML/JSON (a `sitemap.xml` included), following links.
+- **Run a harvest**: one call per task, a new empty `DIR` per harvest, tens of pages per site (no rate limit or `robots.txt` yet), when to pass `--download-images`.
+- **Read a harvest**: exit code → stdout → `manifest.json` as the source of truth, with one `jq` query that lists what needs attention; then the checks a harvested page needs although no diagnostic covers them (`final_url` vs `url`, JavaScript placeholders, images that carry text, the whole page when no main region is marked); copying `<slug>.md` with `<slug>.images/` and keeping the frontmatter.
+- **Diagnostics: what to do**: one row per code `page --help` documents (the 11 that `src/` emits: counted with `grep "Code.<NAME>"` outside `diagnostics.py`; the other 8 of the closed list are emitted nowhere yet), with retry / report / read the images / check the source / give up; how to report a failure; archived copies through an explicit Wayback `id_` URL until [32](32-wayback.md) adds `--wayback`. No outcome column and no list of the loss checks: `--help` owns both.
+- **Images**: when to pass `--download-images`, and why the folder can exist without it.
+- **Documentation sites**: 35's section kept and extended: `llms.txt`'s own instructions (uv asks for `index.md`), `index.md` for a URL that ends in `/`, a page list from the navigation or `sitemap.xml` read with another tool; any text URL is harvested, `robots.txt` included; relative links of a text page resolve against its `final_url`.
+- A closing line says the advice was checked on 2026-12-18 and points here, as `AGENTS.md`'s "Verify before documenting" asks.
+
+### The test that 08 #11 asked for
+
+[08](08-scaffolding-decisions.md) #11 asked for "a `cli`-tier test [that] asserts every diagnostic code in the contract appears in the skill". It did not exist. Read as "every code `--help` documents", because the human asked for only the codes `page` emits today, and `--help` documents exactly those: `tests/test_cli.py::TestSkill` reads the codes from `page --help`'s diagnostics table and asserts that the skill names each one in backticks, and names no other code of `Code` in backticks. So a slice that adds a code to `--help` (29, 30, 32, 39) fails the suite until the skill says what to do with it. Checked by mutation: with `` `tls_error` `` unquoted, the first test fails on `tls_error`; with `` `rendered` `` added, the second fails on `rendered`.
+
+### Live runs (2026-12-18, `uv run webharvest page`, not in the suite)
+
+| URL (corpus case or source) | Result | What it showed |
+| --- | --- | --- |
+| idera `sqlcomparison-toolset` (`idera-sqlcomparison-404`) | failed, `http_error (Not Found)`, 404 | |
+| `wiki.idera.com` (`idera-wiki-turnstile`) | failed, `challenge (Cloudflare (cf-mitigated: challenge))`, 403 | |
+| quest Toad (`quest-toad-product-waf`) | failed, `challenge (AWS WAF (x-amzn-waf-action: challenge))`, 202 | |
+| `pgkit.dev` (`pgkit-dns`) | failed, `dns_error`, `final_url` null | that first run exited 3 with 2 pages harvested |
+| Redgate SDC data types (`redgate-sdc-data-types-png`) | harvested, no diagnostic, `main(body)` | the data-types matrix is an alt-less `![](…DataCompareA…)`; nav, footer and a tracking pixel in the Markdown; slug cut at 100 characters |
+| postgres.ai lock_timeout (`postgresai-lock-timeout`), with `--download-images` | harvested, 4 images in `<slug>.images/` | the lock-conflicts table is an image, linked locally with its URL as title |
+| Redgate pgCompare pricing (`redgate-pgcompare-pricing`), with `--download-images` | harvested, **no diagnostic** | "Loading price/user/year" in every price cell, `01-loading.gif` saved: the JavaScript case, invisible without render |
+| xSQL `webframe.html` (`xsql-helpstudio-iframe`) | failed, `no_content` | the content is in the iframes |
+| PostgreSQL 17 PDF | skipped, `unsupported_content_type (PDF, not processed)` | |
+| `docs.astral.sh/uv/llms.txt` | harvested, `passthrough(text/plain)` | its prose asks for `index.md` on directory URLs |
+| `…/uv/concepts/projects/init/index.md` | harvested, `passthrough(text/markdown)` | title `[Creating projects](#creating-projects)`; `init.md` and `init/.md` both 404 |
+| `pgmig.readthedocs.io/en/latest/faq.md` | failed, `http_error`, 404 | a site without twins |
+| `pgmig.readthedocs.io/sitemap.xml` | skipped, `unsupported_content_type (text/xml, not processed)` | |
+| `github.com/settings/profile` | harvested, **no diagnostic** | `final_url` is `github.com/login?return_to=…`: the login page, harvested as if it were the page |
+| Wayback `…/web/20240712145119id_/…apexsql…` (`apexsql-kb-cli-switches-wayback`) | harvested, with author and dates | explicit `id_` URLs work; `…/web/2id_/…` redirected to the closest capture, which answered 503 that time |
+| local page (`127.0.0.1`), a 404 image and a `data:` PNG, `--download-images` | harvested, `image_download_failed (1 image not saved: HTTP 404 (Not Found))`, exit 0 | the `data:` image saved as `02-image.png`, the failed one kept its URL |
+| a second run into the postgres.ai `DIR` | manifest lists only the new run | the earlier run's `.md` files and `.images/` folders stay; the same slug was overwritten |
+| `example.com` without a scheme | exit 2, `invalid URL … not an http or https URL`, no `DIR` created | |
+| `https://example.com` and `https://example.com/` | two pages, `example.com.md` and `example.com-2.md` | only exact duplicates are harvested once |
+
+`uv tool install --editable .` checked with `UV_TOOL_DIR`/`UV_TOOL_BIN_DIR` in the session scratchpad: `webharvest --version` prints `webharvest 0.1.0` from any directory.
+
+### What an agent reading only the skill and `--help` would get wrong
+
+Before this ticket, with `--help` alone, all of these; with the skill, the first four are warnings it can act on but not detect reliably:
+
+1. **A JavaScript-built page passes as complete.** pgCompare pricing is harvested with no diagnostic and placeholder prices. The skill tells the agent to look for placeholders; [29](29-render-escalation.md)'s escalation is the fix.
+2. **Evidence in an image passes as absent.** Redgate's data-types matrix is an alt-less image and nothing flags it. The skill tells the agent to read such images; [39](39-image-evidence.md) is the fix.
+3. **A login page passes as the page.** GitHub's settings page is harvested as its sign-in page with no diagnostic; only `final_url` shows it. The skill says to compare `final_url` with `url`. See the proposal below.
+4. **A reused `DIR` mixes runs.** Files the new manifest does not list stay beside the new ones, and `--help` does not say so. The skill says to use a new `DIR`; the fact belongs in `--help`.
+5. **Computing a file's name from `final_url`** fails on long URLs: the slug is cut at `SLUG_MAX_CHARS` (`output.py`), which `--help` does not say. The skill always sends the agent to the manifest's file.
+6. **The `.md` twin of a directory URL**: appending `.md` to `…/init/` gives `…/init/.md`, a 404. The skill now says `index.md`.
+7. **`page <site>/sitemap.xml`** is skipped as `text/xml`: the skill says to read it with another tool.
+8. **✓ and ✗ in a table** are webharvest's reading of check-mark icons (`prepass.py`, decided in 04), not the page's text; `--help` does not say so.
+9. **A text page's title** can hold Markdown (`[Creating projects](#creating-projects)` from uv's `# [Creating projects](#creating-projects)`). `--help` says the heading "gives the title", without saying it is kept as written.
+
+### Proposals for `--help` (not applied)
+
+Each one documents what `page` already does; none changes behaviour. They change what `--help` documents, so they wait for the human:
+
+1. Under `<slug>.md`: "<slug> is cut to 100 characters" (the constant interpolated, like `MAX_PAGE_LINES`).
+2. Under `output, in --out-dir DIR`: "DIR may already hold files: manifest.json lists only this run's pages, a page's files replace any of the same name, and other files are left as they are."
+3. Under `<slug>.md`: "An icon the page uses as a check mark is written as ✓ or ✗" (04's "Check marks"), or wherever the human prefers.
+4. Text page title: either document "the heading's text as written" or strip its inline Markdown in `passthrough` (a behaviour change, for 36 or 40).
+5. For the map's fog, not `--help`: a harvested page whose `final_url` lands on a login page shows nothing in the manifest. A diagnostic for it would be a contract change; real runs should say whether it happens often enough.
+
+### Verification
+
+- `./scripts/format.sh --quiet` and `./scripts/lint.sh`: clean (markdownlint and prettier over the skill included).
+- `./scripts/test.sh`: 909 passed (907 before the two `TestSkill` tests), coverage of `src/webharvest` 100 %; the one warning (urllib3 without PySocks) is there before the change too.
+
+### Changes the ticket did not ask for
+
+- `tests/test_cli.py::TestSkill`, the test 08 #11 asked for, read as "the codes `--help` documents".
+- `README.md`: "Its content is written after the output contract" replaced with where the CLI goes on `PATH`. The rest of the README is stale since 24 (status "scaffolding", Usage, Output "pending"): left for the human.
+- The skill's archived-copies advice (explicit Wayback `id_` URLs) and its warning about the missing rate limit and `robots.txt`, which [32](32-wayback.md) and [30](30-politeness-robots.md) replace in their own commits.
