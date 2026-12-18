@@ -31,7 +31,7 @@ Pending the output contract ([ticket 04](.scratch/harvester-v2/issues/04-output-
 
 ## Using it from an agent
 
-Tell the agent the command exists and that `webharvest --help` explains it. The agent skill shipped in [`skills/webharvest/`](skills/webharvest/SKILL.md) adds the judgment: when to use it and what to do with each diagnostic. `./scripts/install.sh` links it into `~/.claude/skills/webharvest`; the CLI itself goes on `PATH` with the install command above.
+Tell the agent the command exists and that `webharvest --help` explains it, pointing to each command's `--help` and to `webharvest help <topic>`. The agent skill shipped in [`skills/webharvest/`](skills/webharvest/SKILL.md) adds the judgment: when to use it and what to do with each diagnostic. `./scripts/install.sh` links it into `~/.claude/skills/webharvest`; the CLI itself goes on `PATH` with the install command above.
 
 ## Design decisions
 

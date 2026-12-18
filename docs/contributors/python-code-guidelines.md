@@ -39,14 +39,14 @@ The package version also has a single source: `version` in `pyproject.toml`, bum
   - **Build what varies at a composition root** (`cli.py`, the benchmark, the tests): every adapter over the network or a process, which a caller chooses or replaces with a fake. ruff `TID251` bans importing `HttpxFetcher` elsewhere in `src/`; `cli.py` imports it with a `noqa` on that line (`ruff.toml`).
   - **A module may build what it alone determines**: objects over the filesystem, or composed of ports it was given, such as `harvest` building `OutputDir` from the request's `out_dir`. A module never builds an adapter over a third-party client.
 - **Plain data**: use frozen `dataclasses` for settings and domain values.
-- **Configuration**: no configuration file. The precedence is flag > `WEBHARVEST_*` environment variable > default, resolved into a frozen `Settings` in `config.py` from the values `cli.py` passes in, and documented in `--help`. A file (`~/.config/webharvest/config.toml`, read with `tomllib`) is only justified by credentials or per-host profiles; secrets then come from a `*_cmd` command, never from flags.
+- **Configuration**: no configuration file. The precedence is flag > `WEBHARVEST_*` environment variable > default, resolved into a frozen `Settings` in `config.py` from the values `cli.py` passes in, and documented in each harvest command's `--help`. A file (`~/.config/webharvest/config.toml`, read with `tomllib`) is only justified by credentials or per-host profiles; secrets then come from a `*_cmd` command, never from flags.
 - **Dev tools outside the wheel**: `bench/` and `corpus/` import `webharvest` so they measure the real package. Their dependencies are in the `bench` dependency group.
 
 ## Logging
 
 - Library modules use `logger = logging.getLogger(__name__)` and never print.
 - `cli.py` attaches the only handler: stderr, formatted `webharvest: <level>: <message>`, level set by `--log-level` or `WEBHARVEST_LOG_LEVEL` (default `warning`).
-- **Logs are not diagnostics.** Per-page diagnostics (HTTP status, WAF, JS-rendered content, extraction loss) are output data; logs debug webharvest itself (`--help` says what else they show).
+- **Logs are not diagnostics.** Per-page diagnostics (HTTP status, WAF, JS-rendered content, extraction loss) are output data; logs debug webharvest itself (a harvest command's `--help` says what else they show).
 
 ## Error Handling
 

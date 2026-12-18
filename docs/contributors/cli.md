@@ -10,7 +10,7 @@ webharvest's help is the reference for agents and the output contract: flags, en
 
 - **Layer 1, each command's `--help`**: what changes how webharvest is called, or what to look at first. `webharvest --help` lists the commands, the help topics each with when to read it, and the exit codes. A command's `--help` holds its usage and options, the configuration table, what `--out-dir` holds in a few lines, the exit codes, a pointer to each topic that applies to it, and two examples. Its own options stay there, never in a topic.
 - **Layer 2, `webharvest help <topic>`**: what is needed to interpret one result. The topics are `TOPICS` in `help_topics.py`, each with its name, the "when to read it" line the layer-1 helps print, and its text. Add to an existing topic first; a new topic only when a case asks for one. Commands and topics share one namespace: no topic is named like a command.
-- `webharvest help` and `webharvest help <command>` print the same as `--help`; an unknown name exits 2 and lists the commands and topics.
+- `webharvest help` and `webharvest help <command>` print the same as `--help`; an unknown name is an error that lists the commands and topics.
 - **Line cap.** Each layer-1 help has a line cap, measured at 80 columns: `HELP_MAX_LINES` in `tests/test_cli.py`, applied by `TestHelp`. It is only ever lowered. Raising it needs the human's approval, in the same commit that adds the text; text that does not fit goes to a topic. Topics have no cap.
 - Help text is hand-wrapped within 80 columns, the width argparse falls back to when an agent reads through a pipe.
 - Long help lives in module-level constants with `RawDescriptionHelpFormatter`.
@@ -19,7 +19,7 @@ webharvest's help is the reference for agents and the output contract: flags, en
 
 ## CLI parameters
 
-- Each command is an argparse subcommand (`webharvest page`). Options shared by every command are declared once in a parent parser and go after the command (`webharvest page --log-level debug …`); only `--version` and `--help` go before it.
+- Each command is an argparse subcommand (`webharvest page`). Options shared by the harvest commands are declared once in a parent parser and go after the command (`webharvest page --log-level debug …`); `help` takes none of them, and only `--version` and `--help` go before a command.
 - Long option names only, no short flags (`-v` is ambiguous between `--verbose` and `--version`). argparse's own `-h` is the exception.
 - The variable name equals the option name: `--log-level` is `args.log_level`, with no remapping.
 - Modeling the parameters:
@@ -27,8 +27,8 @@ webharvest's help is the reference for agents and the output contract: flags, en
   - If a command has one or two required parameters, and other, less important parameters, use positional arguments for the required ones and options for the others.
   - If all parameters are optional, use options for all.
   - An exception decided by the output contract ([ticket 04](../../.scratch/harvester-v2/issues/04-output-contract.md)): `--out-dir` is a required option, not a positional.
-- Every option that can also come from the environment has a `WEBHARVEST_<OPTION>` variable. The precedence is flag > environment variable > default, documented in `--help`.
-- A yes/no option is a pair, `--<option>` and `--no-<option>` (`argparse.BooleanOptionalAction`), so that the flag can override its variable either way. The values a yes/no variable accepts are in `config.py` and documented in `--help`.
+- Every option that can also come from the environment has a `WEBHARVEST_<OPTION>` variable. The precedence is flag > environment variable > default, documented in the command's `--help`.
+- A yes/no option is a pair, `--<option>` and `--no-<option>` (`argparse.BooleanOptionalAction`), so that the flag can override its variable either way. The values a yes/no variable accepts are in `config.py` and documented in the command's `--help`.
 - Secrets are never accepted as flags.
 - Validation that needs no network runs before any network work, so `--help` or a wrong option never triggers I/O.
 
@@ -42,4 +42,4 @@ The output format comes from the output contract ([ticket 04](../../.scratch/har
 
 ## Exit codes
 
-Exit codes are values of `webharvest.exit_code.ExitCode`, never magic numbers. What each one means, and the rule that picks 0, 1 or 3 for a harvest (`exit_code_for(records)`), are documented only in `--help`. A new error path takes the code whose meaning there fits it; if none fits, that is a change to the output contract.
+Exit codes are values of `webharvest.exit_code.ExitCode`, never magic numbers. What each one means, and the rule that picks 0, 1 or 3 for a harvest (`exit_code_for(records)`), are documented only in the layer-1 helps. A new error path takes the code whose meaning there fits it; if none fits, that is a change to the output contract.

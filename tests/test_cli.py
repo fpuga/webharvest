@@ -348,6 +348,11 @@ class TestDownloadImages:
 # is in docs/contributors/cli.md ("Help is the manual").
 HELP_MAX_LINES = {(): 30, ("page",): 60}
 
+# The commands and topics, written out as a source independent of the parser
+# and of help_topics.TOPICS.
+COMMANDS = ("page", "help")
+TOPIC_NAMES = ("output", "diagnostics", "text-pages")
+
 
 def _help(capsys, *command: str) -> str:
     with pytest.raises(SystemExit) as exc:
@@ -379,11 +384,18 @@ class TestHelp:
         assert "default: off" in out
         assert "at info show each wait between requests" in " ".join(out.split())
 
-    @pytest.mark.parametrize("command", [(), ("page",)])
+    @pytest.mark.parametrize("command", list(HELP_MAX_LINES))
     def test_documents_every_exit_code(self, capsys, command):
         exit_codes = _help(capsys, *command).split("exit codes of a harvest:")[1]
         for code in ExitCode:
             assert f"  {code.value}  " in exit_codes, code.name
+
+    def test_root_says_where_a_harvest_commands_options_go(self, capsys):
+        out = " ".join(_help(capsys).split())
+        assert (
+            "The options of a harvest command, --log-level included, go after it."
+            in out
+        )
 
     def test_root_documents_the_exit_codes_of_help(self, capsys):
         out = " ".join(_help(capsys).split())
@@ -483,6 +495,13 @@ class TestHelp:
             f" cross is written as {YES} or {NO}"
         ) in out
 
+    def test_output_points_to_text_pages(self, capsys):
+        out = " ".join(_topic(capsys, "output").split())
+        assert (
+            "A text page is kept as served instead: see `webharvest help text-pages`."
+            in out
+        )
+
     def test_text_pages_documents_their_rules(self, capsys):
         out = " ".join(_topic(capsys, "text-pages").split())
         for fact in (
@@ -513,7 +532,7 @@ class TestHelpCommand:
 
         assert capsys.readouterr().out == expected
 
-    @pytest.mark.parametrize("command", ["page", "help"])
+    @pytest.mark.parametrize("command", COMMANDS)
     def test_help_of_a_command_prints_its_help(self, capsys, command):
         expected = _help(capsys, command)
 
@@ -526,26 +545,27 @@ class TestHelpCommand:
 
         out, err = capsys.readouterr()
         assert out == ""
-        assert "webharvest: error: unknown help topic 'nope'" in err
-        for name in ("page", "help", "output", "diagnostics", "text-pages"):
-            assert name in err, name
+        assert (
+            "webharvest: error: unknown help topic 'nope';"
+            f" commands: {', '.join(COMMANDS)}; topics: {', '.join(TOPIC_NAMES)}"
+        ) in err
 
     def test_every_topic_the_root_help_names_exists(self, capsys):
         topics = _root_topics(capsys)
-        assert topics == ["output", "diagnostics", "text-pages"]
+        assert topics == list(TOPIC_NAMES)
         for name in topics:
             assert _topic(capsys, name).strip(), name
 
     def test_page_points_to_every_topic(self, capsys):
         out = _help(capsys, "page")
-        for name in ("output", "diagnostics", "text-pages"):
+        for name in TOPIC_NAMES:
             assert f"webharvest help {name} " in out, name
 
     def test_no_topic_shares_a_command_name(self, capsys):
         commands = _help(capsys).split("positional arguments:")[1].split("\n\n")[0]
         # argparse lists the commands under the header line and the COMMAND line
         names = {line.split()[0] for line in commands.splitlines()[2:]}
-        assert names == {"page", "help"}
+        assert names == set(COMMANDS)
         assert not names & set(_root_topics(capsys))
 
 

@@ -135,3 +135,8 @@ TOPICS = (
         text=_TEXT_PAGES,
     ),
 )
+
+
+def find_topic(name: str) -> Topic | None:
+    """The topic called ``name``, or None when there is none."""
+    return next((topic for topic in TOPICS if topic.name == name), None)

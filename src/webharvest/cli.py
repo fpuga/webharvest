@@ -6,8 +6,9 @@ import os
 import signal
 import sys
 import traceback
-from collections.abc import Generator
+from collections.abc import Generator, Mapping
 from contextlib import contextmanager
+from dataclasses import dataclass
 from pathlib import Path
 from time import monotonic, sleep
 
@@ -26,7 +27,7 @@ from webharvest.config import (
 from webharvest.exit_code import ExitCode, exit_code_for
 from webharvest.fetch import HttpxFetcher  # noqa: TID251 - the composition root
 from webharvest.harvest import HarvestRequest, InvalidRequestError, harvest
-from webharvest.help_topics import TOPICS
+from webharvest.help_topics import TOPICS, find_topic
 from webharvest.output import OutputDirError, manifest_path
 from webharvest.polite import Clock
 from webharvest.summary import summary
@@ -36,10 +37,10 @@ logger = logging.getLogger("webharvest")
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = build_parser()
-    args = parser.parse_args(argv)
+    parsers = build_parsers()
+    args = parsers.root.parse_args(argv)
     if args.command == "help":
-        return _print_help(parser, args.command_parsers, args.name)
+        return _print_help(parsers, args.name)
     try:
         settings = resolve_settings(
             log_level=args.log_level,
@@ -58,23 +59,18 @@ def main(argv: list[str] | None = None) -> int:
     return _run(request)
 
 
-def _print_help(
-    parser: argparse.ArgumentParser,
-    command_parsers: dict[str, argparse.ArgumentParser],
-    name: str | None,
-) -> int:
+def _print_help(parsers: Parsers, name: str | None) -> int:
     """Print what ``webharvest help [NAME]`` asks for: a command's help or a topic."""
-    topics = {topic.name: topic.text for topic in TOPICS}
     if name is None:
-        parser.print_help()
-    elif name in command_parsers:
-        command_parsers[name].print_help()
-    elif name in topics:
-        print(topics[name])
+        parsers.root.print_help()
+    elif name in parsers.commands:
+        parsers.commands[name].print_help()
+    elif topic := find_topic(name):
+        print(topic.text)
     else:
         return _fail(
-            f"unknown help topic {name!r}; commands: {', '.join(command_parsers)};"
-            f" topics: {', '.join(topics)}",
+            f"unknown help topic {name!r}; commands: {', '.join(parsers.commands)};"
+            f" topics: {', '.join(each.name for each in TOPICS)}",
             ExitCode.ANOMALY,
         )
     return ExitCode.SUCCESS
@@ -144,7 +140,15 @@ class _Formatter(logging.Formatter):
         return f"webharvest: {record.levelname.lower()}: {record.getMessage()}"
 
 
-def build_parser() -> argparse.ArgumentParser:
+@dataclass(frozen=True)
+class Parsers:
+    """The root parser, and each command's parser by its name."""
+
+    root: argparse.ArgumentParser
+    commands: Mapping[str, argparse.ArgumentParser]
+
+
+def build_parsers() -> Parsers:
     parser = argparse.ArgumentParser(
         prog="webharvest",
         description="Harvest web pages as faithful Markdown, with explicit diagnostics.",
@@ -154,7 +158,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--version", action="version", version=f"%(prog)s {__version__}"
     )
-    # Options shared by every subcommand go after it: `webharvest page --log-level …`.
+    # Options shared by the harvest commands go after the command
+    # (`webharvest page --log-level …`); `help` takes none of them.
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument(
         "--log-level",
@@ -198,8 +203,7 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="COMMAND|TOPIC",
         help="a command, or a help topic webharvest --help lists",
     )
-    help_.set_defaults(command_parsers=commands.choices)
-    return parser
+    return Parsers(root=parser, commands=commands.choices)
 
 
 def _on_off(value: bool) -> str:  # noqa: FBT001 - a value to show, not an option
@@ -266,7 +270,7 @@ _PAGE_EPILOG = f"""\
 {_PAGE_EXAMPLES}"""
 
 _EPILOG = f"""\
-A command's options, --log-level included, go after the command.
+The options of a harvest command, --log-level included, go after it.
 
 {_ROOT_TOPICS}
 
