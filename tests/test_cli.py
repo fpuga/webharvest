@@ -10,6 +10,7 @@ from webharvest import cli
 from webharvest.diagnostics import Code
 from webharvest.exit_code import ExitCode
 from webharvest.harvest import harvest
+from webharvest.output import SLUG_MAX_CHARS
 
 
 pytestmark = pytest.mark.cli
@@ -410,6 +411,31 @@ class TestHelp:
             "binary body, not processed",
         ):
             assert fact in out, fact
+
+    @pytest.mark.parametrize("command", [(), ("page",)])
+    def test_documents_the_length_of_a_slug(self, capsys, command):
+        out = " ".join(_help(capsys, *command).split())
+        assert f"cut to {SLUG_MAX_CHARS} characters" in out
+
+    @pytest.mark.parametrize("command", [(), ("page",)])
+    def test_documents_an_output_directory_that_holds_files(self, capsys, command):
+        out = " ".join(_help(capsys, *command).split())
+        assert (
+            "DIR may already hold files: manifest.json lists only this run's pages,"
+            " a page's files replace those of the same name, and other files are"
+            " kept."
+        ) in out
+
+    @pytest.mark.parametrize("command", [(), ("page",)])
+    def test_documents_the_check_marks(self, capsys, command):
+        out = " ".join(_help(capsys, *command).split())
+        assert "✓" in out
+        assert "✗" in out
+
+    @pytest.mark.parametrize("command", [(), ("page",)])
+    def test_documents_a_heading_title_as_written(self, capsys, command):
+        out = " ".join(_help(capsys, *command).split())
+        assert "its text as written, Markdown included" in out
 
 
 def _documented_codes(capsys) -> set[Code]:

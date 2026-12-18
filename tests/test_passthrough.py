@@ -116,6 +116,11 @@ class TestTitle:
     def test_a_first_line_atx_heading_is_the_title(self, first_line, expected):
         assert title(f"{first_line}\n\nText.\n") == expected
 
+    def test_the_heading_text_is_kept_as_written(self):
+        assert title("# [Creating projects](#creating-projects)\n") == (
+            "[Creating projects](#creating-projects)"
+        )
+
     def test_blank_lines_before_the_heading_are_skipped(self):
         assert title("\n\n# Late\n") == "Late"
 

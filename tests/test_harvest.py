@@ -511,6 +511,20 @@ class TestOutputDirectory:
 
         assert (tmp_path / "a" / "b" / FILE).is_file()
 
+    def test_a_second_run_replaces_its_own_files_and_keeps_the_others(
+        self, fake_fetcher, tmp_path
+    ):
+        other = "https://example.com/other"
+        fake_fetcher.site(ROOT, {"/docs/intro": PAGE, "/other": PAGE})
+        run(fake_fetcher, tmp_path, URL, other)
+        fake_fetcher.site(ROOT, {"/docs/intro": PAGE.replace("Hello", "Again")})
+
+        run(fake_fetcher, tmp_path, URL)
+
+        assert [record["url"] for record in pages(tmp_path)] == [URL]
+        assert "Again." in (tmp_path / FILE).read_text(encoding="utf-8")
+        assert markdown_files(tmp_path) == [FILE, "example.com-other.md"]
+
 
 TEXT_URL = "https://example.com/llms.txt"
 TEXT_FILE = "example.com-llms.txt.md"

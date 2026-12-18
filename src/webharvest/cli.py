@@ -25,7 +25,8 @@ from webharvest.config import (
 from webharvest.exit_code import ExitCode, exit_code_for
 from webharvest.fetch import HttpxFetcher  # noqa: TID251 - the composition root
 from webharvest.harvest import HarvestRequest, InvalidRequestError, harvest
-from webharvest.output import OutputDirError, manifest_path
+from webharvest.output import SLUG_MAX_CHARS, OutputDirError, manifest_path
+from webharvest.prepass import NO, YES
 from webharvest.summary import MAX_PAGE_LINES, summary
 
 
@@ -179,23 +180,26 @@ output, in --out-dir DIR:
     diagnostics  coded facts about the page; "detail" is free text
   <slug>.md      one per harvested page: a YAML frontmatter, then the Markdown of
                  the page's main content. <slug> is final_url's host, path and
-                 query in lower case, other characters as "-", with "-2", "-3"…
-                 when taken. Frontmatter fields, in order: url, final_url,
-                 http_status, fetched_at (UTC, ISO 8601), title, author,
-                 date_published, date_modified (ISO 8601: a date-time with its
-                 offset when the page gives one, else YYYY-MM-DD), language,
-                 extractor (the stages used; informative, not stable),
-                 diagnostics (the codes), webharvest_version. A field that was
-                 not found is omitted.
+                 query in lower case, other characters as "-", cut to
+                 {SLUG_MAX_CHARS} characters, with "-2", "-3"… when taken.
+                 Frontmatter fields, in order: url, final_url, http_status,
+                 fetched_at (UTC, ISO 8601), title, author, date_published,
+                 date_modified (ISO 8601: a date-time with its offset when the
+                 page gives one, else YYYY-MM-DD), language, extractor (the
+                 stages used; informative, not stable), diagnostics (the
+                 codes), webharvest_version. A field that was not found is
+                 omitted. In the Markdown, an empty table cell or icon whose
+                 class reads as a check mark or a cross is written as {YES} or {NO}.
                  A text page (text/plain, text/markdown and text/x-markdown)
                  is kept as served, not extracted: only its line endings
                  become LF and it ends with one newline; its own leading YAML
                  frontmatter is kept in a ```yaml code block, and gives the
-                 title, else its first "# " heading does when only blank and
-                 quoted (">") lines come before it; its extractor is
-                 passthrough(<type>). Its relative links stay relative to
-                 final_url, and its images stay as written: --download-images
-                 does not apply to text pages.
+                 title, else its first "# " heading does, its text as written,
+                 Markdown included, when only blank and quoted (">") lines
+                 come before it; its extractor is passthrough(<type>). Its
+                 relative links stay relative to final_url, and its images
+                 stay as written: --download-images does not apply to text
+                 pages.
   <slug>.images/ the images of <slug>.md, named NN-<basename>, NN being the
                  image's position in the page; links to them are relative to
                  <slug>.md. Inline data: images are always decoded here, with
@@ -208,6 +212,8 @@ output, in --out-dir DIR:
                  its URL and the page gets image_download_failed. Without it,
                  web images stay as ![alt](<absolute URL>).
   The body of an error status or a challenge is never saved as content.
+  DIR may already hold files: manifest.json lists only this run's pages, a
+  page's files replace those of the same name, and other files are kept.
 
 stdout: a summary, one line per page: failed, then harvested with diagnostics,
 then harvested, then skipped. At most {MAX_PAGE_LINES} page lines, failed and requested
