@@ -110,3 +110,16 @@ Each one documents what `page` already does; none changes behaviour. They change
 - `tests/test_cli.py::TestSkill`, the test 08 #11 asked for, read as "the codes `--help` documents".
 - `README.md`: "Its content is written after the output contract" replaced with where the CLI goes on `PATH`. The rest of the README is stale since 24 (status "scaffolding", Usage, Output "pending"): left for the human.
 - The skill's archived-copies advice (explicit Wayback `id_` URLs) and its warning about the missing rate limit and `robots.txt`, which [32](32-wayback.md) and [30](30-politeness-robots.md) replace in their own commits.
+
+## Comments
+
+**2026-12-18, after the resolution.** The human approved proposals 1 to 3 for `--help` and, for 4, documenting only. Both help texts now say: `<slug>` is cut to `SLUG_MAX_CHARS` characters (interpolated); an empty table cell or icon whose class reads as a check mark or a cross is written as `prepass.YES` or `prepass.NO` (interpolated); a text page's heading title is "its text as written, Markdown included"; and "DIR may already hold files: manifest.json lists only this run's pages, a page's files replace those of the same name, and other files are kept." Each fact has a `cli` test in `TestHelp`. Two behaviour tests were added, as the documented behaviour had none: `test_harvest.py::TestOutputDirectory::test_a_second_run_replaces_its_own_files_and_keeps_the_others` and `test_passthrough.py::TestTitle::test_the_heading_text_is_kept_as_written` (both pass without code changes). No `BREAKING CHANGE:` footer: nothing `page` does changed. Proposal 5 (a login redirect) stays a candidate for the map's fog after real runs.
+
+The skill was then reviewed with `/writing-great-skills` at the human's request:
+- It is now five steps (choose, run, read, act on each diagnostic, keep), each ending on a **Done when** criterion. Step 4's criterion is exhaustive: every requested URL ends used, used with a recorded gap, replaced, or reported.
+- The diagnostics table sorts failures into three leading words, *transient* (retry once), *permanent* (replace or report) and *blocked* (accept the block), instead of restating the retry rule row by row.
+- The documentation-site section moved into step 1, because it decides what to harvest. Its heading is unchanged.
+- `--download-images` and "does not render yet" are each said once now.
+- The reused-`DIR` fact now points to `--help`, its new owner.
+- The description is pruned to its triggers, with a reach clause for other skills.
+- No-ops were dropped: "skip the site's furniture", "with its scheme".
