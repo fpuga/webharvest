@@ -15,6 +15,7 @@ from typing import Protocol, Self
 import httpx
 
 from webharvest.diagnostics import Code, Diagnostic
+from webharvest.media_type import parse_media_type
 
 
 # The user agent, the headers and the timeouts are fixed until the access options
@@ -52,11 +53,6 @@ class Response:
     def media_type(self) -> str:
         """The ``Content-Type`` without its parameters, in lower case; ``""`` without one."""
         return parse_media_type(self.headers.get("content-type", ""))
-
-
-def parse_media_type(content_type: str) -> str:
-    """A ``Content-Type`` value without its parameters, in lower case."""
-    return content_type.partition(";")[0].strip().lower()
 
 
 def url_problem(url: str) -> str | None:

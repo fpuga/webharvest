@@ -19,7 +19,7 @@ harvest(request: HarvestRequest, *, fetcher: Fetcher, renderer: None) -> Manifes
 
 `Frontier` (the requested URLs, each once) → `fetcher.fetch` → `gate` → `OutputDir.page_files` → `decode` → by media type:
 
-- a text page (`gate.TEXT_MEDIA_TYPES`) → `passthrough` → `PageFiles.write`: no `Dom`, no image and no render;
+- a text page (`media_type.is_text_page`) → `passthrough` → `PageFiles.write`: no `Dom`, no image and no render;
 - anything else the gate let through, which is HTML, typed or not → `parse` → `DEFAULT_EXTRACTOR.extract` → `PageFiles.write`.
 
 The rest of the flow:
@@ -28,12 +28,12 @@ The rest of the flow:
 - A `FetchError` ends the page as `failed`, with its diagnostic.
 - A gate diagnostic ends it as `skipped` (`unsupported_content_type`) or `failed` (any other). The gate lets HTML and text pages through, and skips a text-typed body that is binary.
 - `decode` picks its rule by media type: a text page has no `<meta>` prescan.
-- `PageFiles.write` writes the Markdown as it is given: `harvest` strips the blank lines the converter leaves around an HTML page's Markdown, and `passthrough` ends a text page with one newline.
+- `PageFiles.write` writes the Markdown as it is given: `DEFAULT_EXTRACTOR`'s post-processing step `trim_whitespace` removes the whitespace the converter leaves around an HTML page's Markdown, and `passthrough` ends a text page with one newline.
 - An extraction with `no_content` ends it as `failed`: `PageFiles.discard` removes the images saved for it and frees its slug. Every other extraction is `harvested` and written.
 
 ## The extraction pipeline
 
-`Extractor(prepass, main_content, converter, postprocess, loss)` in `extract.py`. Its `extract(dom, *, images)` reads the page's metadata (`read_metadata`, with its own main content) from the untouched tree, runs the pre-pass steps on it, selects the main content, asks the `ImageSink` it is given about each image of the main content (`localise_images`), converts it, runs the post-processing steps on the Markdown, and last asks the `LossDetector` to compare the converter's input with the final Markdown: `no_content` when the Markdown is empty, `suspected_loss` when it may miss content. Its diagnostics follow the image stage's. `DEFAULT_EXTRACTOR` has the pre-pass `PREPASS_STEPS`, `DEFAULT_MAIN_CONTENT`, `Markdownify`, no post-processing steps yet, and `DEFAULT_LOSS_DETECTOR`. The bench builds its variants from it with `dataclasses.replace`, without the pre-pass, which every `+pp` config adds back, and calibrates the detector's thresholds with them ([bench/README.md](../../bench/README.md#how-it-works)).
+`Extractor(prepass, main_content, converter, postprocess, loss)` in `extract.py`. Its `extract(dom, *, images)` reads the page's metadata (`read_metadata`, with its own main content) from the untouched tree, runs the pre-pass steps on it, selects the main content, asks the `ImageSink` it is given about each image of the main content (`localise_images`), converts it, runs the post-processing steps on the Markdown, and last asks the `LossDetector` to compare the converter's input with the final Markdown: `no_content` when the Markdown is empty, `suspected_loss` when it may miss content. Its diagnostics follow the image stage's. `DEFAULT_EXTRACTOR` has the pre-pass `PREPASS_STEPS`, `DEFAULT_MAIN_CONTENT`, `Markdownify`, the post-processing step `trim_whitespace`, and `DEFAULT_LOSS_DETECTOR`. The bench builds its variants from it with `dataclasses.replace`, without the pre-pass, which every `+pp` config adds back, and calibrates the detector's thresholds with them ([bench/README.md](../../bench/README.md#how-it-works)).
 
 ## Ports
 
@@ -54,13 +54,14 @@ Which I/O gets a port, and who builds each adapter, is in [Python code guideline
 | `exit_code.py`    | `ExitCode` and `exit_code_for(records)`.                                                                       |
 | `harvest.py`      | The seam: `HarvestRequest`, `harvest`, the per-page flow and outcomes.                                         |
 | `crawl.py`        | `Frontier` and `QueuedUrl`: the URLs a harvest visits, in order, each once.                                    |
-| `fetch.py`        | The `Fetcher` port, `Response`, `FetchError`, `HttpxFetcher`, `url_problem` and `parse_media_type`.            |
-| `gate.py`         | `gate(response)`, `HTML_MEDIA_TYPES` and `TEXT_MEDIA_TYPES`: whether a response holds a page to harvest.       |
+| `fetch.py`        | The `Fetcher` port, `Response`, `FetchError`, `HttpxFetcher` and `url_problem`.                                |
+| `media_type.py`   | `parse_media_type`, `is_text_page`, `HTML_MEDIA_TYPES` and `TEXT_MEDIA_TYPES`: which kind of page a type is.   |
+| `gate.py`         | `gate(response)`: whether a response holds a page to harvest.                                                  |
 | `decode.py`       | `decode(body, content_type)`: bytes to text, as a browser would decode them.                                   |
 | `dom.py`          | `Dom`, `parse`, `parse_fragment`, `serialise` and the visible text; the only module that creates lxml parsers. |
 | `url.py`          | `resolve(base, url)`: a URL resolved as RFC 3986 and browsers do.                                              |
 | `passthrough.py`  | `passthrough(text, media_type)`: a text page kept as served, its own frontmatter fenced, its title.            |
-| `extract.py`      | `Extractor`, `Extraction` and `DEFAULT_EXTRACTOR`.                                                             |
+| `extract.py`      | `Extractor`, `Extraction`, `trim_whitespace` and `DEFAULT_EXTRACTOR`.                                          |
 | `prepass.py`      | `DomStep` and `PREPASS_STEPS`: text-less markers as text, hidden content shown, URLs absolute.                 |
 | `main_content.py` | `MainContent` and `Selection`: the part of the page that is converted.                                         |
 | `images.py`       | The `ImageSink` port, `ImageDownloadError`, `image_source` and `localise_images`: the body-image stage.        |

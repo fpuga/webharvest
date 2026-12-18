@@ -2,7 +2,7 @@
 
 One stage for every response that goes on to be processed, shared by ``harvest``
 and the bench. It takes the whole ``Content-Type`` so that the declared media
-type can pick the rule: a text page's (``TEXT_MEDIA_TYPES``) has no ``<meta>``
+type can pick the rule: a text page's (``is_text_page``) has no ``<meta>``
 prescan, since its text is not markup; every other response the gate lets
 through is HTML, typed or not.
 
@@ -16,8 +16,7 @@ import re
 
 import webencodings
 
-from webharvest.fetch import parse_media_type
-from webharvest.gate import TEXT_MEDIA_TYPES
+from webharvest.media_type import is_text_page, parse_media_type
 
 
 HEADER_CHARSET = re.compile(r"""charset\s*=\s*["']?([^\s;"']+)""", re.IGNORECASE)
@@ -44,7 +43,7 @@ def decode(body: bytes, content_type: str) -> str:
     text; bytes that do not decode become U+FFFD.
     """
     encoding = _header_encoding(content_type)
-    if encoding is None and parse_media_type(content_type) not in TEXT_MEDIA_TYPES:
+    if encoding is None and not is_text_page(parse_media_type(content_type)):
         encoding = _meta_encoding(body)
     text, _ = webencodings.decode(body, encoding or webencodings.UTF8)
     return text

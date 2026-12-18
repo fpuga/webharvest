@@ -50,6 +50,16 @@ def html_response(
     )
 
 
+def text_response(
+    url: str,
+    body: bytes = b"# Docs\n",
+    *,
+    content_type: str = "text/plain; charset=utf-8",
+) -> Response:
+    """An ``http_response`` with a text page's body, typed ``content_type``."""
+    return http_response(url, body, headers={"content-type": content_type})
+
+
 CHALLENGES: dict[str, tuple[int, dict[str, str]]] = {
     # Status and headers seen in the corpus (ticket 03): Quest/Toad and wiki.idera.com.
     "aws-waf": (202, {"x-amzn-waf-action": "challenge", "server": "CloudFront"}),

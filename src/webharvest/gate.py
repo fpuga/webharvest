@@ -8,15 +8,12 @@ from http import HTTPStatus
 
 from webharvest.diagnostics import Code, Diagnostic
 from webharvest.fetch import Response
+from webharvest.media_type import HTML_MEDIA_TYPES, is_text_page
 
 
 FIRST_ERROR_STATUS = 400
 CHALLENGE_HEADERS = {"x-amzn-waf-action": "AWS WAF", "cf-mitigated": "Cloudflare"}
 """Header a challenge sets, mapped to the vendor that sets it."""
-HTML_MEDIA_TYPES = frozenset({"text/html", "application/xhtml+xml"})
-"""What the HTML pipeline processes. A response without ``Content-Type`` is let through."""
-TEXT_MEDIA_TYPES = frozenset({"text/plain", "text/markdown", "text/x-markdown"})
-"""What is harvested as a text page, kept as served (``webharvest.passthrough``)."""
 BINARY_SNIFF_BYTES = 1445
 """How far a text body is looked at for a NUL byte: the WHATWG MIME Sniffing
 standard's "resource header"."""
@@ -49,9 +46,13 @@ def _unsupported(response: Response) -> str | None:
     media_type = response.media_type
     if media_type == PDF_MEDIA_TYPE or response.body.startswith(PDF_SIGNATURE):
         return "PDF, not processed"
-    if media_type in TEXT_MEDIA_TYPES and _binary(response.body):
-        return f"{media_type}, binary body, not processed"
-    if media_type and media_type not in HTML_MEDIA_TYPES | TEXT_MEDIA_TYPES:
+    if is_text_page(media_type):
+        return (
+            f"{media_type}, binary body, not processed"
+            if _binary(response.body)
+            else None
+        )
+    if media_type and media_type not in HTML_MEDIA_TYPES:
         return f"{media_type}, not processed"
     return None
 

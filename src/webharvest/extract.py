@@ -27,6 +27,16 @@ MarkdownStep = Callable[[str], str]
 """A post-processing step: returns new Markdown."""
 
 
+def trim_whitespace(markdown: str) -> str:
+    """``markdown`` without the blank lines and spaces around it, ending with one newline.
+
+    The converter's whitespace around the content is not the page's. Markdown
+    that is only whitespace becomes ``""``.
+    """
+    trimmed = markdown.strip()
+    return f"{trimmed}\n" if trimmed else ""
+
+
 @dataclass(frozen=True)
 class Extraction:
     """What the pipeline produced for one page."""
@@ -85,7 +95,7 @@ DEFAULT_EXTRACTOR = Extractor(
     prepass=PREPASS_STEPS,
     main_content=DEFAULT_MAIN_CONTENT,
     converter=Markdownify(),
-    postprocess=(),
+    postprocess=(trim_whitespace,),
     loss=DEFAULT_LOSS_DETECTOR,
 )
 """The pipeline ``harvest`` runs; nothing changes it (ticket 06, §10)."""

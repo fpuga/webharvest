@@ -18,15 +18,19 @@ from webharvest.metadata import Metadata
 
 BYTE_ORDER_MARK = "\ufeff"
 LINE_BREAK = re.compile(r"\r\n?")
+"""A CRLF or a lone CR, written as LF."""
 OPENING_LINE = "---"
+"""How a frontmatter block starts: the document's first line, trailing spaces aside."""
 CLOSING_LINES = frozenset({"---", "..."})
 """How YAML ends a document, and so a frontmatter block."""
 MIN_FENCE = 3
+"""The shortest code fence CommonMark allows."""
 BACKTICK_RUN = re.compile(r"`+")
+"""A run of backticks inside the frontmatter, which the fence must outlast."""
 TITLE_KEY = re.compile(r"title:(?:[ \t]+(.*))?")
 """A top-level ``title`` key; its value is read only on the same line."""
-UNREAD_VALUE_STARTS = ("|", ">", "[", "{")
-"""Block scalars and flow collections: not a one-line title."""
+MULTILINE_OR_FLOW_STARTS = ("|", ">", "[", "{")
+"""How block scalars and flow collections start: not a one-line title."""
 PLAIN_COMMENT = re.compile(r"[ \t]+#.*")
 ATX_H1 = re.compile(r" {0,3}#[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*")
 """A level-1 ATX heading (CommonMark), its optional closing sequence left out."""
@@ -42,11 +46,10 @@ def passthrough(text: str, media_type: str) -> Extraction:
     frontmatter, document = _split_frontmatter(text.split("\n"))
     extractor = f"passthrough({media_type})"
     if not "".join(document).strip():
-        detail = (
-            "the text holds only its own frontmatter"
-            if frontmatter
-            else "the text is empty"
-        )
+        if frontmatter:
+            detail = "the text holds only its own frontmatter"
+        else:
+            detail = "the text is empty"
         return Extraction(
             markdown="",
             metadata=Metadata(),
@@ -83,21 +86,30 @@ def _fenced(block: list[str]) -> list[str]:
 
 def _title(frontmatter: list[str], document: list[str]) -> str | None:
     """The frontmatter's ``title``, else the document's first line if it is a ``# …``."""
+    return _frontmatter_title(frontmatter) or _heading_title(document)
+
+
+def _frontmatter_title(frontmatter: list[str]) -> str | None:
+    """The first top-level ``title`` with a one-line value, delimiter lines aside."""
     for line in frontmatter[1:-1]:
-        if (match := TITLE_KEY.fullmatch(line)) and (
-            value := _yaml_scalar(match.group(1) or "")
-        ):
+        match = TITLE_KEY.fullmatch(line)
+        value = _yaml_scalar(match.group(1) or "") if match else None
+        if value:
             return value
-    first_line = next((line for line in document if line.strip()), "")
-    if match := ATX_H1.fullmatch(first_line):
-        return match.group(1).strip() or None
     return None
+
+
+def _heading_title(document: list[str]) -> str | None:
+    """The text of the document's first non-blank line, if it is a level-1 heading."""
+    first_line = next((line for line in document if line.strip()), "")
+    match = ATX_H1.fullmatch(first_line)
+    return (match.group(1).strip() or None) if match else None
 
 
 def _yaml_scalar(value: str) -> str | None:
     """A one-line YAML scalar as text: plain, single- or double-quoted."""
     value = value.strip()
-    if not value or value.startswith(UNREAD_VALUE_STARTS):
+    if not value or value.startswith(MULTILINE_OR_FLOW_STARTS):
         return None
     if len(value) > 1 and value[0] == value[-1] == "'":
         return value[1:-1].replace("''", "'").strip() or None

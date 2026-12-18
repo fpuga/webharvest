@@ -1,6 +1,11 @@
 import pytest
 
-from tests.helpers import challenge_response, html_response, http_response
+from tests.helpers import (
+    challenge_response,
+    html_response,
+    http_response,
+    text_response,
+)
 from webharvest.diagnostics import Code, Diagnostic
 from webharvest.gate import BINARY_SNIFF_BYTES, gate
 
@@ -143,20 +148,18 @@ class TestTextPages:
         ],
     )
     def test_plain_text_and_markdown_pass_the_gate(self, content_type: str):
-        response = http_response(
-            "https://example.org/llms.txt",
-            b"# Docs\n",
-            headers={"content-type": content_type},
+        response = text_response(
+            "https://example.org/llms.txt", b"# Docs\n", content_type=content_type
         )
 
         assert gate(response) == ()
 
     def test_a_text_body_with_a_nul_byte_is_binary(self):
         # An old server's DefaultType text/plain on a file it cannot type.
-        response = http_response(
+        response = text_response(
             "https://example.org/download",
             b"\x7fELF\x02\x01\x01\x00\x00\x00",
-            headers={"content-type": "text/plain"},
+            content_type="text/plain",
         )
 
         assert gate(response) == (
@@ -167,8 +170,8 @@ class TestTextPages:
 
     def test_a_nul_byte_past_the_first_bytes_is_not_looked_for(self):
         body = b"a" * BINARY_SNIFF_BYTES + b"\x00"
-        response = http_response(
-            "https://example.org/x.txt", body, headers={"content-type": "text/plain"}
+        response = text_response(
+            "https://example.org/x.txt", body, content_type="text/plain"
         )
 
         assert gate(response) == ()
@@ -177,19 +180,19 @@ class TestTextPages:
         ("bom", "codec"), [(b"\xff\xfe", "utf-16-le"), (b"\xfe\xff", "utf-16-be")]
     )
     def test_utf16_text_with_its_byte_order_mark_is_not_binary(self, bom, codec):
-        response = http_response(
+        response = text_response(
             "https://example.org/notes.txt",
             bom + "# Notes\n".encode(codec),
-            headers={"content-type": "text/plain"},
+            content_type="text/plain",
         )
 
         assert gate(response) == ()
 
     def test_a_pdf_served_as_text_is_still_a_pdf(self):
-        response = http_response(
+        response = text_response(
             "https://example.org/manual",
             b"%PDF-1.7\n\x00\x00",
-            headers={"content-type": "text/plain"},
+            content_type="text/plain",
         )
 
         assert gate(response) == (

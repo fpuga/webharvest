@@ -16,8 +16,9 @@ from urllib.parse import unquote, unquote_to_bytes, urlsplit
 
 from webharvest.diagnostics import Code
 from webharvest.fetch import Response
-from webharvest.gate import HTML_MEDIA_TYPES, gate
+from webharvest.gate import gate
 from webharvest.images import ImageDownloadError, ImageSource, image_source
+from webharvest.media_type import HTML_MEDIA_TYPES
 
 
 IMAGE_NAME_MAX_CHARS = 80

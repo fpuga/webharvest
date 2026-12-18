@@ -17,9 +17,10 @@ from webharvest.dom import parse
 from webharvest.extract import DEFAULT_EXTRACTOR, Extraction
 from webharvest.fetch import Fetcher, FetchError, Response, url_problem
 from webharvest.frontmatter import Frontmatter
-from webharvest.gate import TEXT_MEDIA_TYPES, gate
+from webharvest.gate import gate
 from webharvest.images import ImageSink
 from webharvest.manifest import Manifest, Outcome, PageRecord, RunInfo
+from webharvest.media_type import is_text_page
 from webharvest.metadata import Metadata
 from webharvest.output import OutputDir
 from webharvest.passthrough import passthrough
@@ -114,12 +115,10 @@ def _extract(response: Response, images: ImageSink) -> Extraction:
     converter's reason.
     """
     text = decode(response.body, response.headers.get("content-type", ""))
-    if response.media_type in TEXT_MEDIA_TYPES:
+    if is_text_page(response.media_type):
         return passthrough(text, response.media_type)
     try:
-        extraction = DEFAULT_EXTRACTOR.extract(
-            parse(text, response.final_url), images=images
-        )
+        return DEFAULT_EXTRACTOR.extract(parse(text, response.final_url), images=images)
     except ConversionError as error:
         return Extraction(
             markdown="",
@@ -127,8 +126,6 @@ def _extract(response: Response, images: ImageSink) -> Extraction:
             extractor=DEFAULT_EXTRACTOR.converter.label,
             diagnostics=(Diagnostic(Code.NO_CONTENT, str(error)),),
         )
-    # The converter's blank lines around the content are not the page's.
-    return replace(extraction, markdown=extraction.markdown.strip() + "\n")
 
 
 def _record(

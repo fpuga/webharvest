@@ -132,7 +132,7 @@ class TestImages:
         markdown = ExtractorSubject("x", DEFAULT_EXTRACTOR).extract(page).markdown
 
         assert markdown == (
-            "![A](https://example.com/a.png)\n\n![B](data:image/gif;base64,R0lG)"
+            "![A](https://example.com/a.png)\n\n![B](data:image/gif;base64,R0lG)\n"
         )
 
 

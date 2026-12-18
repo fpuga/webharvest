@@ -6,7 +6,12 @@ import pytest
 from webharvest.convert import Converter
 from webharvest.diagnostics import Code
 from webharvest.dom import Dom, parse
-from webharvest.extract import DEFAULT_EXTRACTOR, Extractor, MarkdownStep
+from webharvest.extract import (
+    DEFAULT_EXTRACTOR,
+    Extractor,
+    MarkdownStep,
+    trim_whitespace,
+)
 from webharvest.loss import DEFAULT_LOSS_DETECTOR
 from webharvest.main_content import DEFAULT_MAIN_CONTENT, MainContent
 from webharvest.prepass import PREPASS_STEPS, DomStep
@@ -280,7 +285,7 @@ class TestDefaultExtractor:
     def test_converts_the_marked_region_with_markdownify(self, fake_image_sink):
         extraction = DEFAULT_EXTRACTOR.extract(parse(PAGE, URL), images=fake_image_sink)
 
-        assert extraction.markdown == "# Title"
+        assert extraction.markdown == "# Title\n"
         assert extraction.extractor == f"main(main)+{MARKDOWNIFY}"
 
     @pytest.mark.parametrize("tag", ["article", "section role='main'"])
@@ -289,7 +294,7 @@ class TestDefaultExtractor:
 
         extraction = DEFAULT_EXTRACTOR.extract(parse(page, URL), images=fake_image_sink)
 
-        assert extraction.markdown == "Post"
+        assert extraction.markdown == "Post\n"
 
     def test_related_post_cards_are_not_the_main_content(self, fake_image_sink):
         # Percona (ticket 06): the only articles are cards under 10 % of the text.
@@ -320,7 +325,7 @@ class TestDefaultExtractor:
 
         assert extraction.markdown == (
             "[Setup](https://example.com/setup) [FAQ](https://example.com/post#faq)"
-            "\n\n![e](https://example.com/i/e.gif)"
+            "\n\n![e](https://example.com/i/e.gif)\n"
         )
 
     def test_text_less_markers_become_text(self, fake_image_sink):
@@ -334,5 +339,23 @@ class TestDefaultExtractor:
 
         assert "| Lint | ✓ |" in extraction.markdown
 
-    def test_has_no_post_processing(self):
-        assert DEFAULT_EXTRACTOR.postprocess == ()
+    def test_its_only_post_processing_trims_the_whitespace(self):
+        assert DEFAULT_EXTRACTOR.postprocess == (trim_whitespace,)
+
+
+class TestTrimWhitespace:
+    @pytest.mark.parametrize(
+        "markdown",
+        ["# Title\n\nText", "\n\n# Title\n\nText\n\n\n", "  # Title\n\nText  "],
+    )
+    def test_the_whitespace_around_the_markdown_goes_and_one_newline_ends_it(
+        self, markdown
+    ):
+        assert trim_whitespace(markdown) == "# Title\n\nText\n"
+
+    @pytest.mark.parametrize("markdown", ["", " \n\n "])
+    def test_markdown_of_only_whitespace_is_empty(self, markdown):
+        assert trim_whitespace(markdown) == ""
+
+    def test_whitespace_inside_the_markdown_is_kept(self):
+        assert trim_whitespace("a\n\n\n    code\n") == "a\n\n\n    code\n"

@@ -18,7 +18,7 @@ Corpus: `corpus/manifest.yaml` sha256 `9e51f6d485c8`, 39 cases, 37 with a respon
 | C5 | `defuddle@static` | main-content | 0.19.13 | defuddle parse --markdown --json (Defuddle(linkedom document, final_url)) |
 | C6 | `readability-turndown@static` | boundary+converter | @mozilla/readability 0.6.0, turndown 7.2.5, @joplin/turndown-plugin-gfm 1.0.71, jsdom 29.1.1 | Readability(JSDOM(html, final_url)).parse() → turndown + @joplin gfm (atx, fenced) |
 | C7 | `readability-lxml-xberg@static` | boundary+converter | readability-lxml 0.9, html-to-markdown 3.24.0 | readability.Document(html, url).summary(html_partial=True) → html_to_markdown.convert(base_url) |
-| C8 | `scope-htmd@static` | boundary+converter | htmd-cli 0.5.6 | webharvest: MainContent(selectors=('//main', '//article', "//*[@role='main']"), min_text_share=0.1) → SubprocessConverter(tool='htmd-cli', arguments=('--ignored-tags', 'head,script,style,noscript')) → LossDetector(min_text_coverage=0.9, min_count=3, max_lost_share=0.5) |
+| C8 | `scope-htmd@static` | boundary+converter | htmd-cli 0.5.6 | webharvest: MainContent(selectors=('//main', '//article', "//*[@role='main']"), min_text_share=0.1) → SubprocessConverter(tool='htmd-cli', arguments=('--ignored-tags', 'head,script,style,noscript')) → trim_whitespace → LossDetector(min_text_coverage=0.9, min_count=3, max_lost_share=0.5) |
 | C9 | `mdream-minimal@static` | full-page | 2.2.1 | mdream --origin <final_url> --preset minimal |
 | C10 | `markitdown@static` | full-page | 0.1.10 | markitdown (convert_stream, .html) |
 | C11 | `trafilatura+pp@static` | main-content | 2.4.0 | webharvest pre-pass: icons_to_text → class_markers → lazy_images → unhide → unwrap_details → drop_permalinks → absolute_urls → normalise_nbsp; then trafilatura --markdown --with-metadata --formatting --images --links (extract(url=final_url)) |
@@ -26,23 +26,23 @@ Corpus: `corpus/manifest.yaml` sha256 `9e51f6d485c8`, 39 cases, 37 with a respon
 | C13 | `defuddle+pp@static` | main-content | 0.19.13 | webharvest pre-pass: icons_to_text → class_markers → lazy_images → unhide → unwrap_details → drop_permalinks → absolute_urls → normalise_nbsp; then defuddle parse --markdown --json (Defuddle(linkedom document, final_url)) |
 | C14 | `readability-turndown+pp@static` | boundary+converter | @mozilla/readability 0.6.0, turndown 7.2.5, @joplin/turndown-plugin-gfm 1.0.71, jsdom 29.1.1 | webharvest pre-pass: icons_to_text → class_markers → lazy_images → unhide → unwrap_details → drop_permalinks → absolute_urls → normalise_nbsp; then Readability(JSDOM(html, final_url)).parse() → turndown + @joplin gfm (atx, fenced) |
 | C15 | `readability-lxml-xberg+pp@static` | boundary+converter | readability-lxml 0.9, html-to-markdown 3.24.0 | webharvest pre-pass: icons_to_text → class_markers → lazy_images → unhide → unwrap_details → drop_permalinks → absolute_urls → normalise_nbsp; then readability.Document(html, url).summary(html_partial=True) → html_to_markdown.convert(base_url) |
-| C16 | `scope-htmd+pp@static` | boundary+converter | htmd-cli 0.5.6 | webharvest: icons_to_text → class_markers → lazy_images → unhide → unwrap_details → drop_permalinks → absolute_urls → normalise_nbsp → MainContent(selectors=('//main', '//article', "//*[@role='main']"), min_text_share=0.1) → SubprocessConverter(tool='htmd-cli', arguments=('--ignored-tags', 'head,script,style,noscript')) → LossDetector(min_text_coverage=0.9, min_count=3, max_lost_share=0.5) |
+| C16 | `scope-htmd+pp@static` | boundary+converter | htmd-cli 0.5.6 | webharvest: icons_to_text → class_markers → lazy_images → unhide → unwrap_details → drop_permalinks → absolute_urls → normalise_nbsp → MainContent(selectors=('//main', '//article', "//*[@role='main']"), min_text_share=0.1) → SubprocessConverter(tool='htmd-cli', arguments=('--ignored-tags', 'head,script,style,noscript')) → trim_whitespace → LossDetector(min_text_coverage=0.9, min_count=3, max_lost_share=0.5) |
 | C17 | `mdream-minimal+pp@static` | full-page | 2.2.1 | webharvest pre-pass: icons_to_text → class_markers → lazy_images → unhide → unwrap_details → drop_permalinks → absolute_urls → normalise_nbsp; then mdream --origin <final_url> --preset minimal |
 | C18 | `markitdown+pp@static` | full-page | 0.1.10 | webharvest pre-pass: icons_to_text → class_markers → lazy_images → unhide → unwrap_details → drop_permalinks → absolute_urls → normalise_nbsp; then markitdown (convert_stream, .html) |
-| C19 | `scope-htmd@rendered` | boundary+converter | htmd-cli 0.5.6 | webharvest: MainContent(selectors=('//main', '//article', "//*[@role='main']"), min_text_share=0.1) → SubprocessConverter(tool='htmd-cli', arguments=('--ignored-tags', 'head,script,style,noscript')) → LossDetector(min_text_coverage=0.9, min_count=3, max_lost_share=0.5) |
+| C19 | `scope-htmd@rendered` | boundary+converter | htmd-cli 0.5.6 | webharvest: MainContent(selectors=('//main', '//article', "//*[@role='main']"), min_text_share=0.1) → SubprocessConverter(tool='htmd-cli', arguments=('--ignored-tags', 'head,script,style,noscript')) → trim_whitespace → LossDetector(min_text_coverage=0.9, min_count=3, max_lost_share=0.5) |
 | C20 | `mdream-minimal@rendered` | full-page | 2.2.1 | mdream --origin <final_url> --preset minimal |
 | C21 | `defuddle@rendered` | main-content | 0.19.13 | defuddle parse --markdown --json (Defuddle(linkedom document, final_url)) |
-| C22 | `scope-htmd+pp@rendered` | boundary+converter | htmd-cli 0.5.6 | webharvest: icons_to_text → class_markers → lazy_images → unhide → unwrap_details → drop_permalinks → absolute_urls → normalise_nbsp → MainContent(selectors=('//main', '//article', "//*[@role='main']"), min_text_share=0.1) → SubprocessConverter(tool='htmd-cli', arguments=('--ignored-tags', 'head,script,style,noscript')) → LossDetector(min_text_coverage=0.9, min_count=3, max_lost_share=0.5) |
+| C22 | `scope-htmd+pp@rendered` | boundary+converter | htmd-cli 0.5.6 | webharvest: icons_to_text → class_markers → lazy_images → unhide → unwrap_details → drop_permalinks → absolute_urls → normalise_nbsp → MainContent(selectors=('//main', '//article', "//*[@role='main']"), min_text_share=0.1) → SubprocessConverter(tool='htmd-cli', arguments=('--ignored-tags', 'head,script,style,noscript')) → trim_whitespace → LossDetector(min_text_coverage=0.9, min_count=3, max_lost_share=0.5) |
 | C23 | `mdream-minimal+pp@rendered` | full-page | 2.2.1 | webharvest pre-pass: icons_to_text → class_markers → lazy_images → unhide → unwrap_details → drop_permalinks → absolute_urls → normalise_nbsp; then mdream --origin <final_url> --preset minimal |
 | C24 | `defuddle+pp@rendered` | main-content | 0.19.13 | webharvest pre-pass: icons_to_text → class_markers → lazy_images → unhide → unwrap_details → drop_permalinks → absolute_urls → normalise_nbsp; then defuddle parse --markdown --json (Defuddle(linkedom document, final_url)) |
-| C25 | `scope-htmd+meta+pp@static` | derived | htmd-cli 0.5.6; trafilatura 2.4.0, htmldate 1.11.0 | body: webharvest: icons_to_text → class_markers → lazy_images → unhide → unwrap_details → drop_permalinks → absolute_urls → normalise_nbsp → MainContent(selectors=('//main', '//article', "//*[@role='main']"), min_text_share=0.1) → SubprocessConverter(tool='htmd-cli', arguments=('--ignored-tags', 'head,script,style,noscript')) → LossDetector(min_text_coverage=0.9, min_count=3, max_lost_share=0.5); author, date_published: trafilatura.extract_metadata; date_modified: htmldate.find_date(original_date=False) |
-| C26 | `scope-markdownify+pp@static` | boundary+converter | markdownify 1.2.4 | webharvest: icons_to_text → class_markers → lazy_images → unhide → unwrap_details → drop_permalinks → absolute_urls → normalise_nbsp → MainContent(selectors=('//main', '//article', "//*[@role='main']"), min_text_share=0.1) → Markdownify(heading_style='atx') → LossDetector(min_text_coverage=0.9, min_count=3, max_lost_share=0.5) |
-| C27 | `scope-xberg+pp@static` | boundary+converter | html-to-markdown 3.24.0 | webharvest: icons_to_text → class_markers → lazy_images → unhide → unwrap_details → drop_permalinks → absolute_urls → normalise_nbsp → MainContent(selectors=('//main', '//article', "//*[@role='main']"), min_text_share=0.1) → Xberg() → LossDetector(min_text_coverage=0.9, min_count=3, max_lost_share=0.5) |
-| C28 | `scope-markdownify+pp@rendered` | boundary+converter | markdownify 1.2.4 | webharvest: icons_to_text → class_markers → lazy_images → unhide → unwrap_details → drop_permalinks → absolute_urls → normalise_nbsp → MainContent(selectors=('//main', '//article', "//*[@role='main']"), min_text_share=0.1) → Markdownify(heading_style='atx') → LossDetector(min_text_coverage=0.9, min_count=3, max_lost_share=0.5) |
-| C29 | `scope-xberg+pp@rendered` | boundary+converter | html-to-markdown 3.24.0 | webharvest: icons_to_text → class_markers → lazy_images → unhide → unwrap_details → drop_permalinks → absolute_urls → normalise_nbsp → MainContent(selectors=('//main', '//article', "//*[@role='main']"), min_text_share=0.1) → Xberg() → LossDetector(min_text_coverage=0.9, min_count=3, max_lost_share=0.5) |
-| C30 | `scope-markdownify+meta+pp@static` | boundary+converter | markdownify 1.2.4 | webharvest: read_metadata → icons_to_text → class_markers → lazy_images → unhide → unwrap_details → drop_permalinks → absolute_urls → normalise_nbsp → MainContent(selectors=('//main', '//article', "//*[@role='main']"), min_text_share=0.1) → Markdownify(heading_style='atx') → LossDetector(min_text_coverage=0.9, min_count=3, max_lost_share=0.5) |
-| C31 | `scope-markdownify-any-loss+pp@static` | boundary+converter | markdownify 1.2.4 | webharvest: icons_to_text → class_markers → lazy_images → unhide → unwrap_details → drop_permalinks → absolute_urls → normalise_nbsp → MainContent(selectors=('//main', '//article', "//*[@role='main']"), min_text_share=0.1) → Markdownify(heading_style='atx') → LossDetector(min_text_coverage=1.0, min_count=1, max_lost_share=0.0) |
-| C32 | `scope-markdownify-any-loss+pp@rendered` | boundary+converter | markdownify 1.2.4 | webharvest: icons_to_text → class_markers → lazy_images → unhide → unwrap_details → drop_permalinks → absolute_urls → normalise_nbsp → MainContent(selectors=('//main', '//article', "//*[@role='main']"), min_text_share=0.1) → Markdownify(heading_style='atx') → LossDetector(min_text_coverage=1.0, min_count=1, max_lost_share=0.0) |
+| C25 | `scope-htmd+meta+pp@static` | derived | htmd-cli 0.5.6; trafilatura 2.4.0, htmldate 1.11.0 | body: webharvest: icons_to_text → class_markers → lazy_images → unhide → unwrap_details → drop_permalinks → absolute_urls → normalise_nbsp → MainContent(selectors=('//main', '//article', "//*[@role='main']"), min_text_share=0.1) → SubprocessConverter(tool='htmd-cli', arguments=('--ignored-tags', 'head,script,style,noscript')) → trim_whitespace → LossDetector(min_text_coverage=0.9, min_count=3, max_lost_share=0.5); author, date_published: trafilatura.extract_metadata; date_modified: htmldate.find_date(original_date=False) |
+| C26 | `scope-markdownify+pp@static` | boundary+converter | markdownify 1.2.4 | webharvest: icons_to_text → class_markers → lazy_images → unhide → unwrap_details → drop_permalinks → absolute_urls → normalise_nbsp → MainContent(selectors=('//main', '//article', "//*[@role='main']"), min_text_share=0.1) → Markdownify(heading_style='atx') → trim_whitespace → LossDetector(min_text_coverage=0.9, min_count=3, max_lost_share=0.5) |
+| C27 | `scope-xberg+pp@static` | boundary+converter | html-to-markdown 3.24.0 | webharvest: icons_to_text → class_markers → lazy_images → unhide → unwrap_details → drop_permalinks → absolute_urls → normalise_nbsp → MainContent(selectors=('//main', '//article', "//*[@role='main']"), min_text_share=0.1) → Xberg() → trim_whitespace → LossDetector(min_text_coverage=0.9, min_count=3, max_lost_share=0.5) |
+| C28 | `scope-markdownify+pp@rendered` | boundary+converter | markdownify 1.2.4 | webharvest: icons_to_text → class_markers → lazy_images → unhide → unwrap_details → drop_permalinks → absolute_urls → normalise_nbsp → MainContent(selectors=('//main', '//article', "//*[@role='main']"), min_text_share=0.1) → Markdownify(heading_style='atx') → trim_whitespace → LossDetector(min_text_coverage=0.9, min_count=3, max_lost_share=0.5) |
+| C29 | `scope-xberg+pp@rendered` | boundary+converter | html-to-markdown 3.24.0 | webharvest: icons_to_text → class_markers → lazy_images → unhide → unwrap_details → drop_permalinks → absolute_urls → normalise_nbsp → MainContent(selectors=('//main', '//article', "//*[@role='main']"), min_text_share=0.1) → Xberg() → trim_whitespace → LossDetector(min_text_coverage=0.9, min_count=3, max_lost_share=0.5) |
+| C30 | `scope-markdownify+meta+pp@static` | boundary+converter | markdownify 1.2.4 | webharvest: read_metadata → icons_to_text → class_markers → lazy_images → unhide → unwrap_details → drop_permalinks → absolute_urls → normalise_nbsp → MainContent(selectors=('//main', '//article', "//*[@role='main']"), min_text_share=0.1) → Markdownify(heading_style='atx') → trim_whitespace → LossDetector(min_text_coverage=0.9, min_count=3, max_lost_share=0.5) |
+| C31 | `scope-markdownify-any-loss+pp@static` | boundary+converter | markdownify 1.2.4 | webharvest: icons_to_text → class_markers → lazy_images → unhide → unwrap_details → drop_permalinks → absolute_urls → normalise_nbsp → MainContent(selectors=('//main', '//article', "//*[@role='main']"), min_text_share=0.1) → Markdownify(heading_style='atx') → trim_whitespace → LossDetector(min_text_coverage=1.0, min_count=1, max_lost_share=0.0) |
+| C32 | `scope-markdownify-any-loss+pp@rendered` | boundary+converter | markdownify 1.2.4 | webharvest: icons_to_text → class_markers → lazy_images → unhide → unwrap_details → drop_permalinks → absolute_urls → normalise_nbsp → MainContent(selectors=('//main', '//article', "//*[@role='main']"), min_text_share=0.1) → Markdownify(heading_style='atx') → trim_whitespace → LossDetector(min_text_coverage=1.0, min_count=1, max_lost_share=0.0) |
 
 ## Totals
 
@@ -344,38 +344,38 @@ Wall time per page in seconds, with 8 extractions in parallel; pre-pass included
 
 | Config | Median | p90 (nearest rank) | Max |
 |---|---|---|---|
-| `harvest_web@static` | 0.31 | 0.52 | 0.57 |
-| `trafilatura-2.3.1@static` | 0.31 | 0.58 | 0.84 |
-| `trafilatura@static` | 0.04 | 0.24 | 0.34 |
-| `trafilatura-recall@static` | 0.03 | 0.16 | 0.51 |
-| `defuddle@static` | 1.14 | 1.26 | 1.37 |
-| `readability-turndown@static` | 1.26 | 1.51 | 1.94 |
-| `readability-lxml-xberg@static` | 0.03 | 0.15 | 0.26 |
-| `scope-htmd@static` | 0.02 | 0.12 | 0.15 |
-| `mdream-minimal@static` | 0.06 | 0.10 | 0.14 |
-| `markitdown@static` | 0.04 | 0.11 | 0.13 |
-| `trafilatura+pp@static` | 0.07 | 0.46 | 0.68 |
-| `trafilatura-recall+pp@static` | 0.06 | 0.27 | 0.60 |
-| `defuddle+pp@static` | 1.22 | 1.46 | 1.58 |
-| `readability-turndown+pp@static` | 1.26 | 1.87 | 2.20 |
-| `readability-lxml-xberg+pp@static` | 0.03 | 0.25 | 0.59 |
-| `scope-htmd+pp@static` | 0.03 | 0.12 | 0.21 |
-| `mdream-minimal+pp@static` | 0.07 | 0.14 | 0.20 |
-| `markitdown+pp@static` | 0.05 | 0.16 | 0.30 |
-| `scope-htmd@rendered` | 0.05 | 0.11 | 0.11 |
-| `mdream-minimal@rendered` | 0.06 | 0.11 | 0.11 |
-| `defuddle@rendered` | 1.24 | 1.49 | 1.49 |
-| `scope-htmd+pp@rendered` | 0.06 | 0.07 | 0.07 |
-| `mdream-minimal+pp@rendered` | 0.07 | 0.12 | 0.12 |
-| `defuddle+pp@rendered` | 1.41 | 1.69 | 1.69 |
-| `scope-htmd+meta+pp@static` | 0.07 | 0.39 | 0.54 |
-| `scope-markdownify+pp@static` | 0.04 | 0.23 | 0.27 |
-| `scope-xberg+pp@static` | 0.04 | 0.21 | 0.29 |
-| `scope-markdownify+pp@rendered` | 0.07 | 0.12 | 0.12 |
-| `scope-xberg+pp@rendered` | 0.05 | 0.07 | 0.07 |
-| `scope-markdownify+meta+pp@static` | 0.04 | 0.25 | 0.40 |
-| `scope-markdownify-any-loss+pp@static` | 0.04 | 0.24 | 0.30 |
-| `scope-markdownify-any-loss+pp@rendered` | 0.04 | 0.12 | 0.12 |
+| `harvest_web@static` | 0.32 | 0.51 | 0.75 |
+| `trafilatura-2.3.1@static` | 0.35 | 0.51 | 0.62 |
+| `trafilatura@static` | 0.07 | 0.27 | 0.32 |
+| `trafilatura-recall@static` | 0.04 | 0.15 | 0.24 |
+| `defuddle@static` | 1.17 | 1.40 | 1.54 |
+| `readability-turndown@static` | 1.25 | 1.58 | 2.04 |
+| `readability-lxml-xberg@static` | 0.03 | 0.10 | 0.35 |
+| `scope-htmd@static` | 0.02 | 0.11 | 0.20 |
+| `mdream-minimal@static` | 0.06 | 0.09 | 0.11 |
+| `markitdown@static` | 0.04 | 0.12 | 0.19 |
+| `trafilatura+pp@static` | 0.07 | 0.41 | 0.49 |
+| `trafilatura-recall+pp@static` | 0.05 | 0.30 | 0.59 |
+| `defuddle+pp@static` | 1.10 | 1.39 | 1.72 |
+| `readability-turndown+pp@static` | 1.25 | 1.60 | 1.97 |
+| `readability-lxml-xberg+pp@static` | 0.05 | 0.25 | 0.55 |
+| `scope-htmd+pp@static` | 0.03 | 0.11 | 0.17 |
+| `mdream-minimal+pp@static` | 0.08 | 0.13 | 0.16 |
+| `markitdown+pp@static` | 0.05 | 0.15 | 0.22 |
+| `scope-htmd@rendered` | 0.05 | 0.14 | 0.14 |
+| `mdream-minimal@rendered` | 0.06 | 0.08 | 0.08 |
+| `defuddle@rendered` | 1.17 | 1.40 | 1.40 |
+| `scope-htmd+pp@rendered` | 0.05 | 0.06 | 0.06 |
+| `mdream-minimal+pp@rendered` | 0.09 | 0.12 | 0.12 |
+| `defuddle+pp@rendered` | 1.27 | 1.45 | 1.45 |
+| `scope-htmd+meta+pp@static` | 0.07 | 0.44 | 0.47 |
+| `scope-markdownify+pp@static` | 0.04 | 0.34 | 0.37 |
+| `scope-xberg+pp@static` | 0.04 | 0.24 | 0.28 |
+| `scope-markdownify+pp@rendered` | 0.05 | 0.11 | 0.11 |
+| `scope-xberg+pp@rendered` | 0.05 | 0.13 | 0.13 |
+| `scope-markdownify+meta+pp@static` | 0.04 | 0.28 | 0.34 |
+| `scope-markdownify-any-loss+pp@static` | 0.04 | 0.22 | 0.26 |
+| `scope-markdownify-any-loss+pp@rendered` | 0.04 | 0.14 | 0.14 |
 
 ## Ceiling (live, not verified)
 
