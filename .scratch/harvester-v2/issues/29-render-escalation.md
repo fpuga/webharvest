@@ -28,3 +28,11 @@ Scope:
 **2026-12-17, from [ticket 38](38-skill-for-page.md).** Once 38 has written `skills/webharvest/SKILL.md`, this slice updates it in its own commit for what it adds (`--render`, the `rendered` and `render_unavailable` diagnostics, when an agent should force a render), as `AGENTS.md` requires when a change alters a documented fact. If this slice lands before 38, leave the skill to 38.
 
 **2026-12-18, from [ticket 35](35-text-pages.md).** A text page is never rendered, also with `--render always` ([34](34-plain-text-markdown.md), decision 5: the gate decides on the real HTTP response). `harvest._extract` returns `passthrough(…)` for a text type before `parse`; put the render and the escalation on the HTML branch, and add the test 35 could not write while `renderer` was `None`: with `--render always`, a `text/plain` page is harvested as `passthrough(text/plain)` and the renderer gets no call.
+
+**2026-12-18, from [Access options](20-access-options.md).** Values decided there, all constants with no flag or variable, kept out of `--help` (its decision 1):
+
+- `ChromeRenderer` sends `fetch.USER_AGENT`, not headless Chrome's own (`HeadlessChrome`).
+- **45 s per render**, from navigation to the DOM taken, Chrome's start-up not counted; a constant in `render.py`; on expiry `render_error` with the number in its `detail`.
+- The render's **navigation waits for the host's 1 s interval** like any request ([30](30-politeness-robots.md)); the subresources Chrome loads are not throttled.
+- To weigh when choosing the wait condition: with `networkidle`, a page that never goes quiet (analytics, long-polling) reaches 45 s and ends in `render_error` with its content loaded. 04's `render_error` on a wait timeout is not reopened.
+- `--help` is getting a layout of its own in [Progressive disclosure for `--help`](42-help-progressive-disclosure.md); ideally settled before this slice adds `--render`'s text, though it does not block it.
