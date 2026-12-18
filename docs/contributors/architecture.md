@@ -57,7 +57,7 @@ Which I/O gets a port, and who builds each adapter, is in [Python code guideline
 | `fetch.py`        | The `Fetcher` port, `Response`, `FetchError`, `HttpxFetcher` and `url_problem`.                                |
 | `media_type.py`   | `parse_media_type`, `is_text_page`, `HTML_MEDIA_TYPES` and `TEXT_MEDIA_TYPES`: which kind of page a type is.   |
 | `gate.py`         | `gate(response)`: whether a response holds a page to harvest.                                                  |
-| `decode.py`       | `decode(body, content_type)`: bytes to text, as a browser would decode them.                                   |
+| `decode.py`       | `decode(body, content_type)` and `declared_encoding`: bytes to text, as a browser would decode them.           |
 | `dom.py`          | `Dom`, `parse`, `parse_fragment`, `serialise` and the visible text; the only module that creates lxml parsers. |
 | `url.py`          | `resolve(base, url)`: a URL resolved as RFC 3986 and browsers do.                                              |
 | `passthrough.py`  | `passthrough(text, media_type)`: a text page kept as served, its own frontmatter fenced, its title.            |
