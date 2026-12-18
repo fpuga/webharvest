@@ -395,3 +395,16 @@ class TestHelp:
             "date_published, date_modified (ISO 8601: a date-time with its offset"
             " when the page gives one, else YYYY-MM-DD)"
         ) in out
+
+    @pytest.mark.parametrize("command", [(), ("page",)])
+    def test_documents_text_pages(self, capsys, command):
+        out = " ".join(_help(capsys, *command).split())
+        for fact in (
+            "text/plain, text/markdown and text/x-markdown",
+            "kept as served",
+            "relative to final_url",
+            "--download-images does not apply to text pages",
+            "passthrough(<type>)",
+            "binary body, not processed",
+        ):
+            assert fact in out, fact

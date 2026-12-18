@@ -187,6 +187,14 @@ output, in --out-dir DIR:
                  extractor (the stages used; informative, not stable),
                  diagnostics (the codes), webharvest_version. A field that was
                  not found is omitted.
+                 A text page (text/plain, text/markdown and text/x-markdown)
+                 is kept as served, not extracted: only its line endings
+                 become LF and it ends with one newline; its own leading YAML
+                 frontmatter is kept in a ```yaml code block, and gives the
+                 title, else a first-line "# " heading does; its extractor is
+                 passthrough(<type>). Its relative links stay relative to
+                 final_url, and its images stay as written: --download-images
+                 does not apply to text pages.
   <slug>.images/ the images of <slug>.md, named NN-<basename>, NN being the
                  image's position in the page; links to them are relative to
                  <slug>.md. Inline data: images are always decoded here, with
@@ -217,7 +225,9 @@ diagnostics (code, outcome, meaning):
   challenge                 failed     a WAF or anti-bot block, whatever the status;
                                        detail names the vendor
   no_content                failed     no text could be extracted from the page
-  unsupported_content_type  skipped    not HTML (a PDF says "PDF, not processed")
+  unsupported_content_type  skipped    neither HTML nor text (a PDF says "PDF, not
+                                       processed"); a text type with a binary body
+                                       says "<type>, binary body, not processed"
   image_download_failed     harvested  an image could not be saved and keeps its
                                        URL; detail says how many and why
   suspected_loss            harvested  the Markdown may miss part of the page's

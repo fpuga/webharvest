@@ -17,11 +17,18 @@ harvest(request: HarvestRequest, *, fetcher: Fetcher, renderer: None) -> Manifes
 
 ## Per page
 
-`Frontier` (the requested URLs, each once) → `fetcher.fetch` → `gate` → `OutputDir.page_files` → `decode` → `parse` → `DEFAULT_EXTRACTOR.extract` → `PageFiles.write`.
+`Frontier` (the requested URLs, each once) → `fetcher.fetch` → `gate` → `OutputDir.page_files` → `decode` → by media type:
+
+- a text page (`gate.TEXT_MEDIA_TYPES`) → `passthrough` → `PageFiles.write`: no `Dom`, no image and no render;
+- anything else the gate let through, which is HTML, typed or not → `parse` → `DEFAULT_EXTRACTOR.extract` → `PageFiles.write`.
+
+The rest of the flow:
 
 - `harvest` builds `OutputDir` with the `fetcher` it received as its `downloader` when the request asks to download images, and with none otherwise. `page_files` takes the slug of the final URL before the extraction, because the page's images are saved while it is extracted and share the slug with its Markdown file. It builds the page's `DirectoryImageSink` with that `downloader`.
 - A `FetchError` ends the page as `failed`, with its diagnostic.
-- A gate diagnostic ends it as `skipped` (`unsupported_content_type`) or `failed` (any other).
+- A gate diagnostic ends it as `skipped` (`unsupported_content_type`) or `failed` (any other). The gate lets HTML and text pages through, and skips a text-typed body that is binary.
+- `decode` picks its rule by media type: a text page has no `<meta>` prescan.
+- `PageFiles.write` writes the Markdown as it is given: `harvest` strips the blank lines the converter leaves around an HTML page's Markdown, and `passthrough` ends a text page with one newline.
 - An extraction with `no_content` ends it as `failed`: `PageFiles.discard` removes the images saved for it and frees its slug. Every other extraction is `harvested` and written.
 
 ## The extraction pipeline
@@ -47,11 +54,12 @@ Which I/O gets a port, and who builds each adapter, is in [Python code guideline
 | `exit_code.py`    | `ExitCode` and `exit_code_for(records)`.                                                                       |
 | `harvest.py`      | The seam: `HarvestRequest`, `harvest`, the per-page flow and outcomes.                                         |
 | `crawl.py`        | `Frontier` and `QueuedUrl`: the URLs a harvest visits, in order, each once.                                    |
-| `fetch.py`        | The `Fetcher` port, `Response`, `FetchError`, `HttpxFetcher` and `url_problem`.                                |
-| `gate.py`         | `gate(response)`: whether a response holds a page to extract.                                                  |
+| `fetch.py`        | The `Fetcher` port, `Response`, `FetchError`, `HttpxFetcher`, `url_problem` and `parse_media_type`.            |
+| `gate.py`         | `gate(response)`, `HTML_MEDIA_TYPES` and `TEXT_MEDIA_TYPES`: whether a response holds a page to harvest.       |
 | `decode.py`       | `decode(body, content_type)`: bytes to text, as a browser would decode them.                                   |
 | `dom.py`          | `Dom`, `parse`, `parse_fragment`, `serialise` and the visible text; the only module that creates lxml parsers. |
 | `url.py`          | `resolve(base, url)`: a URL resolved as RFC 3986 and browsers do.                                              |
+| `passthrough.py`  | `passthrough(text, media_type)`: a text page kept as served, its own frontmatter fenced, its title.            |
 | `extract.py`      | `Extractor`, `Extraction` and `DEFAULT_EXTRACTOR`.                                                             |
 | `prepass.py`      | `DomStep` and `PREPASS_STEPS`: text-less markers as text, hidden content shown, URLs absolute.                 |
 | `main_content.py` | `MainContent` and `Selection`: the part of the page that is converted.                                         |

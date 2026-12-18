@@ -110,9 +110,10 @@ class TestPageFiles:
 
 
 class TestWritePage:
-    def test_the_markdown_ends_with_one_newline(self, tmp_path):
-        assert written(tmp_path, FRONTMATTER, "\n# Post\n\n\n").endswith(
-            "---\n\n# Post\n"
+    def test_the_markdown_is_written_as_given_after_a_blank_line(self, tmp_path):
+        # A text page's first-line indentation is content (ticket 34).
+        assert written(tmp_path, FRONTMATTER, "    indented\n").endswith(
+            "---\n\n    indented\n"
         )
 
     def test_a_directory_that_cannot_be_written_is_an_output_error(self, tmp_path):

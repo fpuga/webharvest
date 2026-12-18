@@ -17,11 +17,12 @@ from webharvest.dom import parse
 from webharvest.extract import DEFAULT_EXTRACTOR, Extraction
 from webharvest.fetch import Fetcher, FetchError, Response, url_problem
 from webharvest.frontmatter import Frontmatter
-from webharvest.gate import gate
+from webharvest.gate import TEXT_MEDIA_TYPES, gate
 from webharvest.images import ImageSink
 from webharvest.manifest import Manifest, Outcome, PageRecord, RunInfo
 from webharvest.metadata import Metadata
 from webharvest.output import OutputDir
+from webharvest.passthrough import passthrough
 
 
 COMMAND = "page"
@@ -105,14 +106,20 @@ def _gated_outcome(diagnostics: tuple[Diagnostic, ...]) -> Outcome:
 
 
 def _extract(response: Response, images: ImageSink) -> Extraction:
-    """The page's content, by the pipeline its media type calls for: HTML's today.
+    """The page's content, by the path its media type calls for.
 
-    A page the converter cannot convert has no content: ``no_content`` with the
+    A text page is kept as served: no ``Dom``, no image, no render. Anything
+    else the gate let through is HTML, extracted by ``DEFAULT_EXTRACTOR``; a
+    page the converter cannot convert has no content: ``no_content`` with the
     converter's reason.
     """
-    html = decode(response.body, response.headers.get("content-type", ""))
+    text = decode(response.body, response.headers.get("content-type", ""))
+    if response.media_type in TEXT_MEDIA_TYPES:
+        return passthrough(text, response.media_type)
     try:
-        return DEFAULT_EXTRACTOR.extract(parse(html, response.final_url), images=images)
+        extraction = DEFAULT_EXTRACTOR.extract(
+            parse(text, response.final_url), images=images
+        )
     except ConversionError as error:
         return Extraction(
             markdown="",
@@ -120,6 +127,8 @@ def _extract(response: Response, images: ImageSink) -> Extraction:
             extractor=DEFAULT_EXTRACTOR.converter.label,
             diagnostics=(Diagnostic(Code.NO_CONTENT, str(error)),),
         )
+    # The converter's blank lines around the content are not the page's.
+    return replace(extraction, markdown=extraction.markdown.strip() + "\n")
 
 
 def _record(

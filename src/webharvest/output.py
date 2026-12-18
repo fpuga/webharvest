@@ -94,9 +94,12 @@ class PageFiles:
         self._out = out
 
     def write(self, frontmatter: Frontmatter, markdown: str) -> str:
-        """Write the page's Markdown file and return its name."""
+        """Write the page's Markdown file and return its name.
+
+        ``markdown`` is written as given, after the frontmatter and a blank line.
+        """
         name = self.slug + PAGE_SUFFIX
-        text = f"{frontmatter.yaml_block()}\n{markdown.strip()}\n"
+        text = f"{frontmatter.yaml_block()}\n{markdown}"
         _write(self._out.path / name, text.encode())
         return name
 

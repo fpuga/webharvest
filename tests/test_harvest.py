@@ -505,3 +505,109 @@ class TestOutputDirectory:
         run(fake_fetcher, tmp_path / "a" / "b")
 
         assert (tmp_path / "a" / "b" / FILE).is_file()
+
+
+TEXT_URL = "https://example.com/llms.txt"
+TEXT_FILE = "example.com-llms.txt.md"
+
+
+def text_response(
+    body: bytes, content_type: str = "text/plain; charset=utf-8", url: str = TEXT_URL
+):
+    return http_response(url, body, headers={"content-type": content_type})
+
+
+class TestTextPages:
+    def test_a_requested_text_page_is_harvested_as_served(self, fake_fetcher, tmp_path):
+        body = b"# Docs\r\n\n- [Setup](./setup.md): install it\r\n<raw> *as is*\r\n"
+        fake_fetcher.respond(text_response(body))
+
+        run(fake_fetcher, tmp_path, TEXT_URL)
+
+        [record] = pages(tmp_path)
+        assert (record["outcome"], record["file"], record["diagnostics"]) == (
+            "harvested",
+            TEXT_FILE,
+            [],
+        )
+        assert body_of(tmp_path / TEXT_FILE) == (
+            "\n# Docs\n\n- [Setup](./setup.md): install it\n<raw> *as is*\n"
+        )
+
+    def test_the_frontmatter_has_the_title_and_the_passthrough_extractor(
+        self, fake_fetcher, tmp_path
+    ):
+        fake_fetcher.respond(text_response(b"# Docs\n", "text/markdown"))
+
+        run(fake_fetcher, tmp_path, TEXT_URL)
+
+        fields = frontmatter(tmp_path / TEXT_FILE)
+        fields.pop("fetched_at")
+        assert fields == {
+            "url": TEXT_URL,
+            "final_url": TEXT_URL,
+            "http_status": 200,
+            "title": "Docs",
+            "extractor": "passthrough(text/markdown)",
+            "diagnostics": [],
+            "webharvest_version": WEBHARVEST,
+        }
+
+    def test_the_document_frontmatter_is_kept_fenced_under_ours(
+        self, fake_fetcher, tmp_path
+    ):
+        body = b"---\ntitle: Home\n---\n\n<HomePage />\n"
+        fake_fetcher.respond(text_response(body, "text/markdown"))
+
+        run(fake_fetcher, tmp_path, TEXT_URL)
+
+        assert frontmatter(tmp_path / TEXT_FILE)["title"] == "Home"
+        assert body_of(tmp_path / TEXT_FILE) == (
+            "\n```yaml\n---\ntitle: Home\n---\n```\n\n<HomePage />\n"
+        )
+
+    def test_a_utf16_text_page_is_decoded_by_its_byte_order_mark(
+        self, fake_fetcher, tmp_path
+    ):
+        fake_fetcher.respond(text_response(b"\xff\xfe" + "Café\n".encode("utf-16-le")))
+
+        run(fake_fetcher, tmp_path, TEXT_URL)
+
+        assert body_of(tmp_path / TEXT_FILE) == "\nCafé\n"
+
+    def test_images_of_a_text_page_are_never_downloaded(self, fake_fetcher, tmp_path):
+        # FakeFetcher fails the test if the image URL is fetched.
+        body = f"![Diagram]({DIAGRAM})\n![Dot]({DATA_PNG})\n".encode()
+        fake_fetcher.respond(text_response(body, "text/markdown"))
+
+        run(fake_fetcher, tmp_path, TEXT_URL, download_images=True)
+
+        assert fake_fetcher.calls == [TEXT_URL]
+        assert body_of(tmp_path / TEXT_FILE) == "\n" + body.decode()
+        assert not (tmp_path / "example.com-llms.txt.images").exists()
+
+    def test_an_empty_text_page_fails_with_no_content(self, fake_fetcher, tmp_path):
+        fake_fetcher.respond(text_response(b" \r\n\n"))
+
+        run(fake_fetcher, tmp_path, TEXT_URL)
+
+        [record] = pages(tmp_path)
+        assert (record["outcome"], record["file"]) == ("failed", None)
+        assert record["diagnostics"] == [
+            {"code": "no_content", "detail": "the text is empty"}
+        ]
+        assert markdown_files(tmp_path) == []
+
+    def test_a_binary_body_typed_as_text_is_skipped(self, fake_fetcher, tmp_path):
+        fake_fetcher.respond(text_response(b"\x00\x01\x02"))
+
+        run(fake_fetcher, tmp_path, TEXT_URL)
+
+        [record] = pages(tmp_path)
+        assert record["outcome"] == "skipped"
+        assert record["diagnostics"] == [
+            {
+                "code": "unsupported_content_type",
+                "detail": "text/plain, binary body, not processed",
+            }
+        ]
