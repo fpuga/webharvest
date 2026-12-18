@@ -7,6 +7,7 @@ import pytest
 from pytest_httpserver import HTTPServer
 
 from webharvest import cli
+from webharvest.diagnostics import Code
 from webharvest.exit_code import ExitCode
 from webharvest.harvest import harvest
 
@@ -14,6 +15,7 @@ from webharvest.harvest import harvest
 pytestmark = pytest.mark.cli
 
 PYPROJECT = Path(__file__).parents[1] / "pyproject.toml"
+SKILL = Path(__file__).parents[1] / "skills" / "webharvest" / "SKILL.md"
 PAGE = "<html><body><main><h1>Intro</h1><p>Hello.</p></main></body></html>"
 
 
@@ -408,3 +410,26 @@ class TestHelp:
             "binary body, not processed",
         ):
             assert fact in out, fact
+
+
+def _documented_codes(capsys) -> set[Code]:
+    """The diagnostic codes ``page --help`` lists in its diagnostics table."""
+    table = _help(capsys, "page").split("\ndiagnostics (")[1].split("exit codes:")[0]
+    return {code for code in Code if f"  {code}  " in table}
+
+
+class TestSkill:
+    """The shipped skill says what to do with each diagnostic ``page`` reports."""
+
+    def test_names_every_diagnostic_the_help_documents(self, capsys):
+        documented = _documented_codes(capsys)
+        skill = SKILL.read_text(encoding="utf-8")
+        assert documented
+        for code in documented:
+            assert f"`{code}`" in skill, code
+
+    def test_names_no_diagnostic_the_help_does_not_document(self, capsys):
+        undocumented = set(Code) - _documented_codes(capsys)
+        skill = SKILL.read_text(encoding="utf-8")
+        for code in undocumented:
+            assert f"`{code}`" not in skill, code
