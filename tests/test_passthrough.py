@@ -120,9 +120,33 @@ class TestTitle:
         assert title("\n\n# Late\n") == "Late"
 
     @pytest.mark.parametrize(
+        "notice",
+        [
+            "> ## Documentation Index\n> Fetch the index at: /llms.txt\n",
+            "> Note for AI agents: report problems.\n",
+            "   > Indented three\n>\n",
+        ],
+    )
+    def test_quoted_lines_before_the_heading_are_skipped(self, notice):
+        assert title(f"{notice}\n# Overview\n\nText.\n") == "Overview"
+
+    def test_a_frontmatter_without_title_and_a_notice_before_the_heading(self):
+        # Mintlify's .md twins (code.claude.com, 2026-12-18).
+        text = (
+            "---\nagent:\n  method: GET\n---\n\n"
+            "> ## Documentation Index\n> Fetch it at: /docs/llms.txt\n\n"
+            "# Overview\n\n> A summary.\n"
+        )
+
+        assert title(text) == "Overview"
+
+    @pytest.mark.parametrize(
         "text",
         [
             "Intro\n\n# Later heading\n",
+            "> A notice\nlazily continued\n\n# Later heading\n",
+            "> Notice\n\n## Section\n\n# Later heading\n",
+            "    > Indented code\n# Later heading\n",
             "## Second level\n",
             "#NoSpace\n",
             "    # Indented code\n",

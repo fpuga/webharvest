@@ -93,3 +93,5 @@ Resolved on 2026-12-18, AFK, test-first (`/tdd`): the gate, `decode` and `passth
 ## Comments
 
 **2026-12-18, code review.** The review fixes are in `d59e5fc`. Points 1 and 2 under "Choices" became amendments to [34](34-plain-text-markdown.md)'s decisions 2 and 3; see the comment there. The gate now also treats a body with a UTF-8 BOM, or with a declared UTF-16 charset, as text, which removes the limit named in point 2.
+
+**2026-12-18, code review (continued).** Point 3 under "Choices" is replaced by [34](34-plain-text-markdown.md)'s amended decision 5: blank lines and blockquote lines before the `# H1` are skipped. See the comment there.

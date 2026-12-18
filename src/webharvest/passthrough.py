@@ -32,6 +32,9 @@ TITLE_KEY = re.compile(r"title:(?:[ \t]+(.*))?")
 MULTILINE_OR_FLOW_STARTS = ("|", ">", "[", "{")
 """How block scalars and flow collections start: not a one-line title."""
 PLAIN_COMMENT = re.compile(r"[ \t]+#.*")
+QUOTED_LINE = re.compile(r" {0,3}>")
+"""A blockquote line (CommonMark): an agent-directed notice some sites put before
+the heading, such as Mintlify's ``> ## Documentation Index``."""
 ATX_H1 = re.compile(r" {0,3}#[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*")
 """A level-1 ATX heading (CommonMark), its optional closing sequence left out."""
 
@@ -85,7 +88,7 @@ def _fenced(block: list[str]) -> list[str]:
 
 
 def _title(frontmatter: list[str], document: list[str]) -> str | None:
-    """The frontmatter's ``title``, else the document's first line if it is a ``# …``."""
+    """The frontmatter's ``title``, else the document's leading ``# …`` heading."""
     return _frontmatter_title(frontmatter) or _heading_title(document)
 
 
@@ -100,8 +103,10 @@ def _frontmatter_title(frontmatter: list[str]) -> str | None:
 
 
 def _heading_title(document: list[str]) -> str | None:
-    """The text of the document's first non-blank line, if it is a level-1 heading."""
-    first_line = next((line for line in document if line.strip()), "")
+    """The text of the document's first level-1 heading, if only blank and quoted lines precede it."""
+    first_line = next(
+        (line for line in document if line.strip() and not QUOTED_LINE.match(line)), ""
+    )
     match = ATX_H1.fullmatch(first_line)
     return (match.group(1).strip() or None) if match else None
 

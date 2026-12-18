@@ -191,7 +191,8 @@ output, in --out-dir DIR:
                  is kept as served, not extracted: only its line endings
                  become LF and it ends with one newline; its own leading YAML
                  frontmatter is kept in a ```yaml code block, and gives the
-                 title, else a first-line "# " heading does; its extractor is
+                 title, else its first "# " heading does when only blank and
+                 quoted (">") lines come before it; its extractor is
                  passthrough(<type>). Its relative links stay relative to
                  final_url, and its images stay as written: --download-images
                  does not apply to text pages.
