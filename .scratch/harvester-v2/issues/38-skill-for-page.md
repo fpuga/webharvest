@@ -123,3 +123,18 @@ The skill was then reviewed with `/writing-great-skills` at the human's request:
 - The reused-`DIR` fact now points to `--help`, its new owner.
 - The description is pruned to its triggers, with a reach clause for other skills.
 - No-ops were dropped: "skip the site's furniture", "with its scheme".
+
+**2026-12-18, code review** (`/code-review` from `897118f` included, Standards and Spec axes). Fixed:
+- The skill's last line no longer points to this ticket: a shipped skill cannot link to `.scratch/`, which is not documentation and is not installed with it. It now says only when it was checked and against which version.
+- The skill no longer repeats facts that `--help` owns: what a reused `DIR` keeps, what the exit code and stdout contain, what a diagnostic's detail names, and how a text page's relative links stay. It keeps the advice and links to `--help`.
+- Exit 2 had no advice, and with it step 2's "Done when" could not be met. Now: read stderr, fix the call and run it again.
+- The `http_error` row sorted only some statuses. Now: 401, 403 or 451 blocked; 408, 429 and 5xx transient; any other 4xx permanent.
+- `TestHelp::test_documents_the_check_marks` now asserts the documented sentence with `prepass.YES`/`NO` interpolated, not just the two glyphs. `_documented_codes` asserts the table is found, so both `TestSkill` tests are guarded.
+- In `passthrough._heading_title`, `first_line` was renamed `first_unquoted_line`. `test_a_frontmatter_without_title_and_a_notice_before_the_heading` was renamed after its result.
+
+Not changed:
+- The Answer's "one row per code": `connect_timeout` and `read_timeout` share a row since the `/writing-great-skills` review, and `TestSkill` checks code names, not rows.
+- Claims not backed by the live runs (the Wayback `available` API, "503 when busy", retry kinds): the human chose not to mark them for this ticket.
+- `897118f` has no `BREAKING CHANGE:` footer, although it fills titles that were empty before; the human approved it in 34, and the commit stays as it is.
+
+The review also found that a page harvested again keeps the earlier run's images in its `<slug>.images/` folder (`mkdir(exist_ok=True)` in `DirectoryImageSink`). I reproduced it on a local page. The human wants a ticket for it: [41](41-reused-output-dir.md).
