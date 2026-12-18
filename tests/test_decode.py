@@ -108,3 +108,37 @@ class TestByteOrderMark:
         body = bom + f'<meta charset="windows-1252"><p>{CAFE}</p>'.encode(codec)
 
         assert CAFE in decode(body, "text/html")
+
+
+class TestText:
+    """Text pages: the header's charset or a byte order mark, never a ``<meta>``."""
+
+    @pytest.mark.parametrize("media_type", ["text/plain", "text/markdown"])
+    def test_a_meta_charset_in_text_is_only_text(self, media_type):
+        body = f'<meta charset="windows-1252"> {CAFE}'.encode()
+
+        assert CAFE in decode(body, media_type)
+
+    def test_the_header_charset_decodes_the_text(self):
+        body = CAFE.encode("latin-1")
+
+        assert decode(body, "text/plain; charset=ISO-8859-1") == CAFE
+
+    def test_without_a_charset_text_is_utf8(self):
+        assert decode(CAFE.encode(), "text/markdown") == CAFE
+
+    @pytest.mark.parametrize(
+        ("bom", "codec"),
+        [
+            (b"\xef\xbb\xbf", "utf-8"),
+            (b"\xff\xfe", "utf-16-le"),
+            (b"\xfe\xff", "utf-16-be"),
+        ],
+    )
+    def test_a_byte_order_mark_decodes_the_text_and_is_removed(self, bom, codec):
+        body = bom + f"# {CAFE}\n".encode(codec)
+
+        assert decode(body, "text/plain; charset=utf-8") == f"# {CAFE}\n"
+
+    def test_undecodable_bytes_are_replaced(self):
+        assert decode(b"a\xffb", "text/plain") == "a\ufffdb"

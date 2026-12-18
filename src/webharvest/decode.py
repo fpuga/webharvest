@@ -2,8 +2,9 @@
 
 One stage for every response that goes on to be processed, shared by ``harvest``
 and the bench. It takes the whole ``Content-Type`` so that the declared media
-type can pick the rule: today there is one, HTML's, for every response the gate
-lets through; text pages will get their own (ticket 35).
+type can pick the rule: a text page's (``TEXT_MEDIA_TYPES``) has no ``<meta>``
+prescan, since its text is not markup; every other response the gate lets
+through is HTML, typed or not.
 
 Labels are resolved by ``webencodings``, which implements the WHATWG Encoding
 standard's table: ``iso-8859-1`` means windows-1252, as it does in a browser,
@@ -14,6 +15,9 @@ unknown label.
 import re
 
 import webencodings
+
+from webharvest.fetch import parse_media_type
+from webharvest.gate import TEXT_MEDIA_TYPES
 
 
 HEADER_CHARSET = re.compile(r"""charset\s*=\s*["']?([^\s;"']+)""", re.IGNORECASE)
@@ -34,12 +38,14 @@ was read from cannot be UTF-16 (HTML standard, "prescan a byte stream")."""
 def decode(body: bytes, content_type: str) -> str:
     """``body`` as text; ``content_type`` is the header's value, ``""`` without one.
 
-    For HTML: a byte order mark, else the header's charset, else a
-    ``<meta charset>`` in the first ``PRESCAN_BYTES``, else UTF-8, skipping a
-    label the standard does not know. The mark is not part of the text; bytes
-    that do not decode become U+FFFD.
+    A byte order mark (UTF-8 or UTF-16), else the header's charset, else, for
+    HTML only, a ``<meta charset>`` in the first ``PRESCAN_BYTES``, else UTF-8,
+    skipping a label the standard does not know. The mark is not part of the
+    text; bytes that do not decode become U+FFFD.
     """
-    encoding = _header_encoding(content_type) or _meta_encoding(body)
+    encoding = _header_encoding(content_type)
+    if encoding is None and parse_media_type(content_type) not in TEXT_MEDIA_TYPES:
+        encoding = _meta_encoding(body)
     text, _ = webencodings.decode(body, encoding or webencodings.UTF8)
     return text
 
