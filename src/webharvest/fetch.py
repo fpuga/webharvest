@@ -13,6 +13,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from http import HTTPStatus
 from typing import Protocol, Self
+from urllib.parse import urlsplit
 
 import httpx
 
@@ -76,11 +77,14 @@ def url_problem(url: str) -> str | None:
     checked here never fails as malformed inside a fetch: httpx rejects those
     with ``httpx.InvalidURL``, or idna's errors for a bad international host,
     neither of them an ``httpx.HTTPError``. The fetcher would also report an
-    unsupported scheme as a ``connection_error``.
+    unsupported scheme as a ``connection_error``. Parsed by the standard
+    library's ``urlsplit`` too, which ``robots.py`` uses on every URL fetched,
+    and which refuses some URLs httpx takes, such as an unclosed ``[``.
     """
     try:
         parsed = httpx.URL(url)
         host = parsed.host  # decoded on access: where idna raises
+        urlsplit(url)
     except (httpx.InvalidURL, ValueError) as error:  # idna's errors are ValueErrors
         return str(error)
     if parsed.scheme not in FETCHABLE_SCHEMES:

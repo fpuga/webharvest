@@ -21,6 +21,8 @@ class TestValidation:
             ("http://", "no host"),
             ("https:///path", "no host"),
             ("http://[::1/", "Invalid port"),
+            # httpx takes it, but urllib's urlsplit, which robots.py uses, refuses it.
+            ("https://[example.com/", "Invalid IPv6 URL"),
             ("http://example.com:99999/", "port 99999 out of range"),
             ("http://example.com:abc/", "Invalid port"),
             ("http://exa\tmple.com/", "non-printable"),
