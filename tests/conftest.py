@@ -8,6 +8,7 @@ from tests.fakes import (
     FakeConverter,
     FakeFetcher,
     FakeImageSink,
+    FakeRenderer,
 )
 
 
@@ -64,6 +65,11 @@ def fake_fetcher() -> FakeFetcher:
 @pytest.fixture
 def fake_image_sink() -> FakeImageSink:
     return FakeImageSink()
+
+
+@pytest.fixture
+def fake_renderer() -> FakeRenderer:
+    return FakeRenderer()
 
 
 @pytest.fixture

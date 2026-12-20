@@ -7,21 +7,30 @@ import signal
 import sys
 import traceback
 from collections.abc import Generator, Mapping
-from contextlib import contextmanager
+from contextlib import AbstractContextManager, contextmanager, nullcontext
 from dataclasses import dataclass
 from pathlib import Path
 from time import monotonic, sleep
 
 from webharvest import __version__
+from webharvest.chrome import (
+    ChromeRenderer,  # noqa: TID251 - the composition root
+    find_chrome,
+)
 from webharvest.config import (
+    CHROME_ENV,
     DEFAULT_DOWNLOAD_IMAGES,
     DEFAULT_LOG_LEVEL,
+    DEFAULT_RENDER,
     DOWNLOAD_IMAGES_ENV,
     FALSE_VALUES,
     LOG_LEVEL_ENV,
     LOG_LEVELS,
+    RENDER_ENV,
+    RENDER_MODES,
     TRUE_VALUES,
     ConfigError,
+    Settings,
     resolve_settings,
 )
 from webharvest.exit_code import ExitCode, exit_code_for
@@ -45,18 +54,40 @@ def main(argv: list[str] | None = None) -> int:
         settings = resolve_settings(
             log_level=args.log_level,
             download_images=args.download_images,
+            render=args.render,
             environ=os.environ,
         )
+        chrome = _chrome(settings) if settings.render.uses_browser else None
         request = HarvestRequest(
             urls=tuple(args.urls),
             out_dir=args.out_dir,
             download_images=settings.download_images,
+            render=settings.render,
         )
     except (ConfigError, InvalidRequestError) as e:
         return _fail(str(e), ExitCode.ANOMALY)
+    if settings.render.required and chrome is None:
+        return _fail(
+            "--render always needs Chrome or Chromium, and none was found;"
+            f" set {CHROME_ENV} to its path",
+            ExitCode.ANOMALY,
+        )
     _configure_logging(settings.log_level)
-    logger.debug("settings: %s", settings)
-    return _run(request)
+    logger.debug("settings: %s; Chrome: %s", settings, chrome)
+    return _run(request, chrome)
+
+
+def _chrome(settings: Settings) -> str | None:
+    """The browser's path: the configured one, which must be a file, else one found.
+
+    Called only when the harvest may render: with ``--render never`` the
+    configured path is not checked.
+    """
+    if settings.chrome is None:
+        return find_chrome()
+    if not Path(settings.chrome).is_file():
+        raise ConfigError(f"invalid {CHROME_ENV} {settings.chrome!r}: not a file")
+    return settings.chrome
 
 
 def _print_help(parsers: Parsers, name: str | None) -> int:
@@ -76,18 +107,22 @@ def _print_help(parsers: Parsers, name: str | None) -> int:
     return ExitCode.SUCCESS
 
 
-def _run(request: HarvestRequest) -> int:
+def _run(request: HarvestRequest, chrome: str | None) -> int:
     """Harvest ``request``, print the summary and return the exit code.
 
     Anything but a known error is a bug: its traceback goes to stderr and the
     exit code is ``ANOMALY``, as the output contract wants for internal errors.
     """
     try:
-        with _terminate_interrupts(), HttpxFetcher() as fetcher:
+        with (
+            _terminate_interrupts(),
+            HttpxFetcher() as fetcher,
+            _renderer(chrome) as renderer,
+        ):
             manifest = harvest(
                 request,
                 fetcher=fetcher,
-                renderer=None,
+                renderer=renderer,
                 clock=Clock(sleep=sleep, monotonic=monotonic),
             )
     except OutputDirError as e:
@@ -99,6 +134,16 @@ def _run(request: HarvestRequest) -> int:
         return _fail(f"internal error, a bug in webharvest: {e}", ExitCode.ANOMALY)
     print(summary(manifest, manifest_path(request.out_dir)))
     return exit_code_for(manifest.records)
+
+
+def _renderer(chrome: str | None) -> AbstractContextManager[ChromeRenderer | None]:
+    """The harvest's renderer over the Chrome at ``chrome``, ``None`` without one.
+
+    Chrome itself starts only if a page is rendered.
+    """
+    if chrome is None:
+        return nullcontext()
+    return ChromeRenderer(chrome, monotonic=monotonic)
 
 
 @contextmanager
@@ -192,6 +237,13 @@ def build_parsers() -> Parsers:
         help="download each page's web images into <slug>.images/"
         f" (data: images are always saved there); default: {_on_off(DEFAULT_DOWNLOAD_IMAGES)}",
     )
+    page.add_argument(
+        "--render",
+        choices=RENDER_MODES,
+        metavar="MODE",
+        help="load HTML pages in Chrome and take their DOM after their JavaScript"
+        f" ran: auto (when it looks needed), always or never; default: {DEFAULT_RENDER}",
+    )
     help_ = commands.add_parser(
         "help",
         help="show the help of a command or a topic",
@@ -239,6 +291,8 @@ _CONFIGURATION = f"""\
 configuration (flag > WEBHARVEST_* environment variable > default):
   --log-level LEVEL        {LOG_LEVEL_ENV}         default: {DEFAULT_LOG_LEVEL}
   --[no-]download-images   {DOWNLOAD_IMAGES_ENV}   default: {_on_off(DEFAULT_DOWNLOAD_IMAGES)}
+  --render MODE            {RENDER_ENV}            default: {DEFAULT_RENDER}
+  (no flag)                {CHROME_ENV}            default: found on PATH
 A yes/no variable takes {", ".join(TRUE_VALUES)} or {", ".join(FALSE_VALUES)}, in any case;
 an empty variable is unset.
 Logs debug webharvest itself, and at info show each wait between requests

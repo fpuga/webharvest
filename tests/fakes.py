@@ -16,6 +16,7 @@ from webharvest.convert import ConversionError
 from webharvest.diagnostics import Code, Diagnostic
 from webharvest.fetch import FetchError, Response
 from webharvest.images import ImageDownloadError
+from webharvest.render import Rendered, RenderError
 
 
 SITE_FILES = ("/robots.txt", "/sitemap.xml")
@@ -141,6 +142,47 @@ class FakeImageSink:
             pytest.fail(f"FakeImageSink: no answer programmed for {src!r}")
         answer = self.answers[src]
         if isinstance(answer, ImageDownloadError):
+            raise answer
+        return answer
+
+
+@dataclass
+class FakeRenderer:
+    """A ``Renderer`` that renders only the URLs a test programmed."""
+
+    answers: dict[str, Rendered | RenderError] = field(default_factory=dict)
+    calls: list[str] = field(default_factory=list)
+
+    def renders(  # noqa: PLR0913 - every field of a Rendered, with defaults
+        self,
+        url: str,
+        html: str,
+        *,
+        final_url: str | None = None,
+        status: int = 200,
+        headers: Mapping[str, str] | None = None,
+        waited_for: str = "network idle",
+    ) -> None:
+        """Render ``url`` as ``html``; the final URL is ``url`` unless given."""
+        self.answers[url] = Rendered(
+            final_url=final_url or url,
+            http_status=status,
+            headers=headers or {"content-type": "text/html; charset=utf-8"},
+            html=html,
+            waited_for=waited_for,
+        )
+
+    def fail(self, url: str, code: Code, detail: str = "fake failure") -> None:
+        """Answer ``url`` with a ``RenderError``: no page at all."""
+        self.answers[url] = RenderError(Diagnostic(code, detail))
+
+    def render(self, url: str) -> Rendered:
+        self.calls.append(url)
+        if url not in self.answers:
+            # Not an exception the code under test could catch: the test fails.
+            pytest.fail(f"FakeRenderer: no answer programmed for {url}")
+        answer = self.answers[url]
+        if isinstance(answer, RenderError):
             raise answer
         return answer
 

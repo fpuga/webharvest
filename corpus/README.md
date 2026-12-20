@@ -15,7 +15,7 @@ Full third-party pages are never committed. Minimal hand-reduced fixtures per fa
 ```sh
 uv run corpus/capture.py                    # every case without a snapshot yet
 uv run corpus/capture.py ID [ID ...] --force   # recapture some cases
-uv run --with playwright corpus/capture.py --har   # + HAR and rendered DOM for `har: true` cases
+uv run corpus/capture.py --har                # + HAR and rendered DOM for `har: true` cases
 ```
 
 - Sends webharvest's own browser headers (`BROWSER_HEADERS` in `src/webharvest/fetch.py`): a normal desktop-Chrome User-Agent and browser `Accept` headers.

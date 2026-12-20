@@ -6,6 +6,7 @@ The format of both is documented in ``corpus/README.md``; the paths come from
 
 import hashlib
 import json
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -14,6 +15,8 @@ import yaml
 from bench.model import Page
 from corpus.capture import MANIFEST, SNAPSHOTS
 from webharvest.decode import decode
+from webharvest.diagnostics import Code, Diagnostic
+from webharvest.render import Rendered, RenderError
 
 
 STATIC = "static"
@@ -104,12 +107,47 @@ def load_page(case: Case, input_kind: str, root: Path = SNAPSHOTS) -> tuple[Page
         reason = snapshot.error_kind or f"no {path.name}"
         raise SkippedError(f"no response body ({reason})")
     raw = path.read_bytes()
-    # Chrome serialises the rendered DOM as UTF-8.
-    html = (
-        decode(raw, snapshot.content_type)
-        if input_kind == STATIC
-        else raw.decode("utf-8", errors="replace")
+    sha256 = hashlib.sha256(raw).hexdigest()
+    if input_kind == STATIC:
+        html = decode(raw, snapshot.content_type)
+        return Page(case_id=case.id, url=snapshot.final_url, html=html), sha256
+    rendered = _captured_render(snapshot.directory, case.url, raw)
+    return Page(case_id=case.id, url=rendered.final_url, html=rendered.html), sha256
+
+
+class SnapshotRenderer:
+    """A webharvest ``Renderer`` that serves the DOM Chrome rendered at capture.
+
+    ``rendered.html`` and the ``har`` block of ``meta.json``, written by
+    ``corpus/capture.py --har`` for the ``har: true`` cases, looked up by the
+    case's URL.
+    """
+
+    def __init__(self, cases: Iterable[Case], root: Path = SNAPSHOTS) -> None:
+        self._directories = {case.url: root / case.id for case in cases}
+
+    def render(self, url: str) -> Rendered:
+        directory = self._directories.get(url)
+        if directory is None or not (directory / INPUT_FILES[RENDERED]).exists():
+            detail = f"no {INPUT_FILES[RENDERED]} captured for {url}"
+            raise RenderError(Diagnostic(Code.RENDER_ERROR, detail))
+        html = (directory / INPUT_FILES[RENDERED]).read_bytes()
+        return _captured_render(directory, url, html)
+
+
+def _captured_render(directory: Path, url: str, html: bytes) -> Rendered:
+    """The render captured in ``directory`` for ``url``, its DOM ``html``.
+
+    The capture keeps no response headers for the render, so ``headers`` is
+    empty.
+    """
+    meta = json.loads((directory / "meta.json").read_text(encoding="utf-8"))
+    har = meta.get("har", {})
+    return Rendered(
+        final_url=har.get("final_url") or url,
+        http_status=har.get("status") or 200,
+        headers={},
+        # Chrome serialises the rendered DOM as UTF-8.
+        html=html.decode("utf-8", errors="replace"),
+        waited_for=har.get("wait_condition", "unknown"),
     )
-    return Page(case_id=case.id, url=snapshot.final_url, html=html), hashlib.sha256(
-        raw
-    ).hexdigest()

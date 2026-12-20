@@ -14,6 +14,11 @@ from webharvest.fetch import Response
 FIXTURES = Path(__file__).parent / "fixtures"
 QUEUE_FILLERS = 4
 """Connections that fill a listening socket's queue, whatever the kernel's slack."""
+SCRIPTED_PAGE = (
+    "<html><body><main id='out'></main><script>document.getElementById('out')"
+    ".innerHTML = '<h1>Pricing</h1><p>Team: 99 USD.</p>'</script></body></html>"
+)
+"""A page whose content its script writes: empty until rendered, a signal fires."""
 
 
 def load_fixture(pattern: str, name: str) -> str:

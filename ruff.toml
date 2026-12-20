@@ -3,6 +3,9 @@ extend = "./scripts/config/ruff.toml"
 # https://docs.astral.sh/ruff/settings/#namespace-packages
 # Dev tools outside the wheel, run as scripts, not packages
 namespace-packages = ["scripts", "corpus", "bench"]
+# The base config's exclusion, plus the agents' work history, which is not
+# formatted or linted (AGENTS.md): it keeps throwaway prototypes.
+extend-exclude = [".cache", ".scratch"]
 
 [lint]
 
@@ -32,6 +35,8 @@ known-first-party = ["webharvest"]
 "src/webharvest/dom.py" = ["TID251"]
 # webharvest.fetch is the only module that imports httpx: the Fetcher port's adapter.
 "src/webharvest/fetch.py" = ["TID251"]
+# webharvest.chrome is the only module that imports Playwright: the Renderer port's adapter.
+"src/webharvest/chrome.py" = ["TID251"]
 
 [lint.flake8-tidy-imports.banned-api]
 "lxml.html.HTMLParser".msg = "parse with webharvest.dom.parse, which keeps one parser per thread"
@@ -53,7 +58,9 @@ known-first-party = ["webharvest"]
 "lxml.etree.XML".msg = "parse with webharvest.dom.parse"
 "lxml.etree.parse".msg = "parse with webharvest.dom.parse"
 "httpx".msg = "fetch through the webharvest.fetch.Fetcher port; only webharvest.fetch imports httpx"
+"playwright".msg = "render through the webharvest.render.Renderer port; only webharvest.chrome imports Playwright"
 # Adapters over the network or a process are built only in a composition root
 # (docs/contributors/python-code-guidelines.md). cli.py, the one in src/, imports
 # them with a `noqa` on that line, not a per-file ignore, so the other bans still apply to it.
 "webharvest.fetch.HttpxFetcher".msg = "receive a Fetcher; only a composition root (cli.py) builds HttpxFetcher"
+"webharvest.chrome.ChromeRenderer".msg = "receive a Renderer; only a composition root (cli.py) builds ChromeRenderer"

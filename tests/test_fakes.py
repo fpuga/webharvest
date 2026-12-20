@@ -11,12 +11,14 @@ from tests.fakes import (
     FakeConverter,
     FakeFetcher,
     FakeImageSink,
+    FakeRenderer,
 )
 from tests.helpers import html_response, http_response
 from webharvest.convert import ConversionError
 from webharvest.diagnostics import Code, Diagnostic
 from webharvest.fetch import FetchError
 from webharvest.images import ImageDownloadError
+from webharvest.render import Rendered, RenderError
 
 
 pytestmark = pytest.mark.unit
@@ -152,3 +154,30 @@ def test_the_fake_fetcher_answers_in_turn_and_repeats_the_last(
             fake_fetcher.fetch(url)
         assert caught.value is failure
     assert fake_fetcher.calls == [url, url, url]
+
+
+def test_the_fake_renderer_returns_the_programmed_page(fake_renderer: FakeRenderer):
+    fake_renderer.renders("https://example.org/", "<p>Hi</p>", status=203)
+
+    assert fake_renderer.render("https://example.org/") == Rendered(
+        final_url="https://example.org/",
+        http_status=203,
+        headers={"content-type": "text/html; charset=utf-8"},
+        html="<p>Hi</p>",
+        waited_for="network idle",
+    )
+    assert fake_renderer.calls == ["https://example.org/"]
+
+
+def test_the_fake_renderer_raises_the_programmed_failure(fake_renderer: FakeRenderer):
+    fake_renderer.fail("https://example.org/", Code.RENDER_ERROR, "crashed")
+
+    with pytest.raises(RenderError) as caught:
+        fake_renderer.render("https://example.org/")
+
+    assert caught.value.diagnostic == Diagnostic(Code.RENDER_ERROR, "crashed")
+
+
+def test_an_unrendered_url_fails_the_test(fake_renderer: FakeRenderer):
+    with pytest.raises(pytest.fail.Exception, match=re.escape("https://example.org/b")):
+        fake_renderer.render("https://example.org/b")

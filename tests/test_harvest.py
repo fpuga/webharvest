@@ -8,7 +8,7 @@ from urllib.parse import urljoin
 import pytest
 import yaml
 
-from tests.fakes import NOT_FOUND, FakeClock, FakeFetcher
+from tests.fakes import NOT_FOUND, FakeClock, FakeFetcher, FakeRenderer
 from tests.helpers import (
     challenge_response,
     html_response,
@@ -22,6 +22,7 @@ from webharvest.harvest import HarvestRequest, harvest
 from webharvest.manifest import Manifest, Outcome
 from webharvest.output import OutputDirError
 from webharvest.polite import Clock
+from webharvest.render import RenderMode
 
 
 pytestmark = pytest.mark.integration
@@ -36,16 +37,20 @@ PAGE = (
 WEBHARVEST = version("webharvest")
 
 
-def run(
+def run(  # noqa: PLR0913 - a keyword per option of the request, plus the adapters
     fetcher: FakeFetcher,
     out_dir: Path,
     *urls: str,
     download_images: bool = False,
     clock: FakeClock | None = None,
+    renderer: FakeRenderer | None = None,
+    render: RenderMode = RenderMode.NEVER,
 ) -> Manifest:
     """Harvest ``urls`` (``URL`` by default) on sites without ``robots.txt``.
 
     Unless the test programmed one, each site's ``robots.txt`` answers 404.
+    No page is rendered unless ``render`` says: the short pages of these tests
+    would fire an escalation signal. Without ``renderer``, there is no Chrome.
     """
     urls = urls or (URL,)
     for url in urls:
@@ -54,9 +59,11 @@ def run(
             fetcher.respond(html_response(robots, NOT_FOUND, status=404))
     clock = clock or FakeClock()
     return harvest(
-        HarvestRequest(urls=urls, out_dir=out_dir, download_images=download_images),
+        HarvestRequest(
+            urls=urls, out_dir=out_dir, download_images=download_images, render=render
+        ),
         fetcher=fetcher,
-        renderer=None,
+        renderer=renderer,
         clock=Clock(sleep=clock.sleep, monotonic=clock.monotonic),
     )
 
@@ -648,6 +655,232 @@ class TestTextPages:
                 "detail": "text/plain, binary body, not processed",
             }
         ]
+
+
+SHELL = "<html><body><div id='app'></div></body></html>"
+"""A single-page application before its scripts ran: two escalation signals fire."""
+SHELL_SIGNALS = "empty SPA root #app; near-empty main content 0 characters of text"
+LOADING = (
+    "<html><body><main><h1>Pricing</h1><p>Plans for teams.</p>"
+    f"<p>{'Every plan includes support and updates. ' * 6}</p>"
+    "<span role='status' aria-busy='true'>Loading price</span></main></body></html>"
+)
+"""A page with static content and a price still loading: one escalation signal fires."""
+RENDERED = "<html><body><main><h1>Pricing</h1><p>Team: 99 USD.</p></main></body></html>"
+EMPTY = "<html><body><main></main></body></html>"
+"""A render whose DOM has no content."""
+ARTICLE = f"<html><body><main><h1>Intro</h1><p>{'A sentence of the intro. ' * 10}</p></main></body></html>"
+"""A static page with its content: no escalation signal fires."""
+
+
+def body(out_dir: Path, file: str = FILE) -> str:
+    return (out_dir / file).read_text(encoding="utf-8").split("---\n", 2)[2]
+
+
+AUTO = RenderMode.AUTO
+
+
+class TestRender:
+    def test_a_page_a_signal_fires_on_is_harvested_from_its_render(
+        self, fake_fetcher, fake_renderer, tmp_path
+    ):
+        fake_fetcher.site(ROOT, {"/docs/intro": SHELL})
+        fake_renderer.renders(URL, RENDERED)
+
+        run(fake_fetcher, tmp_path, renderer=fake_renderer, render=AUTO)
+
+        assert "Team: 99 USD." in body(tmp_path)
+        assert pages(tmp_path)[0]["diagnostics"] == [
+            {"code": "rendered", "detail": f"{SHELL_SIGNALS}; waited for network idle"}
+        ]
+        assert frontmatter(tmp_path / FILE)["diagnostics"] == ["rendered"]
+
+    def test_a_page_no_signal_fires_on_is_not_rendered(
+        self, fake_fetcher, fake_renderer, tmp_path
+    ):
+        fake_fetcher.site(ROOT, {"/docs/intro": ARTICLE})
+
+        run(fake_fetcher, tmp_path, renderer=fake_renderer, render=AUTO)
+
+        assert fake_renderer.calls == []
+        assert pages(tmp_path)[0]["diagnostics"] == []
+
+    def test_never_keeps_the_static_page_whatever_fires(
+        self, fake_fetcher, fake_renderer, tmp_path
+    ):
+        fake_fetcher.site(ROOT, {"/docs/intro": LOADING})
+
+        run(fake_fetcher, tmp_path, renderer=fake_renderer, render=RenderMode.NEVER)
+
+        assert fake_renderer.calls == []
+        assert "Plans for teams." in body(tmp_path)
+        assert pages(tmp_path)[0]["diagnostics"] == []
+
+    def test_always_renders_a_page_no_signal_fires_on(
+        self, fake_fetcher, fake_renderer, tmp_path
+    ):
+        fake_fetcher.site(ROOT, {"/docs/intro": PAGE})
+        fake_renderer.renders(
+            URL, RENDERED, waited_for="network still busy 10 s after load"
+        )
+
+        run(fake_fetcher, tmp_path, renderer=fake_renderer, render=RenderMode.ALWAYS)
+
+        assert pages(tmp_path)[0]["diagnostics"] == [
+            {
+                "code": "rendered",
+                "detail": "--render always; waited for network still busy 10 s after load",
+            }
+        ]
+
+    def test_the_static_fetch_comes_first_and_the_render_waits_its_turn(
+        self, fake_fetcher, fake_renderer, fake_clock, tmp_path
+    ):
+        fake_fetcher.site(ROOT, {"/docs/intro": SHELL})
+        fake_renderer.renders(URL, RENDERED)
+
+        run(
+            fake_fetcher,
+            tmp_path,
+            renderer=fake_renderer,
+            render=AUTO,
+            clock=fake_clock,
+        )
+
+        assert fake_fetcher.calls == [ROBOTS, URL]
+        assert fake_renderer.calls == [URL]
+        assert fake_clock.sleeps == [1.0, 1.0]
+
+    def test_the_record_and_the_file_follow_the_rendered_url(
+        self, fake_fetcher, fake_renderer, tmp_path
+    ):
+        moved = "https://example.com/docs/start"
+        fake_fetcher.site(ROOT, {"/docs/intro": SHELL})
+        fake_renderer.renders(URL, RENDERED, final_url=moved, status=203)
+
+        run(fake_fetcher, tmp_path, renderer=fake_renderer, render=AUTO)
+
+        page = pages(tmp_path)[0]
+        assert (page["final_url"], page["http_status"]) == (moved, 203)
+        assert page["file"] == "example.com-docs-start.md"
+        assert frontmatter(tmp_path / page["file"])["final_url"] == moved
+
+    def test_without_chrome_the_static_content_is_kept_with_render_unavailable(
+        self, fake_fetcher, tmp_path
+    ):
+        fake_fetcher.site(ROOT, {"/docs/intro": LOADING})
+
+        run(fake_fetcher, tmp_path, render=AUTO)
+
+        page = pages(tmp_path)[0]
+        assert page["outcome"] == "harvested"
+        assert page["diagnostics"] == [
+            {
+                "code": "render_unavailable",
+                "detail": "no Chrome found; loading indicator"
+                ' <span role="status" aria-busy="true">',
+            }
+        ]
+        assert "Plans for teams." in body(tmp_path)
+
+    def test_without_chrome_an_empty_static_page_fails(self, fake_fetcher, tmp_path):
+        fake_fetcher.site(ROOT, {"/docs/intro": SHELL})
+
+        run(fake_fetcher, tmp_path, render=AUTO)
+
+        page = pages(tmp_path)[0]
+        assert page["outcome"] == "failed"
+        assert [each["code"] for each in page["diagnostics"]] == [
+            "render_unavailable",
+            "no_content",
+        ]
+        assert markdown_files(tmp_path) == []
+
+    def test_a_chrome_that_cannot_start_keeps_the_static_content(
+        self, fake_fetcher, fake_renderer, tmp_path
+    ):
+        fake_fetcher.site(ROOT, {"/docs/intro": LOADING})
+        fake_renderer.fail(URL, Code.RENDER_UNAVAILABLE, "Chrome could not start: gone")
+
+        run(fake_fetcher, tmp_path, renderer=fake_renderer, render=AUTO)
+
+        page = pages(tmp_path)[0]
+        assert page["outcome"] == "harvested"
+        assert page["diagnostics"][0]["detail"] == (
+            "Chrome could not start: gone; loading indicator"
+            ' <span role="status" aria-busy="true">'
+        )
+
+    def test_a_failed_render_fails_the_page_as_a_fetch_would(
+        self, fake_fetcher, fake_renderer, tmp_path
+    ):
+        fake_fetcher.site(ROOT, {"/docs/intro": SHELL})
+        fake_renderer.fail(URL, Code.DNS_ERROR, "net::ERR_NAME_NOT_RESOLVED at x")
+
+        run(fake_fetcher, tmp_path, renderer=fake_renderer, render=AUTO)
+
+        page = pages(tmp_path)[0]
+        assert (page["outcome"], page["final_url"], page["http_status"]) == (
+            "failed",
+            None,
+            None,
+        )
+        assert page["file"] is None
+        assert page["diagnostics"] == [
+            {"code": "dns_error", "detail": "net::ERR_NAME_NOT_RESOLVED at x"}
+        ]
+
+    def test_an_error_status_in_the_render_fails_the_page(
+        self, fake_fetcher, fake_renderer, tmp_path
+    ):
+        fake_fetcher.site(ROOT, {"/docs/intro": SHELL})
+        fake_renderer.renders(URL, "", status=404, headers={})
+
+        run(fake_fetcher, tmp_path, renderer=fake_renderer, render=AUTO)
+
+        page = pages(tmp_path)[0]
+        assert (page["outcome"], page["http_status"]) == ("failed", 404)
+        assert [each["code"] for each in page["diagnostics"]] == ["http_error"]
+
+    def test_a_challenge_in_the_render_fails_the_page(
+        self, fake_fetcher, fake_renderer, tmp_path
+    ):
+        fake_fetcher.site(ROOT, {"/docs/intro": SHELL})
+        fake_renderer.renders(
+            URL, "<p>Checking</p>", status=403, headers={"cf-mitigated": "challenge"}
+        )
+
+        run(fake_fetcher, tmp_path, renderer=fake_renderer, render=AUTO)
+
+        assert [each["code"] for each in pages(tmp_path)[0]["diagnostics"]] == [
+            "challenge"
+        ]
+
+    def test_a_render_without_content_fails_the_page(
+        self, fake_fetcher, fake_renderer, tmp_path
+    ):
+        fake_fetcher.site(ROOT, {"/docs/intro": LOADING})
+        fake_renderer.renders(URL, EMPTY)
+
+        run(fake_fetcher, tmp_path, renderer=fake_renderer, render=AUTO)
+
+        page = pages(tmp_path)[0]
+        assert page["outcome"] == "failed"
+        assert [each["code"] for each in page["diagnostics"]] == [
+            "rendered",
+            "no_content",
+        ]
+        assert markdown_files(tmp_path) == []
+
+    def test_a_text_page_is_never_rendered_even_with_always(
+        self, fake_fetcher, fake_renderer, tmp_path
+    ):
+        fake_fetcher.respond(text_response(URL, b"# Docs\n"))
+
+        run(fake_fetcher, tmp_path, renderer=fake_renderer, render=RenderMode.ALWAYS)
+
+        assert fake_renderer.calls == []
+        assert frontmatter(tmp_path / FILE)["extractor"] == "passthrough(text/plain)"
 
 
 class TestPoliteness:

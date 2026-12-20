@@ -84,6 +84,9 @@ diagnostics (code, outcome, meaning):
                                        when sent
   challenge                 failed     a WAF or anti-bot block, whatever the
                                        status; detail names the vendor
+  render_error              failed     Chrome did not load the page within
+                                       the time limit, or failed; detail says
+                                       how
   no_content                failed     no text could be extracted from the page
   robots_disallowed         skipped    the site's robots.txt forbids the page,
                                        or answered a 5xx status, which forbids
@@ -100,6 +103,17 @@ diagnostics (code, outcome, meaning):
                                        share of its words in the Markdown),
                                        and counts of h1-h6, li, img, tr and
                                        pre, page→Markdown ("li 123→22")
+  rendered                  harvested  the page was loaded in Chrome; detail
+                                       says why (the signals that fired, or
+                                       --render always) and what ended the
+                                       wait for the page to settle
+  render_unavailable        harvested  the page looked like it needs Chrome,
+                            or failed  and none could run; its static content
+                                       is kept, and it fails if that is empty
+A rendered page's content, final_url and http_status are the render's. A page
+that Chrome cannot load gets the code a plain fetch would (dns_error,
+http_error, challenge…), with Chrome's net::ERR_… text as detail; its final_url
+and http_status are empty unless Chrome got a response.
 A 429 or 503 whose Retry-After asks for a short wait is tried once more after
 it; if that fails too, the detail ends "; retried once after <N> s". A site
 whose robots.txt cannot be fetched, or answers with a challenge, fails each

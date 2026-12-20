@@ -42,6 +42,19 @@ class TestInterval:
         assert fake_clock.sleeps == [0.75]
         assert fake_fetcher.calls == [PAGE, OTHER_PAGE]
 
+    def test_a_turn_taken_for_another_request_waits_and_counts(
+        self, fake_fetcher, fake_clock
+    ):
+        fake_fetcher.site("https://example.com/", {"/a": "<p>A</p>", "/b": "<p>B</p>"})
+        fetcher = polite(fake_fetcher, fake_clock)
+
+        fetcher.fetch(PAGE)
+        fetcher.take_turn(PAGE)  # a render's navigation, made by the browser
+        fetcher.fetch(OTHER_PAGE)
+
+        assert fake_clock.sleeps == [1.0, 1.0]
+        assert fake_fetcher.calls == [PAGE, OTHER_PAGE]
+
     def test_a_request_after_the_interval_does_not_wait(self, fake_fetcher, fake_clock):
         fake_fetcher.site("https://example.com/", {"/a": "<p>A</p>", "/b": "<p>B</p>"})
         fetcher = polite(fake_fetcher, fake_clock)

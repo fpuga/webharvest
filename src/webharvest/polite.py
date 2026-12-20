@@ -95,6 +95,16 @@ class PoliteFetcher:
             raise FetchError(error.diagnostic.after_retry(waited)) from error
         return replace(retried, retried_after=waited)
 
+    def take_turn(self, url: str) -> None:
+        """Wait for ``url``'s host's turn and count it, for a request made elsewhere.
+
+        A render's navigation is made by the browser, not by this fetcher, but
+        it is a request to the host like any other (ticket 20).
+        """
+        host = _host(url)
+        self._wait_turn(host)
+        self._last_start[host] = self._monotonic()
+
     def _fetch_in_turn(self, url: str, host: str) -> Response:
         self._wait_turn(host)
         return self._start(url, host)

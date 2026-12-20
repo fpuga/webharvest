@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 from pytest_httpserver import HTTPServer
 
+from tests.helpers import SCRIPTED_PAGE
 from webharvest import cli
 from webharvest.diagnostics import Code
 from webharvest.exit_code import ExitCode
@@ -23,8 +24,15 @@ PAGE = "<html><body><main><h1>Intro</h1><p>Hello.</p></main></body></html>"
 
 @pytest.fixture(autouse=True)
 def env(monkeypatch):
+    """No WEBHARVEST_* variable, but WEBHARVEST_RENDER=never.
+
+    The short pages of these tests would fire an escalation signal and start
+    Chrome; the render's tests set the variable or pass --render.
+    """
     monkeypatch.delenv("WEBHARVEST_LOG_LEVEL", raising=False)
     monkeypatch.delenv("WEBHARVEST_DOWNLOAD_IMAGES", raising=False)
+    monkeypatch.delenv("WEBHARVEST_CHROME", raising=False)
+    monkeypatch.setenv("WEBHARVEST_RENDER", "never")
 
 
 @pytest.fixture(autouse=True)
@@ -344,6 +352,77 @@ class TestDownloadImages:
         assert illustrated.log == []
 
 
+@pytest.fixture
+def spa(httpserver: HTTPServer) -> HTTPServer:
+    """A local site whose page at ``/app`` writes its content with JavaScript."""
+    httpserver.expect_request("/app").respond_with_data(
+        SCRIPTED_PAGE, content_type="text/html; charset=utf-8"
+    )
+    return httpserver
+
+
+@pytest.fixture
+def no_chrome(monkeypatch, tmp_path_factory) -> None:
+    """A PATH without Chrome, on a system without a macOS app for it."""
+    monkeypatch.setenv("PATH", str(tmp_path_factory.mktemp("empty-path")))
+    monkeypatch.setattr("webharvest.chrome.CHROME_APPS", ())
+
+
+class TestRender:
+    @pytest.mark.usefixtures("no_chrome")
+    def test_always_without_chrome_exits_before_any_request(
+        self, spa, tmp_path, capsys
+    ):
+        options = ("--render", "always")
+
+        assert page(tmp_path, spa.url_for("/app"), options=options) == ExitCode.ANOMALY
+
+        assert capsys.readouterr().err == (
+            "webharvest: error: --render always needs Chrome or Chromium, and none"
+            " was found; set WEBHARVEST_CHROME to its path\n"
+        )
+        assert spa.log == []
+
+    @pytest.mark.usefixtures("no_chrome")
+    def test_auto_without_chrome_keeps_the_static_page(
+        self, spa, tmp_path, monkeypatch
+    ):
+        monkeypatch.setenv("WEBHARVEST_RENDER", "auto")
+
+        assert page(tmp_path, spa.url_for("/app")) == ExitCode.BUSINESS_ERROR
+
+        codes = [each["code"] for each in manifest(tmp_path)["pages"][0]["diagnostics"]]
+        assert codes == ["render_unavailable", "no_content"]
+
+    def test_a_chrome_path_that_is_not_a_file_is_a_configuration_error(
+        self, spa, tmp_path, monkeypatch, capsys
+    ):
+        monkeypatch.setenv("WEBHARVEST_RENDER", "auto")
+        monkeypatch.setenv("WEBHARVEST_CHROME", str(tmp_path / "chrome"))
+
+        assert page(tmp_path, spa.url_for("/app")) == ExitCode.ANOMALY
+
+        assert capsys.readouterr().err == (
+            f"webharvest: error: invalid WEBHARVEST_CHROME '{tmp_path / 'chrome'}':"
+            " not a file\n"
+        )
+        assert spa.log == []
+
+    def test_never_does_not_check_the_chrome_path(self, site, tmp_path, monkeypatch):
+        monkeypatch.setenv("WEBHARVEST_CHROME", str(tmp_path / "chrome"))
+
+        assert page(tmp_path, site.url_for("/intro")) == ExitCode.SUCCESS
+
+    def test_an_invalid_env_var_is_a_configuration_error(
+        self, spa, tmp_path, monkeypatch, capsys
+    ):
+        monkeypatch.setenv("WEBHARVEST_RENDER", "sometimes")
+
+        assert page(tmp_path, spa.url_for("/app")) == ExitCode.ANOMALY
+
+        assert "invalid WEBHARVEST_RENDER 'sometimes'" in capsys.readouterr().err
+
+
 # The line cap of each command's --help at 80 columns; the rule that governs it
 # is in docs/contributors/cli.md ("Help is the manual").
 HELP_MAX_LINES = {(): 30, ("page",): 60}
@@ -383,6 +462,10 @@ class TestHelp:
         assert "WEBHARVEST_DOWNLOAD_IMAGES" in out
         assert "default: off" in out
         assert "at info show each wait between requests" in " ".join(out.split())
+        assert "--render MODE" in out
+        assert "WEBHARVEST_RENDER" in out
+        assert "default: auto" in out
+        assert "WEBHARVEST_CHROME" in out
 
     @pytest.mark.parametrize("command", list(HELP_MAX_LINES))
     def test_documents_every_exit_code(self, capsys, command):
@@ -419,8 +502,15 @@ class TestHelp:
             "unsupported_content_type",
             "image_download_failed",
             "suspected_loss",
+            "render_error",
+            "render_unavailable",
+            "rendered",
         ):
             assert f"  {code}  " in diagnostics, code
+
+    def test_diagnostics_says_a_render_replaces_the_static_page(self, capsys):
+        diagnostics = " ".join(_topic(capsys, "diagnostics").split())
+        assert "final_url and http_status are the render's" in diagnostics
 
     def test_diagnostics_documents_the_checks_of_a_suspected_loss(self, capsys):
         diagnostics = " ".join(_topic(capsys, "diagnostics").split())

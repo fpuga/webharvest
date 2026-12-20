@@ -7,25 +7,32 @@ This document describes only what exists in `src/webharvest/`. `./scripts/lint.s
 ## The seam
 
 ```python
-harvest(request: HarvestRequest, *, fetcher: Fetcher, renderer: None, clock: Clock) -> Manifest
+harvest(request: HarvestRequest, *, fetcher: Fetcher, renderer: Renderer | None, clock: Clock) -> Manifest
 ```
 
-- `cli.py` turns flags and environment variables into a `HarvestRequest(urls, out_dir, download_images)`. The request validates itself on construction and raises `InvalidRequestError` before any I/O.
-- `cli.py` builds the `HttpxFetcher` and the `Clock` (`time.sleep` and `time.monotonic`), calls `harvest` and prints `summary(manifest, manifest_path(out_dir))`. It returns `exit_code_for(manifest.records)`.
+- `cli.py` turns flags and environment variables into a `HarvestRequest(urls, out_dir, download_images, render)`. The request validates itself on construction and raises `InvalidRequestError` before any I/O.
+- `cli.py` builds the `HttpxFetcher`, the `ChromeRenderer` and the `Clock` (`time.sleep` and `time.monotonic`), calls `harvest` and prints `summary(manifest, manifest_path(out_dir))`. It returns `exit_code_for(manifest.records)`.
+- `renderer` is `None` when no Chrome is found or with `--render never`; `cli.py` finds Chrome (`chrome.find_chrome`, or `WEBHARVEST_CHROME`, checked only when the mode may render) and exits before any I/O when `--render always` has none. `ChromeRenderer` starts Chrome only at the first render, so a harvest that renders nothing never starts it.
 - `harvest` writes the output directory itself, through `OutputDir`. It writes `manifest.json` before the first fetch and again after each page, so an interrupted run keeps what was done. It returns the same `Manifest(records, run)` it wrote last.
 - `harvest` wraps the `fetcher` in one `PoliteFetcher` on that `clock` and builds `Robots` over it: every request of the harvest, `robots.txt` and images included, goes through the `PoliteFetcher`.
-- `renderer` is typed `None` until the render slice ([ticket 29](../../.scratch/harvester-v2/issues/29-render-escalation.md)).
 
 ## Per page
 
-`Frontier` (the requested URLs, each once) → `Robots.allows` → `PoliteFetcher.fetch` → `gate` → `OutputDir.page_files` → `decode` → by media type:
+`Frontier` (the requested URLs, each once) → `Robots.allows` → `PoliteFetcher.fetch` → `gate` → `decode` → by media type:
 
-- a text page (`media_type.is_text_page`) → `passthrough` → `PageFiles.write`: no `Dom`, no image and no render;
-- anything else the gate let through, which is HTML, typed or not → `parse` → `DEFAULT_EXTRACTOR.extract` → `PageFiles.write`.
+- a text page (`media_type.is_text_page`) → `OutputDir.page_files` → `passthrough` → `PageFiles.write`: no `Dom`, no image and no render, whatever `--render` says;
+- anything else the gate let through, which is HTML, typed or not → `parse` → the render, when it is due → `OutputDir.page_files` → `DEFAULT_EXTRACTOR.extract` → `PageFiles.write`.
+
+The render of an HTML page, in `harvest`, with the steps of `escalation.py`:
+
+- It is due with `--render always`, or under `auto` when `escalation_signals` fire on the static `Dom`, read before anything changes it (`render_reason`). With `never` it is not.
+- The render's navigation waits for the host's turn (`PoliteFetcher.take_turn`), and `render_page` has `renderer.render` load the requested URL. Its result becomes a `Response` (`Rendered.as_response`) that goes through the gate like a static one, then `parse`; the page's record, slug and frontmatter take its final URL and status, and `rendered` comes first among its diagnostics.
+- A render that gives no page to extract raises `UnusableRenderError`: without a renderer or when Chrome cannot start (`render_unavailable`), on a `RenderError`, or when the gate refuses the rendered response.
+- With `render_unavailable` the static `Dom` is extracted, with `UnusableRenderError.static_kept` before the extraction's diagnostics, whatever `--render` says. Any other failure fails the page with its diagnostic, its record describing the rendered response when the gate refused it, else no response; a rendered `Dom` without content fails it with `rendered` then `no_content`.
 
 The rest of the flow:
 
-- `harvest` builds `OutputDir` with its `PoliteFetcher` as the `downloader` when the request asks to download images, and with none otherwise. `page_files` takes the slug of the final URL before the extraction, because the page's images are saved while it is extracted and share the slug with its Markdown file. It builds the page's `DirectoryImageSink` with that `downloader`.
+- `harvest` builds `OutputDir` with its `PoliteFetcher` as the `downloader` when the request asks to download images, and with none otherwise. `page_files` takes the slug of the final URL, the render's after one, before the extraction, because the page's images are saved while it is extracted and share the slug with its Markdown file. It builds the page's `DirectoryImageSink` with that `downloader`.
 - A URL its site's `robots.txt` disallows ends as `skipped`, unfetched. How requests are spaced, retried and checked against `robots.txt` is in the docstrings of `polite.py` and `robots.py`.
 - A `FetchError` ends the page as `failed`, with its diagnostic.
 - A gate diagnostic ends it as `skipped` (`unsupported_content_type`) or `failed` (any other). The gate lets HTML and text pages through, and skips a text-typed body that is binary.
@@ -39,11 +46,12 @@ The rest of the flow:
 
 ## Ports
 
-| Port                       | Interface                                                         | Adapters                                                                              |
-| -------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `Fetcher` (`fetch.py`)     | `fetch(url) -> Response`; raises `FetchError` without a response  | `HttpxFetcher`; `PoliteFetcher`, over another `Fetcher`; `FakeFetcher` (tests)        |
-| `ImageSink` (`images.py`)  | `localise(src, index) -> str`, total; raises `ImageDownloadError` | `DirectoryImageSink`; `FakeImageSink` (tests); bench `KeepSources`                    |
-| `Converter` (`convert.py`) | `convert(html) -> str` and `label`; raises `ConversionError`      | `Markdownify`; `FakeConverter` (tests); bench `SubprocessConverter` (`HTMD`), `Xberg` |
+| Port                       | Interface                                                         | Adapters                                                                                                                                  |
+| -------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `Fetcher` (`fetch.py`)     | `fetch(url) -> Response`; raises `FetchError` without a response  | `HttpxFetcher`; `PoliteFetcher`, over another `Fetcher`; `FakeFetcher` (tests)                                                            |
+| `ImageSink` (`images.py`)  | `localise(src, index) -> str`, total; raises `ImageDownloadError` | `DirectoryImageSink`; `FakeImageSink` (tests); bench `KeepSources`                                                                        |
+| `Converter` (`convert.py`) | `convert(html) -> str` and `label`; raises `ConversionError`      | `Markdownify`; `FakeConverter` (tests); bench `SubprocessConverter` (`HTMD`), `Xberg`                                                     |
+| `Renderer` (`render.py`)   | `render(url) -> Rendered`; raises `RenderError` without a page    | `ChromeRenderer` (`chrome.py`, Playwright, [ADR 0002](../adr/0002-headless-runtime.md)); `FakeRenderer` (tests); bench `SnapshotRenderer` |
 
 Which I/O gets a port, and who builds each adapter, is in [Python code guidelines](python-code-guidelines.md#architecture--layering). A change that would need a second kind of output, such as stdout, an archive or an in-memory directory for the bench, is the trigger to make `OutputDir` a port that `cli.py` builds and passes in (decided in [ticket 37](../../.scratch/harvester-v2/issues/37-code-docs-coherence.md)).
 
@@ -60,6 +68,9 @@ Which I/O gets a port, and who builds each adapter, is in [Python code guideline
 | `fetch.py`        | The `Fetcher` port and its HTTP adapter: one GET, its response, or why there was none. |
 | `polite.py`       | Requests to one host spaced out, and one retry after a short `Retry-After`.            |
 | `robots.py`       | Whether a site's `robots.txt` lets webharvest fetch a URL, and its `Crawl-delay`.      |
+| `render.py`       | The `Renderer` port, a page's DOM after its JavaScript ran, and `--render`'s modes.    |
+| `chrome.py`       | The `Renderer` adapter over the local Chrome; the only module that imports Playwright. |
+| `escalation.py`   | Whether an HTML page is rendered, and the page its render gives, gated.                |
 | `media_type.py`   | Which kind of page a media type is.                                                    |
 | `gate.py`         | Whether a response holds a page to harvest.                                            |
 | `decode.py`       | Bytes to text, as a browser would decode them.                                         |
