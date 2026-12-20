@@ -344,38 +344,38 @@ Wall time per page in seconds, with 8 extractions in parallel; pre-pass included
 
 | Config | Median | p90 (nearest rank) | Max |
 |---|---|---|---|
-| `harvest_web@static` | 0.32 | 0.51 | 0.75 |
-| `trafilatura-2.3.1@static` | 0.35 | 0.51 | 0.62 |
-| `trafilatura@static` | 0.07 | 0.27 | 0.32 |
-| `trafilatura-recall@static` | 0.04 | 0.15 | 0.24 |
-| `defuddle@static` | 1.17 | 1.40 | 1.54 |
-| `readability-turndown@static` | 1.25 | 1.58 | 2.04 |
-| `readability-lxml-xberg@static` | 0.03 | 0.10 | 0.35 |
-| `scope-htmd@static` | 0.02 | 0.11 | 0.20 |
-| `mdream-minimal@static` | 0.06 | 0.09 | 0.11 |
-| `markitdown@static` | 0.04 | 0.12 | 0.19 |
-| `trafilatura+pp@static` | 0.07 | 0.41 | 0.49 |
-| `trafilatura-recall+pp@static` | 0.05 | 0.30 | 0.59 |
-| `defuddle+pp@static` | 1.10 | 1.39 | 1.72 |
-| `readability-turndown+pp@static` | 1.25 | 1.60 | 1.97 |
-| `readability-lxml-xberg+pp@static` | 0.05 | 0.25 | 0.55 |
-| `scope-htmd+pp@static` | 0.03 | 0.11 | 0.17 |
-| `mdream-minimal+pp@static` | 0.08 | 0.13 | 0.16 |
-| `markitdown+pp@static` | 0.05 | 0.15 | 0.22 |
-| `scope-htmd@rendered` | 0.05 | 0.14 | 0.14 |
-| `mdream-minimal@rendered` | 0.06 | 0.08 | 0.08 |
-| `defuddle@rendered` | 1.17 | 1.40 | 1.40 |
-| `scope-htmd+pp@rendered` | 0.05 | 0.06 | 0.06 |
-| `mdream-minimal+pp@rendered` | 0.09 | 0.12 | 0.12 |
-| `defuddle+pp@rendered` | 1.27 | 1.45 | 1.45 |
-| `scope-htmd+meta+pp@static` | 0.07 | 0.44 | 0.47 |
-| `scope-markdownify+pp@static` | 0.04 | 0.34 | 0.37 |
-| `scope-xberg+pp@static` | 0.04 | 0.24 | 0.28 |
-| `scope-markdownify+pp@rendered` | 0.05 | 0.11 | 0.11 |
-| `scope-xberg+pp@rendered` | 0.05 | 0.13 | 0.13 |
-| `scope-markdownify+meta+pp@static` | 0.04 | 0.28 | 0.34 |
-| `scope-markdownify-any-loss+pp@static` | 0.04 | 0.22 | 0.26 |
-| `scope-markdownify-any-loss+pp@rendered` | 0.04 | 0.14 | 0.14 |
+| `harvest_web@static` | 0.29 | 0.46 | 0.66 |
+| `trafilatura-2.3.1@static` | 0.29 | 0.51 | 0.66 |
+| `trafilatura@static` | 0.05 | 0.18 | 0.33 |
+| `trafilatura-recall@static` | 0.04 | 0.15 | 0.25 |
+| `defuddle@static` | 1.10 | 1.27 | 1.58 |
+| `readability-turndown@static` | 1.26 | 1.56 | 1.90 |
+| `readability-lxml-xberg@static` | 0.03 | 0.14 | 0.44 |
+| `scope-htmd@static` | 0.02 | 0.06 | 0.17 |
+| `mdream-minimal@static` | 0.06 | 0.08 | 0.19 |
+| `markitdown@static` | 0.03 | 0.11 | 0.17 |
+| `trafilatura+pp@static` | 0.07 | 0.39 | 0.92 |
+| `trafilatura-recall+pp@static` | 0.07 | 0.29 | 0.69 |
+| `defuddle+pp@static` | 1.12 | 1.41 | 1.87 |
+| `readability-turndown+pp@static` | 1.23 | 1.62 | 2.12 |
+| `readability-lxml-xberg+pp@static` | 0.05 | 0.28 | 0.37 |
+| `scope-htmd+pp@static` | 0.03 | 0.11 | 0.25 |
+| `mdream-minimal+pp@static` | 0.07 | 0.15 | 0.16 |
+| `markitdown+pp@static` | 0.05 | 0.14 | 0.20 |
+| `scope-htmd@rendered` | 0.05 | 0.09 | 0.09 |
+| `mdream-minimal@rendered` | 0.07 | 0.09 | 0.09 |
+| `defuddle@rendered` | 1.22 | 1.43 | 1.43 |
+| `scope-htmd+pp@rendered` | 0.04 | 0.06 | 0.06 |
+| `mdream-minimal+pp@rendered` | 0.11 | 0.13 | 0.13 |
+| `defuddle+pp@rendered` | 1.35 | 1.74 | 1.74 |
+| `scope-htmd+meta+pp@static` | 0.08 | 0.43 | 0.49 |
+| `scope-markdownify+pp@static` | 0.05 | 0.21 | 0.30 |
+| `scope-xberg+pp@static` | 0.04 | 0.19 | 0.31 |
+| `scope-markdownify+pp@rendered` | 0.06 | 0.11 | 0.11 |
+| `scope-xberg+pp@rendered` | 0.04 | 0.12 | 0.12 |
+| `scope-markdownify+meta+pp@static` | 0.04 | 0.23 | 0.36 |
+| `scope-markdownify-any-loss+pp@static` | 0.03 | 0.23 | 0.28 |
+| `scope-markdownify-any-loss+pp@rendered` | 0.06 | 0.14 | 0.14 |
 
 ## Ceiling (live, not verified)
 

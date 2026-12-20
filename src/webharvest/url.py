@@ -1,13 +1,18 @@
-"""URL resolution as RFC 3986 (§5.2) and browsers do it.
+"""URL resolution as RFC 3986 (§5.2) and browsers do it, and inside a capture.
 
 ``urllib.parse.urljoin`` and httpx's ``URL.join`` both drop empty path
-segments, which breaks a Wayback path, ``/web/<time>id_/https://host/page``:
-the URL it embeds loses the ``//`` after its scheme. ``CaptureUrl`` is the
-shape of such a capture's URL.
+segments, which RFC 3986 keeps.
+
+A page served from the Wayback Machine, ``/web/<time>id_/https://host/page``,
+is the exception (ticket 32): a URL without a host in it resolves against the
+archived URL and stays in the archive, as the Wayback Machine's own replay
+writes its links. A browser would send a root-relative one to
+``https://web.archive.org/<path>``, which serves nothing. ``CaptureUrl`` is
+the shape of a capture's URL, for this module and for ``webharvest.wayback``.
 """
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from urllib.parse import urlsplit
 
 
@@ -64,13 +69,16 @@ class _Components:
 def resolve(base: str, url: str) -> str:
     """``url`` resolved against the absolute URL ``base``.
 
-    It keeps empty path segments, so a Wayback path keeps the URL it embeds,
-    and an empty query or fragment (``?``, ``#``). An absolute ``url`` is kept
-    as it is. Raises ``ValueError`` for a URL that ``urlsplit`` cannot parse.
+    It keeps empty path segments and an empty query or fragment (``?``,
+    ``#``). An absolute ``url`` is kept as it is. Inside a capture, a ``url``
+    without a host resolves against the archived URL, at the same moment and
+    flag. Raises ``ValueError`` for a URL that ``urlsplit`` cannot parse.
     """
     ref = _split(url)
     if ref.scheme:
         return url
+    if not ref.netloc and (capture := CaptureUrl.parse(base)):
+        return str(replace(capture, archived=resolve(capture.archived, url)))
     base_parts = _split(base)
     if ref.netloc:
         netloc, path, query = ref.netloc, _remove_dots(ref.path), ref.query

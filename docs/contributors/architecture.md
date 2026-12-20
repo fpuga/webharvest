@@ -10,11 +10,12 @@ This document describes only what exists in `src/webharvest/`. `./scripts/lint.s
 harvest(request: HarvestRequest, *, fetcher: Fetcher, renderer: Renderer | None, clock: Clock) -> Manifest
 ```
 
-- `cli.py` turns flags and environment variables into a `HarvestRequest(urls, out_dir, download_images, render)`. The request validates itself on construction and raises `InvalidRequestError` before any I/O.
+- `cli.py` turns flags and environment variables into a `HarvestRequest(urls, out_dir, download_images, render, wayback)`. The request validates itself on construction and raises `InvalidRequestError` before any I/O.
 - `cli.py` builds the `HttpxFetcher`, the `ChromeRenderer` and the `Clock` (`time.sleep` and `time.monotonic`), calls `harvest` and prints `summary(manifest, manifest_path(out_dir))`. It returns `exit_code_for(manifest.records)`.
 - `renderer` is `None` when no Chrome is found or with `--render never`; `cli.py` finds Chrome (`chrome.find_chrome`, or `WEBHARVEST_CHROME`, checked only when the mode may render) and exits before any I/O when `--render always` has none. `ChromeRenderer` starts Chrome only at the first render, so a harvest that renders nothing never starts it.
 - `harvest` writes the output directory itself, through `OutputDir`. It writes `manifest.json` before the first fetch and again after each page, so an interrupted run keeps what was done. It returns the same `Manifest(records, run)` it wrote last.
-- `harvest` wraps the `fetcher` in one `PoliteFetcher` on that `clock` and builds `Robots` over it: every request of the harvest, `robots.txt` and images included, goes through the `PoliteFetcher`.
+- `harvest` wraps the `fetcher` in one `PoliteFetcher` on that `clock` and builds `Robots` over it: every request of the harvest, `robots.txt` and images included, goes through the `PoliteFetcher`, except those to the Wayback Machine.
+- With `HarvestRequest.wayback`, `harvest` also builds `Wayback.politely(fetcher, clock)`: a second `PoliteFetcher` over the same `fetcher`, in which every `*.archive.org` host shares one turn (`turn_of`), for the lookups, the captures and the images of a capture.
 
 ## Per page
 
@@ -32,13 +33,19 @@ The render of an HTML page, in `harvest`, with the steps of `escalation.py`:
 
 The rest of the flow:
 
-- `harvest` builds `OutputDir` with its `PoliteFetcher` as the `downloader` when the request asks to download images, and with none otherwise. `page_files` takes the slug of the final URL, the render's after one, before the extraction, because the page's images are saved while it is extracted and share the slug with its Markdown file. It builds the page's `DirectoryImageSink` with that `downloader`.
+- `harvest` builds `OutputDir` with `download_images` from the request, and names a `downloader` for each page: its `PoliteFetcher`. `page_files` takes the slug of the final URL, the render's after one, before the extraction, because the page's images are saved while it is extracted and share the slug with its Markdown file. It builds the page's `DirectoryImageSink` with that `downloader` when the directory downloads images, and with none otherwise.
 - A URL its site's `robots.txt` disallows ends as `skipped`, unfetched. How requests are spaced, retried and checked against `robots.txt` is in the docstrings of `polite.py` and `robots.py`.
 - A `FetchError` ends the page as `failed`, with its diagnostic.
 - A gate diagnostic ends it as `skipped` (`unsupported_content_type`) or `failed` (any other). The gate lets HTML and text pages through, and skips a text-typed body that is binary.
 - `decode` picks its rule by media type: a text page has no `<meta>` prescan.
 - `PageFiles.write` writes the Markdown as it is given: `DEFAULT_EXTRACTOR`'s post-processing step `trim_whitespace` removes the whitespace the converter leaves around an HTML page's Markdown, and `passthrough` ends a text page with one newline.
 - An extraction with `no_content` ends it as `failed`: `PageFiles.discard` removes the images saved for it and frees its slug. Every other extraction is `harvested` and written.
+
+The Wayback Machine, with `HarvestRequest.wayback`, once the page's record is done:
+
+- It is asked for a page whose record is `failed`, or skipped with `robots_disallowed`: `Wayback.capture` looks up the page's latest capture, fetches its `id_` form and gates it, or raises `WaybackUnavailableError`, whose detail starts with the step and the code that failed.
+- A capture is extracted as a static page is, by media type, and never rendered. Its `Dom.base_url` is the capture's URL, so `url.resolve` keeps every URL without a host inside the archive. Its files take the slug of the live record's final URL, or of the requested URL without one, and its `downloader` is the `Wayback`'s fetcher, so that its images take archive.org's turn.
+- The record keeps describing the live site (final URL, status, diagnostics), then gets `wayback` and the capture's extraction's diagnostics, and the frontmatter `wayback_url` and `captured_at`. Without a capture, or with one without content, the page fails with `wayback_unavailable` after its own diagnostics.
 
 ## The extraction pipeline
 
@@ -76,7 +83,7 @@ Which I/O gets a port, and who builds each adapter, is in [Python code guideline
 | `gate.py`         | Whether a response holds a page to harvest.                                            |
 | `decode.py`       | Bytes to text, as a browser would decode them.                                         |
 | `dom.py`          | The parsed page and its visible text; the only module that creates lxml parsers.       |
-| `url.py`          | URLs resolved as RFC 3986 and browsers do; a capture's URL.                            |
+| `url.py`          | URLs resolved as RFC 3986 and browsers do, and inside a capture; a capture's URL.      |
 | `passthrough.py`  | A text page kept as served: its own frontmatter fenced, its title.                     |
 | `extract.py`      | The [extraction pipeline](#the-extraction-pipeline) and its default.                   |
 | `prepass.py`      | The pre-pass steps: text-less markers as text, hidden content shown, URLs absolute.    |

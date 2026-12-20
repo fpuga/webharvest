@@ -27,6 +27,10 @@ class Frontmatter:
     metadata: Metadata
     extractor: str
     webharvest_version: str
+    wayback_url: str | None = None
+    """The capture a page from the Wayback Machine came from; ``None`` otherwise."""
+    captured_at: datetime | None = None
+    """When that capture was made."""
 
     def entries(self) -> tuple[tuple[str, object], ...]:
         """The fields as the file writes them: name and value, in the contract's order.
@@ -40,6 +44,8 @@ class Frontmatter:
             ("final_url", self.page.final_url),
             ("http_status", self.page.http_status),
             ("fetched_at", timestamp(self.fetched_at)),
+            ("wayback_url", self.wayback_url),
+            ("captured_at", timestamp(self.captured_at) if self.captured_at else None),
             ("title", metadata["title"]),
             ("author", metadata["author"]),
             ("date_published", metadata["date_published"]),

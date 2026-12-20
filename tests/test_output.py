@@ -13,7 +13,7 @@ from webharvest.frontmatter import Frontmatter
 from webharvest.images import ImageDownloadError
 from webharvest.manifest import Manifest, Origin, Outcome, PageRecord, RunInfo
 from webharvest.metadata import Metadata
-from webharvest.output import DirectoryImageSink, OutputDir, OutputDirError
+from webharvest.output import DirectoryImageSink, OutputDir, OutputDirError, PageFiles
 
 
 pytestmark = pytest.mark.integration
@@ -43,13 +43,22 @@ PNG = b"\x89PNG\r\n\x1a\n"
 PNG_BASE64 = "iVBORw0KGgo="
 
 
+NO_FETCHES = FakeFetcher()
+"""The downloader of a page whose directory keeps web images as links."""
+
+
 def output_dir(path: Path) -> OutputDir:
     """An ``OutputDir`` that keeps web images as links: it never fetches."""
-    return OutputDir(path, downloader=None)
+    return OutputDir(path, download_images=False)
+
+
+def page_files(out: OutputDir, url: str = URL) -> PageFiles:
+    """The files of a page whose directory keeps web images as links."""
+    return out.page_files(url, downloader=NO_FETCHES)
 
 
 def written(path: Path, frontmatter: Frontmatter, markdown: str = "# Post") -> str:
-    name = output_dir(path).page_files(URL).write(frontmatter, markdown)
+    name = page_files(output_dir(path)).write(frontmatter, markdown)
     return (path / name).read_text(encoding="utf-8")
 
 
@@ -59,18 +68,18 @@ def image_response(url: str, body: bytes = PNG, media_type: str = "image/png"):
 
 class TestPageFiles:
     def test_the_page_is_named_by_the_slug_of_its_url(self, tmp_path):
-        assert output_dir(tmp_path).page_files(URL).write(FRONTMATTER, "# Post") == (
+        assert page_files(output_dir(tmp_path)).write(FRONTMATTER, "# Post") == (
             "example.com-post.md"
         )
 
     def test_a_slug_taken_in_the_harvest_gets_a_number(self, tmp_path):
         out = output_dir(tmp_path)
-        first, second = out.page_files(URL), out.page_files(URL.upper())
+        first, second = page_files(out), page_files(out, URL.upper())
 
         assert (first.slug, second.slug) == ("example.com-post", "example.com-post-2")
 
     def test_the_images_folder_shares_the_slug(self, tmp_path):
-        files = output_dir(tmp_path).page_files(URL)
+        files = page_files(output_dir(tmp_path))
 
         assert files.images.localise(f"data:image/png;base64,{PNG_BASE64}", 1) == (
             "example.com-post.images/01-image.png"
@@ -78,19 +87,19 @@ class TestPageFiles:
 
     def test_discarding_removes_the_saved_images_and_frees_the_slug(self, tmp_path):
         out = output_dir(tmp_path)
-        files = out.page_files(URL)
+        files = page_files(out)
         files.images.localise(f"data:image/png;base64,{PNG_BASE64}", 1)
 
         files.discard()
 
         assert list(tmp_path.iterdir()) == []
-        assert out.page_files(URL).slug == "example.com-post"
+        assert page_files(out).slug == "example.com-post"
 
     def test_discarding_keeps_the_files_this_harvest_did_not_write(self, tmp_path):
         earlier = tmp_path / "example.com-post.images" / "07-earlier.png"
         earlier.parent.mkdir()
         earlier.write_bytes(PNG)
-        files = output_dir(tmp_path).page_files(URL)
+        files = page_files(output_dir(tmp_path))
         files.images.localise(f"data:image/png;base64,{PNG_BASE64}", 1)
 
         files.discard()
@@ -101,12 +110,39 @@ class TestPageFiles:
         self, tmp_path, fake_fetcher
     ):
         fake_fetcher.respond(image_response("https://example.com/i/a.png"))
-        files = OutputDir(tmp_path, downloader=fake_fetcher).page_files(URL)
+        out = OutputDir(tmp_path, download_images=True)
+        files = out.page_files(URL, downloader=fake_fetcher)
 
         local = files.images.localise("https://example.com/i/a.png", 1)
 
         assert local == "example.com-post.images/01-a.png"
         assert fake_fetcher.calls == ["https://example.com/i/a.png"]
+
+    def test_each_page_downloads_through_the_downloader_it_names(
+        self, tmp_path, fake_fetcher
+    ):
+        other = FakeFetcher()
+        fake_fetcher.respond(image_response("https://example.com/i/a.png"))
+        other.respond(image_response("https://example.com/i/b.png"))
+        out = OutputDir(tmp_path, download_images=True)
+
+        first = out.page_files(URL, downloader=fake_fetcher)
+        second = out.page_files(f"{URL}/2", downloader=other)
+        first.images.localise("https://example.com/i/a.png", 1)
+        second.images.localise("https://example.com/i/b.png", 1)
+
+        assert fake_fetcher.calls == ["https://example.com/i/a.png"]
+        assert other.calls == ["https://example.com/i/b.png"]
+
+    def test_a_directory_that_keeps_links_downloads_nothing(
+        self, tmp_path, fake_fetcher
+    ):
+        files = output_dir(tmp_path).page_files(URL, downloader=fake_fetcher)
+
+        local = files.images.localise("https://example.com/i/a.png", 1)
+
+        assert local == "https://example.com/i/a.png"
+        assert fake_fetcher.calls == []
 
 
 class TestWritePage:
@@ -121,7 +157,7 @@ class TestWritePage:
         out.path.chmod(0o500)
         try:
             with pytest.raises(OutputDirError, match="cannot write"):
-                out.page_files(URL).write(FRONTMATTER, "# Post")
+                page_files(out).write(FRONTMATTER, "# Post")
         finally:
             out.path.chmod(0o700)
 
@@ -138,7 +174,7 @@ class TestFiles:
     @pytest.mark.usefixtures("umask_022")
     def test_files_get_the_permissions_of_the_umask(self, tmp_path):
         out = output_dir(tmp_path)
-        name = out.page_files(URL).write(FRONTMATTER, "# Post")
+        name = page_files(out).write(FRONTMATTER, "# Post")
         out.write_manifest(Manifest((), RUN))
 
         modes = {

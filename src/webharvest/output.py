@@ -37,13 +37,13 @@ class OutputDirError(Exception):
 class OutputDir:
     """The directory a harvest fills. Created on construction.
 
-    ``downloader`` is the fetcher that downloads each page's web images, or
-    ``None`` to keep them as links.
+    ``download_images`` says whether each page's web images are downloaded,
+    through the fetcher that page names, or kept as links.
     """
 
-    def __init__(self, path: Path, *, downloader: Fetcher | None) -> None:
+    def __init__(self, path: Path, *, download_images: bool) -> None:
         self.path = path
-        self._downloader = downloader
+        self._download_images = download_images
         self._slugs: set[str] = set()
         try:
             path.mkdir(parents=True, exist_ok=True)
@@ -54,15 +54,17 @@ class OutputDir:
     def manifest_path(self) -> Path:
         return manifest_path(self.path)
 
-    def page_files(self, url: str) -> PageFiles:
-        """The files of the page whose content came from ``url``, its final URL.
+    def page_files(self, url: str, *, downloader: Fetcher) -> PageFiles:
+        """The files of the page named by ``url``, the URL its slug is taken from.
 
         Takes the slug of ``url``, unique in this harvest, so that the page's
-        images and its Markdown share it.
+        images and its Markdown share it. Its web images are downloaded through
+        ``downloader`` when the directory downloads images.
         """
         name = self._unique_slug(url)
         images = DirectoryImageSink(
-            self.path / f"{name}{IMAGES_SUFFIX}", downloader=self._downloader
+            self.path / f"{name}{IMAGES_SUFFIX}",
+            downloader=downloader if self._download_images else None,
         )
         return PageFiles(self, name, images)
 

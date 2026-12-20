@@ -81,18 +81,15 @@ class TestResolve:
         assert resolve(RFC_BASE, url) == resolved
 
     @pytest.mark.parametrize(
-        ("url", "resolved"),
+        ("base", "url", "resolved"),
         [
-            (
-                "images/a.png",
-                "https://web.archive.org/web/20220819115703id_/https://www.apexsql.com/images/a.png",
-            ),
-            ("../a.png", "https://web.archive.org/web/20220819115703id_/https://a.png"),
+            ("http://a/b//c/d", "g", "http://a/b//c/g"),
+            ("http://a/b//c/d", "../g", "http://a/b//g"),
         ],
     )
-    def test_keeps_empty_path_segments(self, url, resolved):
-        # A Wayback path embeds the archived URL; urllib's urljoin drops its "//".
-        assert resolve(WAYBACK, url) == resolved
+    def test_keeps_empty_path_segments(self, base, url, resolved):
+        # urllib's urljoin and httpx drop them.
+        assert resolve(base, url) == resolved
 
     @pytest.mark.parametrize(
         ("url", "resolved"),
@@ -111,3 +108,43 @@ class TestResolve:
 
     def test_an_absolute_url_is_kept_as_it_is(self):
         assert resolve(RFC_BASE, "https://x.org/a/../b") == "https://x.org/a/../b"
+
+
+class TestWaybackCapture:
+    """A relative URL in a page served from the Wayback Machine stays in the archive."""
+
+    @pytest.mark.parametrize(
+        ("url", "resolved"),
+        [
+            ("images/a.png", "https://www.apexsql.com/images/a.png"),
+            ("../a.png", "https://www.apexsql.com/a.png"),
+            ("/support/", "https://www.apexsql.com/support/"),
+            ("?tab=2", "https://www.apexsql.com/sql-tools-diff.aspx?tab=2"),
+            ("#features", "https://www.apexsql.com/sql-tools-diff.aspx#features"),
+        ],
+        ids=["relative", "dot segments", "root-relative", "query", "fragment"],
+    )
+    def test_resolves_against_the_archived_url_inside_the_capture(self, url, resolved):
+        prefix = "https://web.archive.org/web/20220819115703id_/"
+
+        assert resolve(WAYBACK, url) == prefix + resolved
+
+    @pytest.mark.parametrize(
+        "url",
+        ["https://www.apexsql.com/a.png", "//cdn.apexsql.com/a.png"],
+        ids=["absolute", "protocol-relative"],
+    )
+    def test_a_url_with_a_host_is_left_to_rfc_3986(self, url):
+        assert resolve(WAYBACK, url) == resolve("https://web.archive.org/", url)
+
+    def test_keeps_the_captures_moment_and_flag(self):
+        base = "https://web.archive.org/web/2024im_/http://example.com/a/b"
+
+        assert resolve(base, "/c") == (
+            "https://web.archive.org/web/2024im_/http://example.com/c"
+        )
+
+    def test_a_wayback_page_that_is_no_capture_resolves_as_any_page(self):
+        base = "https://web.archive.org/web/*/example.com"
+
+        assert resolve(base, "/about") == "https://web.archive.org/about"

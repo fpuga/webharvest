@@ -60,6 +60,22 @@ class TestYamlBlock:
             "---\n"
         )
 
+    def test_a_page_from_the_wayback_machine_says_which_capture_after_fetched_at(self):
+        capture = (
+            "https://web.archive.org/web/20240712145119id_/https://example.com/post"
+        )
+        frontmatter = dataclasses.replace(
+            FRONTMATTER,
+            wayback_url=capture,
+            captured_at=datetime(2024, 7, 12, 14, 51, 19, tzinfo=UTC),
+        )
+
+        names = [name for name, value in frontmatter.entries() if value is not None]
+
+        assert names[3:6] == ["fetched_at", "wayback_url", "captured_at"]
+        assert fields_of(frontmatter)["wayback_url"] == capture
+        assert fields_of(frontmatter)["captured_at"] == "2024-07-12T14:51:19Z"
+
     def test_every_metadata_field_found_is_written(self):
         metadata = {
             "title": 'Q&A: "quotes", #hash, café',
