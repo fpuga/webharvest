@@ -50,6 +50,10 @@ _Avoid_: fallback
 A fact in the static DOM that suggests the page needs a render to show its content. Escalation happens when at least one fires.
 _Avoid_: trigger, heuristic
 
+**Capture**:
+A copy of a URL the Wayback Machine archived at one moment. With `--wayback`, a page whose site gives no content is harvested from its latest capture, and keeps describing the live site besides.
+_Avoid_: snapshot (reserved for the corpus), archived page, memento
+
 **Main content**:
 The part of a page that webharvest converts to Markdown: the region the page marks as its main one, or the whole page when it marks none or the marked region holds too little of its text.
 _Avoid_: scope (reserved for crawl scope), boundary, article
