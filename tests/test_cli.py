@@ -7,7 +7,7 @@ import pytest
 from pytest_httpserver import HTTPServer
 
 from tests.helpers import SCRIPTED_PAGE
-from webharvest import cli
+from webharvest import cli, wayback
 from webharvest.diagnostics import Code
 from webharvest.exit_code import ExitCode
 from webharvest.harvest import harvest
@@ -32,6 +32,7 @@ def env(monkeypatch):
     monkeypatch.delenv("WEBHARVEST_LOG_LEVEL", raising=False)
     monkeypatch.delenv("WEBHARVEST_DOWNLOAD_IMAGES", raising=False)
     monkeypatch.delenv("WEBHARVEST_CHROME", raising=False)
+    monkeypatch.delenv("WEBHARVEST_WAYBACK", raising=False)
     monkeypatch.setenv("WEBHARVEST_RENDER", "never")
 
 
@@ -423,9 +424,65 @@ class TestRender:
         assert "invalid WEBHARVEST_RENDER 'sometimes'" in capsys.readouterr().err
 
 
+@pytest.fixture
+def archive(site: HTTPServer, monkeypatch) -> HTTPServer:
+    """``site``, which also answers 404 to Wayback lookups, made locally instead."""
+    monkeypatch.setattr(wayback, "AVAILABILITY_API", site.url_for("/wayback/available"))
+    site.expect_request("/wayback/available").respond_with_data("", status=404)
+    return site
+
+
+def wayback_codes(out_dir: Path) -> list[list[str]]:
+    return [
+        [diagnostic["code"] for diagnostic in record["diagnostics"]]
+        for record in manifest(out_dir)["pages"]
+    ]
+
+
+LOOKUP_FAILED = ["http_error", "wayback_unavailable"]
+
+
+class TestWayback:
+    def test_a_failed_page_is_not_looked_up_by_default(self, archive, tmp_path):
+        page(tmp_path, archive.url_for("/missing"))
+
+        assert wayback_codes(tmp_path) == [["http_error"]]
+        assert requested(archive) == ["/robots.txt", "/missing"]
+
+    def test_the_flag_looks_a_failed_page_up(self, archive, tmp_path):
+        page(tmp_path, archive.url_for("/missing"), options=("--wayback",))
+
+        assert wayback_codes(tmp_path) == [LOOKUP_FAILED]
+        assert requested(archive)[-1] == "/wayback/available"
+
+    def test_the_env_var_looks_a_failed_page_up(self, archive, tmp_path, monkeypatch):
+        monkeypatch.setenv("WEBHARVEST_WAYBACK", "yes")
+
+        page(tmp_path, archive.url_for("/missing"))
+
+        assert wayback_codes(tmp_path) == [LOOKUP_FAILED]
+
+    def test_the_negative_flag_beats_the_env_var(self, archive, tmp_path, monkeypatch):
+        monkeypatch.setenv("WEBHARVEST_WAYBACK", "yes")
+
+        page(tmp_path, archive.url_for("/missing"), options=("--no-wayback",))
+
+        assert wayback_codes(tmp_path) == [["http_error"]]
+
+    def test_an_invalid_env_var_is_a_configuration_error(
+        self, archive, tmp_path, monkeypatch, capsys
+    ):
+        monkeypatch.setenv("WEBHARVEST_WAYBACK", "maybe")
+
+        assert page(tmp_path, archive.url_for("/missing")) == ExitCode.ANOMALY
+
+        assert "invalid WEBHARVEST_WAYBACK 'maybe'" in capsys.readouterr().err
+        assert archive.log == []
+
+
 # The line cap of each command's --help at 80 columns; the rule that governs it
 # is in docs/contributors/cli.md ("Help is the manual").
-HELP_MAX_LINES = {(): 30, ("page",): 60}
+HELP_MAX_LINES = {(): 30, ("page",): 70}
 
 # The commands and topics, written out as a source independent of the parser
 # and of help_topics.TOPICS.
@@ -466,6 +523,8 @@ class TestHelp:
         assert "WEBHARVEST_RENDER" in out
         assert "default: auto" in out
         assert "WEBHARVEST_CHROME" in out
+        assert "--[no-]wayback" in out
+        assert "WEBHARVEST_WAYBACK" in out
 
     @pytest.mark.parametrize("command", list(HELP_MAX_LINES))
     def test_documents_every_exit_code(self, capsys, command):
@@ -505,8 +564,25 @@ class TestHelp:
             "render_error",
             "render_unavailable",
             "rendered",
+            "wayback",
+            "wayback_unavailable",
         ):
             assert f"  {code}  " in diagnostics, code
+
+    def test_diagnostics_says_what_a_page_from_the_wayback_machine_keeps(self, capsys):
+        diagnostics = " ".join(_topic(capsys, "diagnostics").split())
+        assert (
+            "With --wayback, a page that fails, or that robots.txt forbids, is"
+            " looked up in the Wayback Machine"
+        ) in diagnostics
+        assert (
+            "keeps its own diagnostics, final_url and http_status, which describe"
+            " the live site"
+        ) in diagnostics
+        assert "A capture is never rendered" in diagnostics
+        assert (
+            "relative and root-relative links and images stay in the Wayback Machine"
+        ) in diagnostics
 
     def test_diagnostics_says_a_render_replaces_the_static_page(self, capsys):
         diagnostics = " ".join(_topic(capsys, "diagnostics").split())
@@ -567,6 +643,7 @@ class TestHelp:
         fields = out.split("Frontmatter fields, in order: ")[1]
         names = (
             "url, final_url, http_status, fetched_at",
+            "wayback_url and captured_at",
             "title, author, date_published, date_modified",
             "language, extractor",
             "diagnostics",
@@ -575,6 +652,10 @@ class TestHelp:
         positions = [fields.find(name) for name in names]
         assert -1 not in positions, dict(zip(names, positions, strict=True))
         assert positions == sorted(positions)
+
+    def test_output_documents_the_slug_of_a_page_from_the_wayback_machine(self, capsys):
+        out = " ".join(_topic(capsys, "output").split())
+        assert "A page from the Wayback Machine takes the slug of its final_url" in out
 
     def test_output_documents_the_date_format(self, capsys):
         out = " ".join(_topic(capsys, "output").split())

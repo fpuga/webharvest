@@ -17,6 +17,8 @@ DOWNLOAD_IMAGES_ENV = "WEBHARVEST_DOWNLOAD_IMAGES"
 DEFAULT_RENDER = RenderMode.AUTO
 RENDER_ENV = "WEBHARVEST_RENDER"
 RENDER_MODES = tuple(mode.value for mode in RenderMode)
+DEFAULT_WAYBACK = False
+WAYBACK_ENV = "WEBHARVEST_WAYBACK"
 CHROME_ENV = "WEBHARVEST_CHROME"
 """The browser's path; it has no flag (ticket 04)."""
 TRUE_VALUES = ("1", "true", "yes", "on")
@@ -35,6 +37,7 @@ class Settings:
     render: RenderMode
     chrome: str | None
     """The browser's path as configured; ``None`` to look in the usual places."""
+    wayback: bool
 
 
 @dataclass(frozen=True)
@@ -44,6 +47,7 @@ class Flags:
     log_level: str | None = None
     download_images: bool | None = None
     render: str | None = None
+    wayback: bool | None = None
 
 
 def resolve_settings(flags: Flags, environ: Mapping[str, str]) -> Settings:
@@ -53,17 +57,14 @@ def resolve_settings(flags: Flags, environ: Mapping[str, str]) -> Settings:
     Whether the browser's path exists is the CLI's to check: this module
     does no I/O.
     """
-    download_images = flags.download_images
-    if download_images is None:
-        download_images = _env_bool(environ, DOWNLOAD_IMAGES_ENV)
     return Settings(
         log_level=(
             flags.log_level
             or _env_choice(environ, LOG_LEVEL_ENV, LOG_LEVELS)
             or DEFAULT_LOG_LEVEL
         ),
-        download_images=(
-            DEFAULT_DOWNLOAD_IMAGES if download_images is None else download_images
+        download_images=_yes_no(
+            flags.download_images, environ, DOWNLOAD_IMAGES_ENV, DEFAULT_DOWNLOAD_IMAGES
         ),
         render=RenderMode(
             flags.render
@@ -71,7 +72,21 @@ def resolve_settings(flags: Flags, environ: Mapping[str, str]) -> Settings:
             or DEFAULT_RENDER
         ),
         chrome=environ.get(CHROME_ENV) or None,
+        wayback=_yes_no(flags.wayback, environ, WAYBACK_ENV, DEFAULT_WAYBACK),
     )
+
+
+def _yes_no(
+    flag: bool | None,  # noqa: FBT001 - a flag's value, not an option
+    environ: Mapping[str, str],
+    name: str,
+    default: bool,  # noqa: FBT001
+) -> bool:
+    """A yes/no setting: its flag, else its env var ``name``, else ``default``."""
+    if flag is not None:
+        return flag
+    value = _env_bool(environ, name)
+    return default if value is None else value
 
 
 def _env_choice(

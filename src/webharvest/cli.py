@@ -22,6 +22,7 @@ from webharvest.config import (
     DEFAULT_DOWNLOAD_IMAGES,
     DEFAULT_LOG_LEVEL,
     DEFAULT_RENDER,
+    DEFAULT_WAYBACK,
     DOWNLOAD_IMAGES_ENV,
     FALSE_VALUES,
     LOG_LEVEL_ENV,
@@ -29,6 +30,7 @@ from webharvest.config import (
     RENDER_ENV,
     RENDER_MODES,
     TRUE_VALUES,
+    WAYBACK_ENV,
     ConfigError,
     Flags,
     Settings,
@@ -57,6 +59,7 @@ def main(argv: list[str] | None = None) -> int:
                 log_level=args.log_level,
                 download_images=args.download_images,
                 render=args.render,
+                wayback=args.wayback,
             ),
             os.environ,
         )
@@ -66,6 +69,7 @@ def main(argv: list[str] | None = None) -> int:
             out_dir=args.out_dir,
             download_images=settings.download_images,
             render=settings.render,
+            wayback=settings.wayback,
         )
     except (ConfigError, InvalidRequestError) as e:
         return _fail(str(e), ExitCode.ANOMALY)
@@ -247,6 +251,12 @@ def build_parsers() -> Parsers:
         help="load HTML pages in Chrome and take their DOM after their JavaScript"
         f" ran: auto (when it looks needed), always or never; default: {DEFAULT_RENDER}",
     )
+    page.add_argument(
+        "--wayback",
+        action=argparse.BooleanOptionalAction,
+        help="harvest the latest Wayback Machine capture of a page that fails or"
+        f" that robots.txt forbids; default: {_on_off(DEFAULT_WAYBACK)}",
+    )
     help_ = commands.add_parser(
         "help",
         help="show the help of a command or a topic",
@@ -295,6 +305,7 @@ configuration (flag > WEBHARVEST_* environment variable > default):
   --log-level LEVEL        {LOG_LEVEL_ENV}         default: {DEFAULT_LOG_LEVEL}
   --[no-]download-images   {DOWNLOAD_IMAGES_ENV}   default: {_on_off(DEFAULT_DOWNLOAD_IMAGES)}
   --render MODE            {RENDER_ENV}            default: {DEFAULT_RENDER}
+  --[no-]wayback           {WAYBACK_ENV}           default: {_on_off(DEFAULT_WAYBACK)}
   (no flag)                {CHROME_ENV}            default: found on PATH
 A yes/no variable takes {", ".join(TRUE_VALUES)} or {", ".join(FALSE_VALUES)}, in any case;
 an empty variable is unset.

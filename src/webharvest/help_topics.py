@@ -40,14 +40,19 @@ output, in --out-dir DIR:
                  of the page's main content. <slug> is final_url's host, path
                  and query in lower case, other characters as "-", cut to
                  {SLUG_MAX_CHARS} characters, with "-2", "-3"… when taken.
+                 A page from the Wayback Machine takes the slug of its
+                 final_url, or of its url without a response from the site.
                  Frontmatter fields, in order: url, final_url, http_status,
-                 fetched_at (UTC, ISO 8601), title, author, date_published,
-                 date_modified (ISO 8601: a date-time with its offset when the
-                 page gives one, else YYYY-MM-DD), language, extractor (the
-                 stages used; informative, not stable), diagnostics (the
-                 codes), webharvest_version. A field that was not found is
-                 omitted. In the Markdown, an empty table cell or icon whose
-                 class reads as a check mark or a cross is written as {YES} or {NO}.
+                 fetched_at (UTC, ISO 8601), wayback_url and captured_at
+                 (only on a page from the Wayback Machine: the capture it
+                 came from and when that capture was made, in UTC), title,
+                 author, date_published, date_modified (ISO 8601: a date-time
+                 with its offset when the page gives one, else YYYY-MM-DD),
+                 language, extractor (the stages used; informative, not
+                 stable), diagnostics (the codes), webharvest_version. A
+                 field that was not found is omitted. In the Markdown, an
+                 empty table cell or icon whose class reads as a check mark
+                 or a cross is written as {YES} or {NO}.
                  A text page is kept as served instead: see
                  `webharvest help text-pages`.
   <slug>.images/ the images of <slug>.md, named NN-<basename>, NN being the
@@ -88,6 +93,11 @@ diagnostics (code, outcome, meaning):
                             or         the time limit, or failed; detail says
                             harvested  how (harvested: see below)
   no_content                failed     no text could be extracted from the page
+  wayback_unavailable       failed     with --wayback, the Wayback Machine gave
+                                       no capture to harvest; detail says why:
+                                       "no capture in the Wayback Machine", or
+                                       the step and the code that failed
+                                       ("archive.org lookup: http_error: …")
   robots_disallowed         skipped    the site's robots.txt forbids the page,
                                        or answered a 5xx status, which forbids
                                        the whole site; the page is not fetched
@@ -109,6 +119,9 @@ diagnostics (code, outcome, meaning):
                                        wait for the page to settle
   render_unavailable        harvested  the page was due a render and no Chrome
                             or failed  could run; detail says why (see below)
+  wayback                   harvested  the content is the page's latest capture
+                                       in the Wayback Machine (see below);
+                                       detail has its date and URL
 A rendered page's content, final_url and http_status are the render's. With
 --render always, a page Chrome cannot render fails: render_unavailable if
 Chrome cannot start, else the code a plain fetch would give (dns_error,
@@ -122,7 +135,18 @@ A 429 or 503 whose Retry-After asks for a short wait is tried once more after
 it; if that fails too, the detail ends "; retried once after <N> s". A site
 whose robots.txt cannot be fetched, or answers with a challenge, fails each
 of its pages with that code, the detail starting "robots.txt: ", without
-fetching them."""
+fetching them.
+With --wayback, a page that fails, or that robots.txt forbids, is looked up in
+the Wayback Machine, and its latest capture is harvested as it was archived,
+without the Wayback Machine's banner. The page keeps its own diagnostics,
+final_url and http_status, which describe the live site, then gets wayback;
+its frontmatter adds wayback_url and captured_at. Its relative and
+root-relative links and images stay in the Wayback Machine, as
+https://web.archive.org/web/<moment>id_/<URL on the site>, and absolute ones
+point to the live site. A capture is never rendered. Without a capture, or
+with one that cannot be harvested, the page fails with wayback_unavailable
+after its own diagnostics. Requests to archive.org are spaced apart on their
+own."""
 
 
 _TEXT_PAGES = """\

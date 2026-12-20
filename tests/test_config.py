@@ -9,7 +9,11 @@ pytestmark = pytest.mark.unit
 
 def test_log_level_defaults_to_warning():
     assert resolve_settings(Flags(), {}) == Settings(
-        log_level="warning", download_images=False, render=RenderMode.AUTO, chrome=None
+        log_level="warning",
+        download_images=False,
+        render=RenderMode.AUTO,
+        chrome=None,
+        wayback=False,
     )
 
 
@@ -120,3 +124,26 @@ class TestChrome:
         settings = resolve_settings(Flags(), {"WEBHARVEST_CHROME": ""})
 
         assert settings.chrome is None
+
+
+class TestWayback:
+    def test_is_off_by_default(self):
+        assert resolve_settings(Flags(), {}).wayback is False
+
+    @pytest.mark.parametrize(("value", "expected"), [("yes", True), ("off", False)])
+    def test_the_env_var_beats_the_default(self, value, expected):
+        settings = resolve_settings(Flags(), {"WEBHARVEST_WAYBACK": value})
+
+        assert settings.wayback is expected
+
+    @pytest.mark.parametrize(("flag", "env"), [(True, "0"), (False, "1")])
+    def test_the_flag_beats_the_env_var(self, flag, env):
+        settings = resolve_settings(Flags(wayback=flag), {"WEBHARVEST_WAYBACK": env})
+
+        assert settings.wayback is flag
+
+    def test_an_invalid_env_var_names_the_variable(self):
+        with pytest.raises(ConfigError) as raised:
+            resolve_settings(Flags(), {"WEBHARVEST_WAYBACK": "sometimes"})
+
+        assert str(raised.value).startswith("invalid WEBHARVEST_WAYBACK 'sometimes'")
