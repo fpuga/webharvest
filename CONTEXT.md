@@ -26,6 +26,10 @@ _Avoid_: target
 A URL a crawl found by itself, through a link, a sitemap or an iframe.
 _Avoid_: target, subpage
 
+**Crawl scope**:
+The part of a site a crawl may visit: the URLs on the host of the seed's final URL whose path lies within the seed's directory, or within the prefix the agent gives. A discovered URL outside it is not visited and not part of the harvest; a page inside it is harvested wherever it redirects.
+_Avoid_: prefix (the option that sets it), domain, boundary, site
+
 **Manifest**:
 The machine-readable record of every page in a harvest, and the source of truth for their outcomes and diagnostics.
 _Avoid_: index, report

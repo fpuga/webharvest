@@ -25,3 +25,7 @@ Questions to settle:
 6. **Contract and slice:** flags or none (06 §10, no knobs), `--help`, and where it lands (31, a slice of its own, or after v2).
 
 Done when the Answer fixes the mechanisms, when they apply, how they are reported, and the slice that implements them (or rules it out of v2's scope with a revisit trigger), and the map's Decisions so far has a line for it.
+
+## Comments
+
+**2026-12-20, from [Crawl scope, order and discovery options](19-crawl-scope.md).** Where 19 touches this ticket: (1) URLs listed in an `llms.txt` would pass 19's crawl scope like any discovered URL; an `llms.txt` outside the scope (Vercel's `/docs/llms.txt` redirects to `/llms.txt`) would need a rule like 19's for sitemap index children (fetched when its directory contains the scope). (2) `origin` has no value for `llms.txt` (`requested | link | sitemap | iframe`): reuse `sitemap` or `link`, or a contract change. (3) 19's normalisation does not join a page and its `.md` twin, and `duplicate` catches only a shared `final_url`: twin de-duplication stays here. (4) By 19's decision 7, a discovered `.md`/`.txt` URL is fetched (a text page type) and is a leaf.
