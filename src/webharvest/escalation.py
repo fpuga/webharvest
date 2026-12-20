@@ -22,9 +22,18 @@ from webharvest.render import Renderer, RenderError, RenderMode
 
 
 LOADING_INDICATORS = (
-    "descendant-or-self::*[@aria-busy='true' or @role='status' or @role='progressbar']"
+    "descendant-or-self::*[@aria-busy='true'"
+    " or (@role='progressbar' and not(@aria-valuenow))"
+    " or @role='status']"
 )
-"""What a page shows while it loads content: ``aria-busy``, a status or a progress bar."""
+"""What a page shows while it loads content, before the status's text is checked.
+
+``aria-busy="true"``; a progress bar without ``aria-valuenow``, which WAI-ARIA 1.2
+(``#progressbar``) omits when the value is indeterminate; a status, kept only
+when it has text. A progress bar with a value (reading progress) and an empty
+status (a live region waiting for announcements) do not load anything: both
+fired on Postgres.ai's blog (ticket 29).
+"""
 LOADING_ATTRIBUTES = ("role", "aria-busy")
 """The attributes an indicator's evidence quotes."""
 SPA_ROOT_IDS = ("app", "root", "__next", "__nuxt")
@@ -40,7 +49,7 @@ pages under it have none (challenges, a frameset).
 
 class SignalKind(StrEnum):
     LOADING_INDICATOR = "loading indicator"
-    """``aria-busy="true"``, ``role=status`` or ``role=progressbar`` in the main content."""
+    """In the main content: ``aria-busy="true"``, an indeterminate progress bar, a status with text."""
     EMPTY_SPA_ROOT = "empty SPA root"
     """An element with one of ``SPA_ROOT_IDS`` and no visible text, anywhere."""
     NEAR_EMPTY_MAIN_CONTENT = "near-empty main content"
@@ -144,6 +153,9 @@ def _loading_indicator(
         indicator
         for element in elements
         for indicator in element.xpath(LOADING_INDICATORS)
+        if indicator.get("aria-busy") == "true"
+        or indicator.get("role") != "status"
+        or visible_text(indicator)
     ]
     if not indicators:
         return None

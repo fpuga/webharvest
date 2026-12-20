@@ -34,12 +34,48 @@ class TestLoadingIndicator:
             EscalationSignal(SignalKind.LOADING_INDICATOR, '<span aria-busy="true">'),
         )
 
-    @pytest.mark.parametrize("role", ["status", "progressbar"])
-    def test_a_status_or_a_progress_bar_fires(self, role):
-        html = f"<body><main><p>{TEXT}</p><div role='{role}' class='x'></div></main></body>"
+    def test_a_status_with_text_fires(self):
+        html = (
+            f"<body><main><p>{TEXT}</p><div role='status'>Loading…</div></main></body>"
+        )
 
         assert signals(html) == (
-            EscalationSignal(SignalKind.LOADING_INDICATOR, f'<div role="{role}">'),
+            EscalationSignal(SignalKind.LOADING_INDICATOR, '<div role="status">'),
+        )
+
+    def test_an_empty_status_does_not_fire(self):
+        # A live region waiting for announcements (Postgres.ai's blog, ticket 29).
+        html = f"<body><main><p>{TEXT}</p><span role='status'> </span></main></body>"
+
+        assert signals(html) == ()
+
+    def test_an_indeterminate_progress_bar_fires(self):
+        # WAI-ARIA 1.2: aria-valuenow is omitted when the value is indeterminate.
+        html = f"<body><main><p>{TEXT}</p><div role='progressbar'></div></main></body>"
+
+        assert signals(html) == (
+            EscalationSignal(SignalKind.LOADING_INDICATOR, '<div role="progressbar">'),
+        )
+
+    def test_a_progress_bar_with_a_value_does_not_fire(self):
+        # A reading-progress bar (Postgres.ai's blog, ticket 29).
+        bar = (
+            "<div role='progressbar' aria-label='Reading progress' aria-valuenow='0'>"
+            "<span aria-hidden='true'>░░░░ 0%</span></div>"
+        )
+        html = f"<body><main><p>{TEXT}</p>{bar}</main></body>"
+
+        assert signals(html) == ()
+
+    def test_a_busy_progress_bar_with_a_value_fires(self):
+        bar = "<div role='progressbar' aria-valuenow='40' aria-busy='true'></div>"
+        html = f"<body><main><p>{TEXT}</p>{bar}</main></body>"
+
+        assert signals(html) == (
+            EscalationSignal(
+                SignalKind.LOADING_INDICATOR,
+                '<div role="progressbar" aria-busy="true">',
+            ),
         )
 
     def test_its_evidence_counts_the_other_indicators(self):
@@ -62,7 +98,7 @@ class TestLoadingIndicator:
 
     def test_an_indicator_outside_the_main_content_does_not_fire(self):
         html = (
-            f"<body><nav><span role='status'></span></nav>"
+            f"<body><nav><span role='status'>Loading</span></nav>"
             f"<main><p>{TEXT}</p></main></body>"
         )
 
@@ -134,7 +170,7 @@ class TestNearEmptyMainContent:
 
 class TestEscalationSignals:
     def test_every_signal_that_fires_in_their_kinds_order(self):
-        html = "<body><div id='app'></div><main><p role='status'></p></main></body>"
+        html = "<body><div id='app'></div><main><p role='status'>Wait</p></main></body>"
 
         assert [signal.kind for signal in signals(html)] == [
             SignalKind.LOADING_INDICATOR,
