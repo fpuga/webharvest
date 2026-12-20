@@ -1,4 +1,4 @@
-"""URL resolution as RFC 3986 (§5.2) and browsers do it, and inside a capture.
+"""URLs resolved as RFC 3986 (§5.2) and browsers do it, and inside a capture; normalised.
 
 ``urllib.parse.urljoin`` and httpx's ``URL.join`` both drop empty path
 segments, which RFC 3986 keeps.
@@ -9,6 +9,8 @@ archived URL and stays in the archive, as the Wayback Machine's own replay
 writes its links. A browser would send a root-relative one to
 ``https://web.archive.org/<path>``, which serves nothing. ``CaptureUrl`` is
 the shape of a capture's URL, for this module and for ``webharvest.wayback``.
+
+``normalise`` gives the form a crawl compares URLs in (ticket 19, decision 2).
 """
 
 import re
@@ -16,6 +18,8 @@ from dataclasses import dataclass, replace
 from urllib.parse import urlsplit
 
 
+_PERCENT_ESCAPE = re.compile(r"%[0-9a-fA-F]{2}")
+DEFAULT_PORTS = {"http": "80", "https": "443"}
 _CAPTURE_URL = re.compile(
     r"\Ahttps?://web\.archive\.org/web/(\d{1,14})([a-z]{2}_)?/(https?://.+)\Z"
 )
@@ -86,6 +90,44 @@ def resolve(base: str, url: str) -> str:
         netloc, path = base_parts.netloc, _path(base_parts, ref.path)
         query = base_parts.query if not ref.path and ref.query is None else ref.query
     return str(_Components(base_parts.scheme, netloc, path, query, ref.fragment))
+
+
+def normalise(url: str) -> str:
+    """``url`` in the form two URLs of one resource share (RFC 3986, §6.2.2).
+
+    Only what cannot change the resource: the fragment is dropped, the scheme
+    and host are lower-cased, the scheme's default port is dropped, an empty
+    path becomes ``/`` and percent-escapes are upper-cased. The query, the
+    trailing slash and index files are kept as written. Dot segments are
+    ``resolve``'s. Raises ``ValueError`` for a URL that ``urlsplit`` cannot
+    parse.
+    """
+    parts = _split(url)
+    scheme = parts.scheme.lower()
+    return str(
+        _Components(
+            scheme=scheme,
+            netloc=_normal_netloc(parts.netloc, DEFAULT_PORTS.get(scheme)),
+            path=_upper_escapes(parts.path) or "/",
+            query=None if parts.query is None else _upper_escapes(parts.query),
+            fragment=None,
+        )
+    )
+
+
+def _normal_netloc(netloc: str, default_port: str | None) -> str:
+    """``netloc`` with its host lower-cased and without ``default_port``."""
+    userinfo, at, hostport = netloc.rpartition("@")
+    host, colon, port = hostport.rpartition(":")
+    if not colon or "]" in port:  # no port; an IPv6 host's colons are inside []
+        host, port = hostport, ""
+    if port == default_port:
+        port = ""
+    return f"{userinfo}{at}{host.lower()}{':' if port else ''}{port}"
+
+
+def _upper_escapes(text: str) -> str:
+    return _PERCENT_ESCAPE.sub(lambda escape: escape[0].upper(), text)
 
 
 def _split(url: str) -> _Components:

@@ -1,6 +1,6 @@
 import pytest
 
-from webharvest.url import CaptureUrl, resolve
+from webharvest.url import CaptureUrl, normalise, resolve
 
 
 pytestmark = pytest.mark.unit
@@ -148,3 +148,64 @@ class TestWaybackCapture:
         base = "https://web.archive.org/web/*/example.com"
 
         assert resolve(base, "/about") == "https://web.archive.org/about"
+
+
+class TestNormalise:
+    """RFC 3986 §6.2.2: only what cannot change the resource (ticket 19, decision 2)."""
+
+    @pytest.mark.parametrize(
+        ("url", "expected"),
+        [
+            ("https://a.org/docs/#install", "https://a.org/docs/"),
+            ("https://a.org/docs/#", "https://a.org/docs/"),
+            ("HTTPS://Docs.A.ORG/Guide/", "https://docs.a.org/Guide/"),
+            ("https://a.org:443/x", "https://a.org/x"),
+            ("http://a.org:80/x", "http://a.org/x"),
+            ("https://a.org", "https://a.org/"),
+            ("https://a.org/caf%c3%a9", "https://a.org/caf%C3%A9"),
+            ("https://a.org/x?q=%2f", "https://a.org/x?q=%2F"),
+        ],
+        ids=[
+            "the fragment",
+            "an empty fragment",
+            "the case of scheme and host",
+            "https's default port",
+            "http's default port",
+            "an empty path",
+            "percent-escapes in the path",
+            "percent-escapes in the query",
+        ],
+    )
+    def test_normalises(self, url, expected):
+        assert normalise(url) == expected
+
+    @pytest.mark.parametrize(
+        "url",
+        [
+            "https://a.org/docs/",
+            "https://a.org/docs",
+            "https://a.org/docs/index.html",
+            "https://a.org/search?b=2&a=1",
+            "https://a.org/search?",
+            "http://a.org:8080/x",
+            "https://a.org:80/x",
+            "https://User:Pass@a.org/x",
+            "https://[::1]:8443/x",
+        ],
+        ids=[
+            "a trailing slash",
+            "no trailing slash",
+            "an index file",
+            "the query as written",
+            "an empty query",
+            "another port",
+            "http's port under https",
+            "the user information",
+            "an IPv6 host",
+        ],
+    )
+    def test_keeps_what_may_name_another_resource(self, url):
+        assert normalise(url) == url
+
+    def test_lower_cases_the_host_but_not_the_user_information(self):
+        assert normalise("https://User@A.ORG:443/") == "https://User@a.org/"
