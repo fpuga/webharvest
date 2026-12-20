@@ -17,7 +17,7 @@ OTHER_HOST = "https://other.example/a"
 
 
 def polite(fetcher: FakeFetcher, clock: FakeClock) -> PoliteFetcher:
-    return PoliteFetcher(fetcher, 1.0, clock.sleep, clock.monotonic)
+    return PoliteFetcher(fetcher, 1.0, clock.clock)
 
 
 class TestInterval:
@@ -74,6 +74,22 @@ class TestInterval:
         fetcher.fetch(OTHER_HOST)
 
         assert fake_clock.sleeps == []
+
+    def test_hosts_that_share_a_turn_wait_for_each_other(
+        self, fake_fetcher, fake_clock, caplog
+    ):
+        fake_fetcher.respond(html_response(PAGE))
+        fake_fetcher.respond(html_response(OTHER_HOST))
+        fetcher = PoliteFetcher(
+            fake_fetcher, 1.0, fake_clock.clock, turn_of=lambda _url: "one turn"
+        )
+
+        with caplog.at_level(logging.INFO, logger="webharvest.polite"):
+            fetcher.fetch(PAGE)
+            fetcher.fetch(OTHER_HOST)
+
+        assert fake_clock.sleeps == [1.0]
+        assert caplog.records[0].getMessage() == "waiting 1.0 s for one turn"
 
     def test_a_failed_request_counts_as_a_start(self, fake_fetcher, fake_clock):
         fake_fetcher.fail(PAGE, Code.CONNECTION_ERROR)

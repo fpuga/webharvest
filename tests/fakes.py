@@ -16,6 +16,7 @@ from webharvest.convert import ConversionError
 from webharvest.diagnostics import Code, Diagnostic
 from webharvest.fetch import FetchError, Response
 from webharvest.images import ImageDownloadError
+from webharvest.polite import Clock
 from webharvest.render import Rendered, RenderError
 
 
@@ -41,6 +42,11 @@ class FakeClock:
     def advance(self, seconds: float) -> None:
         """Let ``seconds`` pass without a ``sleep``, as a slow response would."""
         self.now += seconds
+
+    @property
+    def clock(self) -> Clock:
+        """This fake as the ``Clock`` the package waits on."""
+        return Clock(self.sleep, self.monotonic)
 
 
 @dataclass

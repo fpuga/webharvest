@@ -68,6 +68,7 @@ Which I/O gets a port, and who builds each adapter, is in [Python code guideline
 | `fetch.py`        | The `Fetcher` port and its HTTP adapter: one GET, its response, or why there was none. |
 | `polite.py`       | Requests to one host spaced out, and one retry after a short `Retry-After`.            |
 | `robots.py`       | Whether a site's `robots.txt` lets webharvest fetch a URL, and its `Crawl-delay`.      |
+| `wayback.py`      | The latest capture of a URL in the Wayback Machine, fetched politely.                  |
 | `render.py`       | The `Renderer` port, a page's DOM after its JavaScript ran, and `--render`'s modes.    |
 | `chrome.py`       | The `Renderer` adapter over the local Chrome; the only module that imports Playwright. |
 | `escalation.py`   | Whether an HTML page is rendered, and the page its render gives, gated.                |
@@ -75,7 +76,7 @@ Which I/O gets a port, and who builds each adapter, is in [Python code guideline
 | `gate.py`         | Whether a response holds a page to harvest.                                            |
 | `decode.py`       | Bytes to text, as a browser would decode them.                                         |
 | `dom.py`          | The parsed page and its visible text; the only module that creates lxml parsers.       |
-| `url.py`          | URLs resolved as RFC 3986 and browsers do.                                             |
+| `url.py`          | URLs resolved as RFC 3986 and browsers do; a capture's URL.                            |
 | `passthrough.py`  | A text page kept as served: its own frontmatter fenced, its title.                     |
 | `extract.py`      | The [extraction pipeline](#the-extraction-pipeline) and its default.                   |
 | `prepass.py`      | The pre-pass steps: text-less markers as text, hidden content shown, URLs absolute.    |

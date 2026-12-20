@@ -51,46 +51,50 @@ class PoliteFetcher:
     attempt's ``retried_after`` is the wait it actually had, which the host's
     interval can make longer than the ``Retry-After``.
 
-    ``sleep`` and ``monotonic`` are the clock's (``time.sleep`` and
-    ``time.monotonic`` outside the tests). A request counts from its start,
-    whether it got a response or not.
+    It waits on ``clock``. A request counts from its start, whether it got
+    a response or not. Requests take turns by host, unless ``turn_of`` says
+    which requests share a turn: the name it gives a URL's turn is the one
+    the waits are logged with.
     """
 
     def __init__(
         self,
         inner: Fetcher,
         min_interval: float,
-        sleep: Callable[[float], None],
-        monotonic: Callable[[], float],
+        clock: Clock,
+        *,
+        turn_of: Callable[[str], str] | None = None,
     ) -> None:
         self._inner = inner
         self._min_interval = min_interval
-        self._sleep = sleep
-        self._monotonic = monotonic
+        self._sleep = clock.sleep
+        self._monotonic = clock.monotonic
+        self._turn_of = turn_of or host
         self._last_start: dict[str, float] = {}
         self._interval: dict[str, float] = {}
         self._held_until: dict[str, float] = {}
 
     def honour_crawl_delay(self, url: str, crawl_delay: float | None) -> None:
-        """Space the requests to ``url``'s host by its ``robots.txt`` ``Crawl-delay``.
+        """Space the requests of ``url``'s turn by its ``robots.txt`` ``Crawl-delay``.
 
         Only above ``min_interval``, and never more than ``MAX_CRAWL_DELAY_S``.
-        When sites on one host (another scheme or port) differ, the longest wins.
+        When sites that share a turn (on another scheme or port, or hosts that
+        ``turn_of`` puts together) differ, the longest wins.
         """
-        host = _host(url)
+        turn = self._turn_of(url)
         interval = min(max(crawl_delay or 0.0, self._min_interval), MAX_CRAWL_DELAY_S)
-        self._interval[host] = max(interval, self._interval.get(host, interval))
+        self._interval[turn] = max(interval, self._interval.get(turn, interval))
 
     def fetch(self, url: str) -> Response:
-        host = _host(url)
-        response = self._fetch_in_turn(url, host)
+        turn = self._turn_of(url)
+        response = self._fetch_in_turn(url, turn)
         delay = _retry_delay(response)
         if delay is None:
             return response
-        self._held_until[host] = self._monotonic() + delay
-        waited = self._wait_turn(host)
+        self._held_until[turn] = self._monotonic() + delay
+        waited = self._wait_turn(turn)
         try:
-            retried = self._start(url, host)
+            retried = self._start(url, turn)
         except FetchError as error:
             raise FetchError(error.diagnostic.after_retry(waited)) from error
         return replace(retried, retried_after=waited)
@@ -101,34 +105,34 @@ class PoliteFetcher:
         A render's navigation is made by the browser, not by this fetcher, but
         it is a request to the host like any other (ticket 20).
         """
-        host = _host(url)
-        self._wait_turn(host)
-        self._last_start[host] = self._monotonic()
+        turn = self._turn_of(url)
+        self._wait_turn(turn)
+        self._last_start[turn] = self._monotonic()
 
-    def _fetch_in_turn(self, url: str, host: str) -> Response:
-        self._wait_turn(host)
-        return self._start(url, host)
+    def _fetch_in_turn(self, url: str, turn: str) -> Response:
+        self._wait_turn(turn)
+        return self._start(url, turn)
 
-    def _start(self, url: str, host: str) -> Response:
-        self._last_start[host] = self._monotonic()
+    def _start(self, url: str, turn: str) -> Response:
+        self._last_start[turn] = self._monotonic()
         return self._inner.fetch(url)
 
-    def _wait_turn(self, host: str) -> float:
-        """Sleep until ``host``'s turn; return the seconds slept."""
-        last = self._last_start.get(host)
+    def _wait_turn(self, turn: str) -> float:
+        """Sleep until it is ``turn``'s turn; return the seconds slept."""
+        last = self._last_start.get(turn)
         if last is None:
             return 0.0
-        interval = self._interval.get(host, self._min_interval)
-        turn = max(last + interval, self._held_until.get(host, last))
-        wait = turn - self._monotonic()
+        interval = self._interval.get(turn, self._min_interval)
+        due = max(last + interval, self._held_until.get(turn, last))
+        wait = due - self._monotonic()
         if wait <= 0:
             return 0.0
-        logger.info("waiting %.1f s for %s", wait, host)
+        logger.info("waiting %.1f s for %s", wait, turn)
         self._sleep(wait)
         return wait
 
 
-def _host(url: str) -> str:
+def host(url: str) -> str:
     """The host a URL's request goes to, in lower case, without its port."""
     return urlsplit(url).hostname or ""
 

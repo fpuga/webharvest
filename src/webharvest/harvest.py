@@ -119,7 +119,7 @@ def harvest(
     fetch; ``None`` means there is no browser. Raises ``OutputDirError`` when
     the directory cannot be written, before any fetch if it cannot be created.
     """
-    polite = PoliteFetcher(fetcher, MIN_INTERVAL_S, clock.sleep, clock.monotonic)
+    polite = PoliteFetcher(fetcher, MIN_INTERVAL_S, clock)
     out = OutputDir(
         request.out_dir, downloader=polite if request.download_images else None
     )

@@ -2,11 +2,40 @@
 
 ``urllib.parse.urljoin`` and httpx's ``URL.join`` both drop empty path
 segments, which breaks a Wayback path, ``/web/<time>id_/https://host/page``:
-the URL it embeds loses the ``//`` after its scheme.
+the URL it embeds loses the ``//`` after its scheme. ``CaptureUrl`` is the
+shape of such a capture's URL.
 """
 
+import re
 from dataclasses import dataclass
 from urllib.parse import urlsplit
+
+
+_CAPTURE_URL = re.compile(
+    r"\Ahttps?://web\.archive\.org/web/(\d{1,14})([a-z]{2}_)?/(https?://.+)\Z"
+)
+
+
+@dataclass(frozen=True)
+class CaptureUrl:
+    """A capture's URL: ``https://web.archive.org/web/<moment><flag>/<archived URL>``."""
+
+    moment: str
+    """Up to 14 digits of ``YYYYMMDDhhmmss``; the archive serves the nearest capture."""
+    flag: str
+    """How the archive serves it: ``""`` with its banner, ``"id_"`` as archived."""
+    archived: str
+    """The URL that was archived, scheme included."""
+
+    @classmethod
+    def parse(cls, url: str) -> CaptureUrl | None:
+        """``url`` as a capture's URL; ``None`` for any other URL."""
+        match = _CAPTURE_URL.match(url)
+        return cls(match[1], match[2] or "", match[3]) if match else None
+
+    def __str__(self) -> str:
+        """The URL, over HTTPS whatever scheme it was parsed with."""
+        return f"https://web.archive.org/web/{self.moment}{self.flag}/{self.archived}"
 
 
 @dataclass(frozen=True)

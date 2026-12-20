@@ -21,7 +21,6 @@ from webharvest.extract import DEFAULT_EXTRACTOR
 from webharvest.harvest import HarvestRequest, harvest
 from webharvest.manifest import Manifest, Outcome
 from webharvest.output import OutputDirError
-from webharvest.polite import Clock
 from webharvest.render import RenderMode
 
 
@@ -64,7 +63,7 @@ def run(  # noqa: PLR0913 - a keyword per option of the request, plus the adapte
         ),
         fetcher=fetcher,
         renderer=renderer,
-        clock=Clock(sleep=clock.sleep, monotonic=clock.monotonic),
+        clock=clock.clock,
     )
 
 
