@@ -30,6 +30,7 @@ from webharvest.config import (
     RENDER_MODES,
     TRUE_VALUES,
     ConfigError,
+    Flags,
     Settings,
     resolve_settings,
 )
@@ -52,10 +53,12 @@ def main(argv: list[str] | None = None) -> int:
         return _print_help(parsers, args.name)
     try:
         settings = resolve_settings(
-            log_level=args.log_level,
-            download_images=args.download_images,
-            render=args.render,
-            environ=os.environ,
+            Flags(
+                log_level=args.log_level,
+                download_images=args.download_images,
+                render=args.render,
+            ),
+            os.environ,
         )
         chrome = _chrome(settings) if settings.render.uses_browser else None
         request = HarvestRequest(

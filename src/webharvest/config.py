@@ -37,24 +37,28 @@ class Settings:
     """The browser's path as configured; ``None`` to look in the usual places."""
 
 
-def resolve_settings(
-    *,
-    log_level: str | None,
-    download_images: bool | None,
-    render: str | None,
-    environ: Mapping[str, str],
-) -> Settings:
+@dataclass(frozen=True)
+class Flags:
+    """The settings given as flags; ``None`` is a flag not given."""
+
+    log_level: str | None = None
+    download_images: bool | None = None
+    render: str | None = None
+
+
+def resolve_settings(flags: Flags, environ: Mapping[str, str]) -> Settings:
     """Resolve each setting from its flag, then its env var, then its default.
 
-    ``None`` is a flag not given. An empty env var counts as unset. Flags are
-    validated by the parser. Whether the browser's path exists is the CLI's
-    to check: this module does no I/O.
+    An empty env var counts as unset. Flags are validated by the parser.
+    Whether the browser's path exists is the CLI's to check: this module
+    does no I/O.
     """
+    download_images = flags.download_images
     if download_images is None:
         download_images = _env_bool(environ, DOWNLOAD_IMAGES_ENV)
     return Settings(
         log_level=(
-            log_level
+            flags.log_level
             or _env_choice(environ, LOG_LEVEL_ENV, LOG_LEVELS)
             or DEFAULT_LOG_LEVEL
         ),
@@ -62,7 +66,9 @@ def resolve_settings(
             DEFAULT_DOWNLOAD_IMAGES if download_images is None else download_images
         ),
         render=RenderMode(
-            render or _env_choice(environ, RENDER_ENV, RENDER_MODES) or DEFAULT_RENDER
+            flags.render
+            or _env_choice(environ, RENDER_ENV, RENDER_MODES)
+            or DEFAULT_RENDER
         ),
         chrome=environ.get(CHROME_ENV) or None,
     )
