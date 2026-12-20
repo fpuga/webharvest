@@ -72,6 +72,7 @@ Which I/O gets a port, and who builds each adapter, is in [Python code guideline
 | `exit_code.py`    | The exit code a run's records call for.                                                |
 | `harvest.py`      | The seam: the request, the per-page flow and the outcomes.                             |
 | `crawl.py`        | The URLs a harvest visits, in order, each once.                                        |
+| `discover.py`     | The URLs a page links to, and those a sitemap lists.                                   |
 | `fetch.py`        | The `Fetcher` port and its HTTP adapter: one GET, its response, or why there was none. |
 | `polite.py`       | Requests to one host spaced out, and one retry after a short `Retry-After`.            |
 | `robots.py`       | Whether a site's `robots.txt` lets webharvest fetch a URL, and its `Crawl-delay`.      |
