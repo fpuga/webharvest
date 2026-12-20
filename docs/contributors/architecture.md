@@ -27,8 +27,8 @@ The render of an HTML page, in `harvest`, with the steps of `escalation.py`:
 
 - It is due with `--render always`, or under `auto` when `escalation_signals` fire on the static `Dom`, read before anything changes it (`render_reason`). With `never` it is not.
 - The render's navigation waits for the host's turn (`PoliteFetcher.take_turn`), and `render_page` has `renderer.render` load the requested URL. Its result becomes a `Response` (`Rendered.as_response`) that goes through the gate like a static one, then `parse`; the page's record, slug and frontmatter take its final URL and status, and `rendered` comes first among its diagnostics.
-- A render that gives no page to extract raises `UnusableRenderError`: without a renderer or when Chrome cannot start (`render_unavailable`), on a `RenderError`, or when the gate refuses the rendered response.
-- With `render_unavailable` the static `Dom` is extracted, with `UnusableRenderError.static_kept` before the extraction's diagnostics, whatever `--render` says. Any other failure fails the page with its diagnostic, its record describing the rendered response when the gate refused it, else no response; a rendered `Dom` without content fails it with `rendered` then `no_content`.
+- A render that gives no page to extract raises `UnusableRenderError`: without a renderer or when Chrome cannot start (`render_unavailable`), on a `RenderError`, when the gate refuses the rendered response, and under `auto` when the rendered `Dom` has no content (its images discarded).
+- Under `auto` the static `Dom` is then extracted, with `UnusableRenderError.static_kept` before the extraction's diagnostics: `render_unavailable`, or `render_error` whose detail starts with the failure's code. With `--render always` the page fails with the failure's diagnostic, its record describing the rendered response when the gate refused it, else no response; a rendered `Dom` without content fails it with `rendered` then `no_content`.
 
 The rest of the flow:
 

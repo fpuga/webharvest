@@ -110,7 +110,8 @@ class RenderedPage:
 class UnusableRenderError(Exception):
     """The render gave no page to extract; ``diagnostic`` says why.
 
-    ``response`` is the rendered one when the gate refused it.
+    ``response`` is the rendered one when the render had one: the gate refused
+    it, or its DOM had no content.
     """
 
     def __init__(
@@ -121,8 +122,19 @@ class UnusableRenderError(Exception):
         self.response = response
 
     def static_kept(self, reason: str) -> Diagnostic:
-        """The diagnostic of a page that keeps its static content instead, rendered for ``reason``."""
-        return Diagnostic(self.diagnostic.code, f"{self.diagnostic.detail}; {reason}")
+        """The diagnostic of a page that keeps its static content instead, rendered for ``reason``.
+
+        ``render_unavailable`` stays itself; any other failure becomes
+        ``render_error``, its detail starting with the code it had
+        (``dns_error: …``, ``http_error: 404 Not Found``, ``no_content: …``): on
+        a harvested page those codes would read as the page's own failure.
+        """
+        code, detail = self.diagnostic.code, self.diagnostic.detail
+        if code is Code.HTTP_ERROR and self.response is not None:
+            detail = f"{self.response.status} {detail}"
+        if code not in {Code.RENDER_UNAVAILABLE, Code.RENDER_ERROR}:
+            code, detail = Code.RENDER_ERROR, f"{code}: {detail}"
+        return Diagnostic(code, f"{detail}; {reason}")
 
 
 def render_page(url: str, renderer: Renderer, reason: str) -> RenderedPage:

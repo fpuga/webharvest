@@ -162,9 +162,9 @@ def _html_page(
 ) -> PageRecord:
     """The page extracted from its static HTML, or from its render when one is due.
 
-    When the render gives no page to extract, the static HTML is extracted with
-    the reason (``render_unavailable`` without a browser); with ``--render
-    always``, other than that, the page fails with the render's diagnostic.
+    When the render gives no page to extract, under ``auto`` the static HTML is
+    extracted with the reason (``render_unavailable``, or ``render_error`` with
+    the failure's code); with ``--render always`` the page fails.
     """
     reason = render_reason(static.dom, run.render, DEFAULT_EXTRACTOR.main_content)
     if reason is None:
@@ -172,7 +172,7 @@ def _html_page(
     try:
         content = _rendered(queued.url, reason, run)
     except UnusableRenderError as unusable:
-        if unusable.diagnostic.code is not Code.RENDER_UNAVAILABLE:
+        if run.render.required:
             return _render_failed(queued, unusable)
         kept = replace(static, diagnostics=(unusable.static_kept(reason),))
         content = _extracted(kept, run.out)
@@ -182,7 +182,9 @@ def _html_page(
 def _rendered(url: str, reason: str, run: _Harvest) -> _Content:
     """The page extracted from its render; raises ``UnusableRenderError`` without one.
 
-    The render's navigation waits for its host's turn like any request.
+    The render's navigation waits for its host's turn like any request. Under
+    ``auto``, a render without content is unusable too: the static HTML may
+    have some. With ``--render always`` it fails the page with ``no_content``.
     """
     if run.renderer is None:
         raise UnusableRenderError(
@@ -190,7 +192,11 @@ def _rendered(url: str, reason: str, run: _Harvest) -> _Content:
         )
     run.fetcher.take_turn(url)
     page = render_page(url, run.renderer, reason)
-    return _extracted(_Html(page.response, page.dom, (page.diagnostic,)), run.out)
+    content = _extracted(_Html(page.response, page.dom, (page.diagnostic,)), run.out)
+    if (empty := content.no_content) and not run.render.required:
+        content.files.discard()
+        raise UnusableRenderError(empty, page.response)
+    return content
 
 
 def _render_failed(queued: QueuedUrl, unusable: UnusableRenderError) -> PageRecord:

@@ -1,6 +1,7 @@
 import pytest
 
 from tests.fakes import FakeRenderer
+from tests.helpers import html_response
 from webharvest.diagnostics import Code, Diagnostic
 from webharvest.dom import parse
 from webharvest.escalation import (
@@ -264,4 +265,28 @@ class TestStaticKept:
 
         assert unusable.static_kept("empty SPA root #app") == Diagnostic(
             Code.RENDER_UNAVAILABLE, "no Chrome found; empty SPA root #app"
+        )
+
+    def test_render_error_stays_itself(self):
+        unusable = UnusableRenderError(Diagnostic(Code.RENDER_ERROR, "did not load"))
+
+        assert unusable.static_kept("#app") == Diagnostic(
+            Code.RENDER_ERROR, "did not load; #app"
+        )
+
+    def test_another_code_becomes_the_start_of_a_render_error(self):
+        unusable = UnusableRenderError(Diagnostic(Code.NO_CONTENT, "no text"))
+
+        assert unusable.static_kept("#app") == Diagnostic(
+            Code.RENDER_ERROR, "no_content: no text; #app"
+        )
+
+    def test_an_error_status_names_its_number(self):
+        response = html_response(URL, "", status=404)
+        unusable = UnusableRenderError(
+            Diagnostic(Code.HTTP_ERROR, "Not Found"), response
+        )
+
+        assert unusable.static_kept("#app") == Diagnostic(
+            Code.RENDER_ERROR, "http_error: 404 Not Found; #app"
         )

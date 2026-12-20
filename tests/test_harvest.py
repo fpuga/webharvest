@@ -811,13 +811,13 @@ class TestRender:
             ' <span role="status" aria-busy="true">'
         )
 
-    def test_a_failed_render_fails_the_page_as_a_fetch_would(
+    def test_with_always_a_failed_render_fails_the_page_as_a_fetch_would(
         self, fake_fetcher, fake_renderer, tmp_path
     ):
-        fake_fetcher.site(ROOT, {"/docs/intro": SHELL})
+        fake_fetcher.site(ROOT, {"/docs/intro": LOADING})
         fake_renderer.fail(URL, Code.DNS_ERROR, "net::ERR_NAME_NOT_RESOLVED at x")
 
-        run(fake_fetcher, tmp_path, renderer=fake_renderer, render=AUTO)
+        run(fake_fetcher, tmp_path, renderer=fake_renderer, render=RenderMode.ALWAYS)
 
         page = pages(tmp_path)[0]
         assert (page["outcome"], page["final_url"], page["http_status"]) == (
@@ -830,36 +830,169 @@ class TestRender:
             {"code": "dns_error", "detail": "net::ERR_NAME_NOT_RESOLVED at x"}
         ]
 
-    def test_an_error_status_in_the_render_fails_the_page(
+    def test_with_always_a_chrome_that_cannot_start_fails_the_page(
         self, fake_fetcher, fake_renderer, tmp_path
     ):
-        fake_fetcher.site(ROOT, {"/docs/intro": SHELL})
+        fake_fetcher.site(ROOT, {"/docs/intro": LOADING})
+        fake_renderer.fail(URL, Code.RENDER_UNAVAILABLE, "Chrome could not start: gone")
+
+        run(fake_fetcher, tmp_path, renderer=fake_renderer, render=RenderMode.ALWAYS)
+
+        page = pages(tmp_path)[0]
+        assert (page["outcome"], page["http_status"]) == ("failed", None)
+        assert page["diagnostics"] == [
+            {"code": "render_unavailable", "detail": "Chrome could not start: gone"}
+        ]
+        assert markdown_files(tmp_path) == []
+
+    def test_with_always_a_render_without_content_fails_the_page(
+        self, fake_fetcher, fake_renderer, tmp_path
+    ):
+        fake_fetcher.site(ROOT, {"/docs/intro": LOADING})
+        fake_renderer.renders(URL, EMPTY)
+
+        run(fake_fetcher, tmp_path, renderer=fake_renderer, render=RenderMode.ALWAYS)
+
+        page = pages(tmp_path)[0]
+        assert page["outcome"] == "failed"
+        assert [each["code"] for each in page["diagnostics"]] == [
+            "rendered",
+            "no_content",
+        ]
+        assert markdown_files(tmp_path) == []
+
+    def test_with_always_an_error_status_in_the_render_fails_the_page(
+        self, fake_fetcher, fake_renderer, tmp_path
+    ):
+        fake_fetcher.site(ROOT, {"/docs/intro": LOADING})
         fake_renderer.renders(URL, "", status=404, headers={})
 
-        run(fake_fetcher, tmp_path, renderer=fake_renderer, render=AUTO)
+        run(fake_fetcher, tmp_path, renderer=fake_renderer, render=RenderMode.ALWAYS)
 
         page = pages(tmp_path)[0]
         assert (page["outcome"], page["http_status"]) == ("failed", 404)
         assert [each["code"] for each in page["diagnostics"]] == ["http_error"]
 
-    def test_a_challenge_in_the_render_fails_the_page(
+    def test_with_always_a_challenge_in_the_render_fails_the_page(
         self, fake_fetcher, fake_renderer, tmp_path
     ):
-        fake_fetcher.site(ROOT, {"/docs/intro": SHELL})
+        fake_fetcher.site(ROOT, {"/docs/intro": LOADING})
+        fake_renderer.renders(
+            URL, "<p>Checking</p>", status=403, headers={"cf-mitigated": "challenge"}
+        )
+
+        run(fake_fetcher, tmp_path, renderer=fake_renderer, render=RenderMode.ALWAYS)
+
+        assert [each["code"] for each in pages(tmp_path)[0]["diagnostics"]] == [
+            "challenge"
+        ]
+
+    def test_with_auto_a_failed_render_keeps_the_static_content(
+        self, fake_fetcher, fake_renderer, tmp_path
+    ):
+        fake_fetcher.site(ROOT, {"/docs/intro": LOADING})
+        fake_renderer.fail(URL, Code.RENDER_ERROR, "the page did not load within 45 s")
+
+        run(fake_fetcher, tmp_path, renderer=fake_renderer, render=AUTO)
+
+        page = pages(tmp_path)[0]
+        assert (page["outcome"], page["http_status"]) == ("harvested", 200)
+        assert page["diagnostics"] == [
+            {
+                "code": "render_error",
+                "detail": "the page did not load within 45 s; loading indicator"
+                ' <span role="status" aria-busy="true">',
+            }
+        ]
+        assert "Plans for teams." in body(tmp_path)
+
+    def test_with_auto_a_render_failure_with_a_fetch_code_names_it(
+        self, fake_fetcher, fake_renderer, tmp_path
+    ):
+        fake_fetcher.site(ROOT, {"/docs/intro": LOADING})
+        fake_renderer.fail(URL, Code.DNS_ERROR, "net::ERR_NAME_NOT_RESOLVED at x")
+
+        run(fake_fetcher, tmp_path, renderer=fake_renderer, render=AUTO)
+
+        [diagnostic] = pages(tmp_path)[0]["diagnostics"]
+        assert diagnostic["code"] == "render_error"
+        assert diagnostic["detail"].startswith(
+            "dns_error: net::ERR_NAME_NOT_RESOLVED at x; loading indicator"
+        )
+
+    def test_with_auto_an_error_status_in_the_render_keeps_the_static_content(
+        self, fake_fetcher, fake_renderer, tmp_path
+    ):
+        fake_fetcher.site(ROOT, {"/docs/intro": LOADING})
+        fake_renderer.renders(URL, "", status=404, headers={})
+
+        run(fake_fetcher, tmp_path, renderer=fake_renderer, render=AUTO)
+
+        page = pages(tmp_path)[0]
+        assert (page["outcome"], page["http_status"]) == ("harvested", 200)
+        [diagnostic] = page["diagnostics"]
+        assert diagnostic["code"] == "render_error"
+        assert diagnostic["detail"].startswith("http_error: 404 Not Found; ")
+
+    def test_with_auto_a_challenge_in_the_render_keeps_the_static_content(
+        self, fake_fetcher, fake_renderer, tmp_path
+    ):
+        fake_fetcher.site(ROOT, {"/docs/intro": LOADING})
         fake_renderer.renders(
             URL, "<p>Checking</p>", status=403, headers={"cf-mitigated": "challenge"}
         )
 
         run(fake_fetcher, tmp_path, renderer=fake_renderer, render=AUTO)
 
-        assert [each["code"] for each in pages(tmp_path)[0]["diagnostics"]] == [
-            "challenge"
+        [diagnostic] = pages(tmp_path)[0]["diagnostics"]
+        assert diagnostic["code"] == "render_error"
+        assert diagnostic["detail"].startswith("challenge: ")
+
+    def test_with_auto_a_failed_render_of_an_empty_static_page_fails(
+        self, fake_fetcher, fake_renderer, tmp_path
+    ):
+        fake_fetcher.site(ROOT, {"/docs/intro": SHELL})
+        fake_renderer.fail(URL, Code.RENDER_ERROR, "the page did not load within 45 s")
+
+        run(fake_fetcher, tmp_path, renderer=fake_renderer, render=AUTO)
+
+        page = pages(tmp_path)[0]
+        assert (page["outcome"], page["http_status"], page["file"]) == (
+            "failed",
+            200,
+            None,
+        )
+        assert [each["code"] for each in page["diagnostics"]] == [
+            "render_error",
+            "no_content",
         ]
 
-    def test_a_render_without_content_fails_the_page(
+    def test_with_auto_a_render_without_content_keeps_the_static_content(
         self, fake_fetcher, fake_renderer, tmp_path
     ):
         fake_fetcher.site(ROOT, {"/docs/intro": LOADING})
+        fake_renderer.renders(URL, EMPTY, final_url="https://example.com/moved")
+
+        run(fake_fetcher, tmp_path, renderer=fake_renderer, render=AUTO)
+
+        page = pages(tmp_path)[0]
+        assert (page["outcome"], page["final_url"], page["file"]) == (
+            "harvested",
+            URL,
+            FILE,
+        )
+        [diagnostic] = page["diagnostics"]
+        assert diagnostic["code"] == "render_error"
+        assert diagnostic["detail"].startswith("no_content: ")
+        assert diagnostic["detail"].endswith(
+            '; loading indicator <span role="status" aria-busy="true">'
+        )
+        assert "Plans for teams." in body(tmp_path)
+
+    def test_with_auto_a_render_without_content_of_an_empty_static_page_fails(
+        self, fake_fetcher, fake_renderer, tmp_path
+    ):
+        fake_fetcher.site(ROOT, {"/docs/intro": SHELL})
         fake_renderer.renders(URL, EMPTY)
 
         run(fake_fetcher, tmp_path, renderer=fake_renderer, render=AUTO)
@@ -867,7 +1000,7 @@ class TestRender:
         page = pages(tmp_path)[0]
         assert page["outcome"] == "failed"
         assert [each["code"] for each in page["diagnostics"]] == [
-            "rendered",
+            "render_error",
             "no_content",
         ]
         assert markdown_files(tmp_path) == []

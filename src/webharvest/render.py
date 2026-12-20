@@ -29,7 +29,7 @@ class RenderMode(StrEnum):
 
     @property
     def required(self) -> bool:
-        """Whether every HTML page must be rendered: the harvest cannot do without Chrome."""
+        """Whether every HTML page must be rendered: one whose render fails fails."""
         return self is RenderMode.ALWAYS
 
 

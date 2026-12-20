@@ -512,6 +512,23 @@ class TestHelp:
         diagnostics = " ".join(_topic(capsys, "diagnostics").split())
         assert "final_url and http_status are the render's" in diagnostics
 
+    def test_diagnostics_says_auto_keeps_the_static_page_of_a_failed_render(
+        self, capsys
+    ):
+        diagnostics = " ".join(_topic(capsys, "diagnostics").split())
+        assert (
+            "Under --render auto, a page Chrome cannot render, or whose render has"
+            " no text, keeps its static content"
+        ) in diagnostics
+        assert '("dns_error: …", "no_content: …")' in diagnostics
+
+    def test_diagnostics_says_always_fails_a_page_chrome_cannot_render(self, capsys):
+        diagnostics = " ".join(_topic(capsys, "diagnostics").split())
+        assert (
+            "With --render always, a page Chrome cannot render fails:"
+            " render_unavailable if Chrome cannot start"
+        ) in diagnostics
+
     def test_diagnostics_documents_the_checks_of_a_suspected_loss(self, capsys):
         diagnostics = " ".join(_topic(capsys, "diagnostics").split())
         loss = diagnostics.split("suspected_loss ")[1].split("A 429 or 503")[0]
