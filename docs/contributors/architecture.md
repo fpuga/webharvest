@@ -64,39 +64,43 @@ Which I/O gets a port, and who builds each adapter, is in [Python code guideline
 
 ## Module map
 
-| Module            | What it is for                                                                         |
-| ----------------- | -------------------------------------------------------------------------------------- |
-| `cli.py`          | The composition root: arguments, `--help`, adapters, printing, exit codes.             |
-| `help_topics.py`  | The topics of `webharvest help <topic>`: what is needed to interpret a result.         |
-| `config.py`       | Settings and their precedence: flag > environment variable > default.                  |
-| `exit_code.py`    | The exit code a run's records call for.                                                |
-| `harvest.py`      | The seam: the request, the per-page flow and the outcomes.                             |
-| `crawl.py`        | The URLs a harvest visits, in order, each once.                                        |
-| `discover.py`     | The URLs a page links to, and those a sitemap lists.                                   |
-| `fetch.py`        | The `Fetcher` port and its HTTP adapter: one GET, its response, or why there was none. |
-| `polite.py`       | Requests to one host spaced out, and one retry after a short `Retry-After`.            |
-| `robots.py`       | Whether a site's `robots.txt` lets webharvest fetch a URL, and its `Crawl-delay`.      |
-| `wayback.py`      | The latest capture of a URL in the Wayback Machine, fetched politely.                  |
-| `render.py`       | The `Renderer` port, a page's DOM after its JavaScript ran, and `--render`'s modes.    |
-| `chrome.py`       | The `Renderer` adapter over the local Chrome; the only module that imports Playwright. |
-| `escalation.py`   | Whether an HTML page is rendered, and the page its render gives, gated.                |
-| `media_type.py`   | Which kind of page a media type is.                                                    |
-| `gate.py`         | Whether a response holds a page to harvest.                                            |
-| `decode.py`       | Bytes to text, as a browser would decode them.                                         |
-| `dom.py`          | The parsed page and its visible text; the only module that creates lxml parsers.       |
-| `url.py`          | URLs resolved as RFC 3986 and browsers do, and inside a capture; a capture's URL.      |
-| `passthrough.py`  | A text page kept as served: its own frontmatter fenced, its title.                     |
-| `extract.py`      | The [extraction pipeline](#the-extraction-pipeline) and its default.                   |
-| `prepass.py`      | The pre-pass steps: text-less markers as text, hidden content shown, URLs absolute.    |
-| `main_content.py` | The part of the page that is converted.                                                |
-| `images.py`       | The `ImageSink` port and the body-image stage.                                         |
-| `image_files.py`  | What a body image is saved as.                                                         |
-| `convert.py`      | The `Converter` port, its default adapter and the language of code blocks.             |
-| `loss.py`         | Whether the Markdown may miss content of the main content.                             |
-| `metadata.py`     | What the page declares about itself.                                                   |
-| `dates.py`        | Dates as a page declares them and webharvest writes them.                              |
-| `diagnostics.py`  | Diagnostics and the closed list of their codes.                                        |
-| `manifest.py`     | The manifest, its page records and their JSON.                                         |
-| `frontmatter.py`  | The YAML block at the top of a page's Markdown file.                                   |
-| `output.py`       | The files a harvest writes: its directory, each page's files and images, slugs.        |
-| `summary.py`      | The stdout summary.                                                                    |
+| Module               | What it is for                                                                         |
+| -------------------- | -------------------------------------------------------------------------------------- |
+| `cli.py`             | The composition root: arguments, `--help`, adapters, printing, exit codes.             |
+| `help_topics.py`     | The topics of `webharvest help <topic>`: what is needed to interpret a result.         |
+| `config.py`          | Settings and their precedence: flag > environment variable > default.                  |
+| `exit_code.py`       | The exit code a run's records call for.                                                |
+| `harvest/request.py` | What a harvest is asked to do, validated before any I/O.                               |
+| `harvest/run.py`     | The seam: `harvest` and its loop over the frontier.                                    |
+| `harvest/live.py`    | A page from its site: fetched as `robots.txt` allows, gated, rendered when due.        |
+| `harvest/archive.py` | A page from the Wayback Machine, when its site gives none.                             |
+| `harvest/content.py` | What a harvest makes of a response, from the site or the archive, and its record.      |
+| `crawl.py`           | The URLs a harvest visits, in order, each once.                                        |
+| `discover.py`        | The URLs a page links to, and those a sitemap lists.                                   |
+| `fetch.py`           | The `Fetcher` port and its HTTP adapter: one GET, its response, or why there was none. |
+| `polite.py`          | Requests to one host spaced out, and one retry after a short `Retry-After`.            |
+| `robots.py`          | Whether a site's `robots.txt` lets webharvest fetch a URL, and its `Crawl-delay`.      |
+| `wayback.py`         | The latest capture of a URL in the Wayback Machine, fetched politely.                  |
+| `render.py`          | The `Renderer` port, a page's DOM after its JavaScript ran, and `--render`'s modes.    |
+| `chrome.py`          | The `Renderer` adapter over the local Chrome; the only module that imports Playwright. |
+| `escalation.py`      | Whether an HTML page is rendered, and the page its render gives, gated.                |
+| `media_type.py`      | Which kind of page a media type is.                                                    |
+| `gate.py`            | Whether a response holds a page to harvest.                                            |
+| `decode.py`          | Bytes to text, as a browser would decode them.                                         |
+| `dom.py`             | The parsed page and its visible text; the only module that creates lxml parsers.       |
+| `url.py`             | URLs resolved as RFC 3986 and browsers do, and inside a capture; a capture's URL.      |
+| `passthrough.py`     | A text page kept as served: its own frontmatter fenced, its title.                     |
+| `extract.py`         | The [extraction pipeline](#the-extraction-pipeline) and its default.                   |
+| `prepass.py`         | The pre-pass steps: text-less markers as text, hidden content shown, URLs absolute.    |
+| `main_content.py`    | The part of the page that is converted.                                                |
+| `images.py`          | The `ImageSink` port and the body-image stage.                                         |
+| `image_files.py`     | What a body image is saved as.                                                         |
+| `convert.py`         | The `Converter` port, its default adapter and the language of code blocks.             |
+| `loss.py`            | Whether the Markdown may miss content of the main content.                             |
+| `metadata.py`        | What the page declares about itself.                                                   |
+| `dates.py`           | Dates as a page declares them and webharvest writes them.                              |
+| `diagnostics.py`     | Diagnostics and the closed list of their codes.                                        |
+| `manifest.py`        | The manifest, its page records and their JSON.                                         |
+| `frontmatter.py`     | The YAML block at the top of a page's Markdown file.                                   |
+| `output.py`          | The files a harvest writes: its directory, each page's files and images, slugs.        |
+| `summary.py`         | The stdout summary.                                                                    |

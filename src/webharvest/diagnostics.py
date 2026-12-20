@@ -53,3 +53,8 @@ class Diagnostic:
         if waited is None:
             return self
         return replace(self, detail=f"{self.detail}; retried once after {waited:.0f} s")
+
+
+def find(diagnostics: tuple[Diagnostic, ...], code: Code) -> Diagnostic | None:
+    """The first diagnostic of ``code`` among ``diagnostics``, else ``None``."""
+    return next((each for each in diagnostics if each.code is code), None)

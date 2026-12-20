@@ -105,16 +105,17 @@ fi
 # Always runs, on the whole package, before an empty change list ends the run: a module
 # added in src/ must appear in the module map of docs/contributors/architecture.md, and a
 # module removed must leave it, even when the only change is a deletion or a docs/ edit.
-# The map lists one `module.py` per table row; the package is flat (ADR 0001).
+# The map lists one `module.py` per table row, or `subpackage/module.py` for a module of a
+# subpackage; `__init__.py` files are left out.
 
 ARCHITECTURE_DOC="docs/contributors/architecture.md"
 EXIT_CODE=0
 # shellcheck disable=SC2016 # the backticks are Markdown, not a command
 DOCUMENTED_MODULES=$(
     awk '/^## Module map/ { in_map = 1; next } /^## / { in_map = 0 } in_map' "${ARCHITECTURE_DOC}" \
-        | sed -nE 's/^\| `([a-z0-9_]+\.py)`.*/\1/p' | sort
+        | sed -nE 's/^\| `([a-z0-9_]+\/)?([a-z0-9_]+\.py)`.*/\1\2/p' | sort
 )
-PACKAGE_MODULES=$(find src/webharvest -maxdepth 1 -name '*.py' ! -name '__init__.py' -printf '%f\n' | sort)
+PACKAGE_MODULES=$(find src/webharvest -name '*.py' ! -name '__init__.py' -printf '%P\n' | sort)
 if ! diff <(echo "${DOCUMENTED_MODULES}") <(echo "${PACKAGE_MODULES}") > /dev/null; then
     EXIT_CODE=1
     echo "${COLOR_RED}The module map in ${ARCHITECTURE_DOC} and src/webharvest/ disagree:${COLOR_RESET}" >&2

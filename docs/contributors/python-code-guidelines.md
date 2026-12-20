@@ -30,7 +30,7 @@ The package version also has a single source: `version` in `pyproject.toml`, bum
 - **Flat modules with one dependency rule**:
   - `cli.py` is the package's composition root and the only module that reads configuration (flags and `WEBHARVEST_*` environment variables), prints, builds the adapters over the network and processes (see below), and maps exceptions to exit codes.
   - Every other module never prints, and receives its network and process adapters from its caller (see Seams & Dependency Injection below).
-  - Move to subpackages past about three subcommands, or when a module grows past about 400 lines. The first candidate is named in [ADR 0001](../adr/0001-package-seams.md#module-map-flat); the current modules are in [architecture](architecture.md).
+  - Move to subpackages past about three subcommands, or when a module grows past about 400 lines. The first one was `harvest/`, when discovery took `harvest.py` past that size ([ticket 31](../../.scratch/harvester-v2/issues/31-crawl-discovery.md)); [ADR 0001](../adr/0001-package-seams.md#module-map-flat) names the next candidate; the current modules are in [architecture](architecture.md). A subpackage's `__init__.py` re-exports its seam, so its callers import from the subpackage, not from its modules.
 - **Seams & Dependency Injection**:
   - Network and process I/O (HTTP, the headless browser, external converters) sits behind `typing.Protocol` ports. The ports that exist are listed in [architecture](architecture.md#ports).
   - The filesystem and the clock have no port ([ADR 0001](../adr/0001-package-seams.md#ports)): filesystem code is tested with `tmp_path`, and `sleep` and `monotonic` are passed in as functions (`polite.Clock` carries both).
