@@ -56,3 +56,9 @@ Contributor guides live in [`docs/contributors/`](docs/contributors/); agents st
 
 - **trafilatura alone?** It drops lists, icon-only table cells and trailing sections without saying so, and its caller cannot tell an HTTP 403 from an empty page. See the [extractor landscape](.scratch/harvester-v2/research/02-extractor-landscape.md).
 - **A remote extraction service (Jina Reader, Firecrawl)?** They are used only as a ceiling in the benchmark, never in the CLI.
+
+## License
+
+[Apache-2.0](LICENSE), with the attribution notices in [`NOTICE`](NOTICE).
+
+Text quoted from third-party pages is not covered by this license: the hand-reduced HTML fixtures in [`tests/fixtures/`](tests/fixtures/README.md) and the expected strings in [`corpus/manifest.yaml`](corpus/README.md), which the benchmark results in `bench/` repeat. That text remains its owners', and is kept as short excerpts only to reproduce extraction failures. To have an excerpt removed, write to correo@franciscopuga.es.

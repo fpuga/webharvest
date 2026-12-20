@@ -1,6 +1,7 @@
 ---
 name: webharvest
 description: Harvest web pages into Markdown source files, with a manifest that says page by page what was obtained and what may be missing. Use when web content must be kept or cited (wiki sources, research notes), when its tables, lists, code or images must survive, when a failed page must be told apart as missing or blocked, or when another skill needs web pages as sources. Not for PDFs, pages behind a login, or a quick look at a page.
+license: Apache-2.0
 metadata:
   webharvest-version: "0.1.0"
 ---

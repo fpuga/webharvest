@@ -17,7 +17,7 @@ ignore = [
     "EM102",
     #  Datetime issues
     "DTZ",
-    # No license chosen yet, so no copyright notices
+    # The license is in LICENSE, with no per-file headers
     # (.scratch/harvester-v2/issues/10-project-license.md)
     "CPY",
 ]

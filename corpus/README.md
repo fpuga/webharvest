@@ -8,7 +8,7 @@ Real pages that broke `harvest_web.py` in `database-diff-tools` (friction log, w
 | `capture.py`           | yes                 | polite fetcher that (re)builds `snapshots/`                     |
 | `snapshots/<case-id>/` | **no** (gitignored) | full third-party HTML, HAR, rendered DOM, `meta.json`           |
 
-Full third-party pages are never committed. Minimal hand-reduced fixtures per failure pattern belong to [ticket 07](../.scratch/harvester-v2/issues/07-upstream-triage.md). `snapshots/` is deliberately **not** under `.cache/`, which `scripts/clean.sh --all` wipes.
+Full third-party pages are never committed, and the strings quoted from them in `manifest.yaml` are not under the project's license (see [License](../README.md#license)). Minimal hand-reduced fixtures per failure pattern belong to [ticket 07](../.scratch/harvester-v2/issues/07-upstream-triage.md). `snapshots/` is deliberately **not** under `.cache/`, which `scripts/clean.sh --all` wipes.
 
 ## Capturing
 

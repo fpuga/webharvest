@@ -3,7 +3,9 @@ name = "webharvest"
 version = "0.1.0"
 description = "Faithful web-to-Markdown harvesting for LLM agents, with explicit diagnostics."
 readme = "README.md"
-authors = [{ name = "Francisco Puga" }]
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Francisco Puga", email = "correo@franciscopuga.es" }]
 classifiers = [
     "Programming Language :: Python :: 3",
     "Environment :: Console",
