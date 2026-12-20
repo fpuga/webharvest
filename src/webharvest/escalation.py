@@ -1,11 +1,11 @@
-"""Escalation: whether an HTML page is rendered, and the page its render gives.
+"""Escalation: whether an HTML page is rendered, and the page its render gives, gated.
 
 ``--render`` decides, and under ``auto`` the escalation signals: facts in the
 static DOM that suggest the page needs a render (``CONTEXT.md``). Their list is
-closed and generic (ticket 06, §7): a render that was not needed costs time, a
-missed one costs content, so they may fire generously. Each signal's
-``evidence`` goes into the ``rendered`` diagnostic. A render goes through the
-gate like a static response.
+closed and generic: a render that was not needed costs time, a missed one
+costs content, so they may fire generously. Each signal's ``evidence`` goes
+into the ``rendered`` diagnostic. A render goes through the gate like a static
+response.
 """
 
 from dataclasses import dataclass
@@ -32,7 +32,7 @@ LOADING_INDICATORS = (
 (``#progressbar``) omits when the value is indeterminate; a status, kept only
 when it has text. A progress bar with a value (reading progress) and an empty
 status (a live region waiting for announcements) do not load anything: both
-fired on Postgres.ai's blog (ticket 29).
+fired on Postgres.ai's blog.
 """
 LOADING_ATTRIBUTES = ("role", "aria-busy")
 """The attributes an indicator's evidence quotes."""
@@ -41,9 +41,9 @@ SPA_ROOT_IDS = ("app", "root", "__next", "__nuxt")
 MIN_MAIN_CONTENT_CHARS = 200
 """Below this many characters of visible text, the main content is a shell.
 
-Ticket 29: on the corpus' static pages with any text, the shortest main
-content has 644 characters (a Devart docs page that passes statically); the
-pages under it have none (challenges, a frameset).
+On the corpus' static pages with any text, the shortest main content has 644
+characters (a Devart docs page that passes statically); the pages under it
+have none (challenges, a frameset).
 """
 
 

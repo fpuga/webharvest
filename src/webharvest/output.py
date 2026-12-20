@@ -1,7 +1,8 @@
-"""The output directory: the files of each page with content, and the manifest.
+"""The output directory: each page's Markdown and images, their slugs, and the manifest.
 
-The layout is the output contract's (ticket 04): ``DIR/manifest.json``, and per
-harvested page a flat ``DIR/<slug>.md`` with its images in ``DIR/<slug>.images/``.
+The layout is the output contract's (``webharvest help output``):
+``DIR/manifest.json``, and per harvested page a flat ``DIR/<slug>.md`` with its
+images in ``DIR/<slug>.images/``.
 ``DirectoryImageSink`` is the ``ImageSink`` that saves them there.
 """
 
@@ -114,12 +115,12 @@ class PageFiles:
 class DirectoryImageSink:
     """An ``ImageSink`` that saves a page's images in its ``<slug>.images/`` folder.
 
-    The output contract's policy (ticket 04): a ``data:`` image is always
-    decoded, an ``http(s)`` one is downloaded through ``downloader`` only when
-    there is one, anything else is kept as it is. A saved image is named by
-    ``image_file_name``; the ``src`` returned is relative to the page's Markdown
-    file. An image is saved, or fails, once per ``src``. The folder is created
-    with the first image saved.
+    The output contract's policy (``webharvest help output``): a ``data:``
+    image is always decoded, an ``http(s)`` one is downloaded through
+    ``downloader`` only when there is one, anything else is kept as it is. A
+    saved image is named by ``image_file_name``; the ``src`` returned is
+    relative to the page's Markdown file. An image is saved, or fails, once per
+    ``src``. The folder is created with the first image saved.
     """
 
     def __init__(self, directory: Path, *, downloader: Fetcher | None) -> None:

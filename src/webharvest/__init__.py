@@ -1,3 +1,5 @@
+"""webharvest: web pages and documentation trees harvested as faithful Markdown, with diagnostics."""
+
 from importlib.metadata import version
 
 

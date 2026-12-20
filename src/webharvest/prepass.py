@@ -1,6 +1,6 @@
 """The DOM pre-pass: what no converter fixes on its own, done on the whole page.
 
-Ported from the bench prototype that measured it (ticket 06, §4): text-less
+Ported from the bench prototype that measured it on the corpus: text-less
 markers become text, lazy images get their ``src``, collapsed or JS-hidden
 content is shown, permalink anchors go, every URL becomes absolute and NBSP
 becomes a space. Each step is a ``DomStep`` that changes the tree in place, and
@@ -105,12 +105,11 @@ def drop_permalinks(dom: Dom) -> None:
 def absolute_urls(dom: Dom) -> None:
     """Resolve every ``href`` and ``src`` against ``dom.base_url``, as a browser does.
 
-    The Markdown travels without its page, and the converter resolves nothing
-    (ticket 06, §4). Unlike a browser, an in-page link (``#top``) resolves
-    against the page's URL even under a ``<base>``: its author meant this page,
-    not the base (a single-page app's ``<base href="/">`` would send it to the
-    home page). Empty values, and values that cannot be parsed, are left as
-    they are.
+    The Markdown travels without its page, and the converter resolves nothing.
+    Unlike a browser, an in-page link (``#top``) resolves against the page's
+    URL even under a ``<base>``: its author meant this page, not the base (a
+    single-page app's ``<base href="/">`` would send it to the home page).
+    Empty values, and values that cannot be parsed, are left as they are.
     """
     for attribute in URL_ATTRIBUTES:
         for element in dom.root.xpath(f"//*[@{attribute}]"):

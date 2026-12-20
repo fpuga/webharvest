@@ -1,4 +1,4 @@
-"""Discovery: the URLs a page links to, and those a sitemap lists (ticket 19).
+"""Discovery: the URLs a page links to, and those a sitemap lists.
 
 What a crawl may visit next, as the page or the sitemap wrote it: the crawl's
 ``Frontier`` normalises each URL and decides whether it is visited.

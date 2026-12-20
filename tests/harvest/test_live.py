@@ -231,7 +231,7 @@ class TestFailedAndSkippedPages:
     def test_a_page_the_converter_cannot_convert_fails_with_no_content(
         self, fake_fetcher, fake_converter, tmp_path, monkeypatch
     ):
-        # harvest has no extractor parameter (ticket 06, §10): swap the default one.
+        # harvest has no extractor parameter: swap the default one.
         fake_converter.fail("markdownify: too deep")
         extractor = dataclasses.replace(DEFAULT_EXTRACTOR, converter=fake_converter)
         monkeypatch.setattr(harvest_content, "DEFAULT_EXTRACTOR", extractor)

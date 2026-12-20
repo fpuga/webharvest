@@ -30,7 +30,7 @@ OUTPUT_CONTRACT_CODES = {
     "wayback",
     "image_download_failed",
 }
-"""Ticket 04, "Diagnostic codes", and ticket 19's ``duplicate``."""
+"""The closed list of the output contract (``webharvest help diagnostics``)."""
 
 
 class TestCode:

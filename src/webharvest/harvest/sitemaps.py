@@ -1,4 +1,4 @@
-"""A crawl's sitemaps: the pages its host's sitemaps list (ticket 19, decision 4).
+"""A crawl's sitemaps: the pages that the sitemaps of its crawl scope's host list.
 
 Sitemaps are not pages: they never enter the manifest, nor count towards
 ``--max-pages``, and one that cannot be read is an ``info`` log.

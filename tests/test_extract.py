@@ -297,7 +297,7 @@ class TestDefaultExtractor:
         assert extraction.markdown == "Post\n"
 
     def test_related_post_cards_are_not_the_main_content(self, fake_image_sink):
-        # Percona (ticket 06): the only articles are cards under 10 % of the text.
+        # Percona (corpus): the only articles are cards under 10 % of the text.
         cards = "".join(f"<article><a>Related {n}</a></article>" for n in range(3))
         page = f"<body><p>{'Post text. ' * 40}</p>{cards}</body>"
 

@@ -1,4 +1,4 @@
-"""A page from the Wayback Machine, when its site gives none (ticket 32).
+"""A page from its capture: harvested from the Wayback Machine when its site gives none.
 
 A capture is extracted as a static page is, never rendered, and nothing is
 discovered from it: its record keeps describing the live site.

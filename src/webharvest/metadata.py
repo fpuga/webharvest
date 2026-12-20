@@ -1,4 +1,4 @@
-"""The metadata reader: what a page declares about itself (ticket 06, §6).
+"""Metadata: what a page declares about itself, read from its markup.
 
 For each field the first source that has it wins: JSON-LD of an article node,
 then ``<meta>`` (or ``itemprop``) tags, then the page itself inside its main

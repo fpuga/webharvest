@@ -180,7 +180,7 @@ class TestMarker:
     @pytest.mark.parametrize(
         ("cell", "value"),
         [
-            # Beyond the README's first list (decided in ticket 13), any case.
+            # Beyond the README's first list, any case.
             ("☑", YES),
             ("✅", YES),
             ("Included", YES),

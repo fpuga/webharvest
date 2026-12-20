@@ -1,6 +1,7 @@
-"""The ``Renderer`` adapter over the local Chrome, driven by Playwright (ADR 0002).
+"""The ``Renderer`` adapter: renders in the local Chrome, through Playwright.
 
-This is the only module that imports Playwright (``ruff.toml``).
+This is the only module that imports Playwright (``ruff.toml``), the runtime
+ADR 0002 chose.
 """
 
 import re
@@ -24,7 +25,7 @@ from webharvest.fetch import BROWSER_HEADERS, USER_AGENT
 from webharvest.render import Rendered, RenderError
 
 
-# The limits are fixed, out of --help (ticket 20); the tests shorten them.
+# The limits are fixed, out of --help; the tests shorten them.
 RENDER_TIMEOUT_S = 45.0
 """Longest time from the navigation's start to the ``load`` event; start-up not counted."""
 SETTLE_S = 10.0
@@ -59,7 +60,7 @@ _FETCH_CODES = {
     "ERR_INTERNET_DISCONNECTED": Code.CONNECTION_ERROR,
     "ERR_HTTP_RESPONSE_CODE_FAILURE": Code.HTTP_ERROR,
 }
-"""Chrome's network errors that a plain fetch reports with a code of its own (ticket 04)."""
+"""Chrome's network errors that a plain fetch reports with a code of its own."""
 _TLS_PREFIXES = ("ERR_SSL_", "ERR_CERT_")
 
 
@@ -235,7 +236,7 @@ def _stop_loading(page: Page) -> None:
     """Stop what ``page`` still loads, a navigation it started included, as Stop does.
 
     Otherwise ``page.content()`` waits for that navigation to end: 134 s for
-    one to a host that does not answer (probed with Chrome 159, ticket 29).
+    one to a host that does not answer (probed with Chrome 159).
     """
     session = page.context.new_cdp_session(page)
     try:

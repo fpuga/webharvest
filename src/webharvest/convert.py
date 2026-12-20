@@ -1,4 +1,4 @@
-"""The converter stage: the main content's HTML to Markdown.
+"""The converter stage: the ``Converter`` port, its default adapter, and code blocks' language.
 
 The only stage behind a Protocol (ADR 0001): external tools enter the pipeline
 as other ``Converter`` adapters. webharvest's own is ``Markdownify``.
@@ -75,7 +75,6 @@ class _FaithfulConverter(markdownify.MarkdownConverter):
     nothing links. It escapes the text that would open a Markdown block where a
     line starts (``BLOCK_OPENER``): markdownify writes ``<p>2019. A year</p>``
     as an ordered list item, which a reader and the loss detector read as one.
-    Both from ticket 28.
     """
 
     def convert_img(self, el: Tag, text: str, parent_tags: set[str]) -> str:
@@ -152,7 +151,7 @@ def _last_written_child(tag: Tag) -> PageElement | None:
 
 @dataclass(frozen=True)
 class Markdownify:
-    """markdownify, with markitdown's cleanup and ticket 06's options.
+    """markdownify, with markitdown's cleanup and webharvest's options.
 
     Scripts and styles are dropped, a code block's language is read with
     ``code_language``, and the page's images and text are kept as they are (``_FaithfulConverter``).

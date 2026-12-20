@@ -1,7 +1,7 @@
-"""Main content: the part of a page that webharvest converts to Markdown (``CONTEXT.md``).
+"""Main content: the part of a page that webharvest converts to Markdown.
 
 The region the page marks as its main one, or the whole body when it marks none
-or the marked region holds too little of the body's text (ticket 06, §5).
+or the marked region holds too little of the body's text (``CONTEXT.md``).
 """
 
 from dataclasses import dataclass
@@ -16,9 +16,9 @@ MARKED_REGIONS = ("//main", "//article", "//*[@role='main']")
 MIN_TEXT_SHARE = 0.1
 """Below this share of the body's text, the marked region is not the main content.
 
-Ticket 06: on the corpus the matches hold 0.25 or more of the body's text on
-17 of 18 pages, and 0.03 on Percona, where the only matches are six
-related-post ``article`` cards.
+On the corpus, the matches hold 0.25 or more of the body's text on 17 of 18
+pages, and 0.03 on Percona, where the only matches are six related-post
+``article`` cards.
 """
 
 

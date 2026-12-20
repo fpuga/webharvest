@@ -1,9 +1,9 @@
-"""``robots.txt``: whether a site lets webharvest fetch a URL (RFC 9309).
+"""``robots.txt``: whether a site lets webharvest fetch a URL, and its ``Crawl-delay``.
 
-``Robots`` reads each site's ``robots.txt`` once, through the ``Fetcher`` it is
-given, and answers with ``urllib.robotparser``: its limits are webharvest's
-(the first matching rule wins, not the longest; no ``*`` or ``$`` inside a
-path; a ``Crawl-delay`` in whole seconds only).
+``Robots`` reads each site's ``robots.txt`` (RFC 9309) once, through the
+``Fetcher`` it is given, and answers with ``urllib.robotparser``: its limits
+are webharvest's (the first matching rule wins, not the longest; no ``*`` or
+``$`` inside a path; a ``Crawl-delay`` in whole seconds only).
 """
 
 from dataclasses import dataclass, replace

@@ -1,4 +1,4 @@
-"""Text pages: plain text and Markdown kept as they were served (ticket 34).
+"""Text pages: plain text and Markdown kept as served, their own frontmatter fenced.
 
 Pure. Nothing is extracted: the text's line endings and its last newline are
 normalised, and the document's own YAML frontmatter, if it starts with one, is

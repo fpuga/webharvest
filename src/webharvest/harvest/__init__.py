@@ -1,4 +1,4 @@
-"""The harvest: every page of a run fetched, gated, extracted and written (ADR 0001).
+"""The harvest: every page of a run fetched, gated, extracted and written.
 
 The CLI's one seam, ``harvest``. Its modules: ``request`` (what to harvest),
 ``run`` (the seam and its loop over the frontier), ``live`` (a page from its

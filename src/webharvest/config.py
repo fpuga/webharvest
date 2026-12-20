@@ -20,7 +20,7 @@ RENDER_MODES = tuple(mode.value for mode in RenderMode)
 DEFAULT_WAYBACK = False
 WAYBACK_ENV = "WEBHARVEST_WAYBACK"
 CHROME_ENV = "WEBHARVEST_CHROME"
-"""The browser's path; it has no flag (ticket 04)."""
+"""The browser's path; it has no flag."""
 TRUE_VALUES = ("1", "true", "yes", "on")
 FALSE_VALUES = ("0", "false", "no", "off")
 """What a yes/no environment variable accepts, in any case."""

@@ -230,7 +230,7 @@ class TestWhatMarkdownCannotHold:
 
 
 class TestLossesSeen:
-    """A hand-reduced fixture of each loss seen on the corpus (ticket 06, §8)."""
+    """A hand-reduced fixture of each loss seen on the corpus."""
 
     def test_xberg_dropping_an_aspnet_form_is_no_content(self):
         html = load_fixture("form-content-loss", "apexsql-aspnet-form.html")
@@ -296,7 +296,7 @@ class TestLossesSeen:
             " Format: /database1:SourceDatabaseName"
         )
 
-        # Text coverage 1: only the count sees the loss (ticket 06, §8).
+        # Text coverage 1: only the count sees the loss.
         assert check(html, markdown) == (Diagnostic(Code.SUSPECTED_LOSS, "tr 3→0"),)
 
 

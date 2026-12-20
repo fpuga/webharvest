@@ -1,9 +1,9 @@
-"""The parsed page: the one lxml tree that the pipeline's stages share.
+"""The parsed page: the one lxml tree the pipeline's stages share, and its visible text.
 
 This is the only module that creates lxml parsers (ruff ``TID251`` bans them
 elsewhere in ``src/``), one per thread: a thread whose first parse goes through
 a parser shared with other threads adopts their libxml2 dictionary, and the
-threads then corrupt it (ticket 17).
+threads then corrupt it.
 """
 
 import re

@@ -1,4 +1,4 @@
-"""The ``Fetcher`` port: one HTTP GET, its response, or why there was none.
+"""The ``Fetcher`` port and its HTTP adapter: one GET, its response, or why there was none.
 
 A response is returned whatever its status: deciding what a 4xx/5xx or a
 challenge means is the gate's job (``webharvest.gate``). Only a fetch that got no
@@ -21,7 +21,7 @@ from webharvest.diagnostics import Code, Diagnostic
 from webharvest.media_type import parse_media_type
 
 
-# The user agent, the headers and the timeouts are fixed, out of --help (ticket 20).
+# The user agent, the headers and the timeouts are fixed, out of --help.
 # The CLI does not pass the timeouts; the tests shorten them.
 USER_AGENT = (
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "

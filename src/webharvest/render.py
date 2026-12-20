@@ -1,4 +1,4 @@
-"""The ``Renderer`` port: a page loaded in a headless browser, its DOM once its scripts ran.
+"""The ``Renderer`` port: a page's DOM after its JavaScript ran, and ``--render``'s modes.
 
 A render is its own port, neither a ``Fetcher`` nor a pipeline stage (ADR 0001):
 it may be absent, it costs more, and it produces the pipeline's input. Its

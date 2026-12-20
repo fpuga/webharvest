@@ -1,4 +1,4 @@
-"""The stdout summary of a harvest: an index of the manifest, for a reader (ticket 04).
+"""The stdout summary: an index of the manifest, for a reader.
 
 One line per page, ordered failed, harvested with diagnostics, harvested clean,
 skipped; capped at ``MAX_PAGE_LINES``; the last line is always the totals and

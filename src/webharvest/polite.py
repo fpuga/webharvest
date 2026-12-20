@@ -1,4 +1,4 @@
-"""Politeness: how often webharvest asks one host for something (ticket 20).
+"""Politeness: requests to one host spaced out, and one retry after a short ``Retry-After``.
 
 ``PoliteFetcher`` wraps the ``Fetcher`` that every request of a harvest goes
 through (pages, images, ``robots.txt``), so that requests to one host start at
@@ -103,7 +103,7 @@ class PoliteFetcher:
         """Wait for ``url``'s host's turn and count it, for a request made elsewhere.
 
         A render's navigation is made by the browser, not by this fetcher, but
-        it is a request to the host like any other (ticket 20).
+        it is a request to the host like any other.
         """
         turn = self._turn_of(url)
         self._wait_turn(turn)

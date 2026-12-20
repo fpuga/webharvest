@@ -72,7 +72,7 @@ def section(markdown: str, heading: str) -> list[str]:
 
 class TestCeiling:
     def test_compares_body_assertions_only_on_both_sides(self):
-        # Ticket 15: the ceiling counted Jina's metadata while the text compared body-only.
+        # Regression: the ceiling counted Jina's metadata while the text compared body-only.
         local = results(
             [
                 assertion("contains", "a", "pass"),
@@ -113,7 +113,7 @@ class TestCeiling:
 
 class TestMetadataByField:
     def test_scores_each_field_apart(self):
-        # Ticket 15: the `metadata-date-modified` pattern bucket was read as a date_modified score.
+        # Regression: the `metadata-date-modified` pattern bucket was read as a date_modified score.
         document = results(
             [
                 assertion("contains", "a", "fail"),
@@ -142,7 +142,7 @@ class TestScorerValidation:
         return section(markdown, "Scorer validation")[1].split(" | ")[-1].rstrip(" |")
 
     def test_a_reproducible_failure_in_a_field_it_cannot_produce_is_consistent(self):
-        # Ticket 15: after ticket 13, harvest_web's missing date_modified is n/a.
+        # Regression: harvest_web's missing date_modified is n/a.
         assertions = [
             assertion("contains", "a", "pass"),
             assertion("metadata", "date_modified", "n/a"),
@@ -171,7 +171,7 @@ WITH_METADATA = [BODY_PASSES, assertion("metadata", "author", "pass")]
 
 class TestPrepassEffect:
     def test_counts_body_assertions_only(self):
-        # Ticket 15 follow-up: defuddle's +4 was +3 on the body and +1 date_published.
+        # Regression: defuddle's +4 was +3 on the body and +1 date_published.
         document = combined(
             results(WITHOUT_METADATA),
             results(WITH_METADATA, "tool+pp@static", prepass=True),

@@ -1,9 +1,9 @@
-"""The seam: ``harvest`` and its loop over the frontier (ADR 0001).
+"""The seam: ``harvest`` and its loop over the frontier.
 
 ``harvest`` writes the output directory itself and rewrites the manifest after
 each page, so an interrupted run keeps what was done. In a crawl, each page
 tells the frontier what it discovered, and once the seed is visited, the
-sitemaps of the crawl scope's host add their pages (ticket 19, decision 5).
+sitemaps of the crawl scope's host add their pages. The seam is ADR 0001's.
 """
 
 from dataclasses import replace

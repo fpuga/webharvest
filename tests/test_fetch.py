@@ -40,7 +40,7 @@ def test_fetch_returns_what_the_server_answered(
 def test_fetch_follows_redirects_to_the_final_url(
     httpserver: HTTPServer, fetcher: HttpxFetcher
 ):
-    # pgmig (ticket 03): links must resolve against the URL after the redirect.
+    # pgmig (corpus): links must resolve against the URL after the redirect.
     httpserver.expect_request("/").respond_with_data(
         "", status=302, headers={"Location": "/en/latest/"}
     )

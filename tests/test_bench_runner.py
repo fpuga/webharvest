@@ -188,7 +188,7 @@ def run_shared_parser_pool(root: Path) -> None:
 
 class TestThreadPool:
     def test_threads_whose_first_parser_is_shared_do_not_crash(self, tmp_path):
-        # Ticket 17: a thread adopts the libxml2 dictionary of the first parser it
+        # A thread adopts the libxml2 dictionary of the first parser it
         # uses; with a shared parser that is another thread's, and the threads then
         # corrupt it. A native abort kills the process, hence the child process.
         child = multiprocessing.get_context("spawn").Process(

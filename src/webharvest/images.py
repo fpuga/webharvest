@@ -1,10 +1,10 @@
-"""Body images: each image of the main content pointed at the file saved for it.
+"""Body images: the ``ImageSink`` port, and each image of the main content pointed at its file.
 
 The ``ImageSink`` port decides what happens to one image and where it goes
 (ADR 0001); ``localise_images`` is the pipeline stage that asks it about every
 ``<img>`` of the main content, after the pre-pass made their ``src`` absolute
-and before the converter writes them as ``![alt](src "title")`` (ticket 06,
-§3 step 5). Working on the tree keeps base64 blobs out of the Markdown.
+and before the converter writes them as ``![alt](src "title")``. Working on
+the tree keeps base64 blobs out of the Markdown.
 """
 
 from collections import Counter

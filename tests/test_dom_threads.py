@@ -39,7 +39,7 @@ def _threads_whose_first_parse_is_dom_parse() -> None:
 
 class TestParseFromThreads:
     def test_threads_whose_first_parse_is_dom_parse_do_not_crash(self):
-        # Ticket 17: a thread adopts the libxml2 dictionary of the first parser
+        # A thread adopts the libxml2 dictionary of the first parser
         # it uses; a parser shared between threads hands it another thread's,
         # which they then corrupt. A native abort kills the process.
         child = multiprocessing.get_context("spawn").Process(

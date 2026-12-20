@@ -1,7 +1,7 @@
 """The loss detector: whether the Markdown may miss content of the main content.
 
-Ticket 06, §8, refined by ADR 0001: it compares the converter's input with the
-final Markdown, and reports what the agent must know about the result.
+It compares the converter's input with the final Markdown (ADR 0001), and
+reports what the agent must know about the result.
 """
 
 import math
@@ -22,14 +22,14 @@ WORD = re.compile(r"[^\W\d_]{4,}")
 LINK_DESTINATION = re.compile(r"\]\([^)]*\)")
 """The ``(url "title")`` of a Markdown link or image: not text a reader sees."""
 MIN_TEXT_COVERAGE = 0.9
-"""The default ``min_text_coverage``, calibrated on the corpus by ticket 28.
+"""The default ``min_text_coverage``, calibrated on the corpus.
 
 ``bench/RESULTS.md``'s "Loss detector" section shows the margins.
 """
 MIN_COUNT = 3
-"""The default ``min_count``, from ticket 06, §8."""
+"""The default ``min_count``: a structure with fewer elements has no count check."""
 MAX_LOST_SHARE = 0.5
-"""The default ``max_lost_share``, from ticket 06, §8, kept by ticket 28's calibration."""
+"""The default ``max_lost_share``, which the corpus calibration kept."""
 
 
 class Structure(StrEnum):
@@ -81,7 +81,7 @@ TABLE_DELIMITER = re.compile(r"^[ \t]*\|?[ \t:|-]*-[ \t:|-]*$")
 
 @dataclass(frozen=True)
 class LossDetector:
-    """Compares the converter's input with the final Markdown (ticket 06, §8).
+    """Compares the converter's input with the final Markdown.
 
     It runs two kinds of loss check: the text coverage, and one count per
     ``Structure``. A check fails when its value crosses its threshold.
@@ -142,7 +142,8 @@ def _markdown_counts(markdown: str) -> Counter[Structure]:
     code blocks, also indented, in a quote, or after a list item's or a
     definition's marker. Inside a code block, everything is code. Line
     patterns, not a parser: when to replace them with a CommonMark parser is a
-    revisit trigger in ticket 28's map ("Markdown syntax in the loss detector").
+    revisit trigger in ``.scratch/harvester-v2/map.md`` ("Markdown syntax in
+    the loss detector").
     """
     counts: Counter[Structure] = Counter()
     fence = ""

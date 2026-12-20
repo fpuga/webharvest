@@ -1,4 +1,4 @@
-"""Command line entry point of ``webharvest``."""
+"""The composition root: arguments, ``--help``, adapters, printing and exit codes."""
 
 import argparse
 import logging

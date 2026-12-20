@@ -147,7 +147,7 @@ class TestPageFiles:
 
 class TestWritePage:
     def test_the_markdown_is_written_as_given_after_a_blank_line(self, tmp_path):
-        # A text page's first-line indentation is content (ticket 34).
+        # A text page's first-line indentation is content.
         assert written(tmp_path, FRONTMATTER, "    indented\n").endswith(
             "---\n\n    indented\n"
         )

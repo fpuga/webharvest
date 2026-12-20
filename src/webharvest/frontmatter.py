@@ -1,7 +1,8 @@
 """The frontmatter: the YAML block at the top of a page's Markdown file.
 
-Pure: which fields the output contract puts in the block (ticket 04), in which
-order, and how they are written. ``webharvest.output`` writes the file.
+Pure: which fields the output contract (``webharvest help output``) puts in
+the block, in which order, and how they are written. ``webharvest.output``
+writes the file.
 """
 
 import json

@@ -1,16 +1,16 @@
-"""URLs resolved as RFC 3986 (§5.2) and browsers do it, and inside a capture; normalised.
+"""URLs: resolved as browsers do, inside a capture too, and normalised for a crawl.
 
-``urllib.parse.urljoin`` and httpx's ``URL.join`` both drop empty path
-segments, which RFC 3986 keeps.
+``resolve`` follows RFC 3986 (§5.2), as browsers do: ``urllib.parse.urljoin``
+and httpx's ``URL.join`` both drop empty path segments, which RFC 3986 keeps.
 
 A page served from the Wayback Machine, ``/web/<time>id_/https://host/page``,
-is the exception (ticket 32): a URL without a host in it resolves against the
+is the exception: a URL without a host in it resolves against the
 archived URL and stays in the archive, as the Wayback Machine's own replay
 writes its links. A browser would send a root-relative one to
 ``https://web.archive.org/<path>``, which serves nothing. ``CaptureUrl`` is
 the shape of a capture's URL, for this module and for ``webharvest.wayback``.
 
-``normalise`` gives the form a crawl compares URLs in (ticket 19, decision 2).
+``normalise`` gives the form a crawl compares URLs in.
 """
 
 import re

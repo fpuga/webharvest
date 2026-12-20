@@ -1,4 +1,4 @@
-"""What a harvest makes of a response, from the site or the archive, and its record.
+"""A page's content: what a harvest makes of a response, from the site or the archive.
 
 A text page is kept as served; anything else is HTML, extracted by
 ``DEFAULT_EXTRACTOR``, whose main content also decides whether it is rendered. A page's record has a file only once ``Content.write``

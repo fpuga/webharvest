@@ -1,4 +1,4 @@
-"""Dates as webharvest reads them from a page and writes them: ISO 8601 (ticket 04).
+"""Dates: as a page declares them, and as webharvest writes them, in ISO 8601.
 
 A page declares either a date or a date-time with its offset: ``read_date``
 gives a ``date`` or an aware ``datetime``, and ``iso_8601`` is the one rule

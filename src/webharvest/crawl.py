@@ -1,4 +1,4 @@
-"""The frontier: the URLs a harvest will visit, in order, each once (ticket 19).
+"""The frontier: the URLs a harvest visits, in order, each once, and a crawl's scope.
 
 ``page`` and ``crawl`` share one loop over a frontier (ADR 0001). ``page``'s
 ``Frontier`` holds the requested URLs as given, and discovers nothing. A

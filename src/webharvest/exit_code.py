@@ -1,4 +1,4 @@
-"""Exit codes of ``webharvest``, and the rule that picks one for a harvest (ticket 04).
+"""Exit codes: those of ``webharvest``, and the one a harvest's records call for.
 
 What each code means is documented in ``--help`` (``cli.py``), its only owner.
 """

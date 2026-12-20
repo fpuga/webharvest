@@ -151,7 +151,7 @@ class TestWaybackCapture:
 
 
 class TestNormalise:
-    """RFC 3986 §6.2.2: only what cannot change the resource (ticket 19, decision 2)."""
+    """RFC 3986 §6.2.2: only what cannot change the resource."""
 
     @pytest.mark.parametrize(
         ("url", "expected"),

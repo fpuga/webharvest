@@ -67,7 +67,7 @@ class TestMarkdownify:
 
     def test_an_image_deeper_in_a_table_cell_is_kept(self):
         # ApexSQL KB (corpus): markdownify alone writes only the alt of an image
-        # that is not the cell's own child (ticket 28).
+        # that is not the cell's own child.
         html = (
             "<table><tr><th>Switch</th></tr>"
             '<tr><td><div><img src="/tip.png" alt="Tip"></div> Use quotes</td></tr></table>'
@@ -98,7 +98,7 @@ class TestMarkdownify:
     )
     def test_text_that_would_open_a_block_is_escaped(self, html, markdown):
         # markdownify writes it as is: a reader, and the loss detector, would
-        # read a list, a heading, a quote, a table row or a code block (ticket 28).
+        # read a list, a heading, a quote, a table row or a code block.
         assert Markdownify().convert(html) == markdown
 
     @pytest.mark.parametrize(

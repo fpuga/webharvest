@@ -1,4 +1,4 @@
-"""The Wayback Machine: the latest capture of a URL, as it was archived (ticket 32).
+"""The Wayback Machine: the latest capture of a URL, fetched politely.
 
 ``Wayback`` asks archive.org's availability API for a URL's latest capture and
 fetches it in its ``id_`` form, which serves the page as it was captured,
@@ -19,7 +19,7 @@ from webharvest.url import CaptureUrl
 
 
 MIN_INTERVAL_S = 3.0
-"""Time between the starts of two requests to any archive.org host (ticket 20).
+"""Time between the starts of two requests to any archive.org host.
 
 Under the strictest limit known (24 a minute, the CDX API's), with margin.
 """

@@ -1,7 +1,8 @@
-"""Diagnostics: coded, documented facts about one URL that its consumer must know.
+"""Diagnostics: coded, documented facts about one URL, and the closed list of their codes.
 
-The codes are the closed list of the output contract (ticket 04); the outcome a
-code goes with is decided where it is reported, not here.
+The codes are the closed list of the output contract (``webharvest help
+diagnostics``); the outcome a code goes with is decided where it is reported,
+not here.
 """
 
 from dataclasses import dataclass, replace
@@ -29,7 +30,7 @@ class Code(StrEnum):
     UNSUPPORTED_CONTENT_TYPE = "unsupported_content_type"
     MAX_PAGES_REACHED = "max_pages_reached"
     DUPLICATE = "duplicate"
-    """A discovered URL that ended where a page of the harvest was harvested (ticket 19)."""
+    """A discovered URL that ended where a page of the harvest was harvested."""
     # A page that was harvested: what its content may be missing, or where it came from.
     SUSPECTED_LOSS = "suspected_loss"
     IMAGE_EVIDENCE = "image_evidence"

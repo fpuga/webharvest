@@ -45,7 +45,7 @@ class TestLoadingIndicator:
         )
 
     def test_an_empty_status_does_not_fire(self):
-        # A live region waiting for announcements (Postgres.ai's blog, ticket 29).
+        # A live region waiting for announcements (Postgres.ai's blog).
         html = f"<body><main><p>{TEXT}</p><span role='status'> </span></main></body>"
 
         assert signals(html) == ()
@@ -59,7 +59,7 @@ class TestLoadingIndicator:
         )
 
     def test_a_progress_bar_with_a_value_does_not_fire(self):
-        # A reading-progress bar (Postgres.ai's blog, ticket 29).
+        # A reading-progress bar (Postgres.ai's blog).
         bar = (
             "<div role='progressbar' aria-label='Reading progress' aria-valuenow='0'>"
             "<span aria-hidden='true'>░░░░ 0%</span></div>"

@@ -1,4 +1,4 @@
-"""The extraction pipeline: one parsed page in, its Markdown out (ADR 0001).
+"""The extraction pipeline: one parsed page in, its Markdown out, and its default.
 
 A pure pipeline of explicitly configured stages, so the bench can build
 variants with ``dataclasses.replace(DEFAULT_EXTRACTOR, …)`` and measure them.
@@ -98,4 +98,4 @@ DEFAULT_EXTRACTOR = Extractor(
     postprocess=(trim_whitespace,),
     loss=DEFAULT_LOSS_DETECTOR,
 )
-"""The pipeline ``harvest`` runs; nothing changes it (ticket 06, §10)."""
+"""The pipeline ``harvest`` runs; no flag or environment variable changes it."""

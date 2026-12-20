@@ -1,4 +1,4 @@
-"""The manifest: the record of every page in a harvest, and its JSON (ticket 04).
+"""The manifest: the record of every page in a harvest, and its JSON.
 
 The source of truth for the pages' outcomes and diagnostics; the Markdown files
 and the stdout summary repeat parts of it.

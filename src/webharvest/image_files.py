@@ -1,9 +1,9 @@
-"""What a body image is saved as: its bytes and its file's name.
+"""Image files: what a body image is saved as, its bytes and its file's name.
 
-The output contract's rules (ticket 04, "Images"): a ``data:`` URI is decoded
-as a browser decodes it, a download is checked to hold an image, and the file
-is ``NN-<basename>`` with its media type's extension. Pure: ``DirectoryImageSink``
-in ``output.py`` writes what these rules decide.
+The output contract's rules (``webharvest help output``): a ``data:`` URI is
+decoded as a browser decodes it, a download is checked to hold an image, and
+the file is ``NN-<basename>`` with its media type's extension. Pure:
+``DirectoryImageSink`` in ``output.py`` writes what these rules decide.
 """
 
 import base64

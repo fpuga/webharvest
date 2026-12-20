@@ -1,4 +1,4 @@
-"""What a harvest is asked to do, validated before any I/O."""
+"""The harvest request: what a harvest is asked to do, validated before any I/O."""
 
 from dataclasses import dataclass
 from pathlib import Path
