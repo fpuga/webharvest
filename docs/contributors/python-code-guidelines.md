@@ -7,8 +7,10 @@ Core rules for human contributors and AI agents. Prioritize clarity and maintain
 - **Modern type hints**: MUST annotate all function signatures.
   - Use `T | None` for nullable types.
   - Avoid `Any` unless strictly necessary.
-- **Clean `__init__.py`**: ONLY imports, docstrings, constants and re-exports. `src/webharvest/__init__.py` holds only `__version__`, read from the installed metadata.
+- **Clean `__init__.py`**: ONLY imports, docstrings, constants and re-exports. `src/webharvest/__init__.py` holds only its docstring and `__version__`, read from the installed metadata.
   - NEVER define functions, classes, exception handling, or dynamic `__getattr__` in `__init__.py`.
+- **Module docstrings are the module map**: every module and package of `src/webharvest/` starts with a docstring whose first line says what it is for, in one sentence: the concept it owns, in `CONTEXT.md`'s terms when the glossary has one, a colon, and what it does (`"""The gate: whether a response holds a page to extract, before parsing it.`). References go in the body. ruff `D100` and `D104` require the docstring (`ruff.toml`); the review checks its first line.
+- **Reasons in the code, decisions in ADRs**: code and tests say the reason for a choice in their own words, and a decision that needs more is an ADR, which a docstring's body may cite. They cite no ticket, because a ticket is a dated record that the code outgrows: `./scripts/lint.sh` fails on one in `src/` or `tests/`. The output contract is cited by its owner, `webharvest help <topic>`.
 - **Zero-Shim Policy**: Do not keep deprecated re-export shims or backwards-compatibility aliases. Update callers directly to import from where code belongs.
 - **Lint and types**: ruff with `select = ["ALL"]` and strict complexity limits (`scripts/config/ruff.toml`, extended by `ruff.toml`), and `ty`, which blocks in `./scripts/lint.sh`. When a limit trips, split the function; do not raise the limit.
 
@@ -30,7 +32,7 @@ The package version also has a single source: `version` in `pyproject.toml`, bum
 - **Flat modules with one dependency rule**:
   - `cli.py` is the package's composition root and the only module that reads configuration (flags and `WEBHARVEST_*` environment variables), prints, builds the adapters over the network and processes (see below), and maps exceptions to exit codes.
   - Every other module never prints, and receives its network and process adapters from its caller (see Seams & Dependency Injection below).
-  - Move to subpackages past about three subcommands, or when a module grows past about 400 lines. The first one was `harvest/`, when discovery took `harvest.py` past that size ([ticket 31](../../.scratch/harvester-v2/issues/31-crawl-discovery.md)); [ADR 0001](../adr/0001-package-seams.md#module-map-flat) names the next candidate; the current modules are in [architecture](architecture.md). A subpackage's `__init__.py` re-exports its seam, so its callers import from the subpackage, not from its modules.
+  - Move to subpackages past about three subcommands, or when a module grows past about 400 lines. The first one was `harvest/`, when discovery took `harvest.py` past that size ([ticket 31](../../.scratch/harvester-v2/issues/31-crawl-discovery.md)); [ADR 0001](../adr/0001-package-seams.md#module-map-flat) names the next candidate; the current modules are listed as [architecture](architecture.md#module-map) says. A subpackage's `__init__.py` re-exports its seam, so its callers import from the subpackage, not from its modules.
 - **Seams & Dependency Injection**:
   - Network and process I/O (HTTP, the headless browser, external converters) sits behind `typing.Protocol` ports. The ports that exist are listed in [architecture](architecture.md#ports).
   - The filesystem and the clock have no port ([ADR 0001](../adr/0001-package-seams.md#ports)): filesystem code is tested with `tmp_path`, and `sleep` and `monotonic` are passed in as functions (`polite.Clock` carries both).

@@ -24,7 +24,7 @@ show_help() {
 Usage: $0 [OPTIONS]
 
 Lint and type check files in the repository using ruff, ty, shellcheck, and markdownlint,
-and check the module map of docs/contributors/architecture.md against src/webharvest/ (always).
+and check that src/ and tests/ cite no ticket (always).
 By default, only git new (untracked), modified and staged files are linted.
 
 OPTIONS:
@@ -101,28 +101,19 @@ if [[ "${PRETTY}" == true ]]; then
     COLOR_RESET="$(tput sgr0)"
 fi
 
-# --- MODULE MAP ---
-# Always runs, on the whole package, before an empty change list ends the run: a module
-# added in src/ must appear in the module map of docs/contributors/architecture.md, and a
-# module removed must leave it, even when the only change is a deletion or a docs/ edit.
-# The map lists one `module.py` per table row, or `subpackage/module.py` for a module of a
-# subpackage; `__init__.py` files are left out.
+# --- TICKET REFERENCES ---
+# Always runs, on the Python files of src/ and tests/, before an empty change list ends the run.
+# A ticket is a dated record that the code outgrows: the code says its reasons itself,
+# and a decision that needs more is an ADR (docs/contributors/python-code-guidelines.md).
 
-ARCHITECTURE_DOC="docs/contributors/architecture.md"
 EXIT_CODE=0
-# shellcheck disable=SC2016 # the backticks are Markdown, not a command
-DOCUMENTED_MODULES=$(
-    awk '/^## Module map/ { in_map = 1; next } /^## / { in_map = 0 } in_map' "${ARCHITECTURE_DOC}" \
-        | sed -nE 's/^\| `([a-z0-9_]+\/)?([a-z0-9_]+\.py)`.*/\1\2/p' | sort
-)
-PACKAGE_MODULES=$(find src/webharvest -name '*.py' ! -name '__init__.py' -printf '%P\n' | sort)
-if ! diff <(echo "${DOCUMENTED_MODULES}") <(echo "${PACKAGE_MODULES}") > /dev/null; then
+if grep -rqE --include='*.py' '[Tt]ickets? [0-9]+' src tests; then
     EXIT_CODE=1
-    echo "${COLOR_RED}The module map in ${ARCHITECTURE_DOC} and src/webharvest/ disagree:${COLOR_RESET}" >&2
-    comm -23 <(echo "${DOCUMENTED_MODULES}") <(echo "${PACKAGE_MODULES}") | sed 's/^/  only in the map: /' >&2
-    comm -13 <(echo "${DOCUMENTED_MODULES}") <(echo "${PACKAGE_MODULES}") | sed 's/^/  only in src: /' >&2
+    echo "${COLOR_RED}Ticket references in src/ or tests/:${COLOR_RESET}" >&2
+    grep -rnE --include='*.py' '[Tt]ickets? [0-9]+' src tests | sed 's/^/  /' >&2
+    echo "Say the reason in the code itself; a decision that needs more is an ADR." >&2
 fi
-echo "MODULE_MAP:${EXIT_CODE}" >> "${TMP_EXIT_CODES}"
+echo "TICKET_REFERENCES:${EXIT_CODE}" >> "${TMP_EXIT_CODES}"
 
 if [[ "${SCOPE}" != "all" ]]; then
     # shellcheck disable=SC2312

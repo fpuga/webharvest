@@ -21,6 +21,9 @@ ignore = [
     # (.scratch/harvester-v2/issues/10-project-license.md)
     "CPY",
 ]
+# The first line of a module's docstring says what it is for: the package's module
+# map (docs/contributors/architecture.md). The base config ignores D1.
+extend-select = ["D100", "D104"]
 
 [lint.isort]
 known-first-party = ["webharvest"]
@@ -30,8 +33,9 @@ known-first-party = ["webharvest"]
 "src/webharvest/cli.py" = ["T201"]
 
 # webharvest.dom is the only module that parses HTML: one lxml parser per thread
-# (ticket 17, ADR 0001). The bench, the corpus and the tests are outside the rule.
-"!src/**" = ["TID251"]
+# (ticket 17, ADR 0001). The bench, the corpus and the tests are outside the rule
+# (TID251), and outside the module map, so their modules need no docstring (D100, D104).
+"!src/**" = ["TID251", "D100", "D104"]
 "src/webharvest/dom.py" = ["TID251"]
 # webharvest.fetch is the only module that imports httpx: the Fetcher port's adapter.
 "src/webharvest/fetch.py" = ["TID251"]

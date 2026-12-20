@@ -14,7 +14,7 @@ webharvest replaces `scripts/harvest_web.py` in `~/development/try/llm-wiki/data
 
 ## Repository Structure
 
-- `src/webharvest/`. The package: `cli.py` (the only module that reads configuration, prints, builds the network and process adapters, and maps exceptions to exit codes) and the modules listed in `docs/contributors/architecture.md`.
+- `src/webharvest/`. The package: `cli.py` (the only module that reads configuration, prints, builds the network and process adapters, and maps exceptions to exit codes) and the other modules, each described by the first line of its docstring (`docs/contributors/architecture.md#module-map`).
 - `tests/`. Flat `test_<module>.py` files, `fakes.py`, `helpers.py` and `fixtures/<pattern>/*.html`. See `docs/contributors/testing.md`.
 - `corpus/`. Benchmark corpus: committed `manifest.yaml` and `capture.py`; gitignored `snapshots/`. See `corpus/README.md`.
 - `bench/`. Benchmark runner that scores extractors against `corpus/`. Like `corpus/`, a dev tool outside the wheel. See `bench/README.md`.
