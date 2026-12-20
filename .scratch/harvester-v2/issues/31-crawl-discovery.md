@@ -1,7 +1,7 @@
 # Crawl and discovery
 
 Type: task (AFK)
-Status: open
+Status: claimed
 Blocked by: 30, 19
 Label: wayfinder:task
 
