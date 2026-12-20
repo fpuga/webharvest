@@ -28,6 +28,8 @@ class Code(StrEnum):
     ROBOTS_DISALLOWED = "robots_disallowed"
     UNSUPPORTED_CONTENT_TYPE = "unsupported_content_type"
     MAX_PAGES_REACHED = "max_pages_reached"
+    DUPLICATE = "duplicate"
+    """A discovered URL that ended where a page of the harvest was harvested (ticket 19)."""
     # A page that was harvested: what its content may be missing, or where it came from.
     SUSPECTED_LOSS = "suspected_loss"
     IMAGE_EVIDENCE = "image_evidence"

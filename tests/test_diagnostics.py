@@ -22,6 +22,7 @@ OUTPUT_CONTRACT_CODES = {
     "robots_disallowed",
     "unsupported_content_type",
     "max_pages_reached",
+    "duplicate",
     # harvested
     "suspected_loss",
     "image_evidence",
@@ -29,7 +30,7 @@ OUTPUT_CONTRACT_CODES = {
     "wayback",
     "image_download_failed",
 }
-"""Ticket 04, "Diagnostic codes"."""
+"""Ticket 04, "Diagnostic codes", and ticket 19's ``duplicate``."""
 
 
 class TestCode:
