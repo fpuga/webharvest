@@ -1,6 +1,6 @@
 ---
 name: webharvest
-description: Harvest web pages into Markdown source files, with a manifest that says page by page what was obtained and what may be missing. Use when web content must be kept or cited (wiki sources, research notes), when its tables, lists, code or images must survive, when a failed page must be told apart as missing or blocked, or when another skill needs web pages as sources. Not for PDFs, pages behind a login, or a quick look at a page.
+description: Harvest web pages, or a documentation tree, into Markdown source files, with a manifest that says page by page what was obtained and what may be missing. Use when web content must be kept or cited (wiki sources, research notes), when its tables, lists, code or images must survive, when a failed page must be told apart as missing or blocked, or when another skill needs web pages as sources. Not for PDFs, pages behind a login, or a quick look at a page.
 license: Apache-2.0
 metadata:
   webharvest-version: "0.1.0"
@@ -8,9 +8,9 @@ metadata:
 
 # webharvest
 
-`webharvest page URL… --out-dir DIR` fetches each URL, converts its main content to Markdown and writes one `<slug>.md` per page plus `manifest.json`, the record of every URL's outcome and diagnostics. It follows no link.
+`webharvest page URL… --out-dir DIR` fetches each URL, converts its main content to Markdown and writes one `<slug>.md` per page plus `manifest.json`, the record of every URL's outcome and diagnostics. It follows no link. `webharvest crawl URL --out-dir DIR` does the same for a documentation tree: the URL and the pages it leads to inside its directory.
 
-This skill says when to harvest and what to do with the result. webharvest's own help owns the rest: `webharvest page --help` says how to call it and what its exit codes mean, and names the topics, read with `webharvest help <topic>`, that say how to read a result. Read it before your first harvest.
+This skill says when to harvest and what to do with the result. webharvest's own help owns the rest: `webharvest page --help` and `webharvest crawl --help` say how to call them and what its exit codes mean, and names the topics, read with `webharvest help <topic>`, that say how to read a result. Read it before your first harvest.
 
 ## Before you start
 
@@ -29,38 +29,47 @@ Many documentation sites publish Markdown for LLMs. Before harvesting their HTML
 
 1. Try `webharvest page <site>/llms.txt`. It is an index of the site's pages, often linking to a Markdown twin of each one. Read it, including its prose, which may say how to ask for the site's Markdown (uv's asks for `index.md` on directory URLs), and pick the pages you need.
 2. For a page without such an index, try its `.md` twin: its URL with `.md` appended (`…/docs/intro` → `…/docs/intro.md`), or `index.md` when the URL ends in `/` (`…/projects/init/` → `…/projects/init/index.md`). When the twin fails with `http_error`, use the HTML page.
-3. Without `llms.txt` or twins, list the pages from the site's navigation or its `sitemap.xml`, read with your fetch tool (`page` skips XML).
+3. Without `llms.txt` or twins, crawl the tree's HTML (below).
 
 Plain-text and Markdown responses are text pages, kept as served: `webharvest help text-pages` says what that means for their frontmatter, links and images. `page` harvests any such URL it is given, `robots.txt` included, so ask only for the files you want.
 
-**Done when** you hold the list of URLs to harvest, each in the best form the site offers.
+### A whole tree: crawl it
+
+Use `webharvest crawl` when you need a documentation tree, or most of it, and the site offers no Markdown for it. Give it the tree's root page as the seed: it follows the links, frames and iframes of each page, and reads the host's sitemaps, but only inside the seed's directory (`crawl --help` says exactly what the crawl scope is). A seed deep in the tree crawls only its branch: pass `--prefix` with the tree's root to widen it, or to narrow it to one section. For a few pages, `page` with their URLs is faster and harvests nothing you did not ask for.
+
+**Done when** you hold the list of URLs to harvest, each in the best form the site offers, or the seed of the tree to crawl.
 
 ## 2. Run the harvest
 
 ```bash
 webharvest page URL… --out-dir DIR
+webharvest crawl URL --out-dir DIR [--max-pages N]
 ```
 
 - Put every URL of the task in one call, into a new, empty `DIR`, so that its files and `manifest.json` describe the same run (`webharvest help output` says what a reused `DIR` keeps).
-- webharvest reads each site's `robots.txt` and waits between requests to one host, so a call with many pages or images of one site takes minutes: give your command a long enough timeout.
+- webharvest reads each site's `robots.txt` and waits between requests to one host, so a call with many pages or images of one site takes minutes: give your command a long enough timeout. A crawl fetches up to `--max-pages` pages (`webharvest crawl --help` gives the default), each in its host's turn, and a render takes seconds more.
+- A crawl stops at `--max-pages`. Raise it when you know the tree is larger, within what your command's timeout allows; to decide after a crawl that stopped, see `max_pages_reached` in step 4.
+- A crawl reads the links of each page as served, or as rendered when webharvest renders the page, so it misses what only JavaScript links to. When a crawl brings back a handful of pages from a tree you know to be large, or when you need the whole tree of a site whose navigation menu JavaScript builds, run it again with `--render always` into a new `DIR`: on Red Gate's `/sdc` docs a static crawl found 70 pages and a rendered one more than 90. Each page then takes seconds more.
 - webharvest loads a page in Chrome when its static HTML looks like it needs JavaScript (`--render auto`, the default). Pass `--render always` for pages you know JavaScript fills, such as pricing, ordering or product configurators; signals miss some of them. Chrome must be installed; `WEBHARVEST_CHROME` points to one webharvest does not find.
 - Pass `--wayback` when an archived copy is better than nothing: pages that may be gone, moved or blocked, such as the sources of an old article. A page that fails, or that the site's `robots.txt` forbids, is then harvested from its latest capture in the Wayback Machine. Requests to archive.org are spaced further apart than to other sites, so each page that falls back adds seconds.
 - Pass `--download-images` when you will look at the images (diagrams, screenshots, matrices drawn as pictures) or keep them with the page. Without it, images stay links to the web, which is enough when you need only the text.
 
 Exit 2 means the call itself failed (`--help` lists why): read stderr, fix the call and run it again.
 
-**Done when** `DIR/manifest.json` exists and lists every URL you gave.
+**Done when** `DIR/manifest.json` exists and lists every URL you gave, or a crawl's seed and the URLs it discovered.
 
 ## 3. Read the harvest
 
-- **The exit code** is not the verdict: a run that exits 0 can still hold pages with diagnostics.
-- **stdout** is a first look, not the record.
+- **The exit code** is not the verdict: a run that exits 0 can still hold pages with diagnostics. In a crawl, a discovered URL that failed counts too (`webharvest crawl --help` lists the exit codes), so a crawl that harvested its whole tree can still exit as a partial harvest: for one dead link, for a page `robots.txt` forbids when `--wayback` finds no capture for it, or for a seed that is only frames, whose content lives in its `<frame>` or `<iframe>` documents, which fails with `no_content` while the crawl harvests the frames and the pages they link to.
+- **stdout** is a first look, not the record. It collapses the discovered URLs skipped for one reason into a line.
 - **`DIR/manifest.json`** is the source of truth: decide from it, not from the files in `DIR`. What needs attention:
 
   ```bash
   jq -r '.pages[] | select(.outcome != "harvested" or (.diagnostics | length) > 0)
          | [.outcome, .url, (.diagnostics | map(.code + ": " + .detail) | join("; "))] | @tsv' DIR/manifest.json
   ```
+
+In a crawl, each record's `origin` says how its URL was found: `requested` for the seed, `link`, `iframe` or `sitemap` for the rest. A tree you know to be large with few `harvested` records, or none but the seed, was not reached: see step 2 on JavaScript navigation.
 
 A harvested page with no diagnostic is a claim, not proof. Check each one for what no diagnostic covers yet:
 
@@ -120,4 +129,4 @@ Harvest the failed or blocked pages again with `--wayback`, in a call of their o
 
 ---
 
-Checked on 2026-12-18 by running `webharvest page` 0.1.0 on real sites, and on 2026-12-20 for the render; `--wayback` on 2026-12-20.
+Checked on 2026-12-18 by running `webharvest page` 0.1.0 on real sites, and on 2026-12-20 for the render; `--wayback` on 2026-12-20; `webharvest crawl` on 2026-12-20 on the five documentation trees of webharvest's corpus.
