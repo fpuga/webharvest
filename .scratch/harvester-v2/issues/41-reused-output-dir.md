@@ -37,3 +37,5 @@ These options can be combined (1 with 2 or 3). Things to weigh: how `crawl` (31)
 Scope after the decision: the code, a test for every documented case (the images folder included), `--help`, and the skill's step 2 and step 5 in the same commit; a `BREAKING CHANGE:` footer if the contract changes.
 
 ## Comments
+
+**2026-12-20, from [Crawl and discovery](31-crawl-discovery.md).** `crawl` writes into `DIR` exactly as `page` does (same `OutputDir`), so a crawl repeated into the same `DIR` has the same stale-images case, multiplied by its pages. The skill tells agents to rerun a crawl with a larger `--max-pages` into a new `DIR` (19, decision 6). Crawl resumption stays in the map's fog and leans on what this ticket decides: reading an earlier `manifest.json` needs its `DIR` to be trustworthy.

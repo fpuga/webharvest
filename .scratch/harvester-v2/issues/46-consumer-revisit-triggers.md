@@ -26,3 +26,7 @@ Questions to settle:
 4. **What counts as friction to report** besides the recorded triggers (a wrong diagnostic, a page the agent had to fix by hand).
 
 Done when the Answer fixes those four points, the skill's change is described (or made), and the map's Decisions so far has a line for it.
+
+## Comments
+
+**2026-12-20, from [Crawl and discovery](31-crawl-discovery.md).** The skill's crawl guidance carries symptoms, not triggers, as this ticket's question 2 proposes: "a crawl that brings back only a handful of pages from a large tree needs `--render always`" (19's revisit trigger for discovery without a render) and the `max_pages_reached` criterion (whose fog trigger is crawl resumption). New triggers written by 31, all in the map's "Not yet specified": sitemaps not read (gzipped, plain-text, or past `MAX_SITEMAPS`), and the crawl scope of a path whose last segment looks like a file (`/docs/v1.2`). None reaches a consumer agent yet.
