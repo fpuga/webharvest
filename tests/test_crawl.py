@@ -29,6 +29,10 @@ def _record(
     )
 
 
+def _no_sitemaps(root: str, scope: CrawlScope) -> tuple[str, ...]:  # noqa: ARG001
+    return ()
+
+
 def _link(url: str) -> DiscoveredUrl:
     return DiscoveredUrl(url, Origin.LINK)
 
@@ -177,12 +181,14 @@ class TestFrontierOfRequestedUrls:
 
 class TestFrontierOfACrawl:
     def test_the_seed_is_normalised(self):
-        frontier = CrawlFrontier("HTTPS://Docs.A.org/guide/#top", Crawl())
+        frontier = CrawlFrontier(
+            "HTTPS://Docs.A.org/guide/#top", Crawl(), sitemaps=_no_sitemaps
+        )
 
         assert next(iter(frontier)) == QueuedUrl(SEED, Origin.REQUESTED)
 
     def test_visits_breadth_first(self):
-        frontier = CrawlFrontier(SEED, Crawl())
+        frontier = CrawlFrontier(SEED, Crawl(), sitemaps=_no_sitemaps)
         pages = {
             SEED: (f"{SEED}a/", f"{SEED}b/"),
             f"{SEED}a/": (f"{SEED}a/deep/",),
@@ -198,7 +204,7 @@ class TestFrontierOfACrawl:
         ]
 
     def test_a_discovered_url_keeps_its_origin(self):
-        frontier = CrawlFrontier(SEED, Crawl())
+        frontier = CrawlFrontier(SEED, Crawl(), sitemaps=_no_sitemaps)
         seed = next(iter(frontier))
         frontier.visited(
             _record(seed),
@@ -209,7 +215,7 @@ class TestFrontierOfACrawl:
         assert list(frontier) == [QueuedUrl(f"{SEED}nav.html", Origin.IFRAME)]
 
     def test_urls_outside_the_scope_are_not_queued(self):
-        frontier = CrawlFrontier(SEED, Crawl())
+        frontier = CrawlFrontier(SEED, Crawl(), sitemaps=_no_sitemaps)
         pages = {
             SEED: (
                 "https://docs.a.org/",
@@ -222,7 +228,7 @@ class TestFrontierOfACrawl:
         assert _urls(_crawl(frontier, pages)) == [SEED, f"{SEED}in.html"]
 
     def test_the_scope_is_around_the_seeds_final_url(self):
-        frontier = CrawlFrontier("https://a.org/", Crawl())
+        frontier = CrawlFrontier("https://a.org/", Crawl(), sitemaps=_no_sitemaps)
         pages = {
             "https://a.org/": ("https://a.org/en/latest/x/", "https://a.org/en/other/")
         }
@@ -235,7 +241,7 @@ class TestFrontierOfACrawl:
         assert frontier.scope == CrawlScope("a.org", "/en/latest/")
 
     def test_a_seed_without_a_response_scopes_around_its_own_url(self):
-        frontier = CrawlFrontier(SEED, Crawl())
+        frontier = CrawlFrontier(SEED, Crawl(), sitemaps=_no_sitemaps)
         seed = next(iter(frontier))
 
         frontier.visited(replace(_record(seed), final_url=None), fetched=True)
@@ -243,7 +249,9 @@ class TestFrontierOfACrawl:
         assert frontier.scope == CrawlScope("docs.a.org", "/guide/")
 
     def test_a_prefix_replaces_the_scope(self):
-        frontier = CrawlFrontier(SEED, Crawl(prefix="https://docs.a.org/api"))
+        frontier = CrawlFrontier(
+            SEED, Crawl(prefix="https://docs.a.org/api"), sitemaps=_no_sitemaps
+        )
         pages = {SEED: ("https://docs.a.org/api/x.html", f"{SEED}y.html")}
 
         visited = _crawl(frontier, pages)
@@ -252,7 +260,7 @@ class TestFrontierOfACrawl:
         assert frontier.scope == CrawlScope("docs.a.org", "/api/")
 
     def test_variants_of_one_url_are_queued_once(self):
-        frontier = CrawlFrontier(SEED, Crawl())
+        frontier = CrawlFrontier(SEED, Crawl(), sitemaps=_no_sitemaps)
         pages = {
             SEED: (
                 f"{SEED}a.html#one",
@@ -271,7 +279,7 @@ class TestFrontierOfACrawl:
         ]
 
     def test_queries_and_trailing_slashes_name_other_pages(self):
-        frontier = CrawlFrontier(SEED, Crawl())
+        frontier = CrawlFrontier(SEED, Crawl(), sitemaps=_no_sitemaps)
         pages = {SEED: (f"{SEED}a", f"{SEED}a/", f"{SEED}a?v=2", f"{SEED}a?v=3")}
 
         assert _urls(_crawl(frontier, pages)) == [
@@ -283,14 +291,14 @@ class TestFrontierOfACrawl:
         ]
 
     def test_under_an_https_seed_http_links_on_its_host_are_fetched_over_https(self):
-        frontier = CrawlFrontier(SEED, Crawl())
+        frontier = CrawlFrontier(SEED, Crawl(), sitemaps=_no_sitemaps)
         pages = {SEED: ("http://docs.a.org/guide/a.html", f"{SEED}a.html")}
 
         assert _urls(_crawl(frontier, pages)) == [SEED, f"{SEED}a.html"]
 
     def test_under_an_http_seed_https_links_are_the_same_pages(self):
         seed = "http://docs.a.org/guide/"
-        frontier = CrawlFrontier(seed, Crawl())
+        frontier = CrawlFrontier(seed, Crawl(), sitemaps=_no_sitemaps)
         pages = {seed: ("https://docs.a.org/guide/a.html", f"{seed}a.html")}
 
         assert _urls(_crawl(frontier, pages)) == [
@@ -299,7 +307,7 @@ class TestFrontierOfACrawl:
         ]
 
     def test_a_final_url_already_seen_is_not_queued(self):
-        frontier = CrawlFrontier(SEED, Crawl())
+        frontier = CrawlFrontier(SEED, Crawl(), sitemaps=_no_sitemaps)
         pages = {SEED: (f"{SEED}old.html",), f"{SEED}old.html": (f"{SEED}new.html",)}
 
         visited = _crawl(frontier, pages, final={f"{SEED}old.html": f"{SEED}new.html"})
@@ -307,22 +315,55 @@ class TestFrontierOfACrawl:
         assert _urls(visited) == [SEED, f"{SEED}old.html"]
 
     def test_invalid_urls_are_not_queued(self):
-        frontier = CrawlFrontier(SEED, Crawl())
+        frontier = CrawlFrontier(SEED, Crawl(), sitemaps=_no_sitemaps)
         pages = {SEED: (f"{SEED}a\x00b", f"{SEED}{'a' * 70_000}")}
 
         assert _urls(_crawl(frontier, pages)) == [SEED]
 
     def test_unparsable_urls_are_not_queued(self):
-        frontier = CrawlFrontier(SEED, Crawl())
+        frontier = CrawlFrontier(SEED, Crawl(), sitemaps=_no_sitemaps)
 
         assert _urls(_crawl(frontier, {SEED: ("https://[docs.a.org/guide/x",)})) == [
             SEED
         ]
 
 
+class TestSitemaps:
+    def test_their_pages_in_scope_are_queued_after_the_seeds_discoveries(self):
+        asked = []
+
+        def sitemaps(root: str, scope: CrawlScope) -> tuple[str, ...]:
+            asked.append((root, scope))
+            return (f"{SEED}b.html", "https://docs.a.org/blog/", f"{SEED}a.html")
+
+        frontier = CrawlFrontier(SEED, Crawl(), sitemaps=sitemaps)
+
+        visited = _crawl(frontier, {SEED: (f"{SEED}a.html",)})
+
+        assert [(queued.url, queued.origin) for queued in visited] == [
+            (SEED, Origin.REQUESTED),
+            (f"{SEED}a.html", Origin.LINK),
+            (f"{SEED}b.html", Origin.SITEMAP),
+        ]
+        assert asked == [("https://docs.a.org/", CrawlScope("docs.a.org", "/guide/"))]
+
+    def test_they_are_on_the_host_of_the_seeds_final_url_and_its_scheme(self):
+        asked = []
+
+        def sitemaps(root: str, scope: CrawlScope) -> tuple[str, ...]:  # noqa: ARG001
+            asked.append(root)
+            return ()
+
+        frontier = CrawlFrontier("http://a.org/", Crawl(), sitemaps=sitemaps)
+
+        _crawl(frontier, {}, final={"http://a.org/": "http://docs.a.org/guide/"})
+
+        assert asked == ["http://docs.a.org/"]
+
+
 class TestDuplicates:
     def test_a_discovered_url_ending_where_a_harvested_page_did_is_a_duplicate(self):
-        frontier = CrawlFrontier(SEED, Crawl())
+        frontier = CrawlFrontier(SEED, Crawl(), sitemaps=_no_sitemaps)
         seed = next(iter(frontier))
         frontier.visited(
             _record(seed), fetched=True, found=(_link(f"{SEED}index.html"),)
@@ -334,7 +375,7 @@ class TestDuplicates:
         )
 
     def test_a_page_that_was_not_harvested_leaves_no_duplicate(self):
-        frontier = CrawlFrontier(SEED, Crawl())
+        frontier = CrawlFrontier(SEED, Crawl(), sitemaps=_no_sitemaps)
         seed = next(iter(frontier))
         frontier.visited(
             _record(seed, outcome=Outcome.FAILED),
@@ -346,7 +387,7 @@ class TestDuplicates:
         assert frontier.duplicate_of(link, SEED) is None
 
     def test_a_requested_url_is_never_a_duplicate(self):
-        frontier = CrawlFrontier(SEED, Crawl())
+        frontier = CrawlFrontier(SEED, Crawl(), sitemaps=_no_sitemaps)
         seed = next(iter(frontier))
 
         assert frontier.duplicate_of(seed, SEED) is None
@@ -354,7 +395,7 @@ class TestDuplicates:
 
 class TestMaxPages:
     def test_the_rest_of_the_queue_is_skipped_at_the_cap(self):
-        frontier = CrawlFrontier(SEED, Crawl(max_pages=2))
+        frontier = CrawlFrontier(SEED, Crawl(max_pages=2), sitemaps=_no_sitemaps)
         pages = {SEED: (f"{SEED}a/", f"{SEED}b/", f"{SEED}c/")}
 
         visited = _crawl(frontier, pages)
@@ -366,7 +407,7 @@ class TestMaxPages:
         ]
 
     def test_pages_that_were_not_fetched_do_not_count(self):
-        frontier = CrawlFrontier(SEED, Crawl(max_pages=2))
+        frontier = CrawlFrontier(SEED, Crawl(max_pages=2), sitemaps=_no_sitemaps)
         seed = next(iter(frontier))
         frontier.visited(
             _record(seed), fetched=True, found=(_link(f"{SEED}a/"), _link(f"{SEED}b/"))
@@ -391,7 +432,7 @@ class TestByExtension:
         ],
     )
     def test_page_resources_are_neither_fetched_nor_recorded(self, path):
-        frontier = CrawlFrontier(SEED, Crawl())
+        frontier = CrawlFrontier(SEED, Crawl(), sitemaps=_no_sitemaps)
 
         assert _crawl(frontier, {SEED: (f"{SEED}{path}",)})[1:] == []
 
@@ -406,7 +447,7 @@ class TestByExtension:
         ],
     )
     def test_documents_are_recorded_unfetched(self, path, media_type):
-        frontier = CrawlFrontier(SEED, Crawl(max_pages=1))
+        frontier = CrawlFrontier(SEED, Crawl(max_pages=1), sitemaps=_no_sitemaps)
 
         visited = _crawl(frontier, {SEED: (f"{SEED}{path}",)})
 
@@ -434,7 +475,7 @@ class TestByExtension:
         ],
     )
     def test_pages_are_fetched(self, path):
-        frontier = CrawlFrontier(SEED, Crawl())
+        frontier = CrawlFrontier(SEED, Crawl(), sitemaps=_no_sitemaps)
 
         assert _urls(_crawl(frontier, {SEED: (f"{SEED}{path}",)})) == [
             SEED,

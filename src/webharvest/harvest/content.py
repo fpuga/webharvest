@@ -13,6 +13,7 @@ from webharvest.convert import ConversionError
 from webharvest.crawl import QueuedUrl
 from webharvest.decode import decode
 from webharvest.diagnostics import Code, Diagnostic, find
+from webharvest.discover import DiscoveredUrl
 from webharvest.dom import Dom, parse
 from webharvest.escalation import render_reason
 from webharvest.extract import DEFAULT_EXTRACTOR, Extraction
@@ -41,6 +42,8 @@ class Content:
     extraction: Extraction
     diagnostics: tuple[Diagnostic, ...]
     """The page's: what became of its render, if anything, then the extraction's."""
+    found: tuple[DiscoveredUrl, ...] = ()
+    """What a crawl discovered in the page, before it was extracted."""
 
     @property
     def no_content(self) -> Diagnostic | None:

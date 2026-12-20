@@ -1,4 +1,5 @@
 import json
+from urllib.parse import quote
 
 import pytest
 
@@ -21,6 +22,7 @@ from tests.harvest.helpers import (
     run,
 )
 from tests.helpers import html_response, http_response, text_response
+from webharvest.crawl import Crawl
 from webharvest.diagnostics import Code
 from webharvest.fetch import Response
 from webharvest.render import RenderMode
@@ -304,3 +306,49 @@ class TestWayback:
             " [Blog](https://web.archive.org/web/20240712145119id_/https://example.com/blog/),"
             " [Other](https://other.example/)\n"
         )
+
+
+class TestWaybackInACrawl:
+    def test_nothing_is_discovered_from_a_capture(self, fake_fetcher, tmp_path):
+        fake_fetcher.site(ROOT, {"/docs/intro": html_response(URL, PAGE, status=404)})
+        archive(
+            fake_fetcher,
+            "<html><body><main><h1>Intro</h1><p>Archived.</p>"
+            f"<a href='{URL}/child'>Child</a><a href='child'>Child</a></main></body></html>",
+        )
+
+        run(fake_fetcher, tmp_path, wayback=True, crawl=Crawl())
+
+        assert [page["url"] for page in pages(tmp_path)] == [URL]
+        assert pages(tmp_path)[0]["outcome"] == "harvested"
+
+    def test_a_discovered_page_robots_txt_forbids_without_a_capture_fails(
+        self, fake_fetcher, tmp_path
+    ):
+        private = f"{URL}/private"
+        fake_fetcher.site(
+            ROOT,
+            {
+                "/robots.txt": text_response(
+                    ROBOTS, b"User-agent: *\nDisallow: /docs/intro/private\n"
+                ),
+                "/docs/intro": f"<html><body><main><p>Intro.</p><a href='{private}'>P</a>"
+                "</main></body></html>",
+            },
+        )
+        fake_fetcher.fail(
+            f"https://archive.org/wayback/available?url={quote(private, safe='')}",
+            Code.CONNECT_TIMEOUT,
+            "no connection within 10 s",
+        )
+
+        run(fake_fetcher, tmp_path, wayback=True, crawl=Crawl())
+
+        assert [
+            (page["origin"], page["outcome"], [d["code"] for d in page["diagnostics"]])
+            for page in pages(tmp_path)
+        ] == [
+            ("requested", "harvested", []),
+            ("link", "failed", ["robots_disallowed", "wayback_unavailable"]),
+        ]
+        assert private not in fake_fetcher.calls

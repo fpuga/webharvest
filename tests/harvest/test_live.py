@@ -30,6 +30,7 @@ from tests.helpers import (
     http_response,
     text_response,
 )
+from webharvest.crawl import Crawl
 from webharvest.diagnostics import Code
 from webharvest.extract import DEFAULT_EXTRACTOR
 from webharvest.harvest import content as harvest_content
@@ -930,3 +931,90 @@ class TestPoliteness:
 
         assert fake_fetcher.calls == [ROBOTS, URL, DIAGRAM]
         assert fake_clock.sleeps == [3.0, 3.0]
+
+
+DOCS = "https://example.com/docs/"
+
+
+class TestDiscovery:
+    def test_links_are_read_from_the_rendered_dom_after_a_render(
+        self, fake_fetcher, fake_renderer, tmp_path
+    ):
+        fake_fetcher.site(ROOT, {"/docs/": SHELL, "/docs/js.html": ARTICLE})
+        fake_renderer.renders(
+            DOCS,
+            "<html><body><main><h1>App</h1><p>Rendered.</p>"
+            "<a href='js.html'>JS</a></main></body></html>",
+        )
+
+        run(
+            fake_fetcher,
+            tmp_path,
+            DOCS,
+            renderer=fake_renderer,
+            render=AUTO,
+            crawl=Crawl(),
+        )
+
+        assert [page["url"] for page in pages(tmp_path)] == [DOCS, f"{DOCS}js.html"]
+
+    def test_under_auto_a_failed_render_leaves_the_static_dom_to_discover_from(
+        self, fake_fetcher, fake_renderer, tmp_path
+    ):
+        static = (
+            "<html><body><div id='app'></div><nav><a href='static.html'>S</a></nav>"
+            "</body></html>"
+        )
+        fake_fetcher.site(ROOT, {"/docs/": static, "/docs/static.html": ARTICLE})
+        fake_renderer.fail(DOCS, Code.READ_TIMEOUT)
+
+        run(
+            fake_fetcher,
+            tmp_path,
+            DOCS,
+            renderer=fake_renderer,
+            render=AUTO,
+            crawl=Crawl(),
+        )
+
+        assert [page["url"] for page in pages(tmp_path)][1:] == [f"{DOCS}static.html"]
+
+    def test_a_discovered_text_page_is_harvested_and_is_a_leaf(
+        self, fake_fetcher, tmp_path
+    ):
+        notes = f"{DOCS}notes.txt"
+        fake_fetcher.site(
+            ROOT,
+            {
+                "/docs/": "<html><body><main><p>Docs.</p><a href='notes.txt'>N</a>"
+                "</main></body></html>",
+                "/docs/notes.txt": text_response(
+                    notes, b"# Notes\n\n[More](more.html) <a href='other.html'>x</a>\n"
+                ),
+            },
+        )
+
+        run(fake_fetcher, tmp_path, DOCS, crawl=Crawl())
+
+        assert [(page["url"], page["outcome"]) for page in pages(tmp_path)] == [
+            (DOCS, "harvested"),
+            (notes, "harvested"),
+        ]
+
+    def test_links_are_read_as_the_page_wrote_them_before_the_pre_pass(
+        self, fake_fetcher, tmp_path
+    ):
+        # The pre-pass would make the in-page link absolute against the page,
+        # even under a <base>; a browser, and discovery, use the <base>.
+        fake_fetcher.site(
+            ROOT,
+            {
+                "/docs/": "<html><head><base href='https://example.com/docs/v2/'></head>"
+                "<body><main><p>Docs.</p><a href='a.html'>A</a></main></body></html>",
+                "/docs/v2/a.html": PAGE,
+            },
+        )
+
+        run(fake_fetcher, tmp_path, DOCS, crawl=Crawl())
+
+        assert [page["url"] for page in pages(tmp_path)] == [DOCS, f"{DOCS}v2/a.html"]

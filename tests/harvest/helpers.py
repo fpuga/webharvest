@@ -9,6 +9,7 @@ import yaml
 
 from tests.fakes import NOT_FOUND, FakeClock, FakeFetcher, FakeRenderer
 from tests.helpers import html_response
+from webharvest.crawl import Crawl
 from webharvest.harvest import HarvestRequest, harvest
 from webharvest.manifest import Manifest
 from webharvest.render import RenderMode
@@ -33,6 +34,7 @@ def run(  # noqa: PLR0913 - a keyword per option of the request, plus the adapte
     renderer: FakeRenderer | None = None,
     render: RenderMode = RenderMode.NEVER,
     wayback: bool = False,
+    crawl: Crawl | None = None,
 ) -> Manifest:
     """Harvest ``urls`` (``URL`` by default) on sites without ``robots.txt``.
 
@@ -53,6 +55,7 @@ def run(  # noqa: PLR0913 - a keyword per option of the request, plus the adapte
             download_images=download_images,
             render=render,
             wayback=wayback,
+            crawl=crawl,
         ),
         fetcher=fetcher,
         renderer=renderer,

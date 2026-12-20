@@ -76,6 +76,16 @@ class Robots:
             return Permission(refusal, crawl_delay)
         return Permission(None, crawl_delay)
 
+    def sitemaps(self, url: str) -> tuple[str, ...]:
+        """The ``Sitemap:`` lines of the ``robots.txt`` that governs ``url``, in order.
+
+        None when it could not be read.
+        """
+        site = self._site(_robots_url(url))
+        if isinstance(site, Diagnostic):
+            return ()
+        return tuple(site.parser.site_maps() or ())
+
     def _site(self, robots_url: str) -> _Site | Diagnostic:
         if robots_url not in self._sites:
             self._sites[robots_url] = self._read(robots_url)

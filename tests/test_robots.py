@@ -160,3 +160,27 @@ class TestUnavailable:
         assert caught.value.diagnostic == Diagnostic(
             Code.CHALLENGE, "robots.txt: Cloudflare (cf-mitigated: challenge)"
         )
+
+
+class TestSitemaps:
+    def test_are_the_sitemap_lines_in_order(self, fake_fetcher):
+        serve(
+            fake_fetcher,
+            b"Sitemap: https://example.com/b.xml\nUser-agent: *\nDisallow:\n"
+            b"Sitemap: https://cdn.example.com/a.xml\n",
+        )
+
+        assert Robots(fake_fetcher).sitemaps("https://example.com/docs/") == (
+            "https://example.com/b.xml",
+            "https://cdn.example.com/a.xml",
+        )
+
+    def test_none_without_sitemap_lines(self, fake_fetcher):
+        serve(fake_fetcher, RULES)
+
+        assert Robots(fake_fetcher).sitemaps("https://example.com/") == ()
+
+    def test_none_when_robots_txt_cannot_be_read(self, fake_fetcher):
+        fake_fetcher.fail(ROBOTS, Code.DNS_ERROR)
+
+        assert Robots(fake_fetcher).sitemaps("https://example.com/") == ()

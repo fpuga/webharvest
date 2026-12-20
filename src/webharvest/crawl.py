@@ -9,7 +9,7 @@ visited once, up to its ``max_pages``.
 
 import mimetypes
 from collections import deque
-from collections.abc import Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, replace
 from pathlib import PurePosixPath
 from typing import ClassVar
@@ -31,6 +31,9 @@ FETCHED_TYPES = HTML_MEDIA_TYPES | TEXT_MEDIA_TYPES | {"application/x-httpd-php"
 RESOURCE_TYPES = frozenset({"text/css", "text/javascript", "application/wasm"})
 RESOURCE_KINDS = frozenset({"image", "font"})
 """What a page loads rather than links to: neither fetched nor recorded."""
+
+type SitemapReader = Callable[[str, CrawlScope], Iterable[str]]
+"""The pages the sitemaps of a host list: given its root URL and the crawl scope."""
 
 
 @dataclass(frozen=True)
@@ -153,14 +156,16 @@ class CrawlFrontier(Frontier):
     Breadth first, each URL normalised (``url.normalise``) and visited once, up
     to the crawl's ``max_pages``. Its harvest tells it of each page it
     ``visited``: the page's final URL, whether it counts towards ``max_pages``,
-    and what it discovered.
+    and what it discovered. Once the seed is visited, it queues the pages the
+    sitemaps of the scope's host list, as ``sitemaps`` reads them.
     """
 
     crawling: ClassVar[bool] = True
 
-    def __init__(self, seed: str, crawl: Crawl) -> None:
+    def __init__(self, seed: str, crawl: Crawl, *, sitemaps: SitemapReader) -> None:
         super().__init__((normalise(seed),))
         self._crawl = crawl
+        self._sitemaps = sitemaps
         self._harvested: dict[str, str] = {}
         """Each harvested page's final URL, by its key, and its own URL."""
         self._fetched = 0
@@ -181,10 +186,12 @@ class CrawlFrontier(Frontier):
         """Take note of a page visited, as ``record`` says, and of what it ``found``.
 
         ``fetched`` says whether it counts towards ``max_pages``. Its final URL
-        is not queued again. The first page visited, the seed, sets the scope:
-        the crawl's prefix's, or its own.
+        is not queued again. The first page visited, the seed, sets the scope,
+        the crawl's prefix's or its own, and after its discoveries come the
+        pages of the sitemaps of the scope's host, on the seed's scheme.
         """
         self._fetched += fetched
+        seed = self.scope is None
         scope = self.scope or self._scope_around(record.final_url or record.url)
         if record.final_url is not None:
             key = _key(normalise(record.final_url))
@@ -193,6 +200,10 @@ class CrawlFrontier(Frontier):
                 self._harvested.setdefault(key, record.url)
         for each in found:
             self._discovered(each, scope)
+        if seed:
+            root = f"{'https' if self._https else 'http'}://{scope.host}/"
+            for url in self._sitemaps(root, scope):
+                self._discovered(DiscoveredUrl(url, Origin.SITEMAP), scope)
 
     def duplicate_of(self, queued: QueuedUrl, final_url: str) -> Diagnostic | None:
         """The ``duplicate`` diagnostic of a discovered URL that ended at a harvested page.
