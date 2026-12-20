@@ -2,7 +2,7 @@
 
 Harvest web pages and documentation trees as faithful Markdown for LLM agents, without silent content loss, and say _why_ a page could not be harvested: HTTP status, DNS error, WAF or challenge page, JS-rendered content, or detected extraction loss.
 
-> Status: scaffolding. The package only has `--version` and `--log-level` so far. The way to v2 is planned in [`.scratch/harvester-v2/map.md`](.scratch/harvester-v2/map.md).
+> Status: v2 in progress, unpublished. `webharvest page` and `webharvest crawl` work; the way to v2 is planned in [`.scratch/harvester-v2/map.md`](.scratch/harvester-v2/map.md).
 
 It replaces the `harvest_web.py` copies in `database-diff-tools` and in the `deep-research` agent skill.
 
@@ -19,11 +19,11 @@ Needs a Python that satisfies `requires-python` in `pyproject.toml`.
 ## Usage
 
 ```bash
-webharvest --version
-webharvest --log-level debug
+webharvest page https://example.com/docs/intro --out-dir harvest
+webharvest crawl https://example.com/docs/ --out-dir harvest
 ```
 
-Commands arrive with the implementation slices. `webharvest --help` and each command's `--help` are the reference for flags, environment variables, configuration precedence and exit codes; `webharvest help <topic>` explains how to read a result.
+`webharvest --help` and each command's `--help` are the reference for flags, environment variables, configuration precedence and exit codes; `webharvest help <topic>` explains how to read a result.
 
 ## Output
 

@@ -27,9 +27,15 @@ output, in --out-dir DIR:
       {{"run": {{"webharvest_version", "command", "started_at"}},
        "pages": [{{"url", "final_url", "origin", "outcome", "http_status",
                   "file", "diagnostics": [{{"code", "detail"}}]}}]}}
-    url          as requested, before redirects
+    command      page or crawl
+    url          as requested or discovered, before redirects; in a crawl,
+                 normalised: no fragment, scheme and host in lower case, no
+                 default port, an empty path as /, %xx escapes in upper case,
+                 and https on the host of an https seed
     final_url    the URL that answered, after redirects; null without a response
-    origin       requested
+    origin       requested: given to page, or crawl's seed
+                 link, iframe, sitemap: discovered by crawl in an <a href>,
+                 an <iframe> or <frame src>, or a sitemap of the host
     outcome      harvested: content saved in "file"
                  failed: the site or the network prevented getting content
                  skipped: webharvest chose not to process the page
@@ -104,7 +110,14 @@ diagnostics (code, outcome, meaning):
   unsupported_content_type  skipped    neither HTML nor text (a PDF says "PDF,
                                        not processed"); a text type with a
                                        binary body says "<type>, binary body,
-                                       not processed"
+                                       not processed"; in a crawl, a link to a
+                                       document, not fetched, says "<type> by
+                                       its extension, not fetched"
+  max_pages_reached         skipped    in a crawl, discovered after --max-pages
+                                       pages were fetched; not fetched
+  duplicate                 skipped    in a crawl, a discovered URL that ended
+                                       at the final URL of a page harvested
+                                       earlier; detail names that page's url
   image_download_failed     harvested  an image could not be saved and keeps its
                                        URL; detail says how many and why
   suspected_loss            harvested  the Markdown may miss part of the page's

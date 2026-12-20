@@ -36,6 +36,7 @@ from webharvest.config import (
     Settings,
     resolve_settings,
 )
+from webharvest.crawl import DEFAULT_MAX_PAGES, Crawl
 from webharvest.exit_code import ExitCode, exit_code_for
 from webharvest.fetch import HttpxFetcher  # noqa: TID251 - the composition root
 from webharvest.harvest import HarvestRequest, InvalidRequestError, harvest
@@ -70,6 +71,7 @@ def main(argv: list[str] | None = None) -> int:
             download_images=settings.download_images,
             render=settings.render,
             wayback=settings.wayback,
+            crawl=_crawl(args),
         )
     except (ConfigError, InvalidRequestError) as e:
         return _fail(str(e), ExitCode.ANOMALY)
@@ -82,6 +84,13 @@ def main(argv: list[str] | None = None) -> int:
     _configure_logging(settings.log_level)
     logger.debug("settings: %s; Chrome: %s", settings, chrome)
     return _run(request, chrome)
+
+
+def _crawl(args: argparse.Namespace) -> Crawl | None:
+    """The crawl ``crawl``'s options ask for; ``None`` for ``page``."""
+    if args.command != "crawl":
+        return None
+    return Crawl(prefix=args.prefix, max_pages=args.max_pages)
 
 
 def _chrome(settings: Settings) -> str | None:
@@ -219,10 +228,38 @@ def build_parsers() -> Parsers:
         metavar="LEVEL",
         help=f"verbosity of webharvest's own logs on stderr: {', '.join(LOG_LEVELS)}",
     )
+    # Options of every harvest command, after its own description and arguments.
+    harvesting = argparse.ArgumentParser(add_help=False)
+    harvesting.add_argument(
+        "--out-dir",
+        type=Path,
+        required=True,
+        metavar="DIR",
+        help="where to write the Markdown files and manifest.json (created if missing)",
+    )
+    harvesting.add_argument(
+        "--download-images",
+        action=argparse.BooleanOptionalAction,
+        help="download each page's web images into <slug>.images/"
+        f" (data: images are always saved there); default: {_on_off(DEFAULT_DOWNLOAD_IMAGES)}",
+    )
+    harvesting.add_argument(
+        "--render",
+        choices=RENDER_MODES,
+        metavar="MODE",
+        help="load HTML pages in Chrome and take their DOM after their JavaScript"
+        f" ran: auto (when it looks needed), always or never; default: {DEFAULT_RENDER}",
+    )
+    harvesting.add_argument(
+        "--wayback",
+        action=argparse.BooleanOptionalAction,
+        help="harvest the latest Wayback Machine capture of a page that fails or"
+        f" that robots.txt forbids; default: {_on_off(DEFAULT_WAYBACK)}",
+    )
     commands = parser.add_subparsers(dest="command", metavar="COMMAND", required=True)
     page = commands.add_parser(
         "page",
-        parents=[common],
+        parents=[common, harvesting],
         help="harvest the given URLs, without following links",
         description="Harvest each URL given, without following its links.",
         epilog=_PAGE_EPILOG,
@@ -231,31 +268,29 @@ def build_parsers() -> Parsers:
     page.add_argument(
         "urls", nargs="+", metavar="URL", help="an http or https URL to harvest"
     )
-    page.add_argument(
-        "--out-dir",
-        type=Path,
-        required=True,
-        metavar="DIR",
-        help="where to write the Markdown files and manifest.json (created if missing)",
+    crawl = commands.add_parser(
+        "crawl",
+        parents=[common, harvesting],
+        help="harvest a URL and the pages it leads to, inside its directory",
+        description="Harvest the seed URL and the pages it leads to in its crawl"
+        " scope, breadth\nfirst: its links, frames and iframes, and its host's sitemaps.",
+        epilog=_CRAWL_EPILOG,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    page.add_argument(
-        "--download-images",
-        action=argparse.BooleanOptionalAction,
-        help="download each page's web images into <slug>.images/"
-        f" (data: images are always saved there); default: {_on_off(DEFAULT_DOWNLOAD_IMAGES)}",
+    crawl.add_argument(
+        "urls", nargs=1, metavar="URL", help="the seed: an http or https URL"
     )
-    page.add_argument(
-        "--render",
-        choices=RENDER_MODES,
-        metavar="MODE",
-        help="load HTML pages in Chrome and take their DOM after their JavaScript"
-        f" ran: auto (when it looks needed), always or never; default: {DEFAULT_RENDER}",
+    crawl.add_argument(
+        "--prefix",
+        metavar="URL",
+        help="crawl inside this URL's directory instead of the seed's",
     )
-    page.add_argument(
-        "--wayback",
-        action=argparse.BooleanOptionalAction,
-        help="harvest the latest Wayback Machine capture of a page that fails or"
-        f" that robots.txt forbids; default: {_on_off(DEFAULT_WAYBACK)}",
+    crawl.add_argument(
+        "--max-pages",
+        type=int,
+        default=DEFAULT_MAX_PAGES,
+        metavar="N",
+        help=f"fetch at most N pages, the seed included; default: {DEFAULT_MAX_PAGES}",
     )
     help_ = commands.add_parser(
         "help",
@@ -298,7 +333,7 @@ def _topic_list(heading: str, prefix: str) -> str:
 
 _ROOT_TOPICS = _topic_list("help topics, read with `webharvest help <topic>`:", "")
 
-_PAGE_TOPICS = _topic_list("help topics, to interpret a result:", "webharvest help ")
+_HARVEST_TOPICS = _topic_list("help topics, to interpret a result:", "webharvest help ")
 
 _CONFIGURATION = f"""\
 configuration (flag > WEBHARVEST_* environment variable > default):
@@ -312,7 +347,7 @@ an empty variable is unset.
 Logs debug webharvest itself, and at info show each wait between requests
 to one host; they go to stderr as `webharvest: <level>: <message>`."""
 
-_PAGE_OUTPUT = """\
+_HARVEST_OUTPUT = """\
 output, in --out-dir DIR:
   manifest.json   the record of the harvest: each URL's outcome and diagnostics
   <slug>.md       one per harvested page: a YAML frontmatter, then Markdown
@@ -326,16 +361,42 @@ examples:
   webharvest page https://example.com/a https://example.com/b \\
     --download-images --out-dir harvest"""
 
+_CRAWL_SCOPE = """\
+crawl scope: the host of the seed's final URL (after redirects) and its
+directory, or the path itself when its last segment has no extension (/sdc
+covers /sdc/…, not /sdc16); --prefix URL sets another the same way.
+URLs past --max-pages are skipped with max_pages_reached; read them in
+manifest.json. --prefix and --max-pages have no environment variable."""
+
+_CRAWL_EXAMPLES = """\
+examples:
+  webharvest crawl https://example.com/docs/ --out-dir harvest
+  webharvest crawl https://example.com/docs/intro.html --max-pages 100 \\
+    --prefix https://example.com/docs/guide/ --out-dir harvest"""
+
 _PAGE_EPILOG = f"""\
 {_CONFIGURATION}
 
-{_PAGE_OUTPUT}
+{_HARVEST_OUTPUT}
 
 {_EXIT_CODES}
 
-{_PAGE_TOPICS}
+{_HARVEST_TOPICS}
 
 {_PAGE_EXAMPLES}"""
+
+_CRAWL_EPILOG = f"""\
+{_CRAWL_SCOPE}
+
+{_CONFIGURATION}
+
+{_HARVEST_OUTPUT}
+
+{_EXIT_CODES}
+
+{_HARVEST_TOPICS}
+
+{_CRAWL_EXAMPLES}"""
 
 _EPILOG = f"""\
 The options of a harvest command, --log-level included, go after it.

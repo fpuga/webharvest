@@ -480,13 +480,109 @@ class TestWayback:
         assert archive.log == []
 
 
+def crawl(out_dir: Path, url: str, options: tuple[str, ...] = ()) -> int:
+    return cli.main(["crawl", *options, url, "--out-dir", str(out_dir)])
+
+
+@pytest.fixture
+def docs(httpserver: HTTPServer) -> HTTPServer:
+    """A local site with a tree under ``/docs/``, no sitemap and a page outside it."""
+    httpserver.expect_request("/sitemap.xml").respond_with_data("", status=404)
+    httpserver.expect_request("/docs/").respond_with_data(
+        "<html><body><main><h1>Docs</h1><a href='intro'>Intro</a>"
+        "<a href='/blog/'>Blog</a></main></body></html>",
+        content_type="text/html; charset=utf-8",
+    )
+    httpserver.expect_request("/docs/intro").respond_with_data(
+        PAGE, content_type="text/html; charset=utf-8"
+    )
+    return httpserver
+
+
+class TestCrawl:
+    def test_harvests_the_seed_and_the_pages_in_its_scope(self, docs, tmp_path, capsys):
+        seed = docs.url_for("/docs/")
+
+        assert crawl(tmp_path, seed) == ExitCode.SUCCESS
+
+        records = manifest(tmp_path)["pages"]
+        assert [(each["url"], each["origin"]) for each in records] == [
+            (seed, "requested"),
+            (docs.url_for("/docs/intro"), "link"),
+        ]
+        assert manifest(tmp_path)["run"]["command"] == "crawl"
+        assert "2 harvested, 0 failed, 0 skipped." in capsys.readouterr().out
+
+    def test_max_pages_skips_the_rest(self, docs, tmp_path):
+        assert crawl(tmp_path, docs.url_for("/docs/"), ("--max-pages", "1")) == (
+            ExitCode.SUCCESS
+        )
+
+        assert manifest(tmp_path)["pages"][1]["diagnostics"][0]["code"] == (
+            "max_pages_reached"
+        )
+
+    def test_a_prefix_sets_the_scope(self, docs, tmp_path):
+        docs.expect_request("/blog/").respond_with_data(
+            PAGE, content_type="text/html; charset=utf-8"
+        )
+        prefix = docs.url_for("/blog/")
+
+        assert crawl(tmp_path, docs.url_for("/docs/"), ("--prefix", prefix)) == (
+            ExitCode.SUCCESS
+        )
+
+        assert [each["url"] for each in manifest(tmp_path)["pages"]] == [
+            docs.url_for("/docs/"),
+            prefix,
+        ]
+
+    def test_a_discovered_url_that_fails_exits_3(self, docs, tmp_path):
+        docs.expect_oneshot_request("/docs/intro").respond_with_data("", status=404)
+
+        assert crawl(tmp_path, docs.url_for("/docs/")) == ExitCode.PARTIAL
+
+    @pytest.mark.parametrize(
+        "case",
+        [
+            (("--prefix", "example.com/docs"), "invalid --prefix 'example.com/docs'"),
+            (("--max-pages", "0"), "--max-pages must be 1 or more, not 0"),
+        ],
+    )
+    def test_an_invalid_option_exits_2_before_any_request(
+        self, httpserver, tmp_path, capsys, case
+    ):
+        options, message = case
+        assert crawl(tmp_path, httpserver.url_for("/docs/"), options) == (
+            ExitCode.ANOMALY
+        )
+
+        assert message in capsys.readouterr().err
+        assert httpserver.log == []
+
+    @pytest.mark.parametrize(
+        "argv",
+        [
+            ["crawl", "https://a.org/", "https://b.org/", "--out-dir", "x"],
+            ["crawl", "https://a.org/", "--max-pages", "many", "--out-dir", "x"],
+        ],
+        ids=["two seeds", "a max-pages that is no number"],
+    )
+    def test_misuse_is_a_usage_error(self, argv, capsys):
+        with pytest.raises(SystemExit) as exc:
+            cli.main(argv)
+
+        assert exc.value.code == ExitCode.ANOMALY
+        assert "usage: webharvest" in capsys.readouterr().err
+
+
 # The line cap of each command's --help at 80 columns; the rule that governs it
 # is in docs/contributors/cli.md ("Help is the manual").
-HELP_MAX_LINES = {(): 30, ("page",): 70}
+HELP_MAX_LINES = {(): 30, ("page",): 70, ("crawl",): 80}
 
 # The commands and topics, written out as a source independent of the parser
 # and of help_topics.TOPICS.
-COMMANDS = ("page", "help")
+COMMANDS = ("page", "crawl", "help")
 TOPIC_NAMES = ("output", "diagnostics", "text-pages")
 
 
@@ -509,8 +605,9 @@ class TestHelp:
         lines = _help(capsys, *command).splitlines()
         assert len(lines) <= HELP_MAX_LINES[command]
 
-    def test_page_documents_configuration_precedence(self, capsys):
-        out = _help(capsys, "page")
+    @pytest.mark.parametrize("command", ["page", "crawl"])
+    def test_documents_configuration_precedence(self, capsys, command):
+        out = _help(capsys, command)
         assert "flag > WEBHARVEST_* environment variable > default" in out
         assert "--log-level LEVEL" in out
         assert "WEBHARVEST_LOG_LEVEL" in out
@@ -546,7 +643,7 @@ class TestHelp:
             " neither a command nor a topic."
         ) in out
 
-    def test_diagnostics_documents_every_code_page_reports(self, capsys):
+    def test_diagnostics_documents_every_code_a_harvest_reports(self, capsys):
         diagnostics = _topic(capsys, "diagnostics")
         for code in (
             "dns_error",
@@ -559,6 +656,8 @@ class TestHelp:
             "no_content",
             "robots_disallowed",
             "unsupported_content_type",
+            "max_pages_reached",
+            "duplicate",
             "image_download_failed",
             "suspected_loss",
             "render_error",
@@ -620,6 +719,31 @@ class TestHelp:
     def test_diagnostics_documents_a_binary_text_body(self, capsys):
         diagnostics = " ".join(_topic(capsys, "diagnostics").split())
         assert '"<type>, binary body, not processed"' in diagnostics
+
+    def test_crawl_documents_its_scope_and_its_options(self, capsys):
+        out = " ".join(_help(capsys, "crawl").split())
+        assert (
+            "crawl scope: the host of the seed's final URL (after redirects) and its"
+            " directory, or the path itself when its last segment has no extension"
+        ) in out
+        assert "--prefix URL sets another the same way" in out
+        assert "fetch at most N pages, the seed included; default: 40" in out
+        assert "URLs past --max-pages are skipped with max_pages_reached" in out
+        assert "--prefix and --max-pages have no environment variable" in out
+
+    def test_output_documents_the_origins_and_normalised_urls(self, capsys):
+        out = " ".join(_topic(capsys, "output").split())
+        assert "command page or crawl" in out
+        assert "requested: given to page, or crawl's seed" in out
+        assert "link, iframe, sitemap: discovered by crawl" in out
+        assert "in a crawl, normalised: no fragment" in out
+        assert "an empty path as /" in out
+
+    def test_diagnostics_documents_what_a_crawl_skips(self, capsys):
+        out = " ".join(_topic(capsys, "diagnostics").split())
+        assert '"<type> by its extension, not fetched"' in out
+        assert "discovered after --max-pages pages were fetched" in out
+        assert "a discovered URL that ended at the final URL of a page" in out
 
     def test_output_documents_the_output_directory(self, capsys):
         out = _topic(capsys, "output")
@@ -744,8 +868,9 @@ class TestHelpCommand:
         for name in topics:
             assert _topic(capsys, name).strip(), name
 
-    def test_page_points_to_every_topic(self, capsys):
-        out = _help(capsys, "page")
+    @pytest.mark.parametrize("command", ["page", "crawl"])
+    def test_a_harvest_command_points_to_every_topic(self, capsys, command):
+        out = _help(capsys, command)
         for name in TOPIC_NAMES:
             assert f"webharvest help {name} " in out, name
 
