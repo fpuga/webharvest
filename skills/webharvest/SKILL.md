@@ -42,6 +42,7 @@ webharvest page URL… --out-dir DIR
 
 - Put every URL of the task in one call, into a new, empty `DIR`, so that its files and `manifest.json` describe the same run (`webharvest help output` says what a reused `DIR` keeps).
 - webharvest reads each site's `robots.txt` and waits between requests to one host, so a call with many pages or images of one site takes minutes: give your command a long enough timeout.
+- webharvest loads a page in Chrome when its static HTML looks like it needs JavaScript (`--render auto`, the default). Pass `--render always` for pages you know JavaScript fills, such as pricing, ordering or product configurators; signals miss some of them. Chrome must be installed; `WEBHARVEST_CHROME` points to one webharvest does not find.
 - Pass `--download-images` when you will look at the images (diagrams, screenshots, matrices drawn as pictures) or keep them with the page. Without it, images stay links to the web, which is enough when you need only the text.
 
 Exit 2 means the call itself failed (`--help` lists why): read stderr, fix the call and run it again.
@@ -62,7 +63,7 @@ Exit 2 means the call itself failed (`--help` lists why): read stderr, fix the c
 A harvested page with no diagnostic is a claim, not proof. Check each one for what no diagnostic covers yet:
 
 - **`final_url` against `url`.** A redirect to a login page, the home page or another language means you harvested something else. GitHub's `/settings/profile` is harvested, clean, as its sign-in page.
-- **Content JavaScript would have filled.** webharvest does not render pages yet: "Loading…" placeholders, empty price cells or a page much shorter than the site shows mean the static HTML lacked the content. Treat it as a gap (step 4).
+- **Content JavaScript would have filled.** On a page without `rendered`, "Loading…" placeholders, empty price cells or a page much shorter than the site shows mean the static HTML lacked the content: harvest it again with `--render always`, in a call of its own into another `DIR`. Still missing after a render, it is a gap (step 4).
 - **Images that carry text.** An image with an empty alt (`![](…)`) next to text such as "the table below" may be the table itself. Read it before you conclude the page lacks the fact.
 
 **Done when** every record in the manifest is read and every harvested page is checked.
@@ -77,19 +78,22 @@ Sort each failure into one of three kinds:
 
 When the run was not clean, an exit code other than 0 or a page with diagnostics, read `webharvest help diagnostics` before acting: it says what each code means and what its detail holds.
 
-| Code                              | What to do                                                                                                                                              |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `dns_error`                       | A typo in the URL, or permanent: the domain is gone.                                                                                                    |
-| `connect_timeout`, `read_timeout` | Transient; failing twice makes it permanent (unreachable).                                                                                              |
-| `connection_error`                | A reset is transient; a refused connection or a redirect loop is permanent.                                                                             |
-| `tls_error`                       | Permanent: report it as the site's certificate problem, and keep certificate checks on in every tool.                                                   |
-| `http_error`                      | By `http_status`: 401, 403 or 451 blocked; 408, 429 and 5xx transient; any other 4xx (404, 410…) permanent.                                             |
-| `challenge`                       | Blocked.                                                                                                                                                |
-| `robots_disallowed`               | Blocked by the site's rules: never fetch the page with another tool. A detail saying `robots.txt` answered a 5xx status is transient.                   |
-| `no_content`                      | Look at the HTML (`curl -sL URL`): harvest the `src` of each `<frame>` or `<iframe>`. A JavaScript application is a gap: report it.                     |
-| `unsupported_content_type`        | A PDF goes to a PDF tool, XML or JSON to your fetch tool; a binary body typed as text is permanent.                                                     |
-| `image_download_failed`           | Those images keep their web URL: read them from the web if they matter, else record them as missing. A `data:` image that could not be decoded is lost. |
-| `suspected_loss`                  | Read the source page, or its images, for what the detail names before you trust the Markdown, and record the gap next to the page.                      |
+| Code                              | What to do                                                                                                                                                |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `dns_error`                       | A typo in the URL, or permanent: the domain is gone.                                                                                                      |
+| `connect_timeout`, `read_timeout` | Transient; failing twice makes it permanent (unreachable).                                                                                                |
+| `connection_error`                | A reset is transient; a refused connection or a redirect loop is permanent.                                                                               |
+| `tls_error`                       | Permanent: report it as the site's certificate problem, and keep certificate checks on in every tool.                                                     |
+| `http_error`                      | By `http_status`: 401, 403 or 451 blocked; 408, 429 and 5xx transient; any other 4xx (404, 410…) permanent.                                               |
+| `challenge`                       | Blocked.                                                                                                                                                  |
+| `robots_disallowed`               | Blocked by the site's rules: never fetch the page with another tool. A detail saying `robots.txt` answered a 5xx status is transient.                     |
+| `no_content`                      | Look at the HTML (`curl -sL URL`): harvest the `src` of each `<frame>` or `<iframe>`. Without `rendered`, try `--render always`; with it, report the gap. |
+| `unsupported_content_type`        | A PDF goes to a PDF tool, XML or JSON to your fetch tool; a binary body typed as text is permanent.                                                       |
+| `image_download_failed`           | Those images keep their web URL: read them from the web if they matter, else record them as missing. A `data:` image that could not be decoded is lost.   |
+| `suspected_loss`                  | Read the source page, or its images, for what the detail names before you trust the Markdown, and record the gap next to the page.                        |
+| `rendered`                        | The content is the page after its JavaScript ran. A detail saying the network was still busy means content arriving later may be missing: check it.       |
+| `render_unavailable`              | No Chrome could run, so the static HTML was used: check it for JavaScript gaps (step 3), and ask the human for Chrome when the page needs it.             |
+| `render_error`                    | Transient once; failing twice, harvest with `--render never` for the static content and record the gap.                                                   |
 
 A report gives the URL, the code, the detail and `http_status`: "blocked by Cloudflare" and "404" lead the human to different fixes.
 
@@ -115,4 +119,4 @@ archive.org answers 503 when busy: transient.
 
 ---
 
-Checked on 2026-12-18 by running `webharvest page` 0.1.0 on real sites.
+Checked on 2026-12-18 by running `webharvest page` 0.1.0 on real sites, and on 2026-12-20 for the render.
