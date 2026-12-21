@@ -31,3 +31,15 @@ Scope:
 - Capture: the new cases with `har: true`; align `corpus/capture.py`'s wait with `ChromeRenderer`'s (network idle or 10 s after `load`, ADR 0002) before recapturing, as the map's fog says.
 - Every expected string copied from the captured snapshot, as the manifest's header requires.
 - Regenerate `bench/RESULTS.md`; `bench verify`; report the signals' precision and recall over the corpus.
+- Added on 2026-12-21 by the human, from 33's code review: a `diagnostics: [suspected_loss]` case, a captured page on which markdownify loses content, scored through `WebharvestSubject` (33's Question asked for it; no corpus page triggers the loss detector, 28's Comment).
+
+## Comments
+
+**2026-12-21, from [webharvest as a bench subject](33-webharvest-bench-subject.md).** What `WebharvestSubject` (C33 `webharvest@replay`, `bench/extractors/harvest.py`) offers this ticket:
+
+- It runs `harvest()` with `--render auto`: the escalation signals run on the static snapshot, and a render is served by `SnapshotRenderer` from `rendered.html` and the `har` block of `meta.json` (`final_url`, `status`, `wait_condition`). So a `har: true` case scores the decision and the rendered content together, through the gate. Today only pgCompare pricing renders (signal 1: `loading indicator <span role="status" aria-busy="true"> and 3 more; waited for networkidle`); Devart ordering does not, an accepted miss.
+- A page whose signals fire without a `rendered.html` keeps its static content with a bench-only `render_error` (`no rendered.html captured for …`): Devart docs and xSQL's frame page and navigation frame. Recording them with `--har` turns those into real renders. Expect the Devart docs boilerplate this ticket wants to measure.
+- Its `diagnostics` are the requested record's codes, so the existing keys can score the decision without a new scorer: `diagnostics: [rendered]` for a positive case. A negative case ("not rendered") has no key yet: a `not_diagnostics: [code]` key, or the `rendered: true|false` key the Question proposes, is this ticket's to decide, with its scorer tests.
+- C33 records no `pipeline_diagnostics`. To read the signals' evidence or `waited_for` in `results.json`, record the requested record's diagnostics as `code: detail` there, as `ExtractorSubject` does for the loss detector, and widen `RESULTS.md`'s "Loss detector" section, or give it a section of its own.
+- `--render always` per case (Redgate's tree, Devart ordering) would need a case key, as `max_pages` became one in 33; `WebharvestSubject` takes the mode in one place (`harvest()`).
+- The 10 s settling limit cannot be measured offline: `SnapshotRenderer` returns the captured DOM instantly. Only `waited_for` is replayed.

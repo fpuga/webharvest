@@ -35,3 +35,12 @@ Scope:
 - Every expected string is copied from the captured snapshot, as the manifest's header requires.
 - Regenerate `bench/RESULTS.md`; `bench verify`.
 - Out of scope: the HTML pages that advertise `<link rel="alternate" type="text/markdown">` (code.claude.com's `…/overview`). Those cases belong to [36](36-markdown-alternates.md)'s slice.
+
+## Comments
+
+**2026-12-21, from [webharvest as a bench subject](33-webharvest-bench-subject.md).** What `WebharvestSubject` (C33 `webharvest@replay`, `bench/extractors/harvest.py`) offers this ticket:
+
+- It runs `harvest()` on the case's URL, so a captured `text/plain` or `text/markdown` response goes through the gate and `passthrough` as the CLI sends it. `SnapshotFetcher` serves the snapshot's `page.html` with the captured `content-type`, whatever the file's name. A BOM and CRLF reach `decode` untouched: `capture.py` writes `resp.content`, the body bytes as received, whatever the type (read on 2026-12-21).
+- It scores the `.md` body after the frontmatter, and the frontmatter's `author`, `date_published` and `date_modified` (`read_output`). A `title` key under `expect.metadata` needs `METADATA_FIELDS` (`bench/model.py`) to gain `title`, and `read_output` then reads it from the frontmatter as it reads the others. `ExtractorSubject(…, metadata=True)` (C30) would report it too.
+- `diagnostic: no_content` works as it is: a failed record has no file, so its body is empty and the diagnostic is scored.
+- Not done here: `n/a` for the `ExtractorSubject` configs on a text case. `load_page` still decodes any snapshot as HTML, so that rule (by the captured `Content-Type` and `media_type.is_text_page`) is still this ticket's. `Snapshot.content_type` already carries the header.
