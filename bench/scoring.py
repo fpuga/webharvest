@@ -227,14 +227,29 @@ def _discovery(
             yield Assertion(key, f"{kind} {target}", NOT_APPLICABLE)
         return
     pages = {_page_key(url) for url in extraction.pages}
+    recorded = pages | {_page_key(url) for url in extraction.url_diagnostics or {}}
     for kind, target in targets:
-        if kind == "min_pages":
-            ok = len(pages) >= int(target)
-            detail = "" if ok else f"{len(pages)} pages"
-        else:
-            ok = (_page_key(target) in pages) == (kind == "must_include")
-            detail = ""
+        ok, detail = _discovered(kind, target, pages, recorded)
         yield Assertion(key, f"{kind} {target}", _outcome(ok), detail)
+
+
+def _discovered(
+    kind: str, target: str, pages: set[str], recorded: set[str]
+) -> tuple[bool, str]:
+    """Whether one ``discovery`` item holds, and why not.
+
+    ``min_pages`` and ``must_include`` count the harvested ``pages``;
+    ``must_exclude`` fails on any URL the crawl ``recorded``, whatever its
+    outcome.
+    """
+    if kind == "min_pages":
+        ok = len(pages) >= int(target)
+        return ok, "" if ok else f"{len(pages)} pages"
+    if kind == "must_include":
+        return _page_key(target) in pages, ""
+    if _page_key(target) not in recorded:
+        return True, ""
+    return False, "" if _page_key(target) in pages else "recorded, not harvested"
 
 
 def _expected_marker(value: object) -> str:

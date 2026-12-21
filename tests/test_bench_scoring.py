@@ -378,3 +378,49 @@ class TestDiscovery:
         )
 
         assert [r[2] for r in outcomes(expect, extraction)] == [PASS, PASS, FAIL]
+
+    def test_must_exclude_fails_on_a_url_recorded_without_content(self):
+        # pgmig's regression: a URL fetched and failed is part of the harvest too.
+        expect = {
+            "discovery": {
+                "min_pages": 1,
+                "must_exclude": ["https://example.com/configuration/"],
+            }
+        }
+        extraction = md(
+            "",
+            pages=("https://example.com/en/",),
+            url_diagnostics={
+                "https://example.com/en/": (),
+                "https://example.com/configuration/": ("http_error",),
+            },
+        )
+
+        assert outcomes(expect, extraction)[1][2] == FAIL
+
+    def test_must_exclude_passes_on_a_url_the_crawl_never_recorded(self):
+        expect = {
+            "discovery": {"min_pages": 1, "must_exclude": ["https://example.com/a.png"]}
+        }
+        extraction = md(
+            "",
+            pages=("https://example.com/",),
+            url_diagnostics={"https://example.com/": ()},
+        )
+
+        assert outcomes(expect, extraction)[1][2] == PASS
+
+    def test_min_pages_and_must_include_count_harvested_pages_only(self):
+        expect = {
+            "discovery": {"min_pages": 2, "must_include": ["https://example.com/b"]}
+        }
+        extraction = md(
+            "",
+            pages=("https://example.com/a",),
+            url_diagnostics={
+                "https://example.com/a": (),
+                "https://example.com/b": ("http_error",),
+            },
+        )
+
+        assert [r[2] for r in outcomes(expect, extraction)] == [FAIL, FAIL]
