@@ -2,19 +2,24 @@
 
 Harvest web pages and documentation trees as faithful Markdown for LLM agents, without silent content loss, and say _why_ a page could not be harvested: HTTP status, DNS error, WAF or challenge page, JS-rendered content, or detected extraction loss.
 
-> Status: v2 in progress, unpublished. `webharvest page` and `webharvest crawl` work; the way to v2 is planned in [`.scratch/harvester-v2/map.md`](.scratch/harvester-v2/map.md).
+> [!WARNING]
+> **A prototype, unstable.** webharvest grew out of the needs of the LLM-wiki pattern (agents that build and keep a Markdown wiki from web sources), and those needs are still being explored. Until they are, anything may change between versions without deprecation: the command-line interface, the output format, the exit codes, the scope of the tool and even its name. It is not on PyPI.
+
+`webharvest page` and `webharvest crawl` work; the way to v2 is planned in [`.scratch/harvester-v2/map.md`](.scratch/harvester-v2/map.md).
 
 It replaces the `harvest_web.py` copies in `database-diff-tools` and in the `deep-research` agent skill.
 
 ## Install
 
-Not published yet. From a clone:
+Not on PyPI. Install it from this repository with [uv](https://docs.astral.sh/uv/), pinning a tag, since any version may break the previous one:
 
 ```bash
-uv tool install --editable .
+uv tool install git+https://github.com/fpuga/webharvest@v0.2.0a1   # on PATH as webharvest
+uvx --from git+https://github.com/fpuga/webharvest@v0.2.0a1 webharvest --help   # without installing
+uv tool install --editable .   # from a clone
 ```
 
-Needs a Python that satisfies `requires-python` in `pyproject.toml`.
+It needs a Python that satisfies `requires-python` in `pyproject.toml` (uv fetches one if missing), and a local Chrome to render pages that need JavaScript.
 
 ## Usage
 
@@ -27,7 +32,7 @@ webharvest crawl https://example.com/docs/ --out-dir harvest
 
 ## Output
 
-Pending the output contract ([ticket 04](.scratch/harvester-v2/issues/04-output-contract.md)).
+One Markdown file per page with a YAML frontmatter, a folder next to it for the images it saves (`data:` images always, web images with `--download-images`), and a `manifest.json` that says page by page what was obtained and what may be missing. `webharvest help` lists the topics that describe them.
 
 ## Using it from an agent
 

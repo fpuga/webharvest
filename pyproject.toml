@@ -1,12 +1,13 @@
 [project]
 name = "webharvest"
-version = "0.1.0"
+version = "0.2.0a1"
 description = "Faithful web-to-Markdown harvesting for LLM agents, with explicit diagnostics."
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 authors = [{ name = "Francisco Puga", email = "correo@franciscopuga.es" }]
 classifiers = [
+    "Development Status :: 3 - Alpha",
     "Programming Language :: Python :: 3",
     "Environment :: Console",
     "Private :: Do Not Upload",
@@ -21,6 +22,9 @@ dependencies = [
     "webencodings==0.6.1",
 ]
 
+[project.urls]
+Repository = "https://github.com/fpuga/webharvest"
+Issues = "https://github.com/fpuga/webharvest/issues"
 
 [dependency-groups]
 dev = [

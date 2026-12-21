@@ -3,7 +3,7 @@ name: webharvest
 description: Harvest web pages, or a documentation tree, into Markdown source files, with a manifest that says page by page what was obtained and what may be missing. Use when web content must be kept or cited (wiki sources, research notes), when its tables, lists, code or images must survive, when a failed page must be told apart as missing or blocked, or when another skill needs web pages as sources. Not for PDFs, pages behind a login, or a quick look at a page.
 license: Apache-2.0
 metadata:
-  webharvest-version: "0.1.0"
+  webharvest-version: "0.2.0a1"
 ---
 
 # webharvest
@@ -14,7 +14,7 @@ This skill says when to harvest and what to do with the result. webharvest's own
 
 ## Before you start
 
-- `command -v webharvest` finds nothing: ask the human to install the CLI from a clone of its repository with `uv tool install --editable <clone>`. Its `./scripts/install.sh` links this skill, not the CLI.
+- `command -v webharvest` finds nothing: ask the human to install the CLI from its repository: `uv tool install git+https://github.com/fpuga/webharvest`, or `uv tool install --editable <clone>` from a clone. Its `./scripts/install.sh` links this skill, not the CLI.
 - `webharvest --version` is newer than this skill's `webharvest-version`: where the two disagree, webharvest's help is right.
 
 ## 1. Choose what to harvest
