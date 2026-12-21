@@ -103,15 +103,16 @@ def read_output(out_dir: Path, *, crawl: bool) -> Extraction:
     """What an agent reads in ``out_dir``: the manifest, and the first page's file.
 
     The first record is the requested URL's, the seed's in a crawl. Its
-    Markdown body and its frontmatter's metadata are scored; ``metadata`` is
-    ``None`` when the page has no file. A crawl adds every record's URLs.
+    Markdown body, with its line endings as written, and its frontmatter's
+    metadata are scored; ``metadata`` is ``None`` when the page has no file. A
+    crawl adds every record's URLs.
     """
     records = json.loads(manifest_path(out_dir).read_text(encoding="utf-8"))["pages"]
     first = records[0]
     markdown, metadata = "", None
     if first["file"]:
         markdown, frontmatter = _split(
-            (out_dir / first["file"]).read_text(encoding="utf-8")
+            (out_dir / first["file"]).read_text(encoding="utf-8", newline="")
         )
         metadata = {field: frontmatter.get(field) or "" for field in METADATA_FIELDS}
     extraction = Extraction(

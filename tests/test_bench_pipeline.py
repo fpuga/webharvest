@@ -71,6 +71,7 @@ class TestMetadata:
         subject = ExtractorSubject("x", DEFAULT_EXTRACTOR, metadata=True)
 
         assert subject.extract(self.PAGE).metadata == {
+            "title": "",
             "author": "Ada",
             "date_published": "2023-12-18T09:00:00Z",
             "date_modified": "",

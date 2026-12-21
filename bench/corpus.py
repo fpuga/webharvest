@@ -15,6 +15,7 @@ import yaml
 from bench.model import Page
 from corpus.capture import MANIFEST, SNAPSHOTS
 from webharvest.decode import decode
+from webharvest.media_type import is_text_page, parse_media_type
 from webharvest.render import Rendered
 
 
@@ -55,6 +56,10 @@ class Snapshot:
 
 class SkippedError(Exception):
     """A case cannot be scored offline with this input; the message says why."""
+
+
+class TextPageError(SkippedError):
+    """The case's page is a text page, not HTML: rule in ``bench/README.md`` ("Text pages")."""
 
 
 def load_cases(manifest: Path = MANIFEST) -> list[Case]:
@@ -140,6 +145,19 @@ def load_page(case: Case, input_kind: str, root: Path = SNAPSHOTS) -> tuple[Page
         return Page(case_id=case.id, url=snapshot.final_url, html=html), sha256
     rendered = captured_render(snapshot.directory, case.url, raw)
     return Page(case_id=case.id, url=rendered.final_url, html=rendered.html), sha256
+
+
+def check_html(case: Case, root: Path = SNAPSHOTS) -> None:
+    """Raise ``TextPageError`` when the captured ``Content-Type`` is a text page's.
+
+    Decided as ``harvest`` decides it, by ``webharvest.media_type``, so a text
+    case needs no manifest key of its own.
+    """
+    media_type = parse_media_type(load_snapshot(case, root).content_type)
+    if is_text_page(media_type):
+        raise TextPageError(
+            f"text page ({media_type}): only webharvest@replay harvests it"
+        )
 
 
 def check_replayable(case: Case, root: Path = SNAPSHOTS) -> None:

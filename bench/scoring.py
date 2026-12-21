@@ -8,7 +8,7 @@ key, each returning one ``Assertion`` per expected item. Pure functions: no I/O.
 
 import re
 from collections.abc import Callable, Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from urllib.parse import unquote, urldefrag
 
 from bench.markdown import AUTOLINK, fenced_blocks, images, links, plain, visible
@@ -42,6 +42,18 @@ def score(expect: dict, extraction: Extraction, page_url: str) -> list[Assertion
         if key in expect:
             assertions.extend(scorer(key, expect[key], extraction, page_url))
     return assertions
+
+
+def not_applicable(expect: dict, page_url: str) -> list[Assertion]:
+    """Every item of ``expect`` as ``n/a``: for a subject that cannot produce the case's output.
+
+    The items are listed by scoring an empty extraction, so each keeps the
+    ``target`` its scorer gives it; only the outcome is replaced.
+    """
+    return [
+        replace(assertion, outcome=NOT_APPLICABLE, detail="")
+        for assertion in score(expect, Extraction(markdown=""), page_url)
+    ]
 
 
 def _outcome(ok: bool) -> str:  # noqa: FBT001
@@ -141,13 +153,37 @@ def _code_blocks(
         yield Assertion(key, block["contains"], _outcome(ok), detail)
 
 
-def _metadata_detail(field: str, reported: str) -> str:
-    """A reported date is a short fact; a reported author is page text, not quoted."""
-    if not reported:
-        return "not reported"
-    return (
-        "reported another value" if field == "author" else f"reported {reported[:10]}"
-    )
+def _same_text(value: str, reported: str) -> bool:
+    return plain(reported) == plain(value)
+
+
+def _within(value: str, reported: str) -> bool:
+    return value in reported
+
+
+def _same_day(value: str, reported: str) -> bool:
+    return reported[:10] == value
+
+
+def _not_quoted(_reported: str) -> str:
+    return "reported another value"
+
+
+def _day(reported: str) -> str:
+    return f"reported {reported[:10]}"
+
+
+METADATA_RULES: dict[str, tuple[Callable[[str, str], bool], Callable[[str], str]]] = {
+    "title": (_same_text, _not_quoted),
+    "author": (_within, _not_quoted),
+    "date_published": (_same_day, _day),
+    "date_modified": (_same_day, _day),
+}
+"""Each ``metadata`` field's rule (``corpus/README.md``) and what a failure says.
+
+A reported date is a short fact; a reported title or author is page text, never
+quoted. ``""`` expects no title.
+"""
 
 
 def _metadata(
@@ -158,10 +194,13 @@ def _metadata(
             yield Assertion(key, field, NOT_APPLICABLE)
             continue
         reported = (extraction.metadata.get(field) or "").strip()
-        ok = value in reported if field == "author" else reported[:10] == value
-        yield Assertion(
-            key, field, _outcome(ok), "" if ok else _metadata_detail(field, reported)
-        )
+        matches, detail = METADATA_RULES[field]
+        if matches(value, reported):
+            yield Assertion(key, field, PASS)
+        else:
+            yield Assertion(
+                key, field, FAIL, detail(reported) if reported else "not reported"
+            )
 
 
 def _diagnostic(

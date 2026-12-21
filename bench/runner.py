@@ -25,6 +25,8 @@ from bench.corpus import (
     STATIC,
     Case,
     SkippedError,
+    TextPageError,
+    check_html,
     check_replayable,
     extra_urls_sha256,
     has_input,
@@ -34,7 +36,7 @@ from bench.corpus import (
 from bench.extractors.pipeline import with_prepass
 from bench.extractors.remote import JinaReader
 from bench.model import Extraction, ExtractorError, HarvestSubject, Status, Subject
-from bench.scoring import score
+from bench.scoring import Assertion, not_applicable, score
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -127,14 +129,30 @@ def run_one(
             check_replayable(case, snapshots)
             page_url, extract = case.url, partial(subject.harvest, case)
         else:
+            check_html(case, snapshots)
             page, _ = load_page(case, config.input, snapshots)
             page_url, extract = page.url, partial(subject.extract, page)
+    except TextPageError as text_page:
+        return _skipped(case, config, text_page, not_applicable(case.expect, case.url))
     except SkippedError as skipped:
-        return Outcome(
-            case.id, config.id, Status.SKIPPED, str(skipped), None, None, [], 0.0
-        )
+        return _skipped(case, config, skipped, [])
 
     return _outcome(case, page_url, extract, output_dir / config.id)
+
+
+def _skipped(
+    case: Case, config: Config, reason: SkippedError, assertions: list[Assertion]
+) -> Outcome:
+    return Outcome(
+        case.id,
+        config.id,
+        Status.SKIPPED,
+        str(reason),
+        None,
+        None,
+        [asdict(assertion) for assertion in assertions],
+        0.0,
+    )
 
 
 def _outcome(

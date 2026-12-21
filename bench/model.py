@@ -9,7 +9,7 @@ if TYPE_CHECKING:
     from bench.corpus import Case
 
 
-METADATA_FIELDS = ("author", "date_published", "date_modified")
+METADATA_FIELDS = ("title", "author", "date_published", "date_modified")
 """The fields of the ``metadata`` key in ``corpus/README.md``, in report order."""
 
 
@@ -35,7 +35,7 @@ class Extraction:
     markdown: str
     """The body only, without frontmatter."""
     metadata: dict[str, str] | None = None
-    """``author``, ``date_published`` and ``date_modified`` (``METADATA_FIELDS``).
+    """``title``, ``author``, ``date_published`` and ``date_modified`` (``METADATA_FIELDS``).
 
     A key holds what the subject reported, ``""`` when it found nothing; a key
     is absent when the subject cannot produce that field, which scores ``n/a``.
@@ -65,7 +65,11 @@ class Status(StrEnum):
     ERROR = "error"
     """The extractor crashed, timed out or printed something unreadable: scored as empty."""
     SKIPPED = "skipped"
-    """Nothing to extract from (no response body, or a conditional case that did not recur)."""
+    """Nothing to extract from.
+
+    No response body, a conditional case that did not recur, or a text page for
+    a subject that extracts HTML (``TextPageError``).
+    """
 
 
 class ExtractorError(Exception):

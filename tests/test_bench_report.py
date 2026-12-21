@@ -125,8 +125,10 @@ class TestMetadataByField:
 
         rows = section(render(document, None, None, [CASE]), "Metadata by field")
 
-        assert rows[0] == "| Config | author | date_published | date_modified |"
-        assert rows[1] == f"| `{CONFIG}` | 1/1 | — | 0/1 |"
+        assert rows[0] == (
+            "| Config | title | author | date_published | date_modified |"
+        )
+        assert rows[1] == f"| `{CONFIG}` | — | 1/1 | — | 0/1 |"
 
     def test_leaves_out_configs_without_metadata(self):
         document = results(

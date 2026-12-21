@@ -89,25 +89,25 @@ Passed/scored assertions. `n/a` (an output the config cannot produce) is left ou
 
 Passed/scored `metadata` assertions per field, for the configs that report any. `—`: the config cannot produce the field (`n/a`).
 
-| Config | author | date_published | date_modified |
-|---|---|---|---|
-| `harvest_web@static` | 4/5 | 5/5 | — |
-| `trafilatura-2.3.1@static` | 4/5 | 5/5 | — |
-| `trafilatura@static` | 4/5 | 5/5 | — |
-| `trafilatura-recall@static` | 4/5 | 5/5 | — |
-| `defuddle@static` | 5/5 | 4/5 | — |
-| `readability-turndown@static` | 4/5 | 4/5 | — |
-| `readability-lxml-xberg@static` | 0/5 | — | — |
-| `trafilatura+pp@static` | 4/5 | 5/5 | — |
-| `trafilatura-recall+pp@static` | 4/5 | 5/5 | — |
-| `defuddle+pp@static` | 5/5 | 5/5 | — |
-| `readability-turndown+pp@static` | 4/5 | 4/5 | — |
-| `readability-lxml-xberg+pp@static` | 0/5 | — | — |
-| `defuddle@rendered` | 1/1 | 1/1 | — |
-| `defuddle+pp@rendered` | 1/1 | 1/1 | — |
-| `scope-htmd+meta+pp@static` | 4/5 | 5/5 | 1/3 |
-| `scope-markdownify+meta+pp@static` | 5/5 | 5/5 | 3/3 |
-| `webharvest@replay` | 5/5 | 5/5 | 3/3 |
+| Config | title | author | date_published | date_modified |
+|---|---|---|---|---|
+| `harvest_web@static` | — | 4/5 | 5/5 | — |
+| `trafilatura-2.3.1@static` | — | 4/5 | 5/5 | — |
+| `trafilatura@static` | — | 4/5 | 5/5 | — |
+| `trafilatura-recall@static` | — | 4/5 | 5/5 | — |
+| `defuddle@static` | — | 5/5 | 4/5 | — |
+| `readability-turndown@static` | — | 4/5 | 4/5 | — |
+| `readability-lxml-xberg@static` | — | 0/5 | — | — |
+| `trafilatura+pp@static` | — | 4/5 | 5/5 | — |
+| `trafilatura-recall+pp@static` | — | 4/5 | 5/5 | — |
+| `defuddle+pp@static` | — | 5/5 | 5/5 | — |
+| `readability-turndown+pp@static` | — | 4/5 | 4/5 | — |
+| `readability-lxml-xberg+pp@static` | — | 0/5 | — | — |
+| `defuddle@rendered` | — | 1/1 | 1/1 | — |
+| `defuddle+pp@rendered` | — | 1/1 | 1/1 | — |
+| `scope-htmd+meta+pp@static` | — | 4/5 | 5/5 | 1/3 |
+| `scope-markdownify+meta+pp@static` | — | 5/5 | 5/5 | 3/3 |
+| `webharvest@replay` | — | 5/5 | 5/5 | 3/3 |
 
 ## Pre-pass effect
 

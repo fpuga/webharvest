@@ -19,10 +19,10 @@ pytestmark = pytest.mark.integration
 PAGE_URL = "https://example.com/challenge"
 
 
-def snapshot(root: Path, case_id: str, html: str) -> None:
+def snapshot(root: Path, case_id: str, html: str, **headers: str) -> None:
     directory = root / case_id
     directory.mkdir(parents=True)
-    page = {"final_url": PAGE_URL, "status": 202, "headers": {}}
+    page = {"final_url": PAGE_URL, "status": 202, "headers": headers}
     (directory / "meta.json").write_text(json.dumps({"page": page}), encoding="utf-8")
     (directory / "page.html").write_text(html, encoding="utf-8")
 
@@ -50,6 +50,40 @@ class TestEmptySnapshot:
         assert [a["outcome"] for a in outcome.assertions] == ["pass"]
         # The pre-pass parses it as webharvest does: an empty document.
         assert echo_subject.calls[0].html == "<html><body></body></html>"
+
+
+class TestTextPage:
+    def run(self, tmp_path: Path, subject, content_type: str):
+        snapshot(
+            tmp_path / "snapshots",
+            "notes",
+            "# Notes\n",
+            **{"content-type": content_type},
+        )
+        return run_one(
+            Config(subject, prepass=False),
+            case("notes", {"contains": ["Notes"], "metadata": {"title": "Notes"}}),
+            output_dir=tmp_path / "output",
+            snapshots=tmp_path / "snapshots",
+        )
+
+    def test_is_not_applicable_to_a_subject_that_extracts_html(
+        self, tmp_path, echo_subject: EchoSubject
+    ):
+        outcome = self.run(tmp_path, echo_subject, "text/markdown; charset=utf-8")
+
+        assert (outcome.status, outcome.reason) == (
+            "skipped",
+            "text page (text/markdown): only webharvest@replay harvests it",
+        )
+        assert [a["outcome"] for a in outcome.assertions] == ["n/a", "n/a"]
+        assert echo_subject.calls == []
+
+    def test_an_html_page_is_extracted(self, tmp_path, echo_subject: EchoSubject):
+        outcome = self.run(tmp_path, echo_subject, "text/html; charset=utf-8")
+
+        assert outcome.status == "ok"
+        assert len(echo_subject.calls) == 1
 
 
 @dataclass(frozen=True)

@@ -1,7 +1,14 @@
 import pytest
 
-from bench.model import Extraction
-from bench.scoring import FAIL, NOT_APPLICABLE, PASS, score
+from bench.model import METADATA_FIELDS, Extraction
+from bench.scoring import (
+    FAIL,
+    METADATA_RULES,
+    NOT_APPLICABLE,
+    PASS,
+    not_applicable,
+    score,
+)
 
 
 pytestmark = pytest.mark.unit
@@ -305,6 +312,33 @@ class TestMetadata:
 
         assert details == ["reported another value", "reported 2023-12-17"]
 
+    def test_a_title_must_equal_the_expected_one(self):
+        extraction = md("", metadata={"title": "Getting  Started"})
+
+        assert outcomes({"metadata": {"title": "Getting Started"}}, extraction) == [
+            ("metadata", "title", PASS)
+        ]
+
+    def test_a_title_that_only_contains_the_expected_one_fails(self):
+        extraction = md("", metadata={"title": "Getting Started with Supabase"})
+
+        result = score({"metadata": {"title": "Getting Started"}}, extraction, PAGE_URL)
+
+        assert [(r.outcome, r.detail) for r in result] == [
+            (FAIL, "reported another value")
+        ]
+
+    @pytest.mark.parametrize(("reported", "expected"), [("", PASS), ("uv", FAIL)])
+    def test_an_empty_title_expects_none(self, reported, expected):
+        extraction = md("", metadata={"title": reported})
+
+        assert outcomes({"metadata": {"title": ""}}, extraction) == [
+            ("metadata", "title", expected)
+        ]
+
+    def test_every_metadata_field_has_a_rule(self):
+        assert tuple(METADATA_RULES) == METADATA_FIELDS
+
     def test_not_applicable_for_a_field_the_subject_cannot_produce(self):
         # Review finding 8: a field missing from the metadata dict scored fail.
         extraction = md("", metadata={"date_published": "2023-12-18"})
@@ -424,3 +458,19 @@ class TestDiscovery:
         )
 
         assert [r[2] for r in outcomes(expect, extraction)] == [FAIL, FAIL]
+
+
+class TestNotApplicable:
+    def test_every_expected_item_is_not_applicable(self):
+        expect = {
+            "contains": ["Overview", "Install"],
+            "metadata": {"title": "Overview"},
+            "diagnostic": "no_content",
+        }
+
+        assert [(a.target, a.outcome) for a in not_applicable(expect, PAGE_URL)] == [
+            ("Overview", NOT_APPLICABLE),
+            ("Install", NOT_APPLICABLE),
+            ("title", NOT_APPLICABLE),
+            ("no_content", NOT_APPLICABLE),
+        ]

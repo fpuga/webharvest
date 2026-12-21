@@ -4,7 +4,8 @@ from pathlib import Path
 import pytest
 
 from bench.corpus import Case
-from bench.extractors.harvest import WebharvestSubject
+from bench.extractors.harvest import WebharvestSubject, read_output
+from webharvest.output import manifest_path
 
 
 pytestmark = pytest.mark.integration
@@ -64,6 +65,7 @@ class TestPage:
         assert extraction.markdown.startswith("# Guide\n")
         assert "Ada Lovelace" not in extraction.markdown
         assert extraction.metadata == {
+            "title": "Guide",
             "author": "Ada Lovelace",
             "date_published": "2026-01-02",
             "date_modified": "",
@@ -77,6 +79,41 @@ class TestPage:
         assert extraction.markdown == ""
         assert extraction.metadata is None
         assert extraction.diagnostics == ("challenge",)
+
+    def test_a_text_page_is_scored_as_passthrough_writes_it(self, tmp_path):
+        url = "https://docs.example.com/notes.md"
+        page = {**html_capture(url), "headers": {"content-type": "text/markdown"}}
+        capture(
+            tmp_path, "notes", page, b"\xef\xbb\xbf> Notice\r\n\r\n# Notes\r\nBody\r\n"
+        )
+        case = Case("notes", url, "text-page", "control", (), {})
+
+        extraction = WebharvestSubject([case], tmp_path).harvest(case)
+
+        assert extraction.markdown == "> Notice\n\n# Notes\nBody\n"
+        assert extraction.metadata == {
+            "title": "Notes",
+            "author": "",
+            "date_published": "",
+            "date_modified": "",
+        }
+
+    def test_the_page_file_is_read_with_its_line_endings_as_written(self, tmp_path):
+        record = {
+            "url": SEED,
+            "final_url": SEED,
+            "outcome": "harvested",
+            "file": "guide.md",
+            "diagnostics": [],
+        }
+        manifest_path(tmp_path).write_text(
+            json.dumps({"pages": [record]}), encoding="utf-8"
+        )
+        (tmp_path / "guide.md").write_bytes(b"---\ntitle: Guide\n---\n\nOne\r\nTwo\r")
+
+        extraction = read_output(tmp_path, crawl=False)
+
+        assert extraction.markdown == "One\r\nTwo\r"
 
 
 class TestCrawl:
