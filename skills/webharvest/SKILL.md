@@ -46,7 +46,7 @@ webharvest page URL… --out-dir DIR
 webharvest crawl URL --out-dir DIR [--max-pages N]
 ```
 
-- Put every URL of the task in one call, into a new, empty `DIR`, so that its files and `manifest.json` describe the same run (`webharvest help output` says what a reused `DIR` keeps).
+- Put every URL of the task in one call, into a new `DIR`: webharvest refuses one that already holds files (`webharvest help output`), so a second call, or a run again after a failure or an interruption, needs another `DIR`.
 - webharvest reads each site's `robots.txt` and waits between requests to one host, so a call with many pages or images of one site takes minutes: give your command a long enough timeout. A crawl fetches up to `--max-pages` pages (`webharvest crawl --help` gives the default), each in its host's turn, and a render takes seconds more.
 - A crawl stops at `--max-pages`. Raise it when you know the tree is larger, within what your command's timeout allows; to decide after a crawl that stopped, see `max_pages_reached` in step 4.
 - A crawl reads the links of each page as served, or as rendered when webharvest renders the page, so it misses what only JavaScript links to. When a crawl brings back a handful of pages from a tree you know to be large, or when you need the whole tree of a site whose navigation menu JavaScript builds, run it again with `--render always` into a new `DIR`: on Red Gate's `/sdc` docs a static crawl found 70 pages and a rendered one more than 90. Each page then takes seconds more.

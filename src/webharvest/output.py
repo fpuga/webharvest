@@ -2,7 +2,7 @@
 
 The layout is the output contract's (``webharvest help output``):
 ``DIR/manifest.json``, and per harvested page a flat ``DIR/<slug>.md`` with its
-images in ``DIR/<slug>.images/``.
+images in ``DIR/<slug>.images/``, in a ``DIR`` that was missing or empty.
 ``DirectoryImageSink`` is the ``ImageSink`` that saves them there.
 """
 
@@ -32,11 +32,14 @@ NOT_IN_SLUG = re.compile(r"[^a-z0-9.]+")
 
 
 class OutputDirError(Exception):
-    """The output directory cannot be created or written; the message says which."""
+    """The output directory cannot be used or written; the message says why."""
 
 
 class OutputDir:
-    """The directory a harvest fills. Created on construction.
+    """The directory a harvest fills: created on construction, and refused if not empty.
+
+    A missing or empty directory is the output contract's rule, so that the
+    manifest describes every file in it.
 
     ``download_images`` says whether each page's web images are downloaded,
     through the fetcher that page names, or kept as links.
@@ -48,8 +51,12 @@ class OutputDir:
         self._slugs: set[str] = set()
         try:
             path.mkdir(parents=True, exist_ok=True)
+        except FileExistsError:
+            # mkdir's exist_ok accepts only a directory: path is something else
+            raise OutputDirError(f"{path} is not a directory") from None
         except OSError as error:
             raise OutputDirError(f"cannot create {path}: {error.strerror}") from None
+        _refuse_unless_empty(path)
 
     @property
     def manifest_path(self) -> Path:
@@ -218,3 +225,15 @@ def _write(target: Path, content: bytes) -> None:
     except BaseException:
         temporary.unlink(missing_ok=True)
         raise
+
+
+def _refuse_unless_empty(path: Path) -> None:
+    """Raise ``OutputDirError`` unless the directory ``path`` holds nothing."""
+    try:
+        holds_anything = any(path.iterdir())
+    except OSError as error:
+        raise OutputDirError(f"cannot read {path}: {error.strerror}") from None
+    if holds_anything:
+        raise OutputDirError(
+            f"{path} is not empty: harvest into a new or empty directory"
+        )

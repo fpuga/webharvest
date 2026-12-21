@@ -41,7 +41,8 @@ def harvest(
     fetch; ``None`` means there is no browser. With ``request.crawl``, the
     URLs its pages and its host's sitemaps discover in the crawl scope are
     harvested too, up to ``max_pages``. Raises ``OutputDirError`` when
-    the directory cannot be written, before any fetch if it cannot be created.
+    the directory cannot be written, and before any fetch when it cannot be
+    created or read, or is not empty.
     """
     polite = PoliteFetcher(fetcher, MIN_INTERVAL_S, clock)
     out = OutputDir(request.out_dir, download_images=request.download_images)

@@ -235,7 +235,8 @@ def build_parsers() -> Parsers:
         type=Path,
         required=True,
         metavar="DIR",
-        help="where to write the Markdown files and manifest.json (created if missing)",
+        help="where to write the Markdown files and manifest.json"
+        " (created if missing; must be empty)",
     )
     harvesting.add_argument(
         "--download-images",
@@ -316,7 +317,7 @@ exit codes of a harvest:
   {ExitCode.SUCCESS}  every requested URL harvested, and no discovered URL failed
   {ExitCode.BUSINESS_ERROR}  no page harvested
   {ExitCode.ANOMALY}  invalid usage or configuration, an internal error, the output directory
-     not writable, or an interruption by Ctrl+C (SIGINT) or SIGTERM
+     not empty or not writable, or an interruption by Ctrl+C (SIGINT) or SIGTERM
      (manifest.json keeps the pages done)
   {ExitCode.PARTIAL}  some page harvested, but a requested URL was not, or a discovered URL
      failed"""

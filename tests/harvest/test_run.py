@@ -134,19 +134,29 @@ class TestOutputDirectory:
 
         assert (tmp_path / "a" / "b" / FILE).is_file()
 
-    def test_a_second_run_replaces_its_own_files_and_keeps_the_others(
+    def test_a_second_run_into_the_same_directory_fails_before_any_fetch(
         self, fake_fetcher, tmp_path
     ):
-        other = "https://example.com/other"
-        fake_fetcher.site(ROOT, {"/docs/intro": PAGE, "/other": PAGE})
-        run(fake_fetcher, tmp_path, URL, other)
-        fake_fetcher.site(ROOT, {"/docs/intro": PAGE.replace("Hello", "Again")})
-
+        fake_fetcher.site(ROOT, {"/docs/intro": PAGE})
         run(fake_fetcher, tmp_path, URL)
+        fetches = len(fake_fetcher.calls)
+        earlier = manifest(tmp_path)
 
-        assert [record["url"] for record in pages(tmp_path)] == [URL]
-        assert "Again." in (tmp_path / FILE).read_text(encoding="utf-8")
-        assert markdown_files(tmp_path) == [FILE, "example.com-other.md"]
+        with pytest.raises(OutputDirError, match="is not empty"):
+            run(fake_fetcher, tmp_path, URL)
+
+        assert len(fake_fetcher.calls) == fetches
+        assert manifest(tmp_path) == earlier
+
+    def test_a_crawl_into_a_directory_that_is_not_empty_fails_before_any_fetch(
+        self, fake_fetcher, tmp_path
+    ):
+        (tmp_path / ".hidden").write_bytes(b"")
+
+        with pytest.raises(OutputDirError, match="is not empty"):
+            run(fake_fetcher, tmp_path, DOCS, crawl=Crawl())
+
+        assert fake_fetcher.calls == []
 
 
 DOCS = "https://example.com/docs/"

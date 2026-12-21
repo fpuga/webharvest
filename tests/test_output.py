@@ -66,6 +66,44 @@ def image_response(url: str, body: bytes = PNG, media_type: str = "image/png"):
     return http_response(url, body, headers={"content-type": media_type})
 
 
+class TestOutputDir:
+    def test_an_empty_directory_is_used(self, tmp_path):
+        assert output_dir(tmp_path).path == tmp_path
+
+    @pytest.mark.parametrize(
+        ("name", "create"),
+        [("notes.md", Path.touch), (".hidden", Path.touch), ("folder", Path.mkdir)],
+    )
+    def test_a_directory_that_holds_anything_is_refused(self, tmp_path, name, create):
+        create(tmp_path / name)
+
+        with pytest.raises(OutputDirError, match=r"is not empty"):
+            output_dir(tmp_path)
+
+        assert [path.name for path in tmp_path.iterdir()] == [name]
+
+    def test_a_file_is_not_a_directory(self, tmp_path):
+        (tmp_path / "out").write_bytes(b"")
+
+        with pytest.raises(OutputDirError, match=r"out is not a directory$"):
+            output_dir(tmp_path / "out")
+
+    def test_a_broken_symlink_is_not_a_directory(self, tmp_path):
+        (tmp_path / "out").symlink_to(tmp_path / "gone")
+
+        with pytest.raises(OutputDirError, match=r"out is not a directory$"):
+            output_dir(tmp_path / "out")
+
+    @pytest.mark.skipif(os.geteuid() == 0, reason="root reads any directory")
+    def test_a_directory_that_cannot_be_read_is_an_output_error(self, tmp_path):
+        tmp_path.chmod(0o300)
+        try:
+            with pytest.raises(OutputDirError, match="cannot read"):
+                output_dir(tmp_path)
+        finally:
+            tmp_path.chmod(0o700)
+
+
 class TestPageFiles:
     def test_the_page_is_named_by_the_slug_of_its_url(self, tmp_path):
         assert page_files(output_dir(tmp_path)).write(FRONTMATTER, "# Post") == (
@@ -94,17 +132,6 @@ class TestPageFiles:
 
         assert list(tmp_path.iterdir()) == []
         assert page_files(out).slug == "example.com-post"
-
-    def test_discarding_keeps_the_files_this_harvest_did_not_write(self, tmp_path):
-        earlier = tmp_path / "example.com-post.images" / "07-earlier.png"
-        earlier.parent.mkdir()
-        earlier.write_bytes(PNG)
-        files = page_files(output_dir(tmp_path))
-        files.images.localise(f"data:image/png;base64,{PNG_BASE64}", 1)
-
-        files.discard()
-
-        assert list(earlier.parent.iterdir()) == [earlier]
 
     def test_web_images_are_downloaded_through_the_downloader(
         self, tmp_path, fake_fetcher
@@ -220,6 +247,16 @@ class TestDataImages:
             sink(tmp_path, None).localise("data:image/png;base64,iVBOR!", 1)
 
         assert list(tmp_path.iterdir()) == []
+
+    def test_removing_them_keeps_the_files_the_sink_did_not_save(self, tmp_path):
+        images = sink(tmp_path, None)
+        images.localise(f"data:image/png;base64,{PNG_BASE64}", 1)
+        other = tmp_path / "post.images" / "07-other.png"
+        other.write_bytes(PNG)
+
+        images.remove_saved()
+
+        assert list(other.parent.iterdir()) == [other]
 
     def test_a_folder_that_cannot_be_created_is_an_output_error(self, tmp_path):
         (tmp_path / "post.images").write_bytes(b"")  # a file where the folder goes

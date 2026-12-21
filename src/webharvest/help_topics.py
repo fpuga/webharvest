@@ -73,8 +73,8 @@ output, in --out-dir DIR:
                  its URL and the page gets image_download_failed. Without it,
                  web images stay as ![alt](<absolute URL>).
   The body of an error status or a challenge is never saved as content.
-  DIR may already hold files: manifest.json lists only this run's pages, a
-  page's files replace those of the same name, and other files are kept.
+  DIR must be missing or empty: a harvest refuses a DIR that holds anything,
+  hidden files included, so that manifest.json describes every file in it.
 
 stdout: a summary, one line per page: failed, then harvested with diagnostics,
 then harvested, then skipped. At most {MAX_PAGE_LINES} page lines, failed and requested

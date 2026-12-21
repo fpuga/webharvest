@@ -182,6 +182,30 @@ class TestPage:
         assert capsys.readouterr().err.startswith("webharvest: error: cannot create ")
         assert site.log == []
 
+    def test_an_output_directory_that_is_a_file_exits_2(self, site, tmp_path, capsys):
+        out = tmp_path / "out"
+        out.write_text("mine", encoding="utf-8")
+
+        assert page(out, site.url_for("/intro")) == ExitCode.ANOMALY
+
+        assert capsys.readouterr().err == (
+            f"webharvest: error: {out} is not a directory\n"
+        )
+        assert site.log == []
+
+    def test_an_output_directory_that_holds_files_exits_2(self, site, tmp_path, capsys):
+        (tmp_path / "notes.md").write_text("mine", encoding="utf-8")
+
+        code = page(tmp_path, site.url_for("/intro"))
+
+        assert code == ExitCode.ANOMALY
+        assert capsys.readouterr().err == (
+            f"webharvest: error: {tmp_path} is not empty:"
+            " harvest into a new or empty directory\n"
+        )
+        assert site.log == []
+        assert (tmp_path / "notes.md").read_text(encoding="utf-8") == "mine"
+
     def test_an_interruption_exits_2_and_points_to_the_manifest(
         self, site, tmp_path, capsys, monkeypatch
     ):
@@ -513,6 +537,20 @@ class TestCrawl:
         assert manifest(tmp_path)["run"]["command"] == "crawl"
         assert "2 harvested, 0 failed, 0 skipped." in capsys.readouterr().out
 
+    def test_an_output_directory_that_holds_a_hidden_file_exits_2(
+        self, docs, tmp_path, capsys
+    ):
+        (tmp_path / ".notes").write_text("mine", encoding="utf-8")
+
+        assert crawl(tmp_path, docs.url_for("/docs/")) == ExitCode.ANOMALY
+
+        assert capsys.readouterr().err == (
+            f"webharvest: error: {tmp_path} is not empty:"
+            " harvest into a new or empty directory\n"
+        )
+        assert docs.log == []
+        assert [path.name for path in tmp_path.iterdir()] == [".notes"]
+
     def test_max_pages_skips_the_rest(self, docs, tmp_path):
         assert crawl(tmp_path, docs.url_for("/docs/"), ("--max-pages", "1")) == (
             ExitCode.SUCCESS
@@ -792,13 +830,19 @@ class TestHelp:
         out = " ".join(_topic(capsys, "output").split())
         assert f"cut to {SLUG_MAX_CHARS} characters" in out
 
-    def test_output_documents_an_output_directory_that_holds_files(self, capsys):
+    def test_output_documents_that_dir_must_be_empty(self, capsys):
         out = " ".join(_topic(capsys, "output").split())
         assert (
-            "DIR may already hold files: manifest.json lists only this run's pages,"
-            " a page's files replace those of the same name, and other files are"
-            " kept."
+            "DIR must be missing or empty: a harvest refuses a DIR that holds"
+            " anything, hidden files included, so that manifest.json describes"
+            " every file in it."
         ) in out
+
+    @pytest.mark.parametrize("command", ["page", "crawl"])
+    def test_command_help_documents_that_dir_must_be_empty(self, capsys, command):
+        out = " ".join(_help(capsys, command).split())
+        assert "(created if missing; must be empty)" in out
+        assert "the output directory not empty or not writable" in out
 
     def test_output_documents_the_check_marks(self, capsys):
         out = " ".join(_topic(capsys, "output").split())
