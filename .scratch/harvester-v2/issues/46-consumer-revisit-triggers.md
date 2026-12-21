@@ -1,7 +1,7 @@
 # Revisit triggers from consumer runs
 
 Type: grilling (HITL)
-Status: open
+Status: resolved
 Blocked by: —
 Label: wayfinder:grilling
 
@@ -26,6 +26,17 @@ Questions to settle:
 4. **What counts as friction to report** besides the recorded triggers (a wrong diagnostic, a page the agent had to fix by hand).
 
 Done when the Answer fixes those four points, the skill's change is described (or made), and the map's Decisions so far has a line for it.
+
+## Answer
+
+Grilled with the human on 2026-12-21, one question at a time, right after webharvest was published on GitHub as an unstable prototype (`0.2.0a1`), which made GitHub Issues a possible channel. The human weighed issues against friction logs (interruption, privacy of consumer repos and URLs, context for matching, a second tracker, noise) and chose the friction log for now: no one else uses the tool.
+
+1. **Where the agent writes the note**: silently, in the consumer repo's own friction log, in that log's format, with the fields an issue would carry (title `webharvest: …`; the task, `webharvest --version`, the exact command; the URL, its manifest record's `outcome`, `final_url`, `http_status` and diagnostics, the exit code; expected, got, done instead). A repo with no friction log: the agent's final report. Never into this repo, never a GitHub issue.
+2. **What the skill carries**: observable symptoms, not the triggers; each trigger's owner stays the map's fog or its ticket.
+3. **How a note comes back**: the consumer's maintenance session (`database-diff-tools`' `harness-evolve`) links a new skill of this repo that brings those entries here as concrete data or tickets in `.scratch/`, as `wiki-ingest` will link the `webharvest` skill. Matching an entry to its trigger happens in that skill. → [48](48-friction-intake-skill.md).
+4. **What counts as friction** besides the symptoms of the triggers: a wrong diagnostic (or a clean page that was incomplete or another page), content got or fixed by hand, help or skill text that did not match or did not say what to do, a harvest that cost too much time or had to be repeated whole.
+
+Made: `skills/webharvest/SKILL.md` step 6, "Note what webharvest got wrong" (symptoms, where, what); a note in `README.md` that no one else is known to use it and feedback comes from its own consumers' notes. Opened: [48](48-friction-intake-skill.md) (the intake skill, AFK) and, in after-prototype, [Feedback from users beyond the author](../../after-prototype/issues/49-feedback-beyond-the-author.md) (revisit these decisions, probably with GitHub, when there are other users). The consumer side (`harness-evolve` and `wiki-ingest` linking the skills) belongs to the consumer migration.
 
 ## Comments
 

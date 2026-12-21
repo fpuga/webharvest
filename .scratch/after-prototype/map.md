@@ -8,7 +8,7 @@ A published release of the tool that the prototype ([harvester-v2](../harvester-
 
 ## Notes
 
-- Opened by splitting [harvester-v2](../harvester-v2/map.md): the tickets moved here keep their numbers and point to harvester-v2's records; new tickets continue from 48. Charting (the destination's grilling, whether execution is in scope) has not happened yet.
+- Opened by splitting [harvester-v2](../harvester-v2/map.md): the tickets moved here keep their numbers and point to harvester-v2's records; new tickets take the next number free in either effort (48 is harvester-v2's). Charting (the destination's grilling, whether execution is in scope) has not happened yet.
 - **Upstream**: triage into clear bug / broadly useful improvement / niche (don't PR niche). Draft locally; publishing each issue/PR is a HITL task needing explicit per-item approval. Local workarounds never depend on upstream merges.
 - Repo content in **English**. Skills to consult: `/grilling`, `/domain-modeling` for grilling tickets; `/research` or `/deep-research` for research; `/tdd` for implementation slices.
 
