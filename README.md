@@ -4,6 +4,8 @@ Harvest web pages and documentation trees as faithful Markdown for LLM agents, w
 
 > [!WARNING]
 > **A prototype, unstable.** webharvest grew out of the needs of the LLM-wiki pattern (agents that build and keep a Markdown wiki from web sources), and those needs are still being explored. Until they are, anything may change between versions without deprecation: the command-line interface, the output format, the exit codes, the scope of the tool and even its name. It is not on PyPI.
+>
+> It is public so that its author's own agents can install it; no one else is known to use it. Its feedback comes from those agents' notes in their repositories, not from GitHub issues, until that changes.
 
 `webharvest page` and `webharvest crawl` work; the way to v2 is planned in [`.scratch/harvester-v2/map.md`](.scratch/harvester-v2/map.md).
 

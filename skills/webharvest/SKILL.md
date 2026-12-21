@@ -127,6 +127,27 @@ Harvest the failed or blocked pages again with `--wayback`, in a call of their o
 
 **Done when** every kept page has its file, its images and its frontmatter, and every gap recorded in step 4 sits next to its page.
 
+## 6. Note what webharvest got wrong
+
+webharvest is a prototype that changes with what its users run into, and its maintainers see only what you write down. Note it when you meet any of these:
+
+- a diagnostic that did not match what happened, or a clean page that turned out incomplete or another page (the checks of step 3: a login or paywall page, content JavaScript would have filled, a fact only an image carried);
+- content you had to get or fix with another tool (curl, another converter, editing the `.md`), including a metadata field the page shows and the frontmatter lacks;
+- help or this skill saying something the tool did not do, or not saying what to do;
+- a harvest that ran out of your command's timeout, took far longer than expected, or had to be run again whole;
+- a crawl that fell short: pages of the tree you found later that it did not reach, a crawl you repeated because it stopped at `--max-pages`, levels deeper than you needed bringing noise, sibling versions or sections it wandered into, the same page under two URLs;
+- something you needed that webharvest does not offer (a Wayback capture older than the latest, one element of the page only, a question about `manifest.json` that `jq` made hard).
+
+Where: when the repository you work in keeps a friction log (`meta/friction-log.md`, or one its `AGENTS.md` names), append an entry there in its own format, without interrupting the human's task. Otherwise, put it in your final report. Never write into webharvest's repository, and never open an issue for it.
+
+What: a title starting `webharvest:`, then enough to reproduce it without you:
+
+- the task you were doing, `webharvest --version` and the exact command;
+- the URL and, from `manifest.json`, its `outcome`, `final_url`, `http_status` and diagnostics with their details, and the exit code;
+- what you expected, what you got, and what you did instead.
+
+**Done when** every case above that you met is in the friction log or your final report.
+
 ---
 
 Checked on 2026-12-18 by running `webharvest page` 0.1.0 on real sites, and on 2026-12-20 for the render; `--wayback` on 2026-12-20; `webharvest crawl` on 2026-12-20 on the five documentation trees of webharvest's corpus.
