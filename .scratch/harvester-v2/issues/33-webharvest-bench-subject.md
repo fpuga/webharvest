@@ -1,7 +1,7 @@
 # webharvest as a bench subject
 
 Type: task (AFK)
-Status: open
+Status: claimed
 Blocked by: 27, 28, 29, 31
 Label: wayfinder:task
 
