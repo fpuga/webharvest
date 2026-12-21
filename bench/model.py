@@ -2,7 +2,11 @@
 
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Protocol, runtime_checkable
+from typing import TYPE_CHECKING, Protocol, runtime_checkable
+
+
+if TYPE_CHECKING:
+    from bench.corpus import Case
 
 
 METADATA_FIELDS = ("author", "date_published", "date_modified")
@@ -37,7 +41,10 @@ class Extraction:
     is absent when the subject cannot produce that field, which scores ``n/a``.
     """
     diagnostics: tuple[str, ...] | None = None
-    """The diagnostic codes of webharvest's whole flow, scored by the ``diagnostic*`` keys."""
+    """The diagnostic codes of webharvest's whole flow, scored by the ``diagnostic*`` keys.
+
+    Those of the case's own URL, the seed's in a crawl.
+    """
     pipeline_diagnostics: tuple[str, ...] | None = None
     """What webharvest's pipeline reported, as ``code: detail``: recorded, never scored.
 
@@ -46,9 +53,9 @@ class Extraction:
     that is not webharvest's pipeline.
     """
     pages: tuple[str, ...] | None = None
-    """URLs of the HTML pages a crawl harvested."""
+    """The final URL of each page a crawl harvested."""
     url_diagnostics: dict[str, tuple[str, ...]] | None = None
-    """Diagnostics reported per URL during a crawl."""
+    """Every URL a crawl recorded, as discovered and as final, with its diagnostic codes."""
 
 
 class Status(StrEnum):
@@ -65,15 +72,15 @@ class ExtractorError(Exception):
     """A subject's tool crashed, timed out or printed something unreadable."""
 
 
-class Subject(Protocol):
-    """What the benchmark measures: an HTML-to-Markdown extractor, or webharvest's pipeline."""
+class Measured(Protocol):
+    """What the results say about anything the benchmark measures."""
 
     @property
     def name(self) -> str: ...
 
     @property
     def family(self) -> str:
-        """``main-content``, ``full-page``, ``boundary+converter``, ``derived`` or ``ceiling``."""
+        """``main-content``, ``full-page``, ``boundary+converter``, ``derived``, ``harvest`` or ``ceiling``."""
         ...
 
     @property
@@ -83,7 +90,23 @@ class Subject(Protocol):
 
     def version(self) -> str: ...
 
+
+class Subject(Measured, Protocol):
+    """An HTML-to-Markdown extractor, or webharvest's pipeline: it extracts one input."""
+
     def extract(self, page: Page) -> Extraction: ...
+
+
+@runtime_checkable
+class HarvestSubject(Measured, Protocol):
+    """webharvest's whole flow: it harvests a case's URL itself, from the snapshots.
+
+    Fetch, gate, render, extraction and, for a ``discovery`` case, the crawl, so
+    the ``diagnostic*`` and ``discovery`` keys are scored. Its configs read the
+    ``replay`` input.
+    """
+
+    def harvest(self, case: Case) -> Extraction: ...
 
 
 @runtime_checkable

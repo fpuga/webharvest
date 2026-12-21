@@ -2,8 +2,9 @@
 
 from dataclasses import replace
 
-from bench.corpus import RENDERED
+from bench.corpus import RENDERED, REPLAY, Case
 from bench.extractors.derived import BodyPlusMetadata
+from bench.extractors.harvest import WebharvestSubject
 from bench.extractors.node import DEFUDDLE, READABILITY_TURNDOWN, Mdream
 from bench.extractors.pipeline import ExtractorSubject
 from bench.extractors.python_libs import (
@@ -103,8 +104,8 @@ itself runs, and ``verify`` sees any of it move.
 """
 
 
-def offline_configs() -> list[Config]:
-    """Every config that runs from the snapshots, in report order."""
+def offline_configs(cases: list[Case]) -> list[Config]:
+    """Every config that runs from the snapshots of ``cases``, in report order."""
     return [
         Config(HARVEST_WEB, prepass=False),
         Config(TRAFILATURA_2_3_1, prepass=False),
@@ -121,4 +122,5 @@ def offline_configs() -> list[Config]:
         Config(PIPELINE_WITH_METADATA, prepass=True),
         Config(PIPELINE_ANY_LOSS, prepass=True),
         Config(PIPELINE_ANY_LOSS, prepass=True, input=RENDERED),
+        Config(WebharvestSubject(cases), prepass=False, input=REPLAY),
     ]

@@ -65,7 +65,7 @@ The Wayback Machine, with `HarvestRequest.wayback`, once the page's record is do
 
 | Port                       | Interface                                                         | Adapters                                                                                                                                  |
 | -------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `Fetcher` (`fetch.py`)     | `fetch(url) -> Response`; raises `FetchError` without a response  | `HttpxFetcher`; `PoliteFetcher`, over another `Fetcher`; `FakeFetcher` (tests)                                                            |
+| `Fetcher` (`fetch.py`)     | `fetch(url) -> Response`; raises `FetchError` without a response  | `HttpxFetcher`; `PoliteFetcher`, over another `Fetcher`; `FakeFetcher` (tests); bench `SnapshotFetcher`                                   |
 | `ImageSink` (`images.py`)  | `localise(src, index) -> str`, total; raises `ImageDownloadError` | `DirectoryImageSink`; `FakeImageSink` (tests); bench `KeepSources`                                                                        |
 | `Converter` (`convert.py`) | `convert(html) -> str` and `label`; raises `ConversionError`      | `Markdownify`; `FakeConverter` (tests); bench `SubprocessConverter` (`HTMD`), `Xberg`                                                     |
 | `Renderer` (`render.py`)   | `render(url) -> Rendered`; raises `RenderError` without a page    | `ChromeRenderer` (`chrome.py`, Playwright, [ADR 0002](../adr/0002-headless-runtime.md)); `FakeRenderer` (tests); bench `SnapshotRenderer` |

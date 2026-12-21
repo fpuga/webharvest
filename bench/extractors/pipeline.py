@@ -53,16 +53,7 @@ class ExtractorSubject:
 
     @property
     def command(self) -> str:
-        """The stages in order: the steps by name, the other stages by their repr."""
-        stages = (
-            *((read_metadata.__name__,) if self.metadata else ()),
-            *_step_names(self.extractor.prepass),
-            repr(self.extractor.main_content),
-            repr(self.extractor.converter),
-            *_step_names(self.extractor.postprocess),
-            repr(self.extractor.loss),
-        )
-        return f"webharvest: {' → '.join(stages)}"
+        return f"webharvest: {stages(self.extractor, metadata=self.metadata)}"
 
     def with_prepass(self) -> Subject:
         """The steps become the pipeline's own pre-pass: the tree is parsed once."""
@@ -126,6 +117,19 @@ class Prepassed:
         return self.subject.extract(
             replace(page, html=prepass_html(page.html, page.url))
         )
+
+
+def stages(extractor: Extractor, *, metadata: bool) -> str:
+    """The stages in order: the steps by name, the other stages by their repr."""
+    names = (
+        *((read_metadata.__name__,) if metadata else ()),
+        *_step_names(extractor.prepass),
+        repr(extractor.main_content),
+        repr(extractor.converter),
+        *_step_names(extractor.postprocess),
+        repr(extractor.loss),
+    )
+    return " → ".join(names)
 
 
 def prepass_html(html: str, url: str) -> str:

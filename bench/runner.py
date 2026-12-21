@@ -1,7 +1,8 @@
 """Run configs over corpus cases and score them.
 
 A config is a subject, with or without the DOM pre-pass, on one input (the
-static ``page.html`` or the headless ``rendered.html``). Extracted Markdown is
+static ``page.html`` or the headless ``rendered.html``), or webharvest's whole
+flow on the ``replay`` of every snapshot. Extracted Markdown is
 third-party content: it goes to the gitignored ``OUTPUT_DIR`` only. The results
 keep scores, hashes and sizes, and quote nothing but manifest values.
 """
@@ -18,17 +19,21 @@ import httpx
 from lxml import html as lxml_html
 
 from bench.corpus import (
+    RENDERED,
+    REPLAY,
     SNAPSHOTS,
     STATIC,
     Case,
     SkippedError,
+    check_replayable,
+    extra_urls_sha256,
     has_input,
     load_page,
     manifest_sha256,
 )
 from bench.extractors.pipeline import with_prepass
 from bench.extractors.remote import JinaReader
-from bench.model import Extraction, ExtractorError, Status, Subject
+from bench.model import Extraction, ExtractorError, HarvestSubject, Status, Subject
 from bench.scoring import score
 
 
@@ -39,20 +44,31 @@ SCHEMA = 1
 
 @dataclass(frozen=True)
 class Config:
-    subject: Subject
-    """Without the pre-pass: ``prepass`` adds it."""
+    subject: Subject | HarvestSubject
+    """Without the pre-pass: ``prepass`` adds it. A ``HarvestSubject`` reads ``REPLAY``."""
     prepass: bool
     """Whether webharvest's pre-pass runs before the subject (``with_prepass``)."""
     input: str = STATIC
+
+    def __post_init__(self) -> None:
+        harvests = isinstance(self.subject, HarvestSubject)
+        if harvests != (self.input == REPLAY):
+            raise ValueError(f"{self.id}: a HarvestSubject reads {REPLAY}, and only it")
+        if harvests and self.prepass:
+            raise ValueError(
+                f"{self.id}: a HarvestSubject runs webharvest's own pre-pass"
+            )
 
     @property
     def id(self) -> str:
         return f"{self.subject.name}{'+pp' if self.prepass else ''}@{self.input}"
 
     @property
-    def measured(self) -> Subject:
+    def measured(self) -> Subject | HarvestSubject:
         """The subject as this config runs it, with the pre-pass if any."""
-        return with_prepass(self.subject) if self.prepass else self.subject
+        if self.prepass and not isinstance(self.subject, HarvestSubject):
+            return with_prepass(self.subject)
+        return self.subject
 
     def describe(self) -> dict:
         """The config as the results keep it; ``extractor`` is the subject's name."""
@@ -96,7 +112,7 @@ class Outcome:
 
 
 def _applies(config: Config, case: Case) -> bool:
-    return config.input == STATIC or has_input(case, config.input)
+    return config.input != RENDERED or has_input(case, RENDERED)
 
 
 def run_one(
@@ -105,16 +121,20 @@ def run_one(
     output_dir: Path = OUTPUT_DIR,
     snapshots: Path = SNAPSHOTS,
 ) -> Outcome:
+    subject = config.measured
     try:
-        page, _ = load_page(case, config.input, snapshots)
+        if isinstance(subject, HarvestSubject):
+            check_replayable(case, snapshots)
+            page_url, extract = case.url, partial(subject.harvest, case)
+        else:
+            page, _ = load_page(case, config.input, snapshots)
+            page_url, extract = page.url, partial(subject.extract, page)
     except SkippedError as skipped:
         return Outcome(
             case.id, config.id, Status.SKIPPED, str(skipped), None, None, [], 0.0
         )
 
-    return _outcome(
-        case, page.url, partial(config.measured.extract, page), output_dir / config.id
-    )
+    return _outcome(case, page_url, extract, output_dir / config.id)
 
 
 def _outcome(
@@ -185,7 +205,14 @@ def run(
 
 
 def corpus_fingerprint(cases: Iterable[Case], configs: list[Config]) -> dict:
-    inputs = sorted({config.input for config in configs})
+    """The manifest's hash and each case's input files' hashes.
+
+    ``REPLAY`` reads ``page.html`` and ``rendered.html``, fingerprinted with
+    their inputs, and the files of the extra URLs, fingerprinted as
+    ``extra_urls``.
+    """
+    input_kinds = {config.input for config in configs}
+    inputs = sorted(input_kinds - {REPLAY})
     snapshots: dict[str, dict[str, str]] = {}
     for case in cases:
         for input_kind in inputs:
@@ -194,6 +221,8 @@ def corpus_fingerprint(cases: Iterable[Case], configs: list[Config]) -> dict:
             except SkippedError:
                 continue
             snapshots.setdefault(case.id, {})[input_kind] = digest
+        if REPLAY in input_kinds and (extra := extra_urls_sha256(case)) is not None:
+            snapshots.setdefault(case.id, {})["extra_urls"] = extra
     return {"manifest_sha256": manifest_sha256(), "snapshots": snapshots}
 
 

@@ -394,7 +394,12 @@ cases:
     patterns: [discovery-js-nav]
     status: reproducible
     incident: {date: 2026-11-25, ref: "friction-log 2026-11-25 (rawNavData JS nav, --max-pages 30 found ~7 pages)"}
-    extra_urls: ["https://docs.devart.com/sitemap.xml"]
+    extra_urls:
+      - "https://docs.devart.com/sitemap.xml"
+      # The product's own sitemap, a child of the index above (added 2026-12-21, ticket 33).
+      - "https://docs.devart.com/schema-compare-for-sql-server/sitemap.xml"
+    # Its must_include come from the sitemap, read after the seed's links (ticket 31).
+    max_pages: 200
     expect:
       discovery:
         min_pages: 60
@@ -436,6 +441,7 @@ cases:
     extra_urls:
       - "https://www.xsql.com/help/sql-server-comparison-bundle/webnav.html"
       - "https://www.xsql.com/help/sql-server-comparison-bundle/webtoc.html"
+    max_pages: 120
     expect:
       discovery:
         min_pages: 80
@@ -466,8 +472,6 @@ cases:
           - "https://pgmig.readthedocs.io/en/latest/reference/api/"
         must_exclude:
           - "https://pgmig.readthedocs.io/configuration/"
-      diagnostics_for:
-        "https://pgmig.readthedocs.io/configuration/": http_error
     notes: >-
       The seed 302-redirects to /en/latest/, whose links are relative
       ("configuration/", "./faq/"). harvest_web.py resolves them with

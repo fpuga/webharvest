@@ -56,6 +56,7 @@ cases:
     strict_csp: true # optional: CSP script-src without 'unsafe-inline'
     live_only: true # optional: cannot be scored from the snapshot alone
     extra_urls: […] # optional: also captured (frames, sitemap, 404 targets)
+    max_pages: 200 # optional, discovery only: the crawl's --max-pages; the CLI's default without it
     wayback: "https://web.archive.org/…" # optional: period capture of a dead/changed page
     expect: {…} # below
     notes: free text
@@ -92,7 +93,7 @@ cases:
 | `diagnostics: [code]`                                | additional diagnostics expected _alongside_ content (e.g. `image_evidence`)                                                                                                                                                         |
 | `diagnostics_for: {url: code}`                       | per-URL diagnostics expected during a discovery run                                                                                                                                                                                 |
 | `no_content_from: [str]`                             | text from an error/challenge body that must never appear as harvested content                                                                                                                                                       |
-| `discovery: {min_pages, must_include, must_exclude}` | crawling from `url` harvests ≥ `min_pages` distinct pages by final URL, `must_include` among them; a `must_exclude` URL is in no record of the crawl, whatever its outcome                                                          |
+| `discovery: {min_pages, must_include, must_exclude}` | crawling from `url`, with the case's `max_pages`, harvests ≥ `min_pages` distinct pages by final URL, `must_include` among them; a `must_exclude` URL is in no record of the crawl, whatever its outcome                            |
 
 **Matrix rows.** Comparison tables encode their cells as CSS icons, `<img alt>`, alt-less images, `td.checked` or div grids. How `webharvest` will write a check mark is decided in the [output contract](../.scratch/harvester-v2/issues/04-output-contract.md), so the assertion is semantic. Find the first row with `label`, whichever comes first in the body:
 
@@ -125,6 +126,8 @@ Diagnostic codes are the output contract's ("Diagnostic codes" in [ticket 04](..
 | Access                 | `http-404-masked`, `dns-error`, `waf-challenge`, `cloudflare-challenge`, `connect-timeout`, `redirect-chain`                                                    |
 
 ## Inventory (captured 2026-12-11)
+
+`devart-docs-discovery` was recaptured on 2026-12-21, with its product sitemap added to its `extra_urls` ([ticket 33](../.scratch/harvester-v2/issues/33-webharvest-bench-subject.md)).
 
 39 cases: 24 extraction, 5 discovery, 7 diagnostic and 3 controls (two dedicated controls plus the pgmig FAQ page). By status: 29 reproducible, 6 changed, 2 not reproducible and 2 control.
 

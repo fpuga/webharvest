@@ -1,14 +1,14 @@
 import hashlib
 import json
 import multiprocessing
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import partial
 from pathlib import Path
 
 import pytest
 from lxml import html as lxml_html
 
-from bench.corpus import Case
+from bench.corpus import REPLAY, Case
 from bench.model import Extraction, Page
 from bench.runner import Config, StaleCacheError, rescore_live, run, run_one
 from tests.fakes import EchoSubject
@@ -91,6 +91,62 @@ class TestReported:
         self, tmp_path, echo_subject: EchoSubject
     ):
         assert "pipeline_diagnostics" not in self.outcome(tmp_path, echo_subject)
+
+
+@dataclass(frozen=True)
+class CaseEcho:
+    """A ``HarvestSubject`` whose Markdown body is the id of the case it was given."""
+
+    name: str = "case-echo"
+    family: str = "harvest"
+    command: str = "case-echo"
+
+    def version(self) -> str:
+        return "1"
+
+    def harvest(self, case: Case) -> Extraction:
+        return Extraction(markdown=case.id, diagnostics=())
+
+
+class TestHarvestSubject:
+    def run(self, tmp_path: Path, the_case: Case):
+        snapshot(tmp_path / "snapshots", the_case.id, "")
+        return run_one(
+            Config(CaseEcho(), prepass=False, input=REPLAY),
+            the_case,
+            output_dir=tmp_path / "output",
+            snapshots=tmp_path / "snapshots",
+        )
+
+    def test_is_given_the_case_and_scored_against_its_url(self, tmp_path):
+        outcome = self.run(tmp_path, case("waf", {"diagnostic": "challenge"}))
+
+        assert outcome.config == "case-echo@replay"
+        assert (
+            tmp_path / "output" / "case-echo@replay" / "waf.md"
+        ).read_text() == "waf"
+        assert [a["outcome"] for a in outcome.assertions] == ["fail"]
+
+    @pytest.mark.parametrize(
+        ("prepass", "input_kind"), [(True, REPLAY), (False, "static")]
+    )
+    def test_runs_only_on_the_replay_without_a_pre_pass(self, prepass, input_kind):
+        with pytest.raises(ValueError, match="HarvestSubject"):
+            Config(CaseEcho(), prepass=prepass, input=input_kind)
+
+    def test_only_a_harvest_subject_reads_the_replay(self, echo_subject: EchoSubject):
+        with pytest.raises(ValueError, match="HarvestSubject"):
+            Config(echo_subject, prepass=False, input=REPLAY)
+
+    def test_skips_a_live_only_case(self, tmp_path):
+        live = replace(case("tree", {}), live_only=True)
+
+        outcome = self.run(tmp_path, live)
+
+        assert (outcome.status, outcome.reason) == (
+            "skipped",
+            "live only: the snapshots cannot answer this case",
+        )
 
 
 def ceiling_record(case_id: str, markdown: str, assertions: list[dict]) -> dict:

@@ -89,8 +89,9 @@ def command_run(args: argparse.Namespace) -> int:
     filtered = bool(args.config or args.case)
     if args.live and filtered:
         sys.exit("--live runs the ceiling on every case: leave out --case and --config")
-    configs = _select(offline_configs(), args.config, "config")
-    cases = _select(load_cases(), args.case, "case")
+    corpus = load_cases()
+    configs = _select(offline_configs(corpus), args.config, "config")
+    cases = _select(corpus, args.case, "case")
     _check_tools(configs)
     outcomes = run(configs, cases, jobs=args.jobs)
     if filtered:
@@ -151,7 +152,8 @@ def command_report(_args: argparse.Namespace) -> int:
 
 def command_verify(args: argparse.Namespace) -> int:
     committed = RESULTS.read_text(encoding="utf-8") if RESULTS.exists() else ""
-    configs, cases = offline_configs(), load_cases()
+    cases = load_cases()
+    configs = offline_configs(cases)
     _check_tools(configs)
     fresh = _dump(results_document(configs, cases, run(configs, cases, jobs=args.jobs)))
     if fresh == committed:
