@@ -299,7 +299,7 @@
   }
  ],
  "corpus": {
-  "manifest_sha256": "ce2b971348ba5ec7d23816c56cde55b00ec96da22231ab565e73309cb087833d",
+  "manifest_sha256": "ad679af1dde8f6f9415245d20db12b80b87bb74137c3577072a6386dd3a1afd4",
   "snapshots": {
    "altova-databasespy-editions": {
     "static": "db50604956e24c81043901fa491632b3dc47a4eb75f5e7bd6d2fcf8044bebf61"
@@ -411,6 +411,27 @@
    "redgate-sql-compare-product": {
     "rendered": "16b6f425c64e6a999b1ffa572e8bf5d7f8f82e39c46ab28fd0a3f5658fbdc643",
     "static": "2314074c89bc767003b920842649bc3010082347164b0bf1e93a964a7b3b51e3"
+   },
+   "text-claude-code-overview-md": {
+    "static": "02ec42b22ae33b43c92ef8737e7c24b3ce5afd569389efabaa26db5d4d407d14"
+   },
+   "text-claude-platform-home-md": {
+    "static": "c3fda211a6ee48d668230fa738096e62e4eb3841457efe0471a0db189c7529fe"
+   },
+   "text-github-docs-frontmatter-only-md": {
+    "static": "684f802fad4f22417df3516ea0f5e77001fd9f4f7fa027a2f80533dc112887e5"
+   },
+   "text-gutenberg-war-and-peace-txt": {
+    "static": "e4bcf9042609b62c7de72a6f1b311f54c412943a9d641b7efcf79a464b5f31c8"
+   },
+   "text-rfc9110-txt": {
+    "static": "21c1cdce6ab0e5509b04d84a28000836c7a087cf786efe6f04877ebfff47232a"
+   },
+   "text-supabase-getting-started-md": {
+    "static": "edde9eee965dd1d3fe28dde4b8e0154953bf3a064c59e0331c15da9222770940"
+   },
+   "text-uv-llms-txt": {
+    "static": "b88bbf0d23164a7ca9bd4cba3cc03165c61c5aee189de9ac6d35e3c40e1e040b"
    },
    "thebuild-gucs-lock-timeout": {
     "static": "3f79c0a65a8c5680e6b50094f005e0ca9cfd6d5e39379afffd2ee09136951add"
@@ -34240,6 +34261,6006 @@
    "config": "webharvest@replay",
    "output_chars": 51977,
    "output_sha256": "360ca61d9dca025e87d8d5604ecb4509b5d4660644eea529ae14c15d5f2108da",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Claude Code is an agentic coding tool that reads your codebase, edits files, runs commands"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A```yaml\\n---\\nagent:\\n"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^```\\n\\n> ## Documentation Index$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^# Overview$"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "n/a",
+     "target": "https://code.claude.com/docs/en/troubleshooting.md"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-claude-code-overview-md",
+   "config": "harvest_web@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Claude Code is an agentic coding tool that reads your codebase, edits files, runs commands"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A```yaml\\n---\\nagent:\\n"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^```\\n\\n> ## Documentation Index$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^# Overview$"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "n/a",
+     "target": "https://code.claude.com/docs/en/troubleshooting.md"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-claude-code-overview-md",
+   "config": "trafilatura-2.3.1@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Claude Code is an agentic coding tool that reads your codebase, edits files, runs commands"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A```yaml\\n---\\nagent:\\n"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^```\\n\\n> ## Documentation Index$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^# Overview$"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "n/a",
+     "target": "https://code.claude.com/docs/en/troubleshooting.md"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-claude-code-overview-md",
+   "config": "trafilatura@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Claude Code is an agentic coding tool that reads your codebase, edits files, runs commands"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A```yaml\\n---\\nagent:\\n"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^```\\n\\n> ## Documentation Index$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^# Overview$"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "n/a",
+     "target": "https://code.claude.com/docs/en/troubleshooting.md"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-claude-code-overview-md",
+   "config": "trafilatura-recall@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Claude Code is an agentic coding tool that reads your codebase, edits files, runs commands"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A```yaml\\n---\\nagent:\\n"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^```\\n\\n> ## Documentation Index$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^# Overview$"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "n/a",
+     "target": "https://code.claude.com/docs/en/troubleshooting.md"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-claude-code-overview-md",
+   "config": "defuddle@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Claude Code is an agentic coding tool that reads your codebase, edits files, runs commands"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A```yaml\\n---\\nagent:\\n"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^```\\n\\n> ## Documentation Index$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^# Overview$"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "n/a",
+     "target": "https://code.claude.com/docs/en/troubleshooting.md"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-claude-code-overview-md",
+   "config": "readability-turndown@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Claude Code is an agentic coding tool that reads your codebase, edits files, runs commands"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A```yaml\\n---\\nagent:\\n"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^```\\n\\n> ## Documentation Index$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^# Overview$"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "n/a",
+     "target": "https://code.claude.com/docs/en/troubleshooting.md"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-claude-code-overview-md",
+   "config": "readability-lxml-xberg@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Claude Code is an agentic coding tool that reads your codebase, edits files, runs commands"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A```yaml\\n---\\nagent:\\n"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^```\\n\\n> ## Documentation Index$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^# Overview$"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "n/a",
+     "target": "https://code.claude.com/docs/en/troubleshooting.md"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-claude-code-overview-md",
+   "config": "scope-htmd@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Claude Code is an agentic coding tool that reads your codebase, edits files, runs commands"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A```yaml\\n---\\nagent:\\n"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^```\\n\\n> ## Documentation Index$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^# Overview$"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "n/a",
+     "target": "https://code.claude.com/docs/en/troubleshooting.md"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-claude-code-overview-md",
+   "config": "mdream-minimal@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Claude Code is an agentic coding tool that reads your codebase, edits files, runs commands"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A```yaml\\n---\\nagent:\\n"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^```\\n\\n> ## Documentation Index$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^# Overview$"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "n/a",
+     "target": "https://code.claude.com/docs/en/troubleshooting.md"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-claude-code-overview-md",
+   "config": "markitdown@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Claude Code is an agentic coding tool that reads your codebase, edits files, runs commands"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A```yaml\\n---\\nagent:\\n"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^```\\n\\n> ## Documentation Index$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^# Overview$"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "n/a",
+     "target": "https://code.claude.com/docs/en/troubleshooting.md"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-claude-code-overview-md",
+   "config": "trafilatura+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Claude Code is an agentic coding tool that reads your codebase, edits files, runs commands"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A```yaml\\n---\\nagent:\\n"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^```\\n\\n> ## Documentation Index$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^# Overview$"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "n/a",
+     "target": "https://code.claude.com/docs/en/troubleshooting.md"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-claude-code-overview-md",
+   "config": "trafilatura-recall+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Claude Code is an agentic coding tool that reads your codebase, edits files, runs commands"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A```yaml\\n---\\nagent:\\n"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^```\\n\\n> ## Documentation Index$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^# Overview$"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "n/a",
+     "target": "https://code.claude.com/docs/en/troubleshooting.md"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-claude-code-overview-md",
+   "config": "defuddle+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Claude Code is an agentic coding tool that reads your codebase, edits files, runs commands"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A```yaml\\n---\\nagent:\\n"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^```\\n\\n> ## Documentation Index$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^# Overview$"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "n/a",
+     "target": "https://code.claude.com/docs/en/troubleshooting.md"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-claude-code-overview-md",
+   "config": "readability-turndown+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Claude Code is an agentic coding tool that reads your codebase, edits files, runs commands"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A```yaml\\n---\\nagent:\\n"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^```\\n\\n> ## Documentation Index$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^# Overview$"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "n/a",
+     "target": "https://code.claude.com/docs/en/troubleshooting.md"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-claude-code-overview-md",
+   "config": "readability-lxml-xberg+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Claude Code is an agentic coding tool that reads your codebase, edits files, runs commands"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A```yaml\\n---\\nagent:\\n"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^```\\n\\n> ## Documentation Index$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^# Overview$"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "n/a",
+     "target": "https://code.claude.com/docs/en/troubleshooting.md"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-claude-code-overview-md",
+   "config": "scope-htmd+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Claude Code is an agentic coding tool that reads your codebase, edits files, runs commands"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A```yaml\\n---\\nagent:\\n"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^```\\n\\n> ## Documentation Index$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^# Overview$"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "n/a",
+     "target": "https://code.claude.com/docs/en/troubleshooting.md"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-claude-code-overview-md",
+   "config": "mdream-minimal+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Claude Code is an agentic coding tool that reads your codebase, edits files, runs commands"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A```yaml\\n---\\nagent:\\n"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^```\\n\\n> ## Documentation Index$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^# Overview$"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "n/a",
+     "target": "https://code.claude.com/docs/en/troubleshooting.md"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-claude-code-overview-md",
+   "config": "markitdown+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Claude Code is an agentic coding tool that reads your codebase, edits files, runs commands"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A```yaml\\n---\\nagent:\\n"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^```\\n\\n> ## Documentation Index$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^# Overview$"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "n/a",
+     "target": "https://code.claude.com/docs/en/troubleshooting.md"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-claude-code-overview-md",
+   "config": "scope-htmd+meta+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Claude Code is an agentic coding tool that reads your codebase, edits files, runs commands"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A```yaml\\n---\\nagent:\\n"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^```\\n\\n> ## Documentation Index$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^# Overview$"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "n/a",
+     "target": "https://code.claude.com/docs/en/troubleshooting.md"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-claude-code-overview-md",
+   "config": "scope-markdownify+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Claude Code is an agentic coding tool that reads your codebase, edits files, runs commands"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A```yaml\\n---\\nagent:\\n"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^```\\n\\n> ## Documentation Index$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^# Overview$"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "n/a",
+     "target": "https://code.claude.com/docs/en/troubleshooting.md"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-claude-code-overview-md",
+   "config": "scope-xberg+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Claude Code is an agentic coding tool that reads your codebase, edits files, runs commands"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A```yaml\\n---\\nagent:\\n"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^```\\n\\n> ## Documentation Index$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^# Overview$"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "n/a",
+     "target": "https://code.claude.com/docs/en/troubleshooting.md"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-claude-code-overview-md",
+   "config": "scope-markdownify+meta+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Claude Code is an agentic coding tool that reads your codebase, edits files, runs commands"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A```yaml\\n---\\nagent:\\n"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^```\\n\\n> ## Documentation Index$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^# Overview$"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "n/a",
+     "target": "https://code.claude.com/docs/en/troubleshooting.md"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-claude-code-overview-md",
+   "config": "scope-markdownify-any-loss+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Claude Code is an agentic coding tool that reads your codebase, edits files, runs commands"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "pass",
+     "target": "\\A```yaml\\n---\\nagent:\\n"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "pass",
+     "target": "^```\\n\\n> ## Documentation Index$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "pass",
+     "target": "^# Overview$"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "pass",
+     "target": "https://code.claude.com/docs/en/troubleshooting.md"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "title"
+    }
+   ],
+   "case": "text-claude-code-overview-md",
+   "config": "webharvest@replay",
+   "output_chars": 17836,
+   "output_sha256": "3e5dfb34db0ad690e4b609f11c9340d7731904761a4837c6f32c2cadb9ba631f",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Run TypeScript close to your users, for webhooks, emails, and AI calls."
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A> Note for AI agents: "
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^# Getting Started$"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-supabase-getting-started-md",
+   "config": "harvest_web@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Run TypeScript close to your users, for webhooks, emails, and AI calls."
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A> Note for AI agents: "
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^# Getting Started$"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-supabase-getting-started-md",
+   "config": "trafilatura-2.3.1@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Run TypeScript close to your users, for webhooks, emails, and AI calls."
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A> Note for AI agents: "
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^# Getting Started$"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-supabase-getting-started-md",
+   "config": "trafilatura@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Run TypeScript close to your users, for webhooks, emails, and AI calls."
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A> Note for AI agents: "
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^# Getting Started$"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-supabase-getting-started-md",
+   "config": "trafilatura-recall@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Run TypeScript close to your users, for webhooks, emails, and AI calls."
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A> Note for AI agents: "
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^# Getting Started$"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-supabase-getting-started-md",
+   "config": "defuddle@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Run TypeScript close to your users, for webhooks, emails, and AI calls."
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A> Note for AI agents: "
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^# Getting Started$"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-supabase-getting-started-md",
+   "config": "readability-turndown@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Run TypeScript close to your users, for webhooks, emails, and AI calls."
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A> Note for AI agents: "
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^# Getting Started$"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-supabase-getting-started-md",
+   "config": "readability-lxml-xberg@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Run TypeScript close to your users, for webhooks, emails, and AI calls."
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A> Note for AI agents: "
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^# Getting Started$"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-supabase-getting-started-md",
+   "config": "scope-htmd@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Run TypeScript close to your users, for webhooks, emails, and AI calls."
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A> Note for AI agents: "
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^# Getting Started$"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-supabase-getting-started-md",
+   "config": "mdream-minimal@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Run TypeScript close to your users, for webhooks, emails, and AI calls."
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A> Note for AI agents: "
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^# Getting Started$"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-supabase-getting-started-md",
+   "config": "markitdown@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Run TypeScript close to your users, for webhooks, emails, and AI calls."
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A> Note for AI agents: "
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^# Getting Started$"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-supabase-getting-started-md",
+   "config": "trafilatura+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Run TypeScript close to your users, for webhooks, emails, and AI calls."
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A> Note for AI agents: "
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^# Getting Started$"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-supabase-getting-started-md",
+   "config": "trafilatura-recall+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Run TypeScript close to your users, for webhooks, emails, and AI calls."
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A> Note for AI agents: "
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^# Getting Started$"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-supabase-getting-started-md",
+   "config": "defuddle+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Run TypeScript close to your users, for webhooks, emails, and AI calls."
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A> Note for AI agents: "
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^# Getting Started$"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-supabase-getting-started-md",
+   "config": "readability-turndown+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Run TypeScript close to your users, for webhooks, emails, and AI calls."
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A> Note for AI agents: "
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^# Getting Started$"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-supabase-getting-started-md",
+   "config": "readability-lxml-xberg+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Run TypeScript close to your users, for webhooks, emails, and AI calls."
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A> Note for AI agents: "
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^# Getting Started$"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-supabase-getting-started-md",
+   "config": "scope-htmd+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Run TypeScript close to your users, for webhooks, emails, and AI calls."
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A> Note for AI agents: "
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^# Getting Started$"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-supabase-getting-started-md",
+   "config": "mdream-minimal+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Run TypeScript close to your users, for webhooks, emails, and AI calls."
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A> Note for AI agents: "
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^# Getting Started$"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-supabase-getting-started-md",
+   "config": "markitdown+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Run TypeScript close to your users, for webhooks, emails, and AI calls."
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A> Note for AI agents: "
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^# Getting Started$"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-supabase-getting-started-md",
+   "config": "scope-htmd+meta+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Run TypeScript close to your users, for webhooks, emails, and AI calls."
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A> Note for AI agents: "
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^# Getting Started$"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-supabase-getting-started-md",
+   "config": "scope-markdownify+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Run TypeScript close to your users, for webhooks, emails, and AI calls."
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A> Note for AI agents: "
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^# Getting Started$"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-supabase-getting-started-md",
+   "config": "scope-xberg+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Run TypeScript close to your users, for webhooks, emails, and AI calls."
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A> Note for AI agents: "
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^# Getting Started$"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-supabase-getting-started-md",
+   "config": "scope-markdownify+meta+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Run TypeScript close to your users, for webhooks, emails, and AI calls."
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A> Note for AI agents: "
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^# Getting Started$"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-supabase-getting-started-md",
+   "config": "scope-markdownify-any-loss+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Run TypeScript close to your users, for webhooks, emails, and AI calls."
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "pass",
+     "target": "\\A> Note for AI agents: "
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "pass",
+     "target": "^# Getting Started$"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "title"
+    }
+   ],
+   "case": "text-supabase-getting-started-md",
+   "config": "webharvest@replay",
+   "output_chars": 7969,
+   "output_sha256": "81ce78c4509aa25e373c9232d14ef02e7ba72da421e466f10f9ad0b8002304f5",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A```yaml\\n---\\ntitle: Start building with Claude\\n"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^<HomePage>$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^  # Start building with Claude$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^</HomePage>$"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-claude-platform-home-md",
+   "config": "harvest_web@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A```yaml\\n---\\ntitle: Start building with Claude\\n"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^<HomePage>$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^  # Start building with Claude$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^</HomePage>$"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-claude-platform-home-md",
+   "config": "trafilatura-2.3.1@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A```yaml\\n---\\ntitle: Start building with Claude\\n"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^<HomePage>$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^  # Start building with Claude$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^</HomePage>$"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-claude-platform-home-md",
+   "config": "trafilatura@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A```yaml\\n---\\ntitle: Start building with Claude\\n"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^<HomePage>$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^  # Start building with Claude$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^</HomePage>$"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-claude-platform-home-md",
+   "config": "trafilatura-recall@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A```yaml\\n---\\ntitle: Start building with Claude\\n"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^<HomePage>$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^  # Start building with Claude$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^</HomePage>$"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-claude-platform-home-md",
+   "config": "defuddle@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A```yaml\\n---\\ntitle: Start building with Claude\\n"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^<HomePage>$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^  # Start building with Claude$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^</HomePage>$"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-claude-platform-home-md",
+   "config": "readability-turndown@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A```yaml\\n---\\ntitle: Start building with Claude\\n"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^<HomePage>$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^  # Start building with Claude$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^</HomePage>$"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-claude-platform-home-md",
+   "config": "readability-lxml-xberg@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A```yaml\\n---\\ntitle: Start building with Claude\\n"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^<HomePage>$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^  # Start building with Claude$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^</HomePage>$"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-claude-platform-home-md",
+   "config": "scope-htmd@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A```yaml\\n---\\ntitle: Start building with Claude\\n"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^<HomePage>$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^  # Start building with Claude$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^</HomePage>$"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-claude-platform-home-md",
+   "config": "mdream-minimal@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A```yaml\\n---\\ntitle: Start building with Claude\\n"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^<HomePage>$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^  # Start building with Claude$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^</HomePage>$"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-claude-platform-home-md",
+   "config": "markitdown@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A```yaml\\n---\\ntitle: Start building with Claude\\n"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^<HomePage>$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^  # Start building with Claude$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^</HomePage>$"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-claude-platform-home-md",
+   "config": "trafilatura+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A```yaml\\n---\\ntitle: Start building with Claude\\n"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^<HomePage>$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^  # Start building with Claude$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^</HomePage>$"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-claude-platform-home-md",
+   "config": "trafilatura-recall+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A```yaml\\n---\\ntitle: Start building with Claude\\n"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^<HomePage>$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^  # Start building with Claude$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^</HomePage>$"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-claude-platform-home-md",
+   "config": "defuddle+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A```yaml\\n---\\ntitle: Start building with Claude\\n"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^<HomePage>$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^  # Start building with Claude$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^</HomePage>$"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-claude-platform-home-md",
+   "config": "readability-turndown+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A```yaml\\n---\\ntitle: Start building with Claude\\n"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^<HomePage>$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^  # Start building with Claude$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^</HomePage>$"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-claude-platform-home-md",
+   "config": "readability-lxml-xberg+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A```yaml\\n---\\ntitle: Start building with Claude\\n"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^<HomePage>$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^  # Start building with Claude$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^</HomePage>$"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-claude-platform-home-md",
+   "config": "scope-htmd+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A```yaml\\n---\\ntitle: Start building with Claude\\n"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^<HomePage>$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^  # Start building with Claude$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^</HomePage>$"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-claude-platform-home-md",
+   "config": "mdream-minimal+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A```yaml\\n---\\ntitle: Start building with Claude\\n"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^<HomePage>$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^  # Start building with Claude$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^</HomePage>$"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-claude-platform-home-md",
+   "config": "markitdown+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A```yaml\\n---\\ntitle: Start building with Claude\\n"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^<HomePage>$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^  # Start building with Claude$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^</HomePage>$"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-claude-platform-home-md",
+   "config": "scope-htmd+meta+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A```yaml\\n---\\ntitle: Start building with Claude\\n"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^<HomePage>$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^  # Start building with Claude$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^</HomePage>$"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-claude-platform-home-md",
+   "config": "scope-markdownify+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A```yaml\\n---\\ntitle: Start building with Claude\\n"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^<HomePage>$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^  # Start building with Claude$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^</HomePage>$"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-claude-platform-home-md",
+   "config": "scope-xberg+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A```yaml\\n---\\ntitle: Start building with Claude\\n"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^<HomePage>$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^  # Start building with Claude$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^</HomePage>$"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-claude-platform-home-md",
+   "config": "scope-markdownify+meta+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A```yaml\\n---\\ntitle: Start building with Claude\\n"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^<HomePage>$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^  # Start building with Claude$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "^</HomePage>$"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-claude-platform-home-md",
+   "config": "scope-markdownify-any-loss+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/markdown): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "pass",
+     "target": "\\A```yaml\\n---\\ntitle: Start building with Claude\\n"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "pass",
+     "target": "^<HomePage>$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "pass",
+     "target": "^  # Start building with Claude$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "pass",
+     "target": "^</HomePage>$"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "title"
+    }
+   ],
+   "case": "text-claude-platform-home-md",
+   "config": "webharvest@replay",
+   "output_chars": 17223,
+   "output_sha256": "f9a229c6eb4b202bb6f964199a8803ce35defb9a8077f80142f10879065f06d5",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "uv is an extremely fast Python package and project manager, written in Rust."
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A# uv\\n"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "n/a",
+     "target": "https://docs.astral.sh/uv/reference/storage/index.md"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-uv-llms-txt",
+   "config": "harvest_web@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "uv is an extremely fast Python package and project manager, written in Rust."
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A# uv\\n"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "n/a",
+     "target": "https://docs.astral.sh/uv/reference/storage/index.md"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-uv-llms-txt",
+   "config": "trafilatura-2.3.1@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "uv is an extremely fast Python package and project manager, written in Rust."
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A# uv\\n"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "n/a",
+     "target": "https://docs.astral.sh/uv/reference/storage/index.md"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-uv-llms-txt",
+   "config": "trafilatura@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "uv is an extremely fast Python package and project manager, written in Rust."
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A# uv\\n"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "n/a",
+     "target": "https://docs.astral.sh/uv/reference/storage/index.md"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-uv-llms-txt",
+   "config": "trafilatura-recall@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "uv is an extremely fast Python package and project manager, written in Rust."
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A# uv\\n"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "n/a",
+     "target": "https://docs.astral.sh/uv/reference/storage/index.md"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-uv-llms-txt",
+   "config": "defuddle@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "uv is an extremely fast Python package and project manager, written in Rust."
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A# uv\\n"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "n/a",
+     "target": "https://docs.astral.sh/uv/reference/storage/index.md"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-uv-llms-txt",
+   "config": "readability-turndown@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "uv is an extremely fast Python package and project manager, written in Rust."
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A# uv\\n"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "n/a",
+     "target": "https://docs.astral.sh/uv/reference/storage/index.md"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-uv-llms-txt",
+   "config": "readability-lxml-xberg@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "uv is an extremely fast Python package and project manager, written in Rust."
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A# uv\\n"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "n/a",
+     "target": "https://docs.astral.sh/uv/reference/storage/index.md"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-uv-llms-txt",
+   "config": "scope-htmd@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "uv is an extremely fast Python package and project manager, written in Rust."
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A# uv\\n"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "n/a",
+     "target": "https://docs.astral.sh/uv/reference/storage/index.md"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-uv-llms-txt",
+   "config": "mdream-minimal@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "uv is an extremely fast Python package and project manager, written in Rust."
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A# uv\\n"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "n/a",
+     "target": "https://docs.astral.sh/uv/reference/storage/index.md"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-uv-llms-txt",
+   "config": "markitdown@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "uv is an extremely fast Python package and project manager, written in Rust."
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A# uv\\n"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "n/a",
+     "target": "https://docs.astral.sh/uv/reference/storage/index.md"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-uv-llms-txt",
+   "config": "trafilatura+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "uv is an extremely fast Python package and project manager, written in Rust."
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A# uv\\n"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "n/a",
+     "target": "https://docs.astral.sh/uv/reference/storage/index.md"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-uv-llms-txt",
+   "config": "trafilatura-recall+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "uv is an extremely fast Python package and project manager, written in Rust."
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A# uv\\n"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "n/a",
+     "target": "https://docs.astral.sh/uv/reference/storage/index.md"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-uv-llms-txt",
+   "config": "defuddle+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "uv is an extremely fast Python package and project manager, written in Rust."
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A# uv\\n"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "n/a",
+     "target": "https://docs.astral.sh/uv/reference/storage/index.md"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-uv-llms-txt",
+   "config": "readability-turndown+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "uv is an extremely fast Python package and project manager, written in Rust."
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A# uv\\n"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "n/a",
+     "target": "https://docs.astral.sh/uv/reference/storage/index.md"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-uv-llms-txt",
+   "config": "readability-lxml-xberg+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "uv is an extremely fast Python package and project manager, written in Rust."
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A# uv\\n"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "n/a",
+     "target": "https://docs.astral.sh/uv/reference/storage/index.md"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-uv-llms-txt",
+   "config": "scope-htmd+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "uv is an extremely fast Python package and project manager, written in Rust."
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A# uv\\n"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "n/a",
+     "target": "https://docs.astral.sh/uv/reference/storage/index.md"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-uv-llms-txt",
+   "config": "mdream-minimal+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "uv is an extremely fast Python package and project manager, written in Rust."
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A# uv\\n"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "n/a",
+     "target": "https://docs.astral.sh/uv/reference/storage/index.md"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-uv-llms-txt",
+   "config": "markitdown+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "uv is an extremely fast Python package and project manager, written in Rust."
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A# uv\\n"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "n/a",
+     "target": "https://docs.astral.sh/uv/reference/storage/index.md"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-uv-llms-txt",
+   "config": "scope-htmd+meta+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "uv is an extremely fast Python package and project manager, written in Rust."
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A# uv\\n"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "n/a",
+     "target": "https://docs.astral.sh/uv/reference/storage/index.md"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-uv-llms-txt",
+   "config": "scope-markdownify+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "uv is an extremely fast Python package and project manager, written in Rust."
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A# uv\\n"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "n/a",
+     "target": "https://docs.astral.sh/uv/reference/storage/index.md"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-uv-llms-txt",
+   "config": "scope-xberg+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "uv is an extremely fast Python package and project manager, written in Rust."
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A# uv\\n"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "n/a",
+     "target": "https://docs.astral.sh/uv/reference/storage/index.md"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-uv-llms-txt",
+   "config": "scope-markdownify+meta+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "uv is an extremely fast Python package and project manager, written in Rust."
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A# uv\\n"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "n/a",
+     "target": "https://docs.astral.sh/uv/reference/storage/index.md"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-uv-llms-txt",
+   "config": "scope-markdownify-any-loss+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "uv is an extremely fast Python package and project manager, written in Rust."
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "pass",
+     "target": "\\A# uv\\n"
+    },
+    {
+     "detail": "",
+     "key": "links",
+     "outcome": "pass",
+     "target": "https://docs.astral.sh/uv/reference/storage/index.md"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "title"
+    }
+   ],
+   "case": "text-uv-llms-txt",
+   "config": "webharvest@replay",
+   "output_chars": 5144,
+   "output_sha256": "e57feeae47d252d870d900e5fec5e1320786327e58ef8164be27b0fb8e2b4791",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "HTTP Semantics"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Email: julian.reschke@greenbytes.de"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A\\n{4}Internet Engineering Task Force \\(IETF\\)"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\ufeff"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-rfc9110-txt",
+   "config": "harvest_web@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "HTTP Semantics"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Email: julian.reschke@greenbytes.de"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A\\n{4}Internet Engineering Task Force \\(IETF\\)"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\ufeff"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-rfc9110-txt",
+   "config": "trafilatura-2.3.1@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "HTTP Semantics"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Email: julian.reschke@greenbytes.de"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A\\n{4}Internet Engineering Task Force \\(IETF\\)"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\ufeff"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-rfc9110-txt",
+   "config": "trafilatura@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "HTTP Semantics"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Email: julian.reschke@greenbytes.de"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A\\n{4}Internet Engineering Task Force \\(IETF\\)"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\ufeff"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-rfc9110-txt",
+   "config": "trafilatura-recall@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "HTTP Semantics"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Email: julian.reschke@greenbytes.de"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A\\n{4}Internet Engineering Task Force \\(IETF\\)"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\ufeff"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-rfc9110-txt",
+   "config": "defuddle@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "HTTP Semantics"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Email: julian.reschke@greenbytes.de"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A\\n{4}Internet Engineering Task Force \\(IETF\\)"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\ufeff"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-rfc9110-txt",
+   "config": "readability-turndown@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "HTTP Semantics"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Email: julian.reschke@greenbytes.de"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A\\n{4}Internet Engineering Task Force \\(IETF\\)"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\ufeff"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-rfc9110-txt",
+   "config": "readability-lxml-xberg@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "HTTP Semantics"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Email: julian.reschke@greenbytes.de"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A\\n{4}Internet Engineering Task Force \\(IETF\\)"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\ufeff"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-rfc9110-txt",
+   "config": "scope-htmd@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "HTTP Semantics"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Email: julian.reschke@greenbytes.de"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A\\n{4}Internet Engineering Task Force \\(IETF\\)"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\ufeff"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-rfc9110-txt",
+   "config": "mdream-minimal@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "HTTP Semantics"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Email: julian.reschke@greenbytes.de"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A\\n{4}Internet Engineering Task Force \\(IETF\\)"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\ufeff"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-rfc9110-txt",
+   "config": "markitdown@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "HTTP Semantics"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Email: julian.reschke@greenbytes.de"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A\\n{4}Internet Engineering Task Force \\(IETF\\)"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\ufeff"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-rfc9110-txt",
+   "config": "trafilatura+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "HTTP Semantics"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Email: julian.reschke@greenbytes.de"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A\\n{4}Internet Engineering Task Force \\(IETF\\)"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\ufeff"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-rfc9110-txt",
+   "config": "trafilatura-recall+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "HTTP Semantics"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Email: julian.reschke@greenbytes.de"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A\\n{4}Internet Engineering Task Force \\(IETF\\)"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\ufeff"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-rfc9110-txt",
+   "config": "defuddle+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "HTTP Semantics"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Email: julian.reschke@greenbytes.de"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A\\n{4}Internet Engineering Task Force \\(IETF\\)"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\ufeff"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-rfc9110-txt",
+   "config": "readability-turndown+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "HTTP Semantics"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Email: julian.reschke@greenbytes.de"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A\\n{4}Internet Engineering Task Force \\(IETF\\)"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\ufeff"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-rfc9110-txt",
+   "config": "readability-lxml-xberg+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "HTTP Semantics"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Email: julian.reschke@greenbytes.de"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A\\n{4}Internet Engineering Task Force \\(IETF\\)"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\ufeff"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-rfc9110-txt",
+   "config": "scope-htmd+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "HTTP Semantics"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Email: julian.reschke@greenbytes.de"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A\\n{4}Internet Engineering Task Force \\(IETF\\)"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\ufeff"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-rfc9110-txt",
+   "config": "mdream-minimal+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "HTTP Semantics"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Email: julian.reschke@greenbytes.de"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A\\n{4}Internet Engineering Task Force \\(IETF\\)"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\ufeff"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-rfc9110-txt",
+   "config": "markitdown+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "HTTP Semantics"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Email: julian.reschke@greenbytes.de"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A\\n{4}Internet Engineering Task Force \\(IETF\\)"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\ufeff"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-rfc9110-txt",
+   "config": "scope-htmd+meta+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "HTTP Semantics"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Email: julian.reschke@greenbytes.de"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A\\n{4}Internet Engineering Task Force \\(IETF\\)"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\ufeff"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-rfc9110-txt",
+   "config": "scope-markdownify+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "HTTP Semantics"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Email: julian.reschke@greenbytes.de"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A\\n{4}Internet Engineering Task Force \\(IETF\\)"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\ufeff"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-rfc9110-txt",
+   "config": "scope-xberg+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "HTTP Semantics"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Email: julian.reschke@greenbytes.de"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A\\n{4}Internet Engineering Task Force \\(IETF\\)"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\ufeff"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-rfc9110-txt",
+   "config": "scope-markdownify+meta+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "HTTP Semantics"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "n/a",
+     "target": "Email: julian.reschke@greenbytes.de"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\A\\n{4}Internet Engineering Task Force \\(IETF\\)"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\ufeff"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-rfc9110-txt",
+   "config": "scope-markdownify-any-loss+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "HTTP Semantics"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Email: julian.reschke@greenbytes.de"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "pass",
+     "target": "\\A\\n{4}Internet Engineering Task Force \\(IETF\\)"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "pass",
+     "target": "\\ufeff"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "title"
+    }
+   ],
+   "case": "text-rfc9110-txt",
+   "config": "webharvest@replay",
+   "output_chars": 502906,
+   "output_sha256": "ad3b38b7806783d5066714f7ac9aadcba8cec1605a400c7380173737a8adf902",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\AThe Project Gutenberg eBook of War and Peace, by Leo Tolstoy\\n\\nThis eBook"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "subscribe to our email newsletter to hear about new eBooks\\.\\n\\Z"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\r"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\ufeff"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-gutenberg-war-and-peace-txt",
+   "config": "harvest_web@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\AThe Project Gutenberg eBook of War and Peace, by Leo Tolstoy\\n\\nThis eBook"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "subscribe to our email newsletter to hear about new eBooks\\.\\n\\Z"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\r"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\ufeff"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-gutenberg-war-and-peace-txt",
+   "config": "trafilatura-2.3.1@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\AThe Project Gutenberg eBook of War and Peace, by Leo Tolstoy\\n\\nThis eBook"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "subscribe to our email newsletter to hear about new eBooks\\.\\n\\Z"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\r"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\ufeff"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-gutenberg-war-and-peace-txt",
+   "config": "trafilatura@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\AThe Project Gutenberg eBook of War and Peace, by Leo Tolstoy\\n\\nThis eBook"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "subscribe to our email newsletter to hear about new eBooks\\.\\n\\Z"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\r"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\ufeff"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-gutenberg-war-and-peace-txt",
+   "config": "trafilatura-recall@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\AThe Project Gutenberg eBook of War and Peace, by Leo Tolstoy\\n\\nThis eBook"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "subscribe to our email newsletter to hear about new eBooks\\.\\n\\Z"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\r"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\ufeff"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-gutenberg-war-and-peace-txt",
+   "config": "defuddle@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\AThe Project Gutenberg eBook of War and Peace, by Leo Tolstoy\\n\\nThis eBook"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "subscribe to our email newsletter to hear about new eBooks\\.\\n\\Z"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\r"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\ufeff"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-gutenberg-war-and-peace-txt",
+   "config": "readability-turndown@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\AThe Project Gutenberg eBook of War and Peace, by Leo Tolstoy\\n\\nThis eBook"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "subscribe to our email newsletter to hear about new eBooks\\.\\n\\Z"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\r"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\ufeff"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-gutenberg-war-and-peace-txt",
+   "config": "readability-lxml-xberg@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\AThe Project Gutenberg eBook of War and Peace, by Leo Tolstoy\\n\\nThis eBook"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "subscribe to our email newsletter to hear about new eBooks\\.\\n\\Z"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\r"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\ufeff"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-gutenberg-war-and-peace-txt",
+   "config": "scope-htmd@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\AThe Project Gutenberg eBook of War and Peace, by Leo Tolstoy\\n\\nThis eBook"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "subscribe to our email newsletter to hear about new eBooks\\.\\n\\Z"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\r"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\ufeff"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-gutenberg-war-and-peace-txt",
+   "config": "mdream-minimal@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\AThe Project Gutenberg eBook of War and Peace, by Leo Tolstoy\\n\\nThis eBook"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "subscribe to our email newsletter to hear about new eBooks\\.\\n\\Z"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\r"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\ufeff"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-gutenberg-war-and-peace-txt",
+   "config": "markitdown@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\AThe Project Gutenberg eBook of War and Peace, by Leo Tolstoy\\n\\nThis eBook"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "subscribe to our email newsletter to hear about new eBooks\\.\\n\\Z"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\r"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\ufeff"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-gutenberg-war-and-peace-txt",
+   "config": "trafilatura+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\AThe Project Gutenberg eBook of War and Peace, by Leo Tolstoy\\n\\nThis eBook"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "subscribe to our email newsletter to hear about new eBooks\\.\\n\\Z"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\r"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\ufeff"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-gutenberg-war-and-peace-txt",
+   "config": "trafilatura-recall+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\AThe Project Gutenberg eBook of War and Peace, by Leo Tolstoy\\n\\nThis eBook"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "subscribe to our email newsletter to hear about new eBooks\\.\\n\\Z"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\r"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\ufeff"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-gutenberg-war-and-peace-txt",
+   "config": "defuddle+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\AThe Project Gutenberg eBook of War and Peace, by Leo Tolstoy\\n\\nThis eBook"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "subscribe to our email newsletter to hear about new eBooks\\.\\n\\Z"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\r"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\ufeff"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-gutenberg-war-and-peace-txt",
+   "config": "readability-turndown+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\AThe Project Gutenberg eBook of War and Peace, by Leo Tolstoy\\n\\nThis eBook"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "subscribe to our email newsletter to hear about new eBooks\\.\\n\\Z"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\r"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\ufeff"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-gutenberg-war-and-peace-txt",
+   "config": "readability-lxml-xberg+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\AThe Project Gutenberg eBook of War and Peace, by Leo Tolstoy\\n\\nThis eBook"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "subscribe to our email newsletter to hear about new eBooks\\.\\n\\Z"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\r"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\ufeff"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-gutenberg-war-and-peace-txt",
+   "config": "scope-htmd+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\AThe Project Gutenberg eBook of War and Peace, by Leo Tolstoy\\n\\nThis eBook"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "subscribe to our email newsletter to hear about new eBooks\\.\\n\\Z"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\r"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\ufeff"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-gutenberg-war-and-peace-txt",
+   "config": "mdream-minimal+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\AThe Project Gutenberg eBook of War and Peace, by Leo Tolstoy\\n\\nThis eBook"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "subscribe to our email newsletter to hear about new eBooks\\.\\n\\Z"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\r"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\ufeff"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-gutenberg-war-and-peace-txt",
+   "config": "markitdown+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\AThe Project Gutenberg eBook of War and Peace, by Leo Tolstoy\\n\\nThis eBook"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "subscribe to our email newsletter to hear about new eBooks\\.\\n\\Z"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\r"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\ufeff"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-gutenberg-war-and-peace-txt",
+   "config": "scope-htmd+meta+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\AThe Project Gutenberg eBook of War and Peace, by Leo Tolstoy\\n\\nThis eBook"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "subscribe to our email newsletter to hear about new eBooks\\.\\n\\Z"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\r"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\ufeff"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-gutenberg-war-and-peace-txt",
+   "config": "scope-markdownify+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\AThe Project Gutenberg eBook of War and Peace, by Leo Tolstoy\\n\\nThis eBook"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "subscribe to our email newsletter to hear about new eBooks\\.\\n\\Z"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\r"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\ufeff"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-gutenberg-war-and-peace-txt",
+   "config": "scope-xberg+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\AThe Project Gutenberg eBook of War and Peace, by Leo Tolstoy\\n\\nThis eBook"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "subscribe to our email newsletter to hear about new eBooks\\.\\n\\Z"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\r"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\ufeff"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-gutenberg-war-and-peace-txt",
+   "config": "scope-markdownify+meta+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "\\AThe Project Gutenberg eBook of War and Peace, by Leo Tolstoy\\n\\nThis eBook"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "n/a",
+     "target": "subscribe to our email newsletter to hear about new eBooks\\.\\n\\Z"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\r"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "n/a",
+     "target": "\\ufeff"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "n/a",
+     "target": "title"
+    }
+   ],
+   "case": "text-gutenberg-war-and-peace-txt",
+   "config": "scope-markdownify-any-loss+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "pass",
+     "target": "\\AThe Project Gutenberg eBook of War and Peace, by Leo Tolstoy\\n\\nThis eBook"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "pass",
+     "target": "subscribe to our email newsletter to hear about new eBooks\\.\\n\\Z"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "pass",
+     "target": "\\r"
+    },
+    {
+     "detail": "",
+     "key": "not_regex",
+     "outcome": "pass",
+     "target": "\\ufeff"
+    },
+    {
+     "detail": "",
+     "key": "metadata",
+     "outcome": "pass",
+     "target": "title"
+    }
+   ],
+   "case": "text-gutenberg-war-and-peace-txt",
+   "config": "webharvest@replay",
+   "output_chars": 3227517,
+   "output_sha256": "c5a5cb5f24bf280ec279453cbbb6130d85603987567238e91b309dcfff9efd3a",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "no_content"
+    }
+   ],
+   "case": "text-github-docs-frontmatter-only-md",
+   "config": "harvest_web@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "no_content"
+    }
+   ],
+   "case": "text-github-docs-frontmatter-only-md",
+   "config": "trafilatura-2.3.1@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "no_content"
+    }
+   ],
+   "case": "text-github-docs-frontmatter-only-md",
+   "config": "trafilatura@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "no_content"
+    }
+   ],
+   "case": "text-github-docs-frontmatter-only-md",
+   "config": "trafilatura-recall@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "no_content"
+    }
+   ],
+   "case": "text-github-docs-frontmatter-only-md",
+   "config": "defuddle@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "no_content"
+    }
+   ],
+   "case": "text-github-docs-frontmatter-only-md",
+   "config": "readability-turndown@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "no_content"
+    }
+   ],
+   "case": "text-github-docs-frontmatter-only-md",
+   "config": "readability-lxml-xberg@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "no_content"
+    }
+   ],
+   "case": "text-github-docs-frontmatter-only-md",
+   "config": "scope-htmd@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "no_content"
+    }
+   ],
+   "case": "text-github-docs-frontmatter-only-md",
+   "config": "mdream-minimal@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "no_content"
+    }
+   ],
+   "case": "text-github-docs-frontmatter-only-md",
+   "config": "markitdown@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "no_content"
+    }
+   ],
+   "case": "text-github-docs-frontmatter-only-md",
+   "config": "trafilatura+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "no_content"
+    }
+   ],
+   "case": "text-github-docs-frontmatter-only-md",
+   "config": "trafilatura-recall+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "no_content"
+    }
+   ],
+   "case": "text-github-docs-frontmatter-only-md",
+   "config": "defuddle+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "no_content"
+    }
+   ],
+   "case": "text-github-docs-frontmatter-only-md",
+   "config": "readability-turndown+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "no_content"
+    }
+   ],
+   "case": "text-github-docs-frontmatter-only-md",
+   "config": "readability-lxml-xberg+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "no_content"
+    }
+   ],
+   "case": "text-github-docs-frontmatter-only-md",
+   "config": "scope-htmd+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "no_content"
+    }
+   ],
+   "case": "text-github-docs-frontmatter-only-md",
+   "config": "mdream-minimal+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "no_content"
+    }
+   ],
+   "case": "text-github-docs-frontmatter-only-md",
+   "config": "markitdown+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "no_content"
+    }
+   ],
+   "case": "text-github-docs-frontmatter-only-md",
+   "config": "scope-htmd+meta+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "no_content"
+    }
+   ],
+   "case": "text-github-docs-frontmatter-only-md",
+   "config": "scope-markdownify+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "no_content"
+    }
+   ],
+   "case": "text-github-docs-frontmatter-only-md",
+   "config": "scope-xberg+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "no_content"
+    }
+   ],
+   "case": "text-github-docs-frontmatter-only-md",
+   "config": "scope-markdownify+meta+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "n/a",
+     "target": "no_content"
+    }
+   ],
+   "case": "text-github-docs-frontmatter-only-md",
+   "config": "scope-markdownify-any-loss+pp@static",
+   "output_chars": null,
+   "output_sha256": null,
+   "reason": "text page (text/plain): only webharvest@replay harvests it",
+   "status": "skipped"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "diagnostic",
+     "outcome": "pass",
+     "target": "no_content"
+    }
+   ],
+   "case": "text-github-docs-frontmatter-only-md",
+   "config": "webharvest@replay",
+   "output_chars": 0,
+   "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "reason": null,
    "status": "ok"
   }

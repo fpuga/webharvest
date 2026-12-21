@@ -1,6 +1,6 @@
 # Benchmark corpus
 
-Real pages that broke `harvest_web.py` in `database-diff-tools` (friction log, wiki log, rejected registry, git history, 2026-11-21 → 2026-12-09), plus a few control pages. Each case has concrete expectations taken from the page's own HTML. The benchmark runner ([ticket 05](../.scratch/harvester-v2/issues/05-run-benchmark.md)) scores extractors against them. Built in [ticket 03](../.scratch/harvester-v2/issues/03-build-corpus.md).
+Real pages that broke `harvest_web.py` in `database-diff-tools` (friction log, wiki log, rejected registry, git history, 2026-11-21 → 2026-12-09), plus a few control pages and real text pages (`text/plain`, `text/markdown`). Each case has concrete expectations taken from the captured page itself, its HTML or its text. The benchmark runner ([ticket 05](../.scratch/harvester-v2/issues/05-run-benchmark.md)) scores extractors against them. Built in [ticket 03](../.scratch/harvester-v2/issues/03-build-corpus.md).
 
 | Path                   | Committed           | What                                                            |
 | ---------------------- | ------------------- | --------------------------------------------------------------- |
@@ -28,7 +28,7 @@ uv run corpus/capture.py --har                # + HAR and rendered DOM for `har:
 
 | File                        | Content                                                        |
 | --------------------------- | -------------------------------------------------------------- |
-| `page.html`                 | raw response body of the case URL, whatever the status         |
+| `page.html`                 | raw response body of the case URL, whatever the status or type |
 | `extra-<sha12>.html`        | body of each `extra_urls` entry (`meta.json` maps URL to file) |
 | `page.har`, `rendered.html` | only with `--har` on `har: true` cases                         |
 | `meta.json`                 | `page`, `extra[]` and `har` records, described below           |
@@ -48,7 +48,7 @@ Each `meta.json` record holds:
 cases:
   - id: kebab-case-unique # also the snapshot dir name
     url: "https://…" # what the CLI would be asked to harvest
-    kind: extraction | discovery | diagnostic | control
+    kind: extraction | discovery | diagnostic | control | text-page
     patterns: [tag, …] # failure-pattern vocabulary below
     status: reproducible | changed | not_reproducible | control
     incident: {date: YYYY-MM-DD, ref: "where the pain was recorded"}
@@ -67,7 +67,9 @@ cases:
 - `reproducible`: the recorded failure still happens on the 2026-12-11 snapshot with trafilatura 2.3.1 run with `harvest_web.py`'s flags.
 - `changed`: the page or site changed. The case was kept with expectations for today's page, and the drift is described in `notes`.
 - `not_reproducible`: the original failure no longer occurs. The case is kept as a regression guard, or, for diagnostics, as a conditional case.
-- `control`: a page that trafilatura already handles; it makes regressions visible.
+- `control`: a page that trafilatura already handles, or a text page that webharvest keeps as served; it makes regressions visible.
+
+A `text-page` case is a page served as a text page (`webharvest help text-pages`), so its `expect` describes what webharvest's text path writes. Only `webharvest@replay` harvests it: the bench decides by the captured `Content-Type`, as webharvest does, and every other config's assertions are `n/a` ([`bench/README.md`](../bench/README.md)). Built in [ticket 40](../.scratch/harvester-v2/issues/40-text-page-corpus.md).
 
 ### `expect` keys and matching rules
 
@@ -77,7 +79,7 @@ cases:
 - **Plain matching** first removes Markdown backslash escapes (`\_` becomes `_`, `\<` becomes `<`), then collapses runs of ASCII whitespace to one space. It is case-sensitive. NBSP (` `) is _not_ normalised, because it is itself an assertion.
 - **Visible text** is what a reader sees of a Markdown fragment: a link becomes its text, emphasis and code marks (`**`, `__`, `*`, `` ` ``) are dropped, then plain matching applies. A single `_` is kept, so `snake_case` survives.
 - URLs are compared after resolving against the page URL as a browser does (`webharvest.url.resolve`, which keeps a URL without a host inside the archive when the page is a Wayback capture) and percent-decoding. A destination may be written `<…>` (spaces allowed) or bare with one level of balanced parentheses (`a_(1).png`), as CommonMark allows.
-- Each expected item gives `pass`, `fail` or `n/a`. `n/a` is for an output the subject cannot produce at all; it is never a failure. A plain extractor produces no `diagnostic`, `diagnostics`, `diagnostics_for` or `discovery`, and only the `metadata` fields it reports (below).
+- Each expected item gives `pass`, `fail` or `n/a`. `n/a` is for an output the subject cannot produce at all; it is never a failure. A plain extractor produces no `diagnostic`, `diagnostics`, `diagnostics_for` or `discovery`, only the `metadata` fields it reports (below), and nothing for a `text-page` case.
 
 | Key                                                        | Meaning                                                                                                                                                                                                                                                                                                                  |
 | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -124,12 +126,13 @@ Diagnostic codes are the output contract's ("Diagnostic codes" in [ticket 04](..
 | Platforms              | `confluence-scroll-viewport`, `zensical`                                                                                                                        |
 | Discovery              | `discovery-js-tree`, `discovery-js-nav`, `discovery-iframe`, `discovery-redirect-base`, `discovery-sitemap-broken`, `discovery-asset-filter`                    |
 | Access                 | `http-404-masked`, `dns-error`, `waf-challenge`, `cloudflare-challenge`, `connect-timeout`, `redirect-chain`                                                    |
+| Text pages             | `own-frontmatter`, `frontmatter-only`, `agent-notice`, `byte-order-mark`, `crlf`                                                                                |
 
 ## Inventory (captured 2026-12-11)
 
-`devart-docs-discovery` was recaptured on 2026-12-21, with its product sitemap added to its `extra_urls` ([ticket 33](../.scratch/harvester-v2/issues/33-webharvest-bench-subject.md)).
+`devart-docs-discovery` was recaptured on 2026-12-21, with its product sitemap added to its `extra_urls` ([ticket 33](../.scratch/harvester-v2/issues/33-webharvest-bench-subject.md)). The seven `text-page` cases were captured on 2026-12-21 ([ticket 40](../.scratch/harvester-v2/issues/40-text-page-corpus.md)), after a fetch with webharvest's `HttpxFetcher` the same day found each still serving what the ticket's candidate list says.
 
-39 cases: 24 extraction, 5 discovery, 7 diagnostic and 3 controls (two dedicated controls plus the pgmig FAQ page). By status: 29 reproducible, 6 changed, 2 not reproducible and 2 control.
+46 cases: 24 extraction, 5 discovery, 7 diagnostic, 3 controls (two dedicated controls plus the pgmig FAQ page) and 7 text pages. By status: 29 reproducible, 6 changed, 2 not reproducible and 9 control (the two dedicated controls and the seven text pages).
 
 The statuses were cross-checked by the bench on 2026-12-11 (`harvest_web` row of the "Scorer validation" section in [`bench/RESULTS.md`](../bench/RESULTS.md)). It found two manifest errors, both fixed. `idera-wiki-turnstile` asserted only the challenge's `<title>` ("Just a moment"), while trafilatura harvests its body text ("Enable JavaScript and cookies to continue"). The `devart-docs-setting-data-sources` list regex required exactly one space after the bullet, which rejected htmd's valid `*   [Database]`. trafilatura cannot produce `date_modified`, so that assertion is `n/a`, not a failure ([`n/a` rule](#expect-keys-and-matching-rules)). As a result, `control-thebuild-retail-ddl` passes although the gap its `notes` record is real. On `bytebase-state-vs-migration-blog` and `thebuild-gucs-lock-timeout`, the missing `date_modified` is the only reproduced failure, and the check reads it as such (verified on the 2026-12-11 regeneration, [ticket 15](../.scratch/harvester-v2/issues/15-regenerate-bench-results.md)).
 
@@ -139,3 +142,4 @@ The statuses were cross-checked by the bench on 2026-12-11 (`harvest_web` row of
 | discovery  | Redgate SDC Scroll Viewport tree, Devart docs `rawNavData`, xSQL HelpStudio nested iframes, pgmig redirect base + broken sitemap, apgdiff asset filter                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | diagnostic | pgkit.dev DNS, Idera 404 (styled 239 KB body), wiki.idera.com Cloudflare challenge, 3 Quest/Toad AWS WAF challenges, diffy-pick TCP drop (not reproducible)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | control    | pgmig FAQ (Zensical), The Build _Retail DDL_, PostgreSQL `pg_dump` docs (CSP without `'unsafe-inline'` as well)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| text-page  | Claude Code's `.md` twin (Mintlify: own frontmatter without `title`, agent notice before the H1), Supabase's `.md` twin (agent notice), Claude Platform's `.md` twin (own frontmatter with `title`, MDX), uv's `llms.txt` (`text/plain`), RFC 9110 (UTF-8 BOM, leading blank lines), Gutenberg's _War and Peace_ (BOM, CRLF), a GitHub Docs file that is only frontmatter (`no_content`)                                                                                                                                                                                                                                                                                                                                                                                                             |

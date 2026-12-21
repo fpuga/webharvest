@@ -601,3 +601,126 @@ cases:
         - "pg_dump is a utility for exporting a PostgreSQL database."
         - "--schema-only"
     notes: Long reference page with option lists. Its CSP script-src has no 'unsafe-inline' either.
+
+  # ---------------------------------------------------------------- text pages
+  # Captured 2026-12-21. Only webharvest@replay scores these; an HTML extractor
+  # is n/a on a text page (bench/README.md).
+  - id: text-claude-code-overview-md
+    url: "https://code.claude.com/docs/en/overview.md"
+    kind: text-page
+    patterns: [own-frontmatter, agent-notice]
+    status: control
+    incident: {date: 2026-12-18, ref: "ticket 34's Comments (live sample of 80 text responses, Mintlify's .md twins)"}
+    expect:
+      metadata: {title: "Overview"}
+      regex:
+        - '\A```yaml\n---\nagent:\n'
+        - '^```\n\n> ## Documentation Index$'
+        - '^# Overview$'
+      contains:
+        - "Claude Code is an agentic coding tool that reads your codebase, edits files, runs commands"
+      links:
+        - {href: "https://code.claude.com/docs/en/troubleshooting.md", text: "Troubleshooting"}
+    notes: >-
+      Mintlify's .md twin (text/markdown): a frontmatter with agent: and no
+      title, fenced as ```yaml; a "> ## Documentation Index" notice, then
+      "# Overview" gives the title (34, decision 5 as amended on 2026-12-18).
+
+  - id: text-supabase-getting-started-md
+    url: "https://supabase.com/docs/guides/getting-started.md"
+    kind: text-page
+    patterns: [agent-notice]
+    status: control
+    incident: {date: 2026-12-18, ref: "ticket 34's Comments (live sample of 80 text responses, Supabase's .md twin)"}
+    expect:
+      metadata: {title: "Getting Started"}
+      regex:
+        - '\A> Note for AI agents: '
+        - '^# Getting Started$'
+      contains:
+        - "Run TypeScript close to your users, for webhooks, emails, and AI calls."
+    notes: >-
+      Supabase's .md twin (text/markdown): a "> Note for AI agents" blockquote
+      before "# Getting Started", which gives the title.
+
+  - id: text-claude-platform-home-md
+    url: "https://platform.claude.com/docs/en/home.md"
+    kind: text-page
+    patterns: [own-frontmatter]
+    status: control
+    incident: {date: 2026-12-16, ref: "ticket 34's Answer (facts checked: docs.claude.com's .md twin)"}
+    expect:
+      metadata: {title: "Start building with Claude"}
+      regex:
+        - '\A```yaml\n---\ntitle: Start building with Claude\n'
+        - '^<HomePage>$'
+        - '^  # Start building with Claude$'
+        - '^</HomePage>$'
+    notes: >-
+      Its own frontmatter with title, which gives the title; the MDX <HomePage>
+      component is kept as served, with an H1 indented inside it.
+
+  - id: text-uv-llms-txt
+    url: "https://docs.astral.sh/uv/llms.txt"
+    kind: text-page
+    patterns: []
+    status: control
+    incident: {date: 2026-12-16, ref: "ticket 34's Answer (facts checked: llms.txt served as text/plain)"}
+    expect:
+      metadata: {title: "uv"}
+      regex:
+        - '\A# uv\n'
+      contains:
+        - "uv is an extremely fast Python package and project manager, written in Rust."
+      links:
+        - {href: "https://docs.astral.sh/uv/reference/storage/index.md", text: "Storage"}
+    notes: An llms.txt served as text/plain; its first line "# uv" gives the title.
+
+  - id: text-rfc9110-txt
+    url: "https://www.rfc-editor.org/rfc/rfc9110.txt"
+    kind: text-page
+    patterns: [byte-order-mark]
+    status: control
+    incident: {date: 2026-12-18, ref: "ticket 34's Comments (live sample of 80 text responses, UTF-8 BOMs)"}
+    expect:
+      metadata: {title: ""}
+      regex:
+        - '\A\n{4}Internet Engineering Task Force \(IETF\)'
+      not_regex:
+        - '\ufeff'
+      contains:
+        - "HTTP Semantics"
+        - "Email: julian.reschke@greenbytes.de"
+    notes: >-
+      A UTF-8 BOM with charset=utf-8 (text/plain;charset=utf-8): the BOM is
+      removed and the four blank lines after it are kept; no title.
+
+  - id: text-gutenberg-war-and-peace-txt
+    url: "https://www.gutenberg.org/files/2600/2600-0.txt"
+    kind: text-page
+    patterns: [byte-order-mark, crlf]
+    status: control
+    incident: {date: 2026-12-18, ref: "ticket 34's Comments (live sample of 80 text responses, UTF-8 BOMs)"}
+    expect:
+      metadata: {title: ""}
+      regex:
+        - '\AThe Project Gutenberg eBook of War and Peace, by Leo Tolstoy\n\nThis eBook'
+        - 'subscribe to our email newsletter to hear about new eBooks\.\n\Z'
+      not_regex:
+        - '\r'
+        - '\ufeff'
+    notes: >-
+      A UTF-8 BOM and CRLF line ends (3.4 MB): LF only, the BOM removed, and
+      the trailing blank lines cut to one final newline; no title.
+
+  - id: text-github-docs-frontmatter-only-md
+    url: "https://raw.githubusercontent.com/github/docs/main/content/get-started/index.md"
+    kind: text-page
+    patterns: [own-frontmatter, frontmatter-only]
+    status: control
+    incident: {date: 2026-12-18, ref: "ticket 40's candidates (a document that is only frontmatter)"}
+    expect:
+      diagnostic: no_content
+    notes: >-
+      A document that is only its own frontmatter (text/plain): no_content (34,
+      decision 5).
