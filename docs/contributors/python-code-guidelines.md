@@ -25,7 +25,7 @@ Each version concept has a single source. Other documents should link here inste
 
 The tests run on the development interpreter only.
 
-The package version also has a single source: `version` in `pyproject.toml`, bumped by hand following SemVer (minor bump when the output contract changes), with a `vX.Y.Z` git tag per consumer-facing release.
+The package version also has a single source: `version` in `pyproject.toml`, bumped by hand only when the human cuts a release, with a `vX.Y.Z` git tag (PEP 440 pre-releases such as `0.2.0a1` while webharvest is a prototype). Until it leaves the prototype stage, a change to the output contract does not bump it by itself.
 
 ## Architecture & Layering
 

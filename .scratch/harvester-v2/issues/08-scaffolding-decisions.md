@@ -40,3 +40,5 @@ Follow-ups created: [Choose the project license](10-project-license.md), [Scaffo
 
 - #2: the provisional module list is replaced by the flat map of [ADR 0001](../../../docs/adr/0001-package-seams.md). The first subpackage candidate is the pipeline cluster, as `webharvest/extract/` rather than `extractors/`.
 - #15 amended with the human's approval: integration tests use `pytest-httpserver` (a real local server, still independent of the client) plus a raw-socket helper for connection drops and connect timeouts, instead of a hand-written `ThreadingHTTPServer`. Applied in [slice 23](23-fetch-and-gate.md).
+
+**2026-12-21, the human reopens decisions 6 and 12 for the prototype stage.** webharvest is published as an unstable prototype (`0.2.0a1`, its README says the CLI, output, exit codes, scope and name may change without deprecation). Until it leaves that stage, an output-contract change takes no `BREAKING CHANGE:` footer, no `!` and no minor bump, and agents don't propose them; the version changes only when the human cuts a release. Applied in `AGENTS.md` and `docs/contributors/python-code-guidelines.md`. The policy for a published release is in the map's fog.

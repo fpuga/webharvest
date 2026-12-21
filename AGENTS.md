@@ -43,7 +43,7 @@ List every change the task didn't ask for in the final report, one line each.
 - Always use `uv`, not pip.
 - Run Python commands through uv: `uv run pytest`.
 - If needed, activate the virtualenv with `source .venv/bin/activate`.
-- Commits follow Conventional Commits, with optional scopes from module names (`fetch`, `prepass`, `bench`, `corpus`, `skill`…), and a `BREAKING CHANGE:` footer for output-contract changes.
+- Commits follow Conventional Commits, with optional scopes from module names (`fetch`, `prepass`, `bench`, `corpus`, `skill`…). While webharvest is a prototype (`README.md`), an output-contract change is an ordinary commit: no `BREAKING CHANGE:` footer, no `!`, no version bump, and don't propose them.
 
 ```bash
 # 1. Make changes
