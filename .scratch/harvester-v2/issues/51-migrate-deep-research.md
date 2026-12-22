@@ -1,7 +1,7 @@
 # Migrate the deep-research skill to webharvest
 
 Type: task (HITL)
-Status: open
+Status: resolved
 Blocked by: 50
 Label: wayfinder:task
 
@@ -26,3 +26,34 @@ Scope:
 - This repository is public: no private data and no name of the human's other local repositories.
 
 Done when the skill has no copy of `harvest_web.py` or live reference to it, the harness question has the human's decision, and the Answer lists every change and everything learned, for [52](52-other-local-repos.md).
+
+## Answer
+
+Done on 2026-12-22, each repository's changes approved by the human. Commits: `38c0918` in the global skills' repository and `50d2199` in `database-diff-tools` (branch `improve-harvest`: `uv run pytest` 16 passed, `build_wiki.py --check` clean). No copy of `harvest_web.py` is left in either.
+
+### Decided by the human
+
+1. **A skill states the action, not the tool**: "use subagents that can write files, run shell commands and use the network". No `define_subagent`, `invoke_subagent` or table per harness. From [research 51](../research/51-portable-subagents.md), asked for by the human.
+2. **The subagent's prompt is a file it reads first** (`references/researcher.md`), not a registered system prompt. The human accepted the risk that a subagent skips it; the report's fixed sections reveal it.
+3. **Nothing on model or effort**: subagents run on the session's, the default of both harnesses. Whether to ask for something else is [54](../../after-prototype/issues/54-subagent-model-and-effort.md), after the prototype.
+4. **No check that webharvest is installed**, which reverts 50's change 6: it helps once and is read on every run, and the `webharvest` skill already says what to do. The prerequisite is declared instead: `README.md` in `database-diff-tools`, the `compatibility` field in `deep-research`.
+
+### Changes
+
+- **`deep-research`**: `scripts/harvest_web.py` deleted; `SKILL.md` keeps the coordinator's part (delegate, check what returns); `references/researcher.md` holds the subagent's steps, with the `webharvest` skill in place of the `trafilatura`, `scrape`, `html2text`, `pandoc` and `wget` recipes. `docling` and `markitdown` stay for PDFs and office files. The description lists triggers only.
+- **`wiki-ingest`**: the shared prompt moved to `references/researcher.md`; sections renumbered; both playbooks point to the file.
+- **`wiki-backfill`**: dispatches and handles reports as `wiki-ingest` says, with the same file, and copies `webharvest:` notes whole. This closes what 50's review left open there.
+- **All three**: reports end with `SOURCES`, `QUESTIONS_FOR_HUMAN` and `FRICTION_NOTES`, "none" when empty. What a skill tells the agent to ask the human comes back as a question, and the coordinator asks them all at once: 50's other open point.
+- `database-diff-tools`' `AGENTS.md` no longer names `flash`.
+- **Here**: `bench/` and `corpus/README.md` speak of `harvest_web.py` in the past.
+
+The drafts were reviewed with `/writing-great-skills`: appeals to effort ("ZERO LAZINESS") gave way to completion criteria a coordinator can check, the reason for `SOURCES`.
+
+### Learned, for [52](52-other-local-repos.md)
+
+- What the harnesses share is a built-in write-enabled subagent and a prompt; definition files, tool names and model names differ, and the names change within months.
+- By its documentation, Claude Code does not discover skills kept only in a project's `.agents/skills/`, as `database-diff-tools`' are; a symlink from `.claude/skills/` is the documented way. Not tested.
+- A prerequisite belongs in a README or `compatibility`, not in a step.
+- [55](55-render-worse-than-static.md): on Discourse, `--render auto` loses posts that the static page has.
+
+**Not verified**: no subagent has run with the new prompts, in Claude Code or in Antigravity.
