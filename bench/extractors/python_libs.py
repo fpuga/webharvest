@@ -36,7 +36,7 @@ JOB_SCRIPT = Path(trafilatura_job.__file__)
 UV_CACHE_MISS = "the network was disabled"
 """In uv's error when ``--offline`` needs a package that is not in its cache."""
 HARVEST_WEB_FLAGS = {"formatting": True, "links": True}
-"""``harvest_web.py`` runs ``trafilatura --markdown --formatting --links --with-metadata``."""
+"""``harvest_web.py`` ran ``trafilatura --markdown --formatting --links --with-metadata``."""
 
 
 @contextmanager
@@ -154,7 +154,7 @@ class ReadabilityXberg:
 
 @dataclass(frozen=True)
 class MarkItDownFullPage:
-    """markitdown on the whole page: harvest_web.py's fallback, the recall reference."""
+    """markitdown on the whole page: harvest_web.py's old fallback, the recall reference."""
 
     name: str = "markitdown"
     family: str = "full-page"

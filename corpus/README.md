@@ -1,6 +1,6 @@
 # Benchmark corpus
 
-Real pages that broke `harvest_web.py` in `database-diff-tools` (friction log, wiki log, rejected registry, git history, 2026-11-21 → 2026-12-09), plus a few control pages and real text pages (`text/plain`, `text/markdown`). Each case has concrete expectations taken from the captured page itself, its HTML or its text. The benchmark runner ([ticket 05](../.scratch/harvester-v2/issues/05-run-benchmark.md)) scores extractors against them. Built in [ticket 03](../.scratch/harvester-v2/issues/03-build-corpus.md).
+Real pages that broke `harvest_web.py`, webharvest's predecessor, in `database-diff-tools` (friction log, wiki log, rejected registry, git history, 2026-11-21 → 2026-12-09), plus a few control pages and real text pages (`text/plain`, `text/markdown`). Each case has concrete expectations taken from the captured page itself, its HTML or its text. The benchmark runner ([ticket 05](../.scratch/harvester-v2/issues/05-run-benchmark.md)) scores extractors against them. Built in [ticket 03](../.scratch/harvester-v2/issues/03-build-corpus.md).
 
 | Path                   | Committed           | What                                                            |
 | ---------------------- | ------------------- | --------------------------------------------------------------- |

@@ -23,7 +23,7 @@ from webharvest.loss import LossDetector
 FULL_FLAGS = {"formatting": True, "links": True, "images": True}
 
 HARVEST_WEB = Trafilatura(name="harvest_web", options=HARVEST_WEB_FLAGS, pinned="2.3.1")
-"""Today's behaviour: ``harvest_web.py``'s trafilatura version and flags."""
+"""The baseline: trafilatura as ``harvest_web.py``, webharvest's predecessor, ran it."""
 TRAFILATURA_2_3_1 = Trafilatura(
     name="trafilatura-2.3.1", options=FULL_FLAGS, pinned="2.3.1"
 )

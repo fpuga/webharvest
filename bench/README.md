@@ -12,7 +12,7 @@ bench/install.sh            # Node extractors (bench/node/), htmd-cli (.cache/be
 uv run corpus/capture.py    # snapshots, if corpus/snapshots/ is empty (see corpus/README.md)
 ```
 
-Versions are pinned where each toolchain keeps them: `pyproject.toml`/`uv.lock` for Python, `bench/node/package-lock.json` for Node, `HTMD_CLI_VERSION` in `bench/install.sh` for htmd, and `PINNED` in `bench/configs.py` for the older trafilatura that `harvest_web.py` uses. That one runs in an isolated uv environment, so it does not clash with the newer one in the `bench` group. It runs with `uv run --offline`, so `run` and `verify` never touch the network: `bench/install.sh` puts it in uv's cache, and with a cold cache its configs record an `error` that says to run `bench/install.sh`.
+Versions are pinned where each toolchain keeps them: `pyproject.toml`/`uv.lock` for Python, `bench/node/package-lock.json` for Node, `HTMD_CLI_VERSION` in `bench/install.sh` for htmd, and `PINNED` in `bench/configs.py` for the older trafilatura that `harvest_web.py`, webharvest's predecessor and the baseline, used. That one runs in an isolated uv environment, so it does not clash with the newer one in the `bench` group. It runs with `uv run --offline`, so `run` and `verify` never touch the network: `bench/install.sh` puts it in uv's cache, and with a cold cache its configs record an `error` that says to run `bench/install.sh`.
 
 `run` and `verify` check first that every selected config's tool is installed, and exit naming the missing one.
 

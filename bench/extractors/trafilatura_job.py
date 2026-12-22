@@ -1,7 +1,7 @@
 """Run ``trafilatura.extract`` on one page: imported in-process, or run as a script.
 
 As a script it runs in an isolated environment holding another trafilatura
-version (``harvest_web.py`` uses 2.3.1), so it imports only trafilatura and the
+version (``harvest_web.py`` used 2.3.1), so it imports only trafilatura and the
 standard library. It reads ``{"html", "url", "options"}`` as JSON on stdin and
 writes ``{"markdown", "version"}`` as JSON on stdout.
 """
