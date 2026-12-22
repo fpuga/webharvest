@@ -77,6 +77,7 @@ A harvested page with no diagnostic is a claim, not proof. Check each one for wh
 - **Content JavaScript would have filled.** On a page without `rendered`, "Loading…" placeholders, empty price cells or a page much shorter than the site shows mean the static HTML lacked the content: harvest it again with `--render always`, in a call of its own into another `DIR`. Still missing after a render, it is a gap (step 4).
 - **Pages from the Wayback Machine** (`wayback` among their diagnostics) hold the capture's content, as old as its `captured_at`: say the content is archived and when it was captured, and cite `wayback_url` with the page's `url`. Its `final_url` and `http_status` still describe the live site. Its links and images on the same site point into the Wayback Machine, so they work while the site is gone; links to other sites point to the live web.
 - **Images that carry text.** An image with an empty alt (`![](…)`) next to text such as "the table below" may be the table itself. Read it before you conclude the page lacks the fact.
+- **Metadata the frontmatter lacks.** No `author`, `date_published` or `date_modified` means webharvest found none, not that the page has none. When you will cite the page, look for the field in its text before you record it as unknown; if it is there, note it (step 6).
 
 **Done when** every record in the manifest is read and every harvested page is checked.
 
