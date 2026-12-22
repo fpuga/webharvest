@@ -19,6 +19,7 @@ Label: `wayfinder:map`
 - **Discovery**: generic mechanisms (sitemap.xml / robots.txt sitemaps, `<iframe>`/`<frame src>`, links from rendered DOM after headless escalation). Platform adapters (Confluence REST/CQL first) **only** if a benchmark discovery case still fails generically.
 - **Access**: normal browser User-Agent; precise diagnostics for 403/429/challenge/WAF/DNS; **no challenge/captcha evasion**; respect `robots.txt` + per-host rate limit; Wayback Machine as explicit opt-in fallback with polite throttling.
 - **Upstream** contributions moved to [after-prototype](../after-prototype/map.md) (2026-12-21).
+- **Start at [Next steps](issues/56-next-steps.md)** (2026-12-22): the order of what is left, which goes before the tickets' numbers.
 - Skills to consult: `/grilling`, `/domain-modeling` for grilling tickets; `/research` or `/deep-research` for research; `/tdd` for implementation slices; `/codebase-design` for package seams.
 
 ## Decisions so far
