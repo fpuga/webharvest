@@ -1,7 +1,7 @@
 # Links from a heading to itself survive
 
 Type: task (AFK)
-Status: open
+Status: resolved
 Blocked by: —
 Label: wayfinder:task
 
@@ -44,3 +44,28 @@ Unchanged, each with a test:
 - Both rules in the pre-pass, test-first: a unit test and a reduced fixture for each, with the negatives above and one for part 1 (a link with visible text next to an invisible character).
 - Assertions on the three corpus cases (`postgresai-lock-timeout`, `planetscale-schemadiff-blog`, `bytebase-state-vs-migration-blog`); `bench verify` re-baselined, with every output that moved explained.
 - Afterwards, propose to the human the change in `database-diff-tools`: `wiki-ingest`'s `references/article.md` no longer needs to ask for headings to be unlinked by hand. That repository is read only until they approve.
+
+## Answer
+
+Resolved on 2026-12-22. Both rules are in the pre-pass (`src/webharvest/prepass.py`), written test-first.
+
+1. **Zero-width permalinks.** `drop_permalinks` compares the text without zero-width characters (U+200B, U+200C, U+200D, U+2060, U+FEFF). Only U+200B was seen; the others are the same case by another code.
+2. **Titles that link to themselves.** New step `unlink_headings`, after `drop_permalinks` (a `¶` beside the link must not count as title text) and before `absolute_urls` (both read `href="#…"`). The link goes when it holds the heading's whole text and its fragment names the heading's own section: the `id` of the heading, an `id`/`name` inside it, or the `id` of an ancestor whose first heading it is, percent-decoded too. The corpus only has the first; the others are my reading of "that heading's own section".
+
+A marker inside the link goes when it is `¶`, `#`, `§` or `🔗` alone in a `<span>` or an `aria-hidden="true"` element. A `#` in the title's text or in `<code>` stays.
+
+Found on the way and fixed: a title that is only the word "link" (`<h3 id="link"><a href="#link">link</a></h3>`) was removed as a permalink.
+
+**Corpus and bench**
+
+- New pattern `heading-self-link` (PlanetScale, Bytebase); `postgresai-lock-timeout` also gets `permalink-anchor-leak`. Eight `regex` assertions on headings; `webharvest@replay` passes them all.
+- Outputs that moved: these three pages, in the configs with the pre-pass and in `webharvest@replay`, and no other. In webharvest's, only the 18 headings changed.
+- Old assertions that moved: two, `fail` → `pass`, in `readability-lxml-xberg+pp@static` on PlanetScale. xberg dropped a heading that was all link, and now writes it.
+- New assertions that fail with the pre-pass: ``## Getting started with `schemadiff` `` in `defuddle+pp` (static and rendered). defuddle writes that title without its code marks, with or without the pre-pass.
+- The Jina ceiling was re-scored offline from its cache (`rescore-ceiling`), because the manifest has new assertions. The results also record webharvest's version as `0.2.0a1`: `verify` already failed on that line before this ticket.
+
+**Verified**: default suite (1412 tests, 100 % coverage), `lint.sh`, `bench verify`, and a live harvest of the three pages on 2026-12-22, with no self-link left in a heading.
+
+**Left out**, with no case in the corpus' snapshots (scanned): a link around the heading (`<a href="#x"><h2 id="x">`), and a self-link written with the page's full URL. Both still reach the Markdown as links.
+
+**Consumer**: `wiki-ingest`'s `references/article.md` in `database-diff-tools` no longer asks for headings to be unlinked by hand (`6d776de`, approved by the human).
