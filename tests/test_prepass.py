@@ -1,6 +1,7 @@
 import pytest
 from lxml import html as lxml_html
 
+from tests.helpers import load_fixture
 from webharvest.dom import Dom, parse
 from webharvest.prepass import PREPASS_STEPS
 
@@ -189,15 +190,132 @@ class TestLinks:
 
         assert body(markup).find(".//a") is None
 
-    def test_a_heading_link_with_text_is_kept(self):
-        link = body('<h2 id="f"><a href="#f">Features</a></h2>').find(".//a")
+    @pytest.mark.parametrize(
+        "invisible",
+        ["&#8203;", "&#8204;", "&#8205;", "&#8288;", "&#65279;", " &#8203; "],
+    )
+    def test_a_permalink_of_zero_width_characters_is_removed(self, invisible):
+        markup = f'<h2 id="f">Features<a href="#f">{invisible}</a></h2>'
 
-        assert link.text_content() == "Features"
+        assert body(markup).find(".//a") is None
+
+    def test_docusaurus_permalinks_are_removed(self):
+        html = load_fixture(
+            "permalink-anchor-leak", "postgresai-docusaurus-headings.html"
+        )
+
+        headings = prepassed(html).root.findall(".//h2")
+
+        assert [
+            lxml_html.tostring(h, encoding="unicode").strip() for h in headings
+        ] == [
+            '<h2 class="anchor" id="problem-demonstration">Problem demonstration</h2>',
+            '<h2 class="anchor" id="recommendations">Recommendations</h2>',
+        ]
+
+    def test_a_link_with_text_next_to_a_zero_width_character_is_kept(self):
+        markup = '<h2 id="f">Features <a href="#new">&#8203;(new)</a></h2>'
+
+        assert body(markup).find(".//a").text_content() == "\u200b(new)"
 
     def test_an_in_page_link_outside_headings_is_kept(self):
         link = body('<p>See <a href="#features">#</a></p>').find(".//a")
 
         assert link is not None
+
+
+class TestHeadingsLinkedToThemselves:
+    def test_the_link_goes_and_its_content_stays(self):
+        html = load_fixture("heading-self-link", "planetscale-title-links.html")
+
+        headings = prepassed(html).root.xpath("//h2 | //h3")
+
+        assert [
+            lxml_html.tostring(h, encoding="unicode").strip() for h in headings
+        ] == [
+            '<h2 id="getting-started-with-schemadiff">Getting started with <code>schemadiff</code></h2>',
+            '<h3 id="describe-a-database">Describe a database</h3>',
+        ]
+
+    def test_a_marker_in_its_own_element_goes_with_the_link(self):
+        html = load_fixture("heading-self-link", "bytebase-marker-inside-link.html")
+
+        headings = prepassed(html).root.xpath("//h2 | //h3")
+
+        assert [(h.text_content(), len(h)) for h in headings] == [
+            ("State-based version control (declarative)", 0),
+            ("Lack of system support", 0),
+        ]
+
+    def test_a_title_that_reads_like_a_marker_word_keeps_its_text(self):
+        # "link" beside a title is an icon's name; alone, it is the title.
+        assert text('<h3 id="link"><a href="#link">link</a></h3>') == "link"
+
+    def test_a_permalink_beside_the_link_goes_first(self):
+        markup = '<h2 id="f"><a href="#f">Features</a> <a href="#f">#</a></h2>'
+
+        result = body(markup)
+
+        assert result.find(".//a") is None
+        assert result.text_content().strip() == "Features"
+
+    @pytest.mark.parametrize(
+        ("title", "text"),
+        [
+            ("What is new in C#", "What is new in C#"),
+            ("Comments start with <code>#</code>", "Comments start with #"),
+            ("Symbolic <span>link</span>", "Symbolic link"),
+        ],
+    )
+    def test_a_marker_that_belongs_to_the_title_is_kept(self, title, text):
+        result = body(f'<h2 id="f"><a href="#f">{title}</a></h2>')
+
+        assert result.find(".//a") is None
+        assert result.text_content() == text
+
+    @pytest.mark.parametrize(
+        "href", ["#other", "#", "/guide", "https://example.org/#f"]
+    )
+    def test_a_title_that_links_elsewhere_is_kept(self, href):
+        markup = f'<h2 id="f"><a href="{href}">Features</a></h2><h2 id="other">O</h2>'
+
+        assert body(markup).find(".//a").text_content() == "Features"
+
+    @pytest.mark.parametrize(
+        "markup",
+        [
+            '<section id="f"><h2><a href="#f">Features</a></h2></section>',
+            '<h2><a id="f" href="#f">Features</a></h2>',
+            '<h2><a name="f" href="#f">Features</a></h2>',
+            '<h2 id="características"><a href="#caracter%C3%ADsticas">Features</a></h2>',
+        ],
+        ids=["section", "link id", "link name", "percent-encoded"],
+    )
+    def test_the_section_may_be_named_around_or_inside_the_heading(self, markup):
+        result = body(markup)
+
+        assert result.find(".//a[@href]") is None
+        assert result.text_content() == "Features"
+
+    def test_a_title_that_links_to_the_section_around_it_is_kept(self):
+        # The section starts at another heading: this one links up to it.
+        markup = (
+            '<section id="top"><h2>Guide</h2>'
+            '<h3><a href="#top">Back to the guide</a></h3></section>'
+        )
+
+        assert body(markup).find(".//a") is not None
+
+    def test_a_fragment_no_id_can_hold_is_kept(self):
+        # "%00" decodes to a character that lxml refuses in an XPath query.
+        assert (
+            body('<h2 id="f"><a href="#%00">Features</a></h2>').find(".//a") is not None
+        )
+
+    def test_a_link_with_part_of_the_title_is_kept(self):
+        link = body('<h2 id="f">New <a href="#f">Features</a></h2>').find(".//a")
+
+        assert link.text_content() == "Features"
 
 
 class TestAbsoluteUrls:

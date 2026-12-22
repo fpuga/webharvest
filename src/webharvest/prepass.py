@@ -2,13 +2,15 @@
 
 Ported from the bench prototype that measured it on the corpus: text-less
 markers become text, lazy images get their ``src``, collapsed or JS-hidden
-content is shown, permalink anchors go, every URL becomes absolute and NBSP
-becomes a space. Each step is a ``DomStep`` that changes the tree in place, and
-``PREPASS_STEPS`` runs them in an order some of them rely on (see its docstring).
+content is shown, permalink anchors and the links of titles to themselves go,
+every URL becomes absolute and NBSP becomes a space. Each step is a ``DomStep``
+that changes the tree in place, and ``PREPASS_STEPS`` runs them in an order some
+of them rely on (see its docstring).
 """
 
 import re
 from collections.abc import Callable
+from urllib.parse import unquote
 
 from lxml import html as lxml_html
 
@@ -26,7 +28,11 @@ NO_WORDS = frozenset({"cross", "no", "minus", "unchecked", "times", "xmark"})
 ICON_CLASS = re.compile(r"^(?:icon|fa|glyphicon|bi)[-_]+(.+)$")
 """An icon-font class: ``icon--tick``, ``icon-check``, ``fa-check-circle``."""
 LAZY_SRC = ("data-src", "data-lazy-src", "data-original")
-PERMALINK_TEXT = {"", "¶", "#", "§", "🔗", "link"}
+HEADINGS = ("h1", "h2", "h3", "h4", "h5", "h6")
+PERMALINK_SYMBOLS = frozenset({"¶", "#", "§", "🔗"})
+PERMALINK_TEXT = PERMALINK_SYMBOLS | {"", "link"}
+ZERO_WIDTH = dict.fromkeys(map(ord, "\u200b\u200c\u200d\u2060\ufeff"))
+"""Characters nobody sees and ``str.strip`` keeps, as ``str.translate`` deletes them."""
 VISIBILITY_HIDDEN = re.compile(r"visibility\s*:\s*hidden\s*;?\s*", re.IGNORECASE)
 URL_ATTRIBUTES = ("href", "src")
 
@@ -102,6 +108,22 @@ def drop_permalinks(dom: Dom) -> None:
             _replace_with_text(anchor, "")
 
 
+def unlink_headings(dom: Dom) -> None:
+    """A heading whose whole text links to its own section loses the link, not its content.
+
+    A permalink symbol in an element of its own inside the link goes too; one in
+    the title's text ("What is new in C#") stays.
+    """
+    for heading in dom.root.iter(*HEADINGS):
+        for link in heading.xpath(".//a[starts-with(@href, '#')]"):
+            holds_it_all = _visible_text(link) == _visible_text(heading)
+            if holds_it_all and _starts_section(heading, link.get("href")[1:]):
+                for element in link.xpath(".//span | .//*[@aria-hidden='true']"):
+                    if _visible_text(element) in PERMALINK_SYMBOLS:
+                        _replace_with_text(element, "")
+                link.drop_tag()
+
+
 def absolute_urls(dom: Dom) -> None:
     """Resolve every ``href`` and ``src`` against ``dom.base_url``, as a browser does.
 
@@ -140,14 +162,17 @@ PREPASS_STEPS: tuple[DomStep, ...] = (
     unhide,
     unwrap_details,
     drop_permalinks,
+    unlink_headings,
     absolute_urls,
     normalise_nbsp,
 )
-"""The pre-pass of ``DEFAULT_EXTRACTOR``, in the bench prototype's order.
+"""The pre-pass of ``DEFAULT_EXTRACTOR``, in order.
 
-Two orders are load-bearing: ``lazy_images`` before ``absolute_urls``, so the
-real ``src`` is resolved; ``drop_permalinks`` before ``absolute_urls``, which
-reads ``href="#…"`` to tell a permalink.
+Three orders are load-bearing: ``lazy_images`` before ``absolute_urls``, so the
+real ``src`` is resolved; ``drop_permalinks`` and ``unlink_headings``, which read
+``href="#…"``, before ``absolute_urls``; ``drop_permalinks`` before
+``unlink_headings``, so that a permalink beside a title's link does not count as
+its text.
 """
 
 
@@ -167,6 +192,23 @@ def _replace_with_text(element: lxml_html.HtmlElement, text: str) -> None:
 
 def _is_empty(element: lxml_html.HtmlElement) -> bool:
     return len(element) == 0 and not (element.text or "").strip()
+
+
+def _starts_section(heading: lxml_html.HtmlElement, fragment: str) -> bool:
+    """Whether ``#fragment`` is ``heading``, a part of it, or a section it is the first heading of."""
+    names = {fragment, unquote(fragment)}
+    return any(
+        element.get("id") in names or element.get("name") in names
+        for element in heading.iter("*")
+    ) or any(
+        section.get("id") in names and next(section.iter(*HEADINGS)) is heading
+        for section in heading.iterancestors()
+    )
+
+
+def _visible_text(element: lxml_html.HtmlElement) -> str:
+    """The text a reader sees: Docusaurus' permalinks hold only a zero-width space."""
+    return element.text_content().translate(ZERO_WIDTH).strip()
 
 
 def _class_words(element: lxml_html.HtmlElement) -> set[str]:
@@ -191,12 +233,13 @@ def _is_permalink(anchor: lxml_html.HtmlElement) -> bool:
     href = anchor.get("href", "")
     if "headerlink" in anchor.get("class", "").split():
         return True
-    if not href.startswith("#") or anchor.text_content().strip() not in PERMALINK_TEXT:
+    text = _visible_text(anchor)
+    if not href.startswith("#") or text not in PERMALINK_TEXT:
         return False
-    in_heading = anchor.xpath(
-        "ancestor::h1 | ancestor::h2 | ancestor::h3 | ancestor::h4 | ancestor::h5 | ancestor::h6"
-    )
+    heading = next(anchor.iterancestors(*HEADINGS), None)
+    if heading is not None:
+        return text != "link" or _visible_text(heading) != "link"
     in_permalink = anchor.xpath(
         "ancestor::*[contains(concat(' ', @class, ' '), ' permalink ')]"
     )
-    return bool(in_heading or in_permalink)
+    return bool(in_permalink)

@@ -1,6 +1,6 @@
 {
  "fetched_on": "2026-12-11",
- "rescored_on": "2026-12-12",
+ "rescored_on": "2026-12-22",
  "results": [
   {
    "assertions": [
@@ -588,6 +588,24 @@
     },
     {
      "detail": "",
+     "key": "regex",
+     "outcome": "fail",
+     "target": "^## Getting started with `schemadiff`$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "fail",
+     "target": "^### Describe a database$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "fail",
+     "target": "^### Showing changes$"
+    },
+    {
+     "detail": "",
      "key": "metadata",
      "outcome": "n/a",
      "target": "author"
@@ -613,6 +631,24 @@
      "key": "contains",
      "outcome": "pass",
      "target": "This is a series of articles about database version control and database-as-code (GitOps)"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "fail",
+     "target": "^## State-based version control \\(declarative\\)$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "fail",
+     "target": "^### Lack of system support$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "fail",
+     "target": "^## How Bytebase could help$"
     },
     {
      "detail": "",
@@ -733,6 +769,18 @@
      "key": "not_contains",
      "outcome": "pass",
      "target": " "
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "fail",
+     "target": "^## Problem demonstration$"
+    },
+    {
+     "detail": "",
+     "key": "regex",
+     "outcome": "fail",
+     "target": "^## Recommendations$"
     },
     {
      "detail": "src found with another alt",
