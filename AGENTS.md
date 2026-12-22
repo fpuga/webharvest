@@ -4,7 +4,7 @@ A CLI that harvests URLs and documentation trees as faithful Markdown, with expl
 
 ## Project context
 
-webharvest replaces `scripts/harvest_web.py` in `~/development/try/llm-wiki/database-diff-tools` and the copy in the `~/.claude/skills/deep-research` skill. Its consumers are LLM agents, so its help (`webharvest --help` and `webharvest help <topic>`) and the shipped skill in `skills/webharvest/` are its manual. The work towards v2 is planned in `.scratch/harvester-v2/map.md`.
+webharvest's consumers are LLM agents, so its help (`webharvest --help` and `webharvest help <topic>`) and the shipped skill in `skills/webharvest/` are its manual. The work towards v2 is planned in `.scratch/harvester-v2/map.md`.
 
 - MUST read `CONTEXT.md` before naming a domain concept.
 - MUST read `.scratch/harvester-v2/map.md` before starting a ticket of that effort, and the ticket's `Blocked by` tickets.

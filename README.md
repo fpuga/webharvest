@@ -9,8 +9,6 @@ Harvest web pages and documentation trees as faithful Markdown for LLM agents, w
 
 `webharvest page` and `webharvest crawl` work; the way to v2 is planned in [`.scratch/harvester-v2/map.md`](.scratch/harvester-v2/map.md).
 
-It replaces the `harvest_web.py` copies in `database-diff-tools` and in the `deep-research` agent skill.
-
 ## Install
 
 Not on PyPI. Install it from this repository with [uv](https://docs.astral.sh/uv/), pinning a tag, since any version may break the previous one:
