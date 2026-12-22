@@ -57,3 +57,11 @@ The drafts were reviewed with `/writing-great-skills`: appeals to effort ("ZERO 
 - [55](55-render-worse-than-static.md): on Discourse, `--render auto` loses posts that the static page has.
 
 **Not verified**: no subagent has run with the new prompts, in Claude Code or in Antigravity.
+
+## Comments
+
+**2026-12-22, after the Answer: the prompts tested in Claude Code.** One `deep-research` run with one subagent, three sources and no mention of a test, on the session's model and effort: [research 52](../research/52-skill-loading.md). Checked in its log: it read `researcher.md` first, then the `webharvest` skill; it read the three sources and added related pages; its report had the three sections, and `SOURCES` told apart the pages it harvested and did not open. 352 s, 43 tool calls, about 202,000 tokens. Still not verified: `wiki-ingest` and `wiki-backfill` with their new prompt, and any of the three in Antigravity.
+
+- The subagent ran Antigravity's CLI to test its claims, and one run made a model call on the human's account, found in the system keyring. The human decided against a rule that forbids it.
+- `database-diff-tools` now links `.claude/skills` to `.agents/skills/`: Claude Code loaded none of its skills before, and loads the four now.
+- Friction note, reproduced: `https://antigravity.google/docs/skills` (`webharvest 0.2.0a1`, `harvested`, 200) comes with the breadcrumb and menus glued into words, a "Section titled" link after the headings and a closing survey. `--render never` gives the same 2,432 words, so the noise is in the static page and not added by a render; `auto` rendered it for `<div role="status">` and gained nothing. The site's `.md` twin is clean, and the skill already says to try it first. Boilerplate noise is accepted by [06](06-extraction-strategy.md).

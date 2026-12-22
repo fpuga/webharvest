@@ -44,3 +44,11 @@ Real ingestions in B would also be evidence for [Harvesting composite sources](1
 The three repositories are read only until the human approves a change in each; their `AGENTS.md` rule how to propose and commit it. Do not read their `meta/inbox.md` unless the human asks.
 
 Done when each repository has a decision (a change applied with approval, a revisit trigger in its own friction log, or nothing, with the reason), every change of the migration has been sorted, and the map's Decisions so far has a line for this ticket.
+
+## Comments
+
+**2026-12-22, from [51](51-migrate-deep-research.md)'s test.** "Where project skills live and which harness reads each" is answered in [research 52](../research/52-skill-loading.md), tested with Claude Code 2.1.356 and Antigravity's CLI 1.6.2:
+
+- Claude Code reads `.claude/skills/` and not `.agents/skills/`; Antigravity the opposite. A committed link, `.claude/skills` → `../.agents/skills`, serves both. `database-diff-tools` has it since its last commit of this date.
+- When a project skill and a global one share a name, the global one wins in Claude Code and the project's in Antigravity: check A, B and C for repeated names.
+- Antigravity's CLI drops, with no warning, a project link whose target is outside the repository.
