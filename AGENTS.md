@@ -19,6 +19,7 @@ webharvest replaces `scripts/harvest_web.py` in `~/development/try/llm-wiki/data
 - `corpus/`. Benchmark corpus: committed `manifest.yaml` and `capture.py`; gitignored `snapshots/`. See `corpus/README.md`.
 - `bench/`. Benchmark runner that scores extractors against `corpus/`. Like `corpus/`, a dev tool outside the wheel. See `bench/README.md`.
 - `skills/webharvest/`. The agent skill shipped with the CLI.
+- `skills/webharvest-intake/`. The maintainer's skill that brings consumers' friction notes about webharvest into `.scratch/`.
 - `scripts/`. Development commands.
 - `docs/`: documentation for humans and agents.
   - `docs/contributors/`: how to work on this repository.
@@ -64,7 +65,7 @@ List every change the task didn't ask for in the final report, one line each.
 
 All development commands MUST be run from the top-level directory.
 
-- `./scripts/install.sh`: Install Python, the virtualenv, the node tools and the pre-commit hooks, and link `~/.claude/skills/webharvest` to `skills/webharvest`.
+- `./scripts/install.sh`: Install Python, the virtualenv, the node tools and the pre-commit hooks, and link each folder of `skills/` into `~/.agents/skills/`.
 - `./scripts/format.sh`: Format new and modified files. Outputs the files being reformatted. Use `--quiet` to get a short message instead of the list of files.
 - `./scripts/lint.sh`: Run the static checks on the new and modified files. `--all` for the whole repository.
 - `./scripts/test.sh`: Run the default test suite with the coverage gate. `--network` runs only the live-internet tier.

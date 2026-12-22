@@ -42,16 +42,19 @@ uv run prek validate-config --verbose .pre-commit-config.yaml
 
 mkdir -p .cache/
 
-# Shipped agent skill: expose skills/webharvest to Claude Code. Never replaces a real
-# folder with that name, only a previous symlink.
-skills_dir="${HOME}/.claude/skills"
-skill_link="${skills_dir}/${PROJECT_NAME}"
-if [[ -e "${skill_link}" && ! -L "${skill_link}" ]]; then
-    echo "WARNING: ${skill_link} exists and is not a symlink; skill link not created." >&2
-else
-    mkdir -p "${skills_dir}"
-    ln -sfn "${PWD}/skills/${PROJECT_NAME}" "${skill_link}"
-fi
+# Agent skills: link each folder of skills/ into the user's skills folder. Never replaces a
+# real folder with that name, only a previous symlink.
+skills_dir="${HOME}/.agents/skills"
+mkdir -p "${skills_dir}"
+for skill in "${PWD}"/skills/*/; do
+    skill="${skill%/}"
+    skill_link="${skills_dir}/${skill##*/}"
+    if [[ -e "${skill_link}" && ! -L "${skill_link}" ]]; then
+        echo "WARNING: ${skill_link} exists and is not a symlink; skill link not created." >&2
+    else
+        ln -sfn "${skill}" "${skill_link}"
+    fi
+done
 
 echo "* DONE :)
 
