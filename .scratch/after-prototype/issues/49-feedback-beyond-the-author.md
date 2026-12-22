@@ -19,3 +19,7 @@ To settle, with what 46 weighed (2026-12-21: interruption, privacy of consumer r
 - Whether the tracker itself moves from `.scratch/` to GitHub, and what happens to the triggers in the map's fog.
 - What the shipped skill tells agents then: still a local log, a drafted issue the human approves, or both; the privacy rule for URLs and content from private repos.
 - The trigger for this ticket: the first user who is not the author, or a release (this map's destination).
+
+## Comments
+
+**2026-12-22, from the human.** `README.md` now invites whoever uses webharvest to open a GitHub issue with the problems its skill notes. The person opens it, never the agent: `skills/webharvest/SKILL.md` step 6 is unchanged. Still to settle here: templates, triage, and whether the tracker moves.
