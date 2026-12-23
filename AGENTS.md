@@ -85,7 +85,7 @@ All development commands MUST be run from the top-level directory.
 
 ## Testing guardrails for humans and agents
 
-- Every behavior change MUST include tests (new tests or updates to existing ones); for `bench/`, see `docs/contributors/testing.md`.
+- Every behavior change MUST include tests (new tests or updates to existing ones); for `bench/` and `corpus/`, see `docs/contributors/testing.md`.
 - Every test declares exactly one tier (`unit`, `cli`, `integration`, `network`).
 - The default suite MUST keep coverage of `src/webharvest` at or above the threshold in `scripts/test.sh`. Only ever raise it.
 - `network` tests are opt-in only; do not run them unless required by the task.

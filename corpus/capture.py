@@ -38,7 +38,9 @@ import httpx
 import yaml
 from playwright.sync_api import Error, sync_playwright
 
-# The corpus is captured as webharvest fetches: a WAF answers by what it sees.
+# The corpus is captured as webharvest fetches and renders: a WAF answers by what
+# it sees, and a render that never goes idle is taken as it is after a while.
+from webharvest.chrome import RENDER_TIMEOUT_S, SETTLE_S, settled_dom
 from webharvest.fetch import BROWSER_HEADERS, USER_AGENT
 
 
@@ -186,15 +188,22 @@ def capture_har(url: str, dest: Path) -> dict:
     with sync_playwright() as p:
         browser = p.chromium.launch(channel="chrome", headless=True)
         context = browser.new_context(
-            user_agent=USER_AGENT, record_har_path=str(har), record_har_content="embed"
+            user_agent=USER_AGENT,
+            extra_http_headers={"Accept-Language": BROWSER_HEADERS["Accept-Language"]},
+            record_har_path=str(har),
+            record_har_content="embed",
         )
         page = context.new_page()
+        started = time.monotonic()
         try:
-            resp = page.goto(url, wait_until="networkidle", timeout=45_000)
+            resp = page.goto(url, wait_until="load", timeout=RENDER_TIMEOUT_S * 1000)
             meta["status"] = resp.status if resp else None
             meta["final_url"] = page.url
-            meta["wait_condition"] = "networkidle"
-            (dest / "rendered.html").write_text(page.content(), encoding="utf-8")
+            remaining = RENDER_TIMEOUT_S - (time.monotonic() - started)
+            html, meta["wait_condition"] = settled_dom(
+                page, settle=SETTLE_S, remaining=remaining
+            )
+            (dest / "rendered.html").write_text(html, encoding="utf-8")
             meta["rendered_file"] = "rendered.html"
         except Error as exc:
             meta["error"] = str(exc).splitlines()[0]

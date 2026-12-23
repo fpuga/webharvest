@@ -22,7 +22,7 @@ uv run corpus/capture.py --har                # + HAR and rendered DOM for `har:
 - Checks `robots.txt` per host and records the result. A disallowed URL is not fetched; its `meta.json` records `error_kind: robots_disallowed`.
 - Waits 5 s between requests to the same host and 2 s between Wayback availability lookups.
 - Never evades a challenge. A 403/202 challenge page is saved as is, because it _is_ the expected diagnostic.
-- The HAR is recorded with Playwright driving the local Chrome (`channel="chrome"`, same UA, `wait_until="networkidle"`, content embedded). The runner can replay it offline with `route_from_har`.
+- The HAR is recorded with Playwright driving the local Chrome (`channel="chrome"`, same UA and `Accept-Language`, content embedded), and `rendered.html` is taken when webharvest would take it: with the network idle, or still busy a while after `load` (`wait_condition` in `meta.json` says which). The runner can replay it offline with `route_from_har`.
 
 ### `snapshots/<case-id>/`
 

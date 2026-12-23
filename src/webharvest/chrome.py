@@ -184,9 +184,8 @@ class ChromeRenderer:
                 Diagnostic(Code.RENDER_ERROR, "the page gave no response")
             )
         remaining = self._timeout - (self._monotonic() - started)
-        waited_for = self._wait_to_settle(page, remaining)
-        _stop_loading(page)
-        return _rendered(response, html=page.content(), waited_for=waited_for)
+        html, waited_for = settled_dom(page, settle=self._settle, remaining=remaining)
+        return _rendered(response, html=html, waited_for=waited_for)
 
     def _failed_navigation(
         self, error: PlaywrightError, documents: list[PlaywrightResponse]
@@ -204,17 +203,29 @@ class ChromeRenderer:
             return _rendered(documents[-1], html="", waited_for="an error status")
         raise RenderError(diagnostic) from error
 
-    def _wait_to_settle(self, page: Page, remaining: float) -> str:
-        """Wait for the network to go idle; return what ended the wait."""
-        limit = min(self._settle, remaining)
-        if limit > 0:
-            try:
-                page.wait_for_load_state("networkidle", timeout=limit * 1000)
-            except PlaywrightTimeoutError:
-                pass
-            else:
-                return "network idle"
-        return f"network still busy {max(limit, 0):g} s after load"
+
+def settled_dom(page: Page, *, settle: float, remaining: float) -> tuple[str, str]:
+    """The DOM of ``page``, already loaded, once it settles, and what ended the wait.
+
+    Waits for the network to go idle up to ``settle`` seconds, within the
+    ``remaining`` ones of the render, then stops what the page still loads.
+    ``corpus/capture.py`` takes the corpus' renders with it too.
+    """
+    waited_for = _wait_to_settle(page, min(settle, remaining))
+    _stop_loading(page)
+    return page.content(), waited_for
+
+
+def _wait_to_settle(page: Page, limit: float) -> str:
+    """Wait for the network to go idle, up to ``limit``; return what ended the wait."""
+    if limit > 0:
+        try:
+            page.wait_for_load_state("networkidle", timeout=limit * 1000)
+        except PlaywrightTimeoutError:
+            pass
+        else:
+            return "network idle"
+    return f"network still busy {max(limit, 0):g} s after load"
 
 
 def _main_documents(page: Page) -> list[PlaywrightResponse]:
