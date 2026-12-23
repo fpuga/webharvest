@@ -63,7 +63,7 @@ Check in each run's log, not only in its report:
 
 ### Any time
 
-- [ ] [A render that loses what the static page had](55-render-worse-than-static.md) (AFK) depends on no other step.
+- [x] [A render that loses what the static page had](55-render-worse-than-static.md) (AFK) depends on no other step. Resolved on 2026-12-23.
 
 ## Decided: do not reopen by accident
 
