@@ -367,6 +367,30 @@ cases:
         - {href: "http://pyrseas.wordpress.com/2011/02/14/sql-database-version-control-apgdiff/"}
       not_contains: ["If you found the product useful, you may like to donate us some amount."]
 
+  - id: google-ai-forum-noscript-thread
+    url: "https://discuss.ai.google.dev/t/subagent-reasoning-level/189378"
+    kind: extraction
+    patterns: [noscript-content]
+    status: control
+    incident: {date: 2026-12-22, ref: "ticket 55 (a thread of five posts, two of them lost by the render)"}
+    har: true
+    expect:
+      contains:
+        # One string per post, in order.
+        - "subagents seem to always inherit their reasoning level from their parent session"
+        - "as an argument to the subagent creation"
+        - "significantly slower than running on the main context window"
+        - "Restrict the Subagent Toolset"
+        - "there is an important nuance regarding point 1"
+      not_contains:
+        # Interface text only the rendered DOM has.
+        - "Cancel selecting"
+    notes: >-
+      Discourse serves the whole thread inside <noscript>, which trafilatura
+      reads; its render writes the posts as they scroll into view, so the
+      rendered DOM lacks the text of the last ones. A guard on when webharvest
+      renders: the @rendered configs fail it by design.
+
   # ----------------------------------------------------------------- discovery
   - id: redgate-sdc-docs-discovery
     url: "https://documentation.red-gate.com/sdc"

@@ -28,6 +28,7 @@ from tests.helpers import (
     challenge_response,
     html_response,
     http_response,
+    load_fixture,
     text_response,
 )
 from webharvest.crawl import Crawl
@@ -523,6 +524,34 @@ class TestRender:
 
         assert fake_renderer.calls == []
         assert pages(tmp_path)[0]["diagnostics"] == []
+
+    def test_a_page_served_inside_noscript_is_harvested_whole_without_a_render(
+        self, fake_fetcher, fake_renderer, tmp_path
+    ):
+        # A Discourse thread, whose render lacks the text of the last posts.
+        thread = load_fixture("noscript-content", "discourse-thread.html")
+        fake_fetcher.site(ROOT, {"/docs/intro": thread})
+        fake_renderer.renders(URL, RENDERED)
+
+        run(fake_fetcher, tmp_path, renderer=fake_renderer, render=AUTO)
+
+        assert fake_renderer.calls == []
+        assert pages(tmp_path)[0]["diagnostics"] == []
+        markdown = body(tmp_path)
+        assert "Is there a way to set the reasoning level" in markdown
+        assert "* Give the subagent only the tools that read and search." in markdown
+        assert "has no effect with a personal account." in markdown
+
+    def test_a_page_whose_noscript_asks_for_javascript_is_rendered(
+        self, fake_fetcher, fake_renderer, tmp_path
+    ):
+        shell = "<body><noscript>Enable JavaScript to run this app.</noscript></body>"
+        fake_fetcher.site(ROOT, {"/docs/intro": shell})
+        fake_renderer.renders(URL, RENDERED)
+
+        run(fake_fetcher, tmp_path, renderer=fake_renderer, render=AUTO)
+
+        assert "Team: 99 USD." in body(tmp_path)
 
     def test_a_signal_outside_the_main_content_does_not_fire(
         self, fake_fetcher, fake_renderer, tmp_path

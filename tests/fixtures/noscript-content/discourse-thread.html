@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+  <body>
+    <section id="d-splash"><noscript><style>#d-splash { display: none; }</style></noscript></section>
+    <noscript data-path="/t/subagent-reasoning-level/189378">
+      <header><a href="/">Developers Forum</a></header>
+      <div id="main-outlet" class="wrap" role="main">
+        <h1><a href="/t/subagent-reasoning-level/189378">Subagent reasoning level</a></h1>
+        <div id="post_1" class="topic-body crawler-post">
+          <a href="/u/first"><span>first</span></a>
+          <div class="post"><p>Is there a way to set the reasoning level of a subagent? Each one seems to inherit the level of the session that starts it, with no obvious way to change it. A session on a high level could start subagents on a low one for the simple searches, which would make them faster.</p></div>
+        </div>
+        <div id="post_2" class="topic-body crawler-post">
+          <a href="/u/second"><span>second</span></a>
+          <div class="post"><p>The documentation describes an argument for the model of the subagent, which it can also inherit. It says nothing about the level, and the examples I have found set the model only.</p></div>
+        </div>
+        <div id="post_3" class="topic-body crawler-post">
+          <a href="/u/third"><span>third</span></a>
+          <div class="post"><p>Same here. I tried subagents on a real feature today, and they were slower than the main session doing the work by itself, although each of them had only a few files to read.</p></div>
+        </div>
+        <div id="post_4" class="topic-body crawler-post">
+          <a href="/u/fourth"><span>fourth</span></a>
+          <div class="post"><p>There are two ways to make them faster today:</p><ul><li>Give the subagent only the tools that read and search.</li><li>Use subagents for tasks that can run at the same time, since each one starts without the context of the session.</li></ul></div>
+        </div>
+        <div id="post_5" class="topic-body crawler-post">
+          <a href="/u/fifth"><span>fifth</span></a>
+          <div class="post"><p>Thanks for the clarification. The model argument has no effect with a personal account.</p></div>
+        </div>
+        <h3>Related topics</h3>
+        <table>
+          <thead><tr><th>Topic</th><th>Replies</th><th>Activity</th></tr></thead>
+          <tbody>
+            <tr><td><a href="/t/203989">Using another model in a custom subagent</a></td><td>5</td><td>December 17, 2026</td></tr>
+            <tr><td><a href="/t/114381">Subagents that work at the same time</a></td><td>24</td><td>August 8, 2026</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <footer><a href="/about">About</a></footer>
+    </noscript>
+    <section id="main"></section>
+    <script type="module" src="/assets/discourse.js"></script>
+  </body>
+</html>

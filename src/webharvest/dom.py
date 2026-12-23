@@ -1,4 +1,4 @@
-"""The parsed page: the one lxml tree the pipeline's stages share, and its visible text.
+"""The parsed page: the one lxml tree the stages share, its visible and noscript text.
 
 This is the only module that creates lxml parsers (ruff ``TID251`` bans them
 elsewhere in ``src/``), one per thread: a thread whose first parse goes through
@@ -24,6 +24,9 @@ SOURCE_DOCTYPE = re.compile(
 """A doctype at the start of the source, after a BOM, XML declaration or comments."""
 VISIBLE_TEXT = (
     ".//text()[not(ancestor::script or ancestor::style or ancestor::noscript)]"
+)
+NOSCRIPT_TEXT = (
+    ".//text()[ancestor::noscript and not(ancestor::script or ancestor::style)]"
 )
 _local = threading.local()
 
@@ -96,7 +99,20 @@ def visible_strings(element: lxml_html.HtmlElement) -> list[str]:
 
 def visible_text(element: lxml_html.HtmlElement) -> str:
     """The text a reader would see in ``element``, whitespace runs as one space."""
-    return " ".join("".join(visible_strings(element)).split())
+    return _joined(visible_strings(element))
+
+
+def noscript_text(element: lxml_html.HtmlElement) -> str:
+    """The text only a reader without JavaScript would see in ``element``.
+
+    What ``visible_text`` leaves out of a ``<noscript>``, inside or around
+    ``element``, whitespace runs as one space.
+    """
+    return _joined(element.xpath(NOSCRIPT_TEXT))
+
+
+def _joined(strings: Iterable[str]) -> str:
+    return " ".join("".join(strings).split())
 
 
 def _base_url(root: lxml_html.HtmlElement, url: str) -> str:

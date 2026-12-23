@@ -14,7 +14,7 @@ from enum import StrEnum
 from lxml import html as lxml_html
 
 from webharvest.diagnostics import Code, Diagnostic
-from webharvest.dom import Dom, parse, visible_text
+from webharvest.dom import Dom, noscript_text, parse, visible_text
 from webharvest.fetch import Response
 from webharvest.gate import gate
 from webharvest.main_content import MainContent
@@ -43,7 +43,17 @@ MIN_MAIN_CONTENT_CHARS = 200
 
 On the corpus' static pages with any text, the shortest main content has 644
 characters (a Devart docs page that passes statically); the pages under it
-have none (challenges, a frameset).
+have none (challenges, a frameset, a thread served inside ``<noscript>``).
+"""
+MIN_NOSCRIPT_CHARS = 1000
+"""From this many characters of ``<noscript>`` text, the main content is not a shell.
+
+The converter keeps ``<noscript>``, where some sites serve the whole page for
+readers without JavaScript, and their render may hold less: Discourse writes a
+thread's posts as they scroll into view. The limit is higher than the visible
+text's because most ``<noscript>`` only ask for JavaScript. On the corpus the
+longest of those has 157 characters, and the main content of the Discourse
+thread, 4437.
 """
 
 
@@ -53,7 +63,10 @@ class SignalKind(StrEnum):
     EMPTY_SPA_ROOT = "empty SPA root"
     """An element with one of ``SPA_ROOT_IDS`` and no visible text, anywhere."""
     NEAR_EMPTY_MAIN_CONTENT = "near-empty main content"
-    """Less than ``MIN_MAIN_CONTENT_CHARS`` characters of text in the main content."""
+    """Less than ``MIN_MAIN_CONTENT_CHARS`` characters of visible text in the main content.
+
+    Unless its ``<noscript>`` text reaches ``MIN_NOSCRIPT_CHARS``.
+    """
 
 
 @dataclass(frozen=True)
@@ -188,6 +201,8 @@ def _empty_spa_root(dom: Dom) -> EscalationSignal | None:
 def _near_empty(elements: tuple[lxml_html.HtmlElement, ...]) -> EscalationSignal | None:
     length = sum(len(visible_text(element)) for element in elements)
     if length >= MIN_MAIN_CONTENT_CHARS:
+        return None
+    if sum(len(noscript_text(element)) for element in elements) >= MIN_NOSCRIPT_CHARS:
         return None
     return EscalationSignal(
         SignalKind.NEAR_EMPTY_MAIN_CONTENT, f"{length} characters of text"

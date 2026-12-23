@@ -299,7 +299,7 @@
   }
  ],
  "corpus": {
-  "manifest_sha256": "7c02c73cf1ca38fe202888a9d71c03317b2767e2a4836dca032904daadd18311",
+  "manifest_sha256": "324dd5e6ec5ca9822386bea85c38017473d89a3a1431ce67017a4b98cb954a2a",
   "snapshots": {
    "altova-databasespy-editions": {
     "static": "db50604956e24c81043901fa491632b3dc47a4eb75f5e7bd6d2fcf8044bebf61"
@@ -348,6 +348,10 @@
    },
    "enterprisecraftsmanship-state-vs-migration": {
     "static": "32ae98ab224f712e549b257a28b82d5213f47af8021c7258baa6c0db6e2e8bb8"
+   },
+   "google-ai-forum-noscript-thread": {
+    "rendered": "2558121b1895cd9a884dc1c6c57d185e3643ef66e204d9817559dd6e933f5c1d",
+    "static": "b0a41ba8a976717b84b470f4f30896f8989b6b9f1f4f33d98089b4e6d5f94c98"
    },
    "idera-sqlcomparison-404": {
     "static": "9382aac94bce47a94dcdcdf8fca4d608a34c70a50382949552b9c71831abf2c2"
@@ -25130,6 +25134,1535 @@
    "config": "webharvest@replay",
    "output_chars": 4078,
    "output_sha256": "9c5b6c81490c1768074ffaef596f1504058c8936eddd38c9883747a2cd18ae64",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "subagents seem to always inherit their reasoning level from their parent session"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "as an argument to the subagent creation"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "significantly slower than running on the main context window"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Restrict the Subagent Toolset"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "there is an important nuance regarding point 1"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": "Cancel selecting"
+    }
+   ],
+   "case": "google-ai-forum-noscript-thread",
+   "config": "harvest_web@static",
+   "output_chars": 4445,
+   "output_sha256": "07d33c50e21e75c647eb2d71434397cda3ca942abd9f42ecae56e47df93cb81d",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "subagents seem to always inherit their reasoning level from their parent session"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "as an argument to the subagent creation"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "significantly slower than running on the main context window"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Restrict the Subagent Toolset"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "there is an important nuance regarding point 1"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": "Cancel selecting"
+    }
+   ],
+   "case": "google-ai-forum-noscript-thread",
+   "config": "trafilatura-2.3.1@static",
+   "output_chars": 4445,
+   "output_sha256": "07d33c50e21e75c647eb2d71434397cda3ca942abd9f42ecae56e47df93cb81d",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "subagents seem to always inherit their reasoning level from their parent session"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "as an argument to the subagent creation"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "significantly slower than running on the main context window"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Restrict the Subagent Toolset"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "there is an important nuance regarding point 1"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": "Cancel selecting"
+    }
+   ],
+   "case": "google-ai-forum-noscript-thread",
+   "config": "trafilatura@static",
+   "output_chars": 4450,
+   "output_sha256": "c69d611758d3fd13f10021c4585f0b8134bc5b1d62df73f7394c16fe862ece1b",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "subagents seem to always inherit their reasoning level from their parent session"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "as an argument to the subagent creation"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "significantly slower than running on the main context window"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Restrict the Subagent Toolset"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "there is an important nuance regarding point 1"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": "Cancel selecting"
+    }
+   ],
+   "case": "google-ai-forum-noscript-thread",
+   "config": "trafilatura-recall@static",
+   "output_chars": 4450,
+   "output_sha256": "c69d611758d3fd13f10021c4585f0b8134bc5b1d62df73f7394c16fe862ece1b",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "subagents seem to always inherit their reasoning level from their parent session"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "as an argument to the subagent creation"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "significantly slower than running on the main context window"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Restrict the Subagent Toolset"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "there is an important nuance regarding point 1"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": "Cancel selecting"
+    }
+   ],
+   "case": "google-ai-forum-noscript-thread",
+   "config": "defuddle@static",
+   "output_chars": 4168,
+   "output_sha256": "274bc1c21ad8cb2c6beb74675ba58be2fbb472812fc224e73f49d2876cded9ae",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "subagents seem to always inherit their reasoning level from their parent session"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "as an argument to the subagent creation"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "significantly slower than running on the main context window"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Restrict the Subagent Toolset"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "there is an important nuance regarding point 1"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": "Cancel selecting"
+    }
+   ],
+   "case": "google-ai-forum-noscript-thread",
+   "config": "readability-turndown@static",
+   "output_chars": 0,
+   "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "subagents seem to always inherit their reasoning level from their parent session"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "as an argument to the subagent creation"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "significantly slower than running on the main context window"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Restrict the Subagent Toolset"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "there is an important nuance regarding point 1"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": "Cancel selecting"
+    }
+   ],
+   "case": "google-ai-forum-noscript-thread",
+   "config": "readability-lxml-xberg@static",
+   "output_chars": 0,
+   "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "subagents seem to always inherit their reasoning level from their parent session"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "as an argument to the subagent creation"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "significantly slower than running on the main context window"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Restrict the Subagent Toolset"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "there is an important nuance regarding point 1"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": "Cancel selecting"
+    }
+   ],
+   "case": "google-ai-forum-noscript-thread",
+   "config": "scope-htmd@static",
+   "output_chars": 8394,
+   "output_sha256": "11aca4a0f33b9beb2a61df01c50e9df21b04780d2814f5dbcb88f4a94fe8b893",
+   "pipeline_diagnostics": [],
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "subagents seem to always inherit their reasoning level from their parent session"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "as an argument to the subagent creation"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "significantly slower than running on the main context window"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Restrict the Subagent Toolset"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "there is an important nuance regarding point 1"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": "Cancel selecting"
+    }
+   ],
+   "case": "google-ai-forum-noscript-thread",
+   "config": "mdream-minimal@static",
+   "output_chars": 0,
+   "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "subagents seem to always inherit their reasoning level from their parent session"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "as an argument to the subagent creation"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "significantly slower than running on the main context window"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Restrict the Subagent Toolset"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "there is an important nuance regarding point 1"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": "Cancel selecting"
+    }
+   ],
+   "case": "google-ai-forum-noscript-thread",
+   "config": "markitdown@static",
+   "output_chars": 6792,
+   "output_sha256": "e94a3fc90da536f841fc6989214ee4f8bb4e426975b45a124936bf7731c7814f",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "subagents seem to always inherit their reasoning level from their parent session"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "as an argument to the subagent creation"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "significantly slower than running on the main context window"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Restrict the Subagent Toolset"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "there is an important nuance regarding point 1"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": "Cancel selecting"
+    }
+   ],
+   "case": "google-ai-forum-noscript-thread",
+   "config": "trafilatura+pp@static",
+   "output_chars": 4450,
+   "output_sha256": "c69d611758d3fd13f10021c4585f0b8134bc5b1d62df73f7394c16fe862ece1b",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "subagents seem to always inherit their reasoning level from their parent session"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "as an argument to the subagent creation"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "significantly slower than running on the main context window"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Restrict the Subagent Toolset"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "there is an important nuance regarding point 1"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": "Cancel selecting"
+    }
+   ],
+   "case": "google-ai-forum-noscript-thread",
+   "config": "trafilatura-recall+pp@static",
+   "output_chars": 4450,
+   "output_sha256": "c69d611758d3fd13f10021c4585f0b8134bc5b1d62df73f7394c16fe862ece1b",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "subagents seem to always inherit their reasoning level from their parent session"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "as an argument to the subagent creation"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "significantly slower than running on the main context window"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Restrict the Subagent Toolset"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "there is an important nuance regarding point 1"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": "Cancel selecting"
+    }
+   ],
+   "case": "google-ai-forum-noscript-thread",
+   "config": "defuddle+pp@static",
+   "output_chars": 4168,
+   "output_sha256": "274bc1c21ad8cb2c6beb74675ba58be2fbb472812fc224e73f49d2876cded9ae",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "subagents seem to always inherit their reasoning level from their parent session"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "as an argument to the subagent creation"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "significantly slower than running on the main context window"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Restrict the Subagent Toolset"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "there is an important nuance regarding point 1"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": "Cancel selecting"
+    }
+   ],
+   "case": "google-ai-forum-noscript-thread",
+   "config": "readability-turndown+pp@static",
+   "output_chars": 0,
+   "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "subagents seem to always inherit their reasoning level from their parent session"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "as an argument to the subagent creation"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "significantly slower than running on the main context window"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Restrict the Subagent Toolset"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "there is an important nuance regarding point 1"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": "Cancel selecting"
+    }
+   ],
+   "case": "google-ai-forum-noscript-thread",
+   "config": "readability-lxml-xberg+pp@static",
+   "output_chars": 0,
+   "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "subagents seem to always inherit their reasoning level from their parent session"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "as an argument to the subagent creation"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "significantly slower than running on the main context window"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Restrict the Subagent Toolset"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "there is an important nuance regarding point 1"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": "Cancel selecting"
+    }
+   ],
+   "case": "google-ai-forum-noscript-thread",
+   "config": "scope-htmd+pp@static",
+   "output_chars": 8771,
+   "output_sha256": "6e53fd34da17846ded3dcbbf7163a173fdcd0d3d2c326f072c1dcac15d9d219d",
+   "pipeline_diagnostics": [],
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "subagents seem to always inherit their reasoning level from their parent session"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "as an argument to the subagent creation"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "significantly slower than running on the main context window"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Restrict the Subagent Toolset"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "there is an important nuance regarding point 1"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": "Cancel selecting"
+    }
+   ],
+   "case": "google-ai-forum-noscript-thread",
+   "config": "mdream-minimal+pp@static",
+   "output_chars": 0,
+   "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "subagents seem to always inherit their reasoning level from their parent session"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "as an argument to the subagent creation"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "significantly slower than running on the main context window"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Restrict the Subagent Toolset"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "there is an important nuance regarding point 1"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": "Cancel selecting"
+    }
+   ],
+   "case": "google-ai-forum-noscript-thread",
+   "config": "markitdown+pp@static",
+   "output_chars": 7227,
+   "output_sha256": "efa9d2a24168501abacf79a5414cf30dded34128a9bff4f52f91abd83d75ee4b",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "subagents seem to always inherit their reasoning level from their parent session"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "as an argument to the subagent creation"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "significantly slower than running on the main context window"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Restrict the Subagent Toolset"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "there is an important nuance regarding point 1"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "fail",
+     "target": "Cancel selecting"
+    }
+   ],
+   "case": "google-ai-forum-noscript-thread",
+   "config": "scope-htmd@rendered",
+   "output_chars": 11802,
+   "output_sha256": "d60dfa30be0b11c6ac6b3867e6ae1d4aa28ea9c38151d2984ff97e98ae28b481",
+   "pipeline_diagnostics": [],
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "subagents seem to always inherit their reasoning level from their parent session"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "as an argument to the subagent creation"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "significantly slower than running on the main context window"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Restrict the Subagent Toolset"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "there is an important nuance regarding point 1"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": "Cancel selecting"
+    }
+   ],
+   "case": "google-ai-forum-noscript-thread",
+   "config": "mdream-minimal@rendered",
+   "output_chars": 8474,
+   "output_sha256": "4191fcd654d9626c59a45ebef2ec4de94469c296bef4d23538658d7e8f261326",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "subagents seem to always inherit their reasoning level from their parent session"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "as an argument to the subagent creation"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "significantly slower than running on the main context window"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Restrict the Subagent Toolset"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "there is an important nuance regarding point 1"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": "Cancel selecting"
+    }
+   ],
+   "case": "google-ai-forum-noscript-thread",
+   "config": "defuddle@rendered",
+   "output_chars": 1468,
+   "output_sha256": "5b66e08d36be5188b01bf11f6aa53d7d34a5b20d57b13038067b720feb9b80de",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "subagents seem to always inherit their reasoning level from their parent session"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "as an argument to the subagent creation"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "significantly slower than running on the main context window"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Restrict the Subagent Toolset"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "there is an important nuance regarding point 1"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "fail",
+     "target": "Cancel selecting"
+    }
+   ],
+   "case": "google-ai-forum-noscript-thread",
+   "config": "scope-htmd+pp@rendered",
+   "output_chars": 13513,
+   "output_sha256": "d2660025d354a981a507964d5c9599e8096cdf8636a72a8dadd39ff7f6e81205",
+   "pipeline_diagnostics": [],
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "subagents seem to always inherit their reasoning level from their parent session"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "as an argument to the subagent creation"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "significantly slower than running on the main context window"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Restrict the Subagent Toolset"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "there is an important nuance regarding point 1"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": "Cancel selecting"
+    }
+   ],
+   "case": "google-ai-forum-noscript-thread",
+   "config": "mdream-minimal+pp@rendered",
+   "output_chars": 8474,
+   "output_sha256": "4191fcd654d9626c59a45ebef2ec4de94469c296bef4d23538658d7e8f261326",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "subagents seem to always inherit their reasoning level from their parent session"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "as an argument to the subagent creation"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "significantly slower than running on the main context window"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Restrict the Subagent Toolset"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "there is an important nuance regarding point 1"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": "Cancel selecting"
+    }
+   ],
+   "case": "google-ai-forum-noscript-thread",
+   "config": "defuddle+pp@rendered",
+   "output_chars": 1524,
+   "output_sha256": "aeda6359d9d7d442585eb4bfc4b7eea2b42fddda56f7792617f2b773256d18dc",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "subagents seem to always inherit their reasoning level from their parent session"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "as an argument to the subagent creation"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "significantly slower than running on the main context window"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Restrict the Subagent Toolset"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "there is an important nuance regarding point 1"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": "Cancel selecting"
+    }
+   ],
+   "case": "google-ai-forum-noscript-thread",
+   "config": "scope-htmd+meta+pp@static",
+   "output_chars": 8771,
+   "output_sha256": "6e53fd34da17846ded3dcbbf7163a173fdcd0d3d2c326f072c1dcac15d9d219d",
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "subagents seem to always inherit their reasoning level from their parent session"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "as an argument to the subagent creation"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "significantly slower than running on the main context window"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Restrict the Subagent Toolset"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "there is an important nuance regarding point 1"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": "Cancel selecting"
+    }
+   ],
+   "case": "google-ai-forum-noscript-thread",
+   "config": "scope-markdownify+pp@static",
+   "output_chars": 6822,
+   "output_sha256": "47c7fa2bf8cf571ae9318e83c8414873f50b2f414c852d7a0fd21d7d83e26508",
+   "pipeline_diagnostics": [],
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "subagents seem to always inherit their reasoning level from their parent session"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "as an argument to the subagent creation"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "significantly slower than running on the main context window"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Restrict the Subagent Toolset"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "there is an important nuance regarding point 1"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": "Cancel selecting"
+    }
+   ],
+   "case": "google-ai-forum-noscript-thread",
+   "config": "scope-xberg+pp@static",
+   "output_chars": 7302,
+   "output_sha256": "461436b05ed8bddbb7e7d0bf5f380354cd73f7937cc64a19eeb0eaa65c43a538",
+   "pipeline_diagnostics": [],
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "subagents seem to always inherit their reasoning level from their parent session"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "as an argument to the subagent creation"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "significantly slower than running on the main context window"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Restrict the Subagent Toolset"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "there is an important nuance regarding point 1"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "fail",
+     "target": "Cancel selecting"
+    }
+   ],
+   "case": "google-ai-forum-noscript-thread",
+   "config": "scope-markdownify+pp@rendered",
+   "output_chars": 10044,
+   "output_sha256": "bdfb4fb210b4e5e79d245429457c66a94854f8a28150580f7511c4a4613dc229",
+   "pipeline_diagnostics": [],
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "subagents seem to always inherit their reasoning level from their parent session"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "as an argument to the subagent creation"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "significantly slower than running on the main context window"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Restrict the Subagent Toolset"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "there is an important nuance regarding point 1"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "fail",
+     "target": "Cancel selecting"
+    }
+   ],
+   "case": "google-ai-forum-noscript-thread",
+   "config": "scope-xberg+pp@rendered",
+   "output_chars": 15783,
+   "output_sha256": "bc9e785a5284a64b4d222d37bc1211bb23f32ee44fe3b7e04858c84d19f58a33",
+   "pipeline_diagnostics": [],
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "subagents seem to always inherit their reasoning level from their parent session"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "as an argument to the subagent creation"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "significantly slower than running on the main context window"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Restrict the Subagent Toolset"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "there is an important nuance regarding point 1"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": "Cancel selecting"
+    }
+   ],
+   "case": "google-ai-forum-noscript-thread",
+   "config": "scope-markdownify+meta+pp@static",
+   "output_chars": 6822,
+   "output_sha256": "47c7fa2bf8cf571ae9318e83c8414873f50b2f414c852d7a0fd21d7d83e26508",
+   "pipeline_diagnostics": [],
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "subagents seem to always inherit their reasoning level from their parent session"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "as an argument to the subagent creation"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "significantly slower than running on the main context window"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Restrict the Subagent Toolset"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "there is an important nuance regarding point 1"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": "Cancel selecting"
+    }
+   ],
+   "case": "google-ai-forum-noscript-thread",
+   "config": "scope-markdownify-any-loss+pp@static",
+   "output_chars": 6822,
+   "output_sha256": "47c7fa2bf8cf571ae9318e83c8414873f50b2f414c852d7a0fd21d7d83e26508",
+   "pipeline_diagnostics": [],
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "subagents seem to always inherit their reasoning level from their parent session"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "as an argument to the subagent creation"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "significantly slower than running on the main context window"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "Restrict the Subagent Toolset"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "fail",
+     "target": "there is an important nuance regarding point 1"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "fail",
+     "target": "Cancel selecting"
+    }
+   ],
+   "case": "google-ai-forum-noscript-thread",
+   "config": "scope-markdownify-any-loss+pp@rendered",
+   "output_chars": 10044,
+   "output_sha256": "bdfb4fb210b4e5e79d245429457c66a94854f8a28150580f7511c4a4613dc229",
+   "pipeline_diagnostics": [],
+   "reason": null,
+   "status": "ok"
+  },
+  {
+   "assertions": [
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "subagents seem to always inherit their reasoning level from their parent session"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "as an argument to the subagent creation"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "significantly slower than running on the main context window"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "Restrict the Subagent Toolset"
+    },
+    {
+     "detail": "",
+     "key": "contains",
+     "outcome": "pass",
+     "target": "there is an important nuance regarding point 1"
+    },
+    {
+     "detail": "",
+     "key": "not_contains",
+     "outcome": "pass",
+     "target": "Cancel selecting"
+    }
+   ],
+   "case": "google-ai-forum-noscript-thread",
+   "config": "webharvest@replay",
+   "output_chars": 6822,
+   "output_sha256": "47c7fa2bf8cf571ae9318e83c8414873f50b2f414c852d7a0fd21d7d83e26508",
    "reason": null,
    "status": "ok"
   },

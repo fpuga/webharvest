@@ -1,6 +1,7 @@
 import pytest
 
 from webharvest.dom import (
+    noscript_text,
     parse,
     parse_fragment,
     serialise,
@@ -137,6 +138,27 @@ class TestVisibleText:
         )
 
         assert visible_text(dom.root) == "Text"
+
+
+class TestNoscriptText:
+    def test_the_text_of_noscript_without_its_styles(self):
+        dom = parse(
+            "<body><p>Text</p><noscript><style>p{}</style><p>For readers\n"
+            " <b>without</b> scripts</p></noscript></body>",
+            URL,
+        )
+
+        assert noscript_text(dom.root) == "For readers without scripts"
+
+    def test_an_element_inside_a_noscript(self):
+        dom = parse("<body><noscript><main>Post</main></noscript></body>", URL)
+
+        assert noscript_text(dom.root.find(".//main")) == "Post"
+
+    def test_a_page_without_noscript_has_none(self):
+        dom = parse("<body><p>Text</p></body>", URL)
+
+        assert noscript_text(dom.root) == ""
 
 
 class TestVisibleStrings:

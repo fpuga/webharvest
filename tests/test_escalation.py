@@ -1,11 +1,12 @@
 import pytest
 
 from tests.fakes import FakeRenderer
-from tests.helpers import html_response
+from tests.helpers import html_response, load_fixture
 from webharvest.diagnostics import Code, Diagnostic
 from webharvest.dom import parse
 from webharvest.escalation import (
     MIN_MAIN_CONTENT_CHARS,
+    MIN_NOSCRIPT_CHARS,
     EscalationSignal,
     SignalKind,
     UnusableRenderError,
@@ -167,6 +168,47 @@ class TestNearEmptyMainContent:
         )
 
         assert signals(html) == ()
+
+    def test_a_page_served_inside_noscript_does_not_fire(self):
+        assert signals(load_fixture("noscript-content", "discourse-thread.html")) == ()
+
+    @pytest.mark.parametrize(
+        "notice",
+        [
+            "You need to enable JavaScript to run this app.",
+            # AWS WAF's, the longest notice of the corpus.
+            (
+                "JavaScript is disabled. In order to continue, we need to verify that"
+                " you're not a robot. This requires JavaScript. Enable JavaScript and"
+                " then reload the page."
+            ),
+            "x" * (MIN_NOSCRIPT_CHARS - 1),
+        ],
+    )
+    def test_a_noscript_that_only_asks_for_javascript_fires(self, notice):
+        html = f"<body><noscript><p>{notice}</p></noscript><div></div></body>"
+
+        assert signals(html) == (
+            EscalationSignal(
+                SignalKind.NEAR_EMPTY_MAIN_CONTENT, "0 characters of text"
+            ),
+        )
+
+    def test_noscript_text_at_its_limit_does_not_fire(self):
+        text = "x" * MIN_NOSCRIPT_CHARS
+
+        assert signals(f"<body><noscript><p>{text}</p></noscript></body>") == ()
+
+    def test_a_notice_does_not_add_up_with_the_visible_text(self):
+        text = "x" * (MIN_MAIN_CONTENT_CHARS - 1)
+        html = (
+            f"<body><main><p>{text}</p>"
+            "<noscript>Please enable JavaScript.</noscript></main></body>"
+        )
+
+        assert [signal.kind for signal in signals(html)] == [
+            SignalKind.NEAR_EMPTY_MAIN_CONTENT
+        ]
 
 
 class TestEscalationSignals:
